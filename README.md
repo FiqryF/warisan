@@ -73,4 +73,4 @@ Untuk menjalankan E2E sendiri, jalankan `npm run build` terlebih dahulu. Playwri
 
 Gunakan branch `main` dan Conventional Commits. Jalankan `npm run check` dan periksa staged diff sebelum commit. Push memerlukan otorisasi eksplisit.
 
-Fase saat ini adalah 7.1, Project Initialization. Lihat [status dan roadmap](docs/DEVELOPMENT_STATUS.md) serta [panduan pengembangan](AGENTS.md). PRD, BMC, SDD Final v1.2, DBML, dan referensi UI/UX belum tersedia di workspace saat inisialisasi. Brief Phase 7.1 menjadi acuan inisialisasi.
+Phase 7.1, Project Initialization, telah selesai. Lihat [status dan roadmap](docs/DEVELOPMENT_STATUS.md) serta [panduan pengembangan](AGENTS.md). Referensi proyek mencakup [PRD v1.1](docs/planning/PRD.md), [BMC](docs/planning/BMC.md), [SDD Final v1.2](docs/architecture/SDD.md), [DBML](docs/architecture/database.dbml), [ERD ringkas](docs/architecture/ERD.png), dan [prototipe landing page](docs/design/landing-page.html). [Keputusan desain](docs/architecture/DESIGN_DECISIONS.md) mencatat baseline yang disetujui. [Arsip sumber](docs/references/README.md) mencatat versi, asal berkas, dan konteks historis.

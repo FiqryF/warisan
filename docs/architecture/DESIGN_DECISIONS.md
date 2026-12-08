@@ -1,0 +1,57 @@
+# Keputusan desain WARISAN
+
+Dokumen ini mencatat keputusan final Phase 7.1 untuk membaca dan menerapkan baseline WARISAN. Label historis serta isi dokumen sumber tetap dipertahankan. Status pelaksanaan setiap subfase tercatat di [status pengembangan](../DEVELOPMENT_STATUS.md).
+
+<a id="dd-001"></a>
+
+## DD-001 — Business Model Canvas
+
+- **Status** — Disetujui.
+- **Keputusan** — [BMC.md](../planning/BMC.md) yang diekstrak dari PRD v1.1 §14–14.1 adalah referensi resmi model bisnis. PDF BMC mandiri tidak diperlukan.
+- **Alasan** — PRD v1.1 memuat sembilan blok BMC, model monetisasi, dan simulasi yang menjadi sumber referensi bisnis.
+- **Implikasi implementasi** — Gunakan BMC untuk keputusan model bisnis dan strategi produk. Gunakan [PRD asli halaman 10–11](../references/PRD.pdf#page=10) untuk menelusuri sumbernya.
+
+<a id="dd-002"></a>
+
+## DD-002 — Persyaratan produk
+
+- **Status** — Disetujui.
+- **Keputusan** — [PRD v1.1](../planning/PRD.md) adalah baseline persyaratan produk yang disetujui. Label “Ready for Review” pada dokumen asli adalah catatan historis.
+- **Alasan** — Satu versi rujukan menjaga konsistensi lingkup fitur, aturan bisnis, kriteria penerimaan, dan penelusuran setiap persyaratan.
+- **Implikasi implementasi** — Pertahankan persyaratan yang disetujui, ID persyaratan, aturan bisnis, dan lingkup fitur. Sajikan target dan simulasi keuangan sesuai statusnya sebagai target dan simulasi. Klaim capaian memerlukan hasil pengukuran atau verifikasi.
+
+<a id="dd-003"></a>
+
+## DD-003 — Desain sistem
+
+- **Status** — Disetujui.
+- **Keputusan** — [SDD Final v1.2](SDD.md) adalah baseline teknis otoritatif. Penyebutan v1.1 dalam sumber asli adalah label versi historis.
+- **Alasan** — Tim memerlukan versi teknis yang jelas untuk keputusan arsitektur, keamanan, infrastruktur, dan kontrak teknis.
+- **Implikasi implementasi** — Gunakan Final v1.2 untuk implementasi teknis. Pertahankan label asli pada konversi Markdown dan arsip PDF untuk penelusuran sumber.
+
+<a id="dd-004"></a>
+
+## DD-004 — Pembayaran MVP
+
+- **Status** — Disetujui.
+- **Keputusan** — Pengajuan dan verifikasi pembayaran secara manual adalah baseline MVP. Integrasi payment gateway berada di luar lingkup MVP. Integrasi otomatis dapat dipertimbangkan pada pengembangan mendatang.
+- **Alasan** — Verifikasi penerimaan dana diperlukan agar transaksi hanya dikonfirmasi setelah dana benar-benar diterima.
+- **Implikasi implementasi** — Bukti pembayaran yang diunggah mendukung peninjauan. Verifikator wajib mencocokkannya dengan catatan penerimaan dana yang sesungguhnya sebelum mengonfirmasi transaksi. Bukti unggahan saja tidak cukup untuk konfirmasi.
+
+<a id="dd-005"></a>
+
+## DD-005 — Desain basis data
+
+- **Status** — Disetujui.
+- **Keputusan** — [database.dbml](database.dbml) adalah acuan otoritatif tabel, atribut, dan relasi. Baseline mencakup 34 tabel aplikasi dan 51 relasi internal. [ERD.png](ERD.png) digunakan sebagai referensi visual.
+- **Alasan** — DBML mencatat detail struktur fisik yang diperlukan untuk menyusun dan memverifikasi skema.
+- **Implikasi implementasi** — Pada Phase 7.2, implementasikan dan verifikasi constraint kompleks, kebijakan Row-Level Security (RLS), trigger, indeks, dan integritas operasi transaksional sesuai baseline.
+
+<a id="dd-006"></a>
+
+## DD-006 — Desain API
+
+- **Status** — Disetujui.
+- **Keputusan** — Lampiran B [SDD Final v1.2](SDD.md#sdd-hlm-50) menetapkan 94 operasi REST yang direncanakan. Kontrak OpenAPI yang dapat dijalankan dikembangkan secara bertahap bersama implementasi API.
+- **Alasan** — Pengembangan kontrak bersama implementasi menjaga dokumentasi API selaras dengan perilaku yang sudah dibangun dan diuji.
+- **Implikasi implementasi** — Susun dan verifikasi kontrak OpenAPI untuk operasi yang dikerjakan pada subfase terkait. Endpoint khusus fitur dikerjakan ketika subfase fitur tersebut dimulai.

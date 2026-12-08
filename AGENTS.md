@@ -4,9 +4,24 @@
 
 WARISAN adalah aplikasi proyek WARIS, Living Cultural Heritage Ecosystem. Tujuannya mendukung eksplorasi, pembelajaran, regenerasi, pengalaman budaya, dan portofolio keterampilan budaya yang tervalidasi. Gunakan Bahasa Indonesia untuk konten pengguna dan Bahasa Inggris untuk penamaan kode.
 
-Sebelum setiap tugas, baca file ini, [README](README.md), [status pengembangan](docs/DEVELOPMENT_STATUS.md), dan dokumentasi yang relevan. PRD dan SDD Final v1.2 yang disetujui menjadi acuan utama. Gunakan DBML sebagai acuan otoritatif struktur dan relasi basis data. Gunakan BMC untuk konteks bisnis dan referensi UI/UX sebagai acuan implementasi visual. Laporkan sumber yang belum tersedia dan gunakan hanya persyaratan yang sudah disetujui.
-
 Kerjakan lingkup subfase aktif. Periksa workspace dan perubahan yang sudah ada, buat rencana ringkas, implementasikan, verifikasi, lalu perbarui dokumentasi terkait. Jangan memulai fase berikutnya secara otomatis. Jangan menambahkan fitur di luar fase, mengarang persyaratan, atau mengubah arsitektur tanpa persetujuan.
+
+## Referensi dokumentasi
+
+Sebelum setiap tugas pengembangan, baca `AGENTS.md`, [README](README.md), dan [status pengembangan](docs/DEVELOPMENT_STATUS.md). Konsultasikan dokumen yang relevan dengan subfase aktif.
+
+| Dokumen                                                   | Tanggung jawab                                                                                                     |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| [BMC](docs/planning/BMC.md)                               | Referensi resmi model bisnis dan strategi produk.                                                                  |
+| [PRD v1.1](docs/planning/PRD.md)                          | Baseline produk yang disetujui untuk lingkup fitur, persyaratan fungsional dan nonfungsional, serta aturan bisnis. |
+| [SDD Final v1.2](docs/architecture/SDD.md)                | Arsitektur sistem, spesifikasi teknis, desain API, keamanan, infrastruktur, dan batas implementasi.                |
+| [DBML](docs/architecture/database.dbml)                   | Acuan otoritatif tabel, atribut, dan relasi basis data.                                                            |
+| [Keputusan desain](docs/architecture/DESIGN_DECISIONS.md) | Keputusan Phase 7.1 yang disetujui dan implikasinya terhadap implementasi.                                         |
+| [ERD ringkas](docs/architecture/ERD.png)                  | Referensi visual kelompok dan nama tabel.                                                                          |
+| [Referensi UI/UX](docs/design/landing-page.html)          | Panduan implementasi visual ketika subfase frontend terkait dimulai.                                               |
+| [Status pengembangan](docs/DEVELOPMENT_STATUS.md)         | Progres pengembangan dan status subfase saat ini.                                                                  |
+
+Gunakan [keputusan desain](docs/architecture/DESIGN_DECISIONS.md) untuk membaca label historis dan perbedaan yang sudah diputuskan. Lihat [arsip sumber](docs/references/README.md) untuk menelusuri dokumen asli. Jika ditemukan perbedaan baru, catat lokasi dan dampaknya, lalu minta keputusan sebelum menerapkan interpretasi. Laporkan sumber yang belum tersedia dan gunakan hanya persyaratan yang sudah disetujui.
 
 ## Stack dan arsitektur
 
