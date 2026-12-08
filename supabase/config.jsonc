@@ -1,0 +1,13 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "warisan",
+  "api": {
+    "enabled": true,
+    "schemas": ["public", "graphql_public"],
+    "extra_search_path": ["public", "extensions"],
+  },
+  "db": {
+    "migrations": { "enabled": true, "schema_paths": [] },
+    "seed": { "enabled": false, "sql_paths": ["./seed.sql"] },
+  },
+}

@@ -56,6 +56,12 @@ npm run check
 
 Untuk menjalankan E2E sendiri, jalankan `npm run build` terlebih dahulu. Playwright akan memulai server produksinya.
 
+## Database development
+
+WARISAN memakai Supabase Cloud Development. Gunakan URL HTTPS dan project reference yang tercantum dalam [panduan database](docs/architecture/DATABASE_IMPLEMENTATION.md). Salin variabel dari `.env.example` sesuai kebutuhan. Konfigurasi Supabase divalidasi ketika factory klien dipanggil. Build dan CI aplikasi dapat berjalan tanpa kredensial Supabase.
+
+Gunakan `npm run db:inspect` untuk inventaris read-only, `npm run db:dry-run` untuk pratinjau migrasi, dan `npm run db:verify` untuk pemeriksaan skema setelah penerapan. `npm run db:types` menghasilkan tipe dari skema development yang sudah diterapkan. Tes SQL cloud membutuhkan persetujuan eksplisit dan dijalankan melalui `npm run db:test -- --approved-rollback-tests`. Tes dengan akun Auth dan objek sementara membutuhkan persetujuan terpisah melalui `npm run db:test:live -- --approved-temporary-development-fixtures`.
+
 ## Struktur proyek
 
 | Direktori               | Isi                                           |

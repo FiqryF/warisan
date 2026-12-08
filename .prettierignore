@@ -7,6 +7,8 @@ playwright/.cache/
 test-results/
 next-env.d.ts
 package-lock.json
+supabase/.temp/
+supabase/.branches/
 
 # Prototipe UI/UX diarsipkan dengan konten asli.
 docs/design/landing-page.html

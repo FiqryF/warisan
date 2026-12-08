@@ -3,7 +3,7 @@
 | Subfase | Lingkup                           | Status      |
 | ------- | --------------------------------- | ----------- |
 | 7.1     | Project Initialization            | COMPLETED   |
-| 7.2     | Database & Infrastructure         | NOT STARTED |
+| 7.2     | Database & Infrastructure         | COMPLETED   |
 | 7.3     | Authentication & Authorization    | NOT STARTED |
 | 7.4     | Frontend Foundation               | NOT STARTED |
 | 7.5     | Landing Page Development          | NOT STARTED |
@@ -19,3 +19,5 @@
 | 7.15    | System Integration & Finalization | NOT STARTED |
 
 Status yang digunakan ialah NOT STARTED, IN PROGRESS, COMPLETED, dan BLOCKED. Status COMPLETED diberikan setelah kriteria penerimaan dan quality gate fase lulus.
+
+Phase 7.2 selesai setelah tujuh migrasi diterapkan dengan persetujuan pada Supabase Cloud Development. Skema, tipe, RLS, Storage, dan concurrency diverifikasi, fixture pengujian dibersihkan, dan quality gate aplikasi lulus. Lihat [laporan pengujian database](architecture/DATABASE_TEST_REPORT.md).
