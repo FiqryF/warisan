@@ -1,0 +1,76 @@
+# WARISAN
+
+WARISAN adalah aplikasi dari proyek WARIS, Living Cultural Heritage Ecosystem. Proyek ini bertujuan memperluas akses terhadap budaya Nusantara, mendukung pembelajaran dan regenerasi, mempertemukan masyarakat dengan pengalaman budaya, serta mendokumentasikan keterampilan budaya yang tervalidasi.
+
+## Fitur inti dalam roadmap
+
+1. Eksplorasi Budaya
+2. Belajar Budaya
+3. Program Regenerasi
+4. Wisata & Workshop
+5. Portofolio Keterampilan
+
+Fitur pendukung direncanakan untuk pencarian, bookmark, notifikasi, transaksi, ulasan, profil, privasi, pengelolaan mitra, administrasi, dan asisten AI budaya. Peran pengguna terautentikasi adalah User, Partner, dan Admin. Pengunjung dapat mengakses konten publik yang memenuhi syarat.
+
+## Teknologi dan arsitektur
+
+Aplikasi memakai Modular Monolith dalam satu proyek Next.js App Router dengan React, TypeScript strict, Tailwind CSS, dan Zod. shadcn/ui disiapkan melalui konfigurasi CLI dan utilitas kelas. ESLint, Prettier, Vitest, React Testing Library, Playwright, dan GitHub Actions mendukung pemeriksaan kode.
+
+Lucide React, Motion, TanStack Query, dan React Hook Form termasuk stack frontend yang disetujui dan dipasang ketika digunakan. Supabase PostgreSQL, Auth, Storage, RLS, pgvector, dan Supabase SSR dijadwalkan pada fase database dan autentikasi. GIS, AI, email, dan pemantauan mengikuti fase masing-masing. Target deployment adalah Vercel.
+
+## Menjalankan secara lokal
+
+Siapkan Git, Node.js LTS 24 sesuai [`.nvmrc`](.nvmrc), dan npm 11.13 atau lebih baru dalam seri 11. Gunakan Visual Studio Code untuk pengembangan.
+
+```bash
+npm ci
+npm run dev
+```
+
+Buka [http://localhost:3000](http://localhost:3000). Halaman awal menampilkan status inisialisasi.
+
+Untuk mengubah konfigurasi lokal, salin `.env.example` ke `.env.local` lalu sesuaikan `NEXT_PUBLIC_APP_NAME` dan `NEXT_PUBLIC_APP_URL`. Keduanya memiliki default lokal dan divalidasi saat konfigurasi Next.js dimuat. Variabel dengan awalan `NEXT_PUBLIC_` boleh terlihat di browser. Simpan kredensial privat di penyimpanan rahasia lingkungan atau di `.env.local` selama pengembangan. Kredensial fase mendatang boleh kosong.
+
+## Perintah
+
+| Perintah               | Kegunaan                                                         |
+| ---------------------- | ---------------------------------------------------------------- |
+| `npm run dev`          | Menjalankan server pengembangan.                                 |
+| `npm run build`        | Membuat build produksi.                                          |
+| `npm run start`        | Menjalankan build produksi.                                      |
+| `npm run lint`         | Memeriksa kode dengan ESLint.                                    |
+| `npm run typecheck`    | Membuat tipe rute dan memeriksa TypeScript.                      |
+| `npm run format`       | Menerapkan format Prettier.                                      |
+| `npm run format:check` | Memeriksa format Prettier.                                       |
+| `npm test`             | Menjalankan unit test dan tes komponen satu kali.                |
+| `npm run test:watch`   | Menjalankan Vitest dalam mode watch.                             |
+| `npm run test:e2e`     | Menguji build produksi dengan Chromium pada port 3100.           |
+| `npm run check`        | Menjalankan lint, format, typecheck, tes, build, dan smoke test. |
+
+Siapkan Chromium sebelum menjalankan quality gate. Pada Ubuntu yang belum memiliki pustaka sistem browser, gunakan `npx playwright install --with-deps chromium`.
+
+```bash
+npx playwright install chromium
+npm run check
+```
+
+Untuk menjalankan E2E sendiri, jalankan `npm run build` terlebih dahulu. Playwright akan memulai server produksinya.
+
+## Struktur proyek
+
+| Direktori               | Isi                                           |
+| ----------------------- | --------------------------------------------- |
+| `src/app`               | Rute, layout, dan CSS global.                 |
+| `src/features`          | Modul bisnis berdasarkan fitur.               |
+| `src/components`        | Komponen bersama dan ruang untuk shadcn/ui.   |
+| `src/config`, `src/lib` | Konfigurasi dan utilitas teknis lintas fitur. |
+| `tests`                 | Unit test, tes integrasi komponen, dan E2E.   |
+| `supabase`              | Ruang untuk migrasi dan tes database.         |
+| `.github/workflows`     | CI untuk `main` dan eksekusi manual.          |
+| `docs`                  | Referensi proyek dan status pengembangan.     |
+
+## Alur kerja dan referensi
+
+Gunakan branch `main` dan Conventional Commits. Jalankan `npm run check` dan periksa staged diff sebelum commit. Push memerlukan otorisasi eksplisit.
+
+Fase saat ini adalah 7.1, Project Initialization. Lihat [status dan roadmap](docs/DEVELOPMENT_STATUS.md) serta [panduan pengembangan](AGENTS.md). PRD, BMC, SDD Final v1.2, DBML, dan referensi UI/UX belum tersedia di workspace saat inisialisasi. Brief Phase 7.1 menjadi acuan inisialisasi.

@@ -1,0 +1,21 @@
+# Status pengembangan WARISAN
+
+| Subfase | Lingkup                           | Status      |
+| ------- | --------------------------------- | ----------- |
+| 7.1     | Project Initialization            | COMPLETED   |
+| 7.2     | Database & Infrastructure         | NOT STARTED |
+| 7.3     | Authentication & Authorization    | NOT STARTED |
+| 7.4     | Frontend Foundation               | NOT STARTED |
+| 7.5     | Landing Page Development          | NOT STARTED |
+| 7.6     | Cultural Exploration & GIS        | NOT STARTED |
+| 7.7     | Cultural Learning                 | NOT STARTED |
+| 7.8     | Cultural Regeneration             | NOT STARTED |
+| 7.9     | Tourism & Workshop                | NOT STARTED |
+| 7.10    | Skill Portfolio                   | NOT STARTED |
+| 7.11    | Cultural AI Assistant             | NOT STARTED |
+| 7.12    | Supporting Features               | NOT STARTED |
+| 7.13    | Partner Dashboard                 | NOT STARTED |
+| 7.14    | Admin Dashboard                   | NOT STARTED |
+| 7.15    | System Integration & Finalization | NOT STARTED |
+
+Status yang digunakan ialah NOT STARTED, IN PROGRESS, COMPLETED, dan BLOCKED. Status COMPLETED diberikan setelah kriteria penerimaan dan quality gate fase lulus.
