@@ -55,3 +55,28 @@ Dokumen ini mencatat keputusan final Phase 7.1 untuk membaca dan menerapkan base
 - **Keputusan** — Lampiran B [SDD Final v1.2](SDD.md#sdd-hlm-50) menetapkan 94 operasi REST yang direncanakan. Kontrak OpenAPI yang dapat dijalankan dikembangkan secara bertahap bersama implementasi API.
 - **Alasan** — Pengembangan kontrak bersama implementasi menjaga dokumentasi API selaras dengan perilaku yang sudah dibangun dan diuji.
 - **Implikasi implementasi** — Susun dan verifikasi kontrak OpenAPI untuk operasi yang dikerjakan pada subfase terkait. Endpoint khusus fitur dikerjakan ketika subfase fitur tersebut dimulai.
+
+<a id="dd-007"></a>
+
+## DD-007 — Minimum kata sandi Phase 7.3
+
+- **Status** — Disetujui oleh pemilik proyek.
+- **Keputusan** — Pendaftaran dan reset kata sandi menerima minimal 6 karakter. Keputusan ini memperbarui batas minimum 12 karakter pada SDD Final v1.2 untuk implementasi Phase 7.3.
+- **Dampak keamanan** — Kata sandi sepanjang 6 karakter lebih mudah ditebak. Panjang 12 karakter atau lebih tetap dianjurkan, terutama untuk akun Administrator. Pembatasan percobaan login dan verifikasi email tetap diterapkan.
+- **Implikasi implementasi** — Samakan validasi aplikasi dan Supabase Auth development. Batas 64 karakter dan 72 byte UTF-8, konfirmasi kata sandi, dan verifikasi email tetap berlaku.
+
+<a id="dd-008"></a>
+
+## DD-008 — Penjadwalan CAPTCHA berbasis risiko
+
+- **Status** — Pemilik menyetujui penundaan implementasi ke Phase 7.15 sebelum rilis publik.
+- **Keputusan** — CAPTCHA berbasis risiko tetap menjadi persyaratan SDD. Phase 7.3 memakai pembatasan percobaan dan verifikasi email untuk pengembangan. Phase 7.15 memilih, mengonfigurasi, dan menguji provider serta integrasi browser dan server sebelum pendaftaran publik dirilis.
+- **Dampak keamanan** — Pengujian development telah mencakup pembatasan percobaan. Perlindungan bot melalui CAPTCHA masih menunggu implementasi dan pengujian pada fase yang disetujui.
+
+<a id="dd-009"></a>
+
+## DD-009 — Identitas Administrator resmi
+
+- **Status** — Perubahan disetujui oleh pemilik proyek saat penutupan Phase 7.3.
+- **Keputusan** — Identitas Administrator resmi Supabase development adalah `warisanusantaralch@gmail.com`. Alamat yang sama juga digunakan sebagai pengirim SMTP.
+- **Implikasi implementasi** — Penetapan peran tetap membutuhkan konfirmasi inbox, penetapan kata sandi secara privat, dan persetujuan promosi untuk ID profil yang sudah diverifikasi. Akun undangan sebelumnya `warisanlch@gmail.com` dipertahankan pada peran User.

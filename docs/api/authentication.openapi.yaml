@@ -401,7 +401,7 @@ components:
         password:
           type: string
           format: password
-          minLength: 12
+          minLength: 6
           maxLength: 64
           description: Panjang UTF-8 maksimal 72 byte, wajib sama dengan konfirmasi.
         password_confirmation:
@@ -454,7 +454,7 @@ components:
         password:
           type: string
           format: password
-          minLength: 12
+          minLength: 6
           maxLength: 64
           description: Panjang UTF-8 maksimal 72 byte, wajib sama dengan konfirmasi.
         password_confirmation:

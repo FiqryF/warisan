@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { passwordRequirements } from "../password-policy";
 
 const configurations = {
   login: { endpoint: "/api/v1/auth/login", submit: "Masuk" },
@@ -138,7 +139,7 @@ export function AuthForm({ mode }: { mode: keyof typeof configurations }) {
       {changing && (
         <>
           <p id="password-rules" className="text-sm">
-            Gunakan 12–64 karakter dengan panjang maksimal 72 byte.
+            {passwordRequirements}
           </p>
           <label className="grid gap-1">
             Konfirmasi kata sandi

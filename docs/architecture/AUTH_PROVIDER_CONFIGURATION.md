@@ -2,20 +2,24 @@
 
 Proyek Supabase `warisan` (`dodcgsuvunvkeihxmtmi`) dipakai sebagai development. CLI menampilkan label cabang hosted `production` pada proyek tersebut. Deployment aplikasi menggunakan URL development yang ditetapkan pemilik proyek.
 
-| Pengaturan                  | Nilai development                                                                                                      |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Site URL                    | `http://localhost:3000`                                                                                                |
-| Callback yang diizinkan     | `http://localhost:3000/auth/callback`                                                                                  |
-| Konfirmasi alamat email     | Aktif                                                                                                                  |
-| Panjang minimum kata sandi  | 12 karakter di Auth; aplikasi juga memeriksa batas 64 karakter dan 72 byte                                             |
-| JWT                         | 3.600 detik                                                                                                            |
-| OTP/tautan                  | 3.600 detik                                                                                                            |
-| Jeda kirim email per alamat | 60 detik                                                                                                               |
-| SMTP                        | SMTP kustom aktif. Pengirim `warisanlch@gmail.com`, nama `WARISAN`, host `smtp.gmail.com`, port `465`.                 |
-| CAPTCHA                     | Integrasi penyedia belum dikonfigurasi. REST mempunyai field opsional `captcha_token`; formulir belum memasang widget. |
+| Pengaturan                  | Nilai development                                                                                                           |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Site URL                    | `http://localhost:3000`                                                                                                     |
+| Callback yang diizinkan     | `http://localhost:3000/auth/callback`                                                                                       |
+| Konfirmasi alamat email     | Aktif                                                                                                                       |
+| Panjang minimum kata sandi  | 6 karakter di Supabase development dan aplikasi. Aplikasi juga memeriksa batas 64 karakter dan 72 byte UTF-8.               |
+| JWT                         | 3.600 detik                                                                                                                 |
+| OTP/tautan                  | 3.600 detik                                                                                                                 |
+| Jeda kirim email per alamat | 60 detik                                                                                                                    |
+| SMTP                        | SMTP kustom aktif. Pengirim dan username `warisanusantaralch@gmail.com`, nama `WARISAN`, host `smtp.gmail.com`, port `465`. |
+| CAPTCHA                     | Integrasi penyedia belum dikonfigurasi. REST mempunyai field opsional `captcha_token`; formulir belum memasang widget.      |
 
-Pemilik mengaktifkan dan menyimpan SMTP Gmail dengan Google App Password di Dashboard. Status dan pengaturan nonrahasia diperiksa setelah pemuatan ulang. Ketiga perubahan templat diterima oleh Dashboard. Pada pengiriman undangan, Gmail mengembalikan SMTP 535, termasuk setelah pemilik menyimpan App Password baru. Uji pengiriman ke inbox dan detail regresi dicatat pada [laporan autentikasi](AUTHENTICATION_TEST_REPORT.md).
+Pemilik mengganti akun Gmail pengirim dan memasukkan Google App Password di Dashboard. Pemeriksaan baca-saja mengonfirmasi bahwa pengirim dan username cocok. Pada 9 Desember 2026 pukul 11.19 WIB, percobaan pendaftaran mendapat HTTP 500 dari Auth dan log mencatat kode SMTP 535. Detail pengujian dicatat pada [laporan autentikasi](AUTHENTICATION_TEST_REPORT.md). Pada penutupan Phase 7.3, pemilik menetapkan alamat pengirim yang sama sebagai identitas Administrator resmi sesuai [DD-009](DESIGN_DECISIONS.md#dd-009).
 
-Templat konfirmasi, pemulihan, dan undangan berbahasa Indonesia tersimpan di Supabase Cloud Development. Sumbernya berada di [supabase/config.jsonc](../../supabase/config.jsonc) dan [supabase/templates](../../supabase/templates). Putuskan kebutuhan CAPTCHA dan pasang widget sebelum menyalakan kewajiban CAPTCHA pada penyedia. [Dokumentasi SMTP Supabase](https://supabase.com/docs/guides/auth/auth-smtp)
+Setelah pemilik memperbarui App Password, uji langsung ke Gmail melalui port 465 berhasil dengan SMTP `235`. Pemilik kemudian menyimpan kredensial baru di Supabase, menguji pendaftaran melalui aplikasi, dan mengonfirmasi penerimaan email verifikasi di inbox.
+
+SDD menetapkan CAPTCHA berbasis risiko. Aplikasi meneruskan token opsional ke Supabase dan pembatasan percobaan sudah diuji. Pemilik menyetujui konfigurasi provider, integrasi widget, dan pengujian CAPTCHA pada Phase 7.15 sebelum rilis publik. [DD-008](DESIGN_DECISIONS.md#dd-008)
+
+Templat konfirmasi, pemulihan, dan undangan berbahasa Indonesia tersimpan di Supabase Cloud Development. Pemilik menerima email konfirmasi dan pemulihan melalui Gmail SMTP. Sumber templat berada di [supabase/config.jsonc](../../supabase/config.jsonc) dan [supabase/templates](../../supabase/templates). [Dokumentasi SMTP Supabase](https://supabase.com/docs/guides/auth/auth-smtp)
 
 Simpan publishable key sebagaimana di [.env.example](../../.env.example). Simpan service secret, password database, kredensial SMTP, dan `AUTH_FLOW_SECRET` di penyimpanan rahasia server. Untuk produksi gunakan HTTPS dan allowlist callback persis. Bersihkan konfigurasi development dari allowlist produksi.

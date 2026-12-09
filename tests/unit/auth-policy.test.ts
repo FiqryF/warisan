@@ -39,15 +39,30 @@ describe("authentication policy", () => {
     expect(signupInput.safeParse({ ...signup, ...fields }).success).toBe(false);
   });
 
-  it.each(["a".repeat(11), "a".repeat(65), "🧭".repeat(19)])(
+  it.each(["a".repeat(5), "a".repeat(65), "🧭".repeat(19)])(
     "rejects a password outside character or byte limits",
     (value) => {
       expect(
         resetInput.safeParse({ password: value, password_confirmation: value })
           .success,
       ).toBe(false);
+      expect(
+        signupInput.safeParse({
+          ...signup,
+          password: value,
+          password_confirmation: value,
+        }).success,
+      ).toBe(false);
     },
   );
+
+  it("accepts six characters for signup and password reset", () => {
+    const credentials = { password: "Satu!6", password_confirmation: "Satu!6" };
+    expect(signupInput.safeParse({ ...signup, ...credentials }).success).toBe(
+      true,
+    );
+    expect(resetInput.safeParse(credentials).success).toBe(true);
+  });
 
   it("validates confirmation and preserves password characters", () => {
     const value = "🧭".repeat(18);

@@ -4,7 +4,7 @@
 | ------- | --------------------------------- | ----------- |
 | 7.1     | Project Initialization            | COMPLETED   |
 | 7.2     | Database & Infrastructure         | COMPLETED   |
-| 7.3     | Authentication & Authorization    | BLOCKED     |
+| 7.3     | Authentication & Authorization    | COMPLETED   |
 | 7.4     | Frontend Foundation               | NOT STARTED |
 | 7.5     | Landing Page Development          | NOT STARTED |
 | 7.6     | Cultural Exploration & GIS        | NOT STARTED |
@@ -22,18 +22,20 @@ Status yang digunakan ialah NOT STARTED, IN PROGRESS, COMPLETED, dan BLOCKED. St
 
 Phase 7.2 selesai setelah tujuh migrasi diterapkan dengan persetujuan pada Supabase Cloud Development. Skema, tipe, RLS, Storage, dan concurrency diverifikasi, fixture pengujian dibersihkan, dan quality gate aplikasi lulus. Lihat [laporan pengujian database](architecture/DATABASE_TEST_REPORT.md).
 
-Phase 7.3 mengimplementasikan sesi SSR, satu halaman login untuk ketiga peran, otorisasi server, konfirmasi dan pemulihan via Supabase, serta tujuh operasi Auth/profil. Regresi live dengan akun sintetis lulus. SMTP Gmail aktif dan tiga templat hosted tersimpan. Uji inbox dan provisioning administrator resmi masih terhambat penolakan autentikasi SMTP oleh Gmail. Lihat [laporan pengujian autentikasi](architecture/AUTHENTICATION_TEST_REPORT.md).
+Phase 7.3 mengimplementasikan sesi SSR, satu halaman login untuk ketiga peran, otorisasi server, konfirmasi dan pemulihan via Supabase, serta tujuh operasi Auth/profil. Regresi lokal dan live lulus. Akun Gmail pengirim baru dan tiga templat hosted telah diverifikasi. Penolakan SMTP 535 teratasi untuk pendaftaran setelah pemilik memperbarui App Password. Uji pemulihan dari inbox dan provisioning Administrator resmi telah lulus. Pemilik mengonfirmasi login ke /admin serta logout. Semua kriteria penerimaan development lulus. CAPTCHA berbasis risiko dijadwalkan pada Phase 7.15 sesuai DD-008 sebagai syarat sebelum rilis publik. Lihat [laporan pengujian autentikasi](architecture/AUTHENTICATION_TEST_REPORT.md).
+
+Minimum kata sandi pendaftaran dan reset di aplikasi dan Supabase development telah diperbarui menjadi 6 karakter sesuai [DD-007](architecture/DESIGN_DECISIONS.md#dd-007). Tes lokal mencakup penolakan 5 karakter dan penerimaan 6 karakter. Uji langsung setelah pembaruan App Password mendapat SMTP `235` dari Gmail. Pemilik berhasil menerima email melalui Supabase, mengonfirmasi akun, dan masuk ke /profil. AC-05 lulus. Lihat [laporan pengujian autentikasi](architecture/AUTHENTICATION_TEST_REPORT.md).
 
 ## Pekerjaan terjadwal
 
-| Fase                       | Pekerjaan                                                                           |
-| -------------------------- | ----------------------------------------------------------------------------------- |
-| 7.4                        | Styling akhir autentikasi dan design system.                                        |
-| 7.5                        | Landing page akhir.                                                                 |
-| 7.6 dan fase fitur terkait | Ingesti konten budaya.                                                              |
-| Fase unggahan terkait      | Validasi konten dan signature, pemindaian malware, serta penghapusan EXIF.          |
-| 7.11                       | Benchmark HNSW dan keputusan indeks vektor.                                         |
-| 7.13                       | Pendaftaran dan dasbor Partner.                                                     |
-| 7.14                       | Verifikasi dan dasbor Admin serta reautentikasi kata sandi untuk tindakan sensitif. |
-| 7.15 atau menjelang rilis  | Infrastruktur produksi terpisah.                                                    |
-| 08                         | Verifikasi CI remote.                                                               |
+| Fase                       | Pekerjaan                                                                                    |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| 7.4                        | Styling akhir autentikasi dan design system.                                                 |
+| 7.5                        | Landing page akhir.                                                                          |
+| 7.6 dan fase fitur terkait | Ingesti konten budaya.                                                                       |
+| Fase unggahan terkait      | Validasi konten dan signature, pemindaian malware, serta penghapusan EXIF.                   |
+| 7.11                       | Benchmark HNSW dan keputusan indeks vektor.                                                  |
+| 7.13                       | Pendaftaran dan dasbor Partner.                                                              |
+| 7.14                       | Verifikasi dan dasbor Admin serta reautentikasi kata sandi untuk tindakan sensitif.          |
+| 7.15 atau menjelang rilis  | Infrastruktur produksi terpisah dan verifikasi CAPTCHA berbasis risiko sebelum rilis publik. |
+| 08                         | Verifikasi CI remote.                                                                        |

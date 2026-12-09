@@ -1,4 +1,10 @@
 import { z } from "zod";
+import {
+  maximumPasswordBytes,
+  maximumPasswordCharacters,
+  minimumPasswordCharacters,
+  passwordRequirements,
+} from "./password-policy";
 
 export const POLICY_VERSION = "development-v1";
 export const ROLES = ["user", "partner", "admin"] as const;
@@ -18,9 +24,11 @@ const password = z.string().min(1).max(256);
 const newPassword = z.string().refine((value) => {
   const length = Array.from(value).length;
   return (
-    length >= 12 && length <= 64 && new TextEncoder().encode(value).length <= 72
+    length >= minimumPasswordCharacters &&
+    length <= maximumPasswordCharacters &&
+    new TextEncoder().encode(value).length <= maximumPasswordBytes
   );
-}, "Gunakan 12–64 karakter dengan panjang maksimal 72 byte.");
+}, passwordRequirements);
 
 export const loginInput = z.strictObject({
   email,
