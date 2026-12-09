@@ -25,7 +25,9 @@
     "db:verify": "node scripts/database.mjs verify",
     "db:test": "node scripts/database.mjs test",
     "db:types": "node scripts/database.mjs types",
-    "db:test:live": "node tests/integration/database/live-development.mjs"
+    "db:test:live": "node tests/integration/database/live-development.mjs",
+    "auth:openapi": "node scripts/validate-auth-openapi.mjs",
+    "auth:test:live": "node tests/integration/auth/live-development.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
@@ -39,6 +41,7 @@
     "zod": "^4.3.0"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "13.1.0",
     "@eslint/js": "^10.0.0",
     "@next/eslint-plugin-next": "^16.2.0",
     "@playwright/test": "^1.58.0",

@@ -10,6 +10,7 @@ export default defineConfig({
   webServer: {
     command: "npm run start -- --hostname 127.0.0.1 --port 3100",
     url: baseURL,
+    env: { NEXT_PUBLIC_APP_URL: baseURL },
     timeout: 60_000,
   },
 });

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="id">
+  <body>
+    <h1>Atur ulang kata sandi WARISAN</h1>
+    <p>Buka tautan berikut untuk membuat kata sandi baru.</p>
+    <p>
+      <a
+        href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=recovery"
+        >Atur ulang kata sandi</a
+      >
+    </p>
+    <p>Abaikan email ini jika Anda tidak meminta pemulihan akun.</p>
+  </body>
+</html>

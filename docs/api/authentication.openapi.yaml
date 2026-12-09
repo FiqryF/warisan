@@ -1,0 +1,756 @@
+openapi: 3.1.0
+info:
+  title: WARISAN Authentication and Profile API
+  version: 1.0.0
+  description: >-
+    Tujuh operasi Phase 7.3 pada SDD Final v1.2. Callback protokol email berada pada
+    /auth/callback.
+servers:
+  - url: http://localhost:3000
+paths:
+  /api/v1/auth/register:
+    post:
+      operationId: register
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Register"
+      responses:
+        "201":
+          description: Operasi berhasil
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+            Cache-Control:
+              schema:
+                type: string
+                const: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                  - request_id
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: "#/components/schemas/Registered"
+                  request_id:
+                    type: string
+                    format: uuid
+        "400":
+          $ref: "#/components/responses/Status400"
+        "403":
+          $ref: "#/components/responses/Status403"
+        "413":
+          $ref: "#/components/responses/Status413"
+        "415":
+          $ref: "#/components/responses/Status415"
+        "422":
+          $ref: "#/components/responses/Status422"
+        "429":
+          $ref: "#/components/responses/Status429"
+        "503":
+          $ref: "#/components/responses/Status503"
+  /api/v1/auth/login:
+    post:
+      operationId: login
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Login"
+      responses:
+        "200":
+          description: Operasi berhasil
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+            Cache-Control:
+              schema:
+                type: string
+                const: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                  - request_id
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: "#/components/schemas/LoggedIn"
+                  request_id:
+                    type: string
+                    format: uuid
+        "400":
+          $ref: "#/components/responses/Status400"
+        "401":
+          $ref: "#/components/responses/Status401"
+        "403":
+          $ref: "#/components/responses/Status403"
+        "413":
+          $ref: "#/components/responses/Status413"
+        "415":
+          $ref: "#/components/responses/Status415"
+        "422":
+          $ref: "#/components/responses/Status422"
+        "429":
+          $ref: "#/components/responses/Status429"
+        "503":
+          $ref: "#/components/responses/Status503"
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+      responses:
+        "204":
+          description: Sesi lokal berakhir
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+            Cache-Control:
+              schema:
+                type: string
+                const: private, no-store
+        "403":
+          $ref: "#/components/responses/Status403"
+        "503":
+          $ref: "#/components/responses/Status503"
+  /api/v1/auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Forgot"
+      responses:
+        "200":
+          description: Operasi berhasil
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+            Cache-Control:
+              schema:
+                type: string
+                const: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                  - request_id
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: "#/components/schemas/Message"
+                  request_id:
+                    type: string
+                    format: uuid
+        "400":
+          $ref: "#/components/responses/Status400"
+        "403":
+          $ref: "#/components/responses/Status403"
+        "413":
+          $ref: "#/components/responses/Status413"
+        "415":
+          $ref: "#/components/responses/Status415"
+        "422":
+          $ref: "#/components/responses/Status422"
+        "429":
+          $ref: "#/components/responses/Status429"
+        "503":
+          $ref: "#/components/responses/Status503"
+  /api/v1/auth/reset-password:
+    post:
+      operationId: resetPassword
+      security:
+        - recovery: []
+          recoveryGrant: []
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Reset"
+      responses:
+        "200":
+          description: Operasi berhasil
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+            Cache-Control:
+              schema:
+                type: string
+                const: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                  - request_id
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: "#/components/schemas/ResetComplete"
+                  request_id:
+                    type: string
+                    format: uuid
+        "400":
+          $ref: "#/components/responses/Status400"
+        "401":
+          $ref: "#/components/responses/Status401"
+        "403":
+          $ref: "#/components/responses/Status403"
+        "413":
+          $ref: "#/components/responses/Status413"
+        "415":
+          $ref: "#/components/responses/Status415"
+        "422":
+          $ref: "#/components/responses/Status422"
+        "429":
+          $ref: "#/components/responses/Status429"
+        "503":
+          $ref: "#/components/responses/Status503"
+  /api/v1/profiles/me:
+    get:
+      operationId: getCurrentProfile
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Operasi berhasil
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+            Cache-Control:
+              schema:
+                type: string
+                const: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                  - request_id
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: "#/components/schemas/Profile"
+                  request_id:
+                    type: string
+                    format: uuid
+        "401":
+          $ref: "#/components/responses/Status401"
+        "403":
+          $ref: "#/components/responses/Status403"
+        "503":
+          $ref: "#/components/responses/Status503"
+    patch:
+      operationId: updateCurrentProfile
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Operasi berhasil
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+            Cache-Control:
+              schema:
+                type: string
+                const: private, no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                  - request_id
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: "#/components/schemas/Profile"
+                  request_id:
+                    type: string
+                    format: uuid
+        "400":
+          $ref: "#/components/responses/Status400"
+        "401":
+          $ref: "#/components/responses/Status401"
+        "403":
+          $ref: "#/components/responses/Status403"
+        "413":
+          $ref: "#/components/responses/Status413"
+        "415":
+          $ref: "#/components/responses/Status415"
+        "422":
+          $ref: "#/components/responses/Status422"
+        "503":
+          $ref: "#/components/responses/Status503"
+components:
+  parameters:
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      description: Harus persis origin aplikasi yang dikonfigurasi.
+      schema:
+        type: string
+        format: uri
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: sb-<project-ref>-auth-token
+      description: Cookie sesi SSR Supabase yang dapat dibagi menjadi beberapa bagian.
+    recovery:
+      type: apiKey
+      in: cookie
+      name: sb-warisan-recovery
+    recoveryGrant:
+      type: apiKey
+      in: cookie
+      name: warisan-recovery-grant
+  schemas:
+    Register:
+      type: object
+      additionalProperties: false
+      required:
+        - full_name
+        - email
+        - password
+        - password_confirmation
+        - consent
+        - age_18_confirmed
+      properties:
+        full_name:
+          type: string
+          minLength: 2
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        captcha_token:
+          type: string
+          maxLength: 4096
+        password:
+          type: string
+          format: password
+          minLength: 12
+          maxLength: 64
+          description: Panjang UTF-8 maksimal 72 byte, wajib sama dengan konfirmasi.
+        password_confirmation:
+          type: string
+          format: password
+          maxLength: 256
+        consent:
+          const: true
+        age_18_confirmed:
+          const: true
+    Login:
+      type: object
+      additionalProperties: false
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        captcha_token:
+          type: string
+          maxLength: 4096
+        password:
+          type: string
+          format: password
+          minLength: 1
+          maxLength: 256
+    Forgot:
+      type: object
+      additionalProperties: false
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        captcha_token:
+          type: string
+          maxLength: 4096
+    Reset:
+      type: object
+      additionalProperties: false
+      required:
+        - password
+        - password_confirmation
+      properties:
+        password:
+          type: string
+          format: password
+          minLength: 12
+          maxLength: 64
+          description: Panjang UTF-8 maksimal 72 byte, wajib sama dengan konfirmasi.
+        password_confirmation:
+          type: string
+          format: password
+          maxLength: 256
+    ProfileUpdate:
+      type: object
+      additionalProperties: false
+      required: []
+      properties:
+        full_name:
+          type: string
+          minLength: 2
+          maxLength: 150
+        bio:
+          type:
+            - string
+            - "null"
+          maxLength: 1000
+        avatar_path:
+          type:
+            - string
+            - "null"
+          maxLength: 300
+          description: Nama objek avatar dalam direktori milik akun.
+        portfolio_visibility:
+          type: string
+          enum:
+            - private
+            - public
+        privacy_settings:
+          type: object
+          additionalProperties: false
+          required: []
+          properties:
+            show_portfolio:
+              type: boolean
+      minProperties: 1
+    Profile:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - email
+        - role
+        - account_status
+        - partner_verified
+        - full_name
+        - bio
+        - avatar_path
+        - portfolio_visibility
+        - privacy_settings
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        role:
+          type: string
+          enum:
+            - user
+            - partner
+            - admin
+        account_status:
+          type: string
+          const: active
+        partner_verified:
+          type: boolean
+        full_name:
+          type: string
+          minLength: 2
+          maxLength: 150
+        bio:
+          type:
+            - string
+            - "null"
+          maxLength: 1000
+        avatar_path:
+          type:
+            - string
+            - "null"
+          maxLength: 300
+          description: Nama objek avatar dalam direktori milik akun.
+        portfolio_visibility:
+          type: string
+          enum:
+            - private
+            - public
+        privacy_settings:
+          type: object
+    Registered:
+      type: object
+      additionalProperties: false
+      required:
+        - verification_required
+        - redirect_to
+      properties:
+        verification_required:
+          const: true
+        redirect_to:
+          type: string
+          const: /verifikasi-email?status=pending
+    LoggedIn:
+      type: object
+      additionalProperties: false
+      required:
+        - role
+        - redirect_to
+      properties:
+        role:
+          type: string
+          enum:
+            - user
+            - partner
+            - admin
+        redirect_to:
+          type: string
+          enum:
+            - /profil
+            - /mitra
+            - /admin
+    Message:
+      type: object
+      additionalProperties: false
+      required:
+        - message
+      properties:
+        message:
+          type: string
+    ResetComplete:
+      type: object
+      additionalProperties: false
+      required:
+        - redirect_to
+      properties:
+        redirect_to:
+          type: string
+          const: /masuk?status=reset
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+        - success
+        - error
+        - request_id
+      properties:
+        success:
+          const: false
+        error:
+          type: object
+          additionalProperties: false
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              enum:
+                - VALIDATION_ERROR
+                - UNAUTHENTICATED
+                - FORBIDDEN
+                - RATE_LIMIT_EXCEEDED
+                - SERVICE_UNAVAILABLE
+                - UNSUPPORTED_MEDIA_TYPE
+                - PAYLOAD_TOO_LARGE
+                - RECOVERY_REQUIRED
+            message:
+              type: string
+        request_id:
+          type: string
+          format: uuid
+  responses:
+    Status400:
+      description: JSON tidak valid
+      headers:
+        X-Request-ID:
+          schema:
+            type: string
+            format: uuid
+        Cache-Control:
+          schema:
+            type: string
+            const: private, no-store
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Status401:
+      description: Sesi, kredensial, atau konteks pemulihan tidak valid
+      headers:
+        X-Request-ID:
+          schema:
+            type: string
+            format: uuid
+        Cache-Control:
+          schema:
+            type: string
+            const: private, no-store
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Status403:
+      description: Origin, peran, atau status tidak mengizinkan operasi
+      headers:
+        X-Request-ID:
+          schema:
+            type: string
+            format: uuid
+        Cache-Control:
+          schema:
+            type: string
+            const: private, no-store
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Status413:
+      description: Body lebih dari 8192 byte
+      headers:
+        X-Request-ID:
+          schema:
+            type: string
+            format: uuid
+        Cache-Control:
+          schema:
+            type: string
+            const: private, no-store
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Status415:
+      description: Content-Type harus application/json
+      headers:
+        X-Request-ID:
+          schema:
+            type: string
+            format: uuid
+        Cache-Control:
+          schema:
+            type: string
+            const: private, no-store
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Status422:
+      description: Data tidak lolos validasi
+      headers:
+        X-Request-ID:
+          schema:
+            type: string
+            format: uuid
+        Cache-Control:
+          schema:
+            type: string
+            const: private, no-store
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Status429:
+      description: Batas percobaan telah tercapai
+      headers:
+        X-Request-ID:
+          schema:
+            type: string
+            format: uuid
+        Cache-Control:
+          schema:
+            type: string
+            const: private, no-store
+        Retry-After:
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Status503:
+      description: Layanan sementara tidak tersedia
+      headers:
+        X-Request-ID:
+          schema:
+            type: string
+            format: uuid
+        Cache-Control:
+          schema:
+            type: string
+            const: private, no-store
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="id">
+  <body>
+    <h1>Konfirmasi email WARISAN</h1>
+    <p>Buka tautan berikut untuk mengonfirmasi pendaftaran Anda.</p>
+    <p>
+      <a
+        href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=email"
+        >Konfirmasi email</a
+      >
+    </p>
+    <p>Abaikan email ini jika Anda tidak mendaftar.</p>
+  </body>
+</html>

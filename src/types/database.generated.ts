@@ -1675,7 +1675,11 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      current_auth_context: { Args: Record<PropertyKey, never>; Returns: Json };
+      reserve_auth_attempt: {
+        Args: { identity_key: string; ip_key: string; operation: string };
+        Returns: boolean;
+      };
     };
     Enums: {
       [_ in never]: never;

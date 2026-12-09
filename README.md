@@ -62,6 +62,12 @@ WARISAN memakai Supabase Cloud Development. Gunakan URL HTTPS dan project refere
 
 Gunakan `npm run db:inspect` untuk inventaris read-only, `npm run db:dry-run` untuk pratinjau migrasi, dan `npm run db:verify` untuk pemeriksaan skema setelah penerapan. `npm run db:types` menghasilkan tipe dari skema development yang sudah diterapkan. Tes SQL cloud membutuhkan persetujuan eksplisit dan dijalankan melalui `npm run db:test -- --approved-rollback-tests`. Tes dengan akun Auth dan objek sementara membutuhkan persetujuan terpisah melalui `npm run db:test:live -- --approved-temporary-development-fixtures`.
 
+## Autentikasi development
+
+Buka `/masuk` untuk ketiga peran. Akun aktif diarahkan oleh server ke `/profil`, `/mitra`, atau `/admin` sesuai peran dan status verifikasi. Siapkan konfigurasi Supabase development dan `AUTH_FLOW_SECRET` privat untuk uji autentikasi. Lihat [implementasi autentikasi](docs/architecture/AUTHENTICATION_IMPLEMENTATION.md), [konfigurasi penyedia](docs/architecture/AUTH_PROVIDER_CONFIGURATION.md), dan [kontrak REST](docs/api/authentication.openapi.yaml).
+
+Jalankan `npm run auth:openapi` untuk validasi kontrak. Setelah menyelesaikan build produksi lokal dan menyiapkan Chromium, jalankan `npm run auth:test:live -- --approved-temporary-development-fixtures` hanya setelah ada persetujuan khusus untuk akun sementara pada proyek development.
+
 ## Struktur proyek
 
 | Direktori               | Isi                                           |

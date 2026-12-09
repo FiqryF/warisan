@@ -23,6 +23,8 @@ Sebelum setiap tugas pengembangan, baca `AGENTS.md`, [README](README.md), dan [s
 
 Gunakan [keputusan desain](docs/architecture/DESIGN_DECISIONS.md) untuk membaca label historis dan perbedaan yang sudah diputuskan. Lihat [arsip sumber](docs/references/README.md) untuk menelusuri dokumen asli. Jika ditemukan perbedaan baru, catat lokasi dan dampaknya, lalu minta keputusan sebelum menerapkan interpretasi. Laporkan sumber yang belum tersedia dan gunakan hanya persyaratan yang sudah disetujui.
 
+Untuk perubahan autentikasi, baca [implementasi autentikasi](docs/architecture/AUTHENTICATION_IMPLEMENTATION.md), [matriks otorisasi](docs/architecture/AUTHORIZATION_MATRIX.md), dan [kontrak REST](docs/api/authentication.openapi.yaml). Instruksi untuk perubahan hosted dan akun resmi tersedia pada [konfigurasi penyedia](docs/architecture/AUTH_PROVIDER_CONFIGURATION.md) dan [provisioning administrator](docs/architecture/ADMIN_PROVISIONING.md).
+
 ## Stack dan arsitektur
 
 Gunakan Modular Monolith dengan Next.js App Router, React, Node.js LTS, TypeScript strict, dan npm dengan `package-lock.json`. Stack frontend yang disetujui meliputi Tailwind CSS, shadcn/ui, Lucide React, Motion, TanStack Query, React Hook Form, dan Zod. Untuk integrasi terjadwal, gunakan Supabase PostgreSQL, Auth, Storage, Supabase SSR, RLS, dan pgvector. GIS memakai Leaflet, React Leaflet, GeoJSON, dan OpenStreetMap. AI memakai Vercel AI SDK, RAG, dan Gemini dengan Mistral sebagai alternatif. Gunakan ESLint, Prettier, Vitest, React Testing Library, Playwright, dan GitHub Actions untuk mutu kode. Target deployment adalah Vercel.

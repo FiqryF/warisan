@@ -6,6 +6,32 @@
     "schemas": ["public", "graphql_public"],
     "extra_search_path": ["public", "extensions"],
   },
+  "auth": {
+    "site_url": "http://localhost:3000",
+    "additional_redirect_urls": ["http://localhost:3000/auth/callback"],
+    "jwt_expiry": 3600,
+    "minimum_password_length": 12,
+    "email": {
+      "enable_signup": true,
+      "enable_confirmations": true,
+      "max_frequency": "60s",
+      "otp_expiry": 3600,
+      "template": {
+        "confirmation": {
+          "subject": "Konfirmasi email WARISAN",
+          "content_path": "./supabase/templates/confirmation.html",
+        },
+        "recovery": {
+          "subject": "Pemulihan kata sandi WARISAN",
+          "content_path": "./supabase/templates/recovery.html",
+        },
+        "invite": {
+          "subject": "Undangan akun WARISAN",
+          "content_path": "./supabase/templates/invite.html",
+        },
+      },
+    },
+  },
   "db": {
     "migrations": { "enabled": true, "schema_paths": [] },
     "seed": { "enabled": false, "sql_paths": ["./seed.sql"] },

@@ -6,6 +6,7 @@ import type { Database } from "@/types/database.generated";
 
 export async function createRequestSupabaseClient({
   writeCookies = false,
+  recovery = false,
 } = {}) {
   const { url, key } = parseSupabasePublicEnv({
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -15,6 +16,13 @@ export async function createRequestSupabaseClient({
   const jar = await cookies();
 
   return createServerClient<Database>(url, key, {
+    cookieOptions: {
+      name: recovery ? "sb-warisan-recovery" : undefined,
+      httpOnly: true,
+      secure: process.env.NEXT_PUBLIC_APP_URL?.startsWith("https:") ?? false,
+      sameSite: "lax",
+      path: "/",
+    },
     cookies: {
       getAll: () => jar.getAll(),
       setAll: writeCookies
