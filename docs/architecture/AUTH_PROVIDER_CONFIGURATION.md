@@ -23,3 +23,16 @@ SDD menetapkan CAPTCHA berbasis risiko. Aplikasi meneruskan token opsional ke Su
 Templat konfirmasi, pemulihan, dan undangan berbahasa Indonesia tersimpan di Supabase Cloud Development. Pemilik menerima email konfirmasi dan pemulihan melalui Gmail SMTP. Sumber templat berada di [supabase/config.jsonc](../../supabase/config.jsonc) dan [supabase/templates](../../supabase/templates). [Dokumentasi SMTP Supabase](https://supabase.com/docs/guides/auth/auth-smtp)
 
 Simpan publishable key sebagaimana di [.env.example](../../.env.example). Simpan service secret, password database, kredensial SMTP, dan `AUTH_FLOW_SECRET` di penyimpanan rahasia server. Untuk produksi gunakan HTTPS dan allowlist callback persis. Bersihkan konfigurasi development dari allowlist produksi.
+
+## Google OAuth development
+
+| Pengaturan                    | Nilai                                                       |
+| ----------------------------- | ----------------------------------------------------------- |
+| Proyek Google Cloud           | `warisan-517213`                                            |
+| Tipe dan nama OAuth client    | Web application, `WARISAN Web Client`                       |
+| Redirect Google ke Supabase   | `https://dodcgsuvunvkeihxmtmi.supabase.co/auth/v1/callback` |
+| Redirect Supabase ke aplikasi | `http://localhost:3000/auth/callback`                       |
+| Provider Auth                 | Google dan email aktif pada pemeriksaan baca-saja           |
+| Scope aplikasi                | `openid`, `email`, `profile`                                |
+
+Pemilik mengelola kredensial Google langsung di Supabase. Aplikasi menyerahkan penautan otomatis ke Supabase dan tidak menyediakan penautan manual. Pemilik memverifikasi origin HTTPS, callback produksi, status publikasi Google, dan kredensial produksi terpisah di Phase 7.15. Lihat [panduan Google Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) dan [penautan identitas Supabase](https://supabase.com/docs/guides/auth/auth-identity-linking).

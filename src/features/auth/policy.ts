@@ -96,6 +96,17 @@ export const linkInput = z.strictObject({
   token_hash: z.string().regex(/^[A-Za-z0-9_-]{32,256}$/),
   type: z.enum(["email", "recovery", "invite"]),
 });
+export const googleConsentInput = z.strictObject({
+  age_18_confirmed: z.literal(true),
+  accept_terms: z.literal(true),
+  accept_privacy: z.literal(true),
+});
+export const oauthContext = z.object({
+  oauth_policy_version: z.literal(1),
+  state: z.enum(["consent_required", "password_required"]).optional(),
+});
+export const googleFlowMode = z.enum(["login", "register"]);
+export type GoogleFlowMode = z.infer<typeof googleFlowMode>;
 export function canAccess(role: ApplicationRole, required?: ApplicationRole) {
   return required === undefined || required === role;
 }

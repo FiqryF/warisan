@@ -259,7 +259,7 @@ export async function authApi(request: Request, operation: Operation) {
       )
         return fail(401, "RECOVERY_REQUIRED");
       const account = await readAccount(recovery);
-      if (account.state !== "allowed")
+      if (account.state !== "allowed" && account.state !== "password_required")
         return account.state === "unavailable"
           ? fail(503, "SERVICE_UNAVAILABLE")
           : fail(403, "FORBIDDEN");

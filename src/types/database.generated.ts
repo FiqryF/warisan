@@ -1675,6 +1675,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      complete_google_registration: {
+        Args: {
+          accept_privacy: boolean;
+          accept_terms: boolean;
+          age_18_confirmed: boolean;
+        };
+        Returns: undefined;
+      };
       current_auth_context: { Args: Record<PropertyKey, never>; Returns: Json };
       reserve_auth_attempt: {
         Args: { identity_key: string; ip_key: string; operation: string };

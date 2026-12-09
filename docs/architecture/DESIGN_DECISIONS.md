@@ -80,3 +80,12 @@ Dokumen ini mencatat keputusan final Phase 7.1 untuk membaca dan menerapkan base
 - **Status** — Perubahan disetujui oleh pemilik proyek saat penutupan Phase 7.3.
 - **Keputusan** — Identitas Administrator resmi Supabase development adalah `warisanusantaralch@gmail.com`. Alamat yang sama juga digunakan sebagai pengirim SMTP.
 - **Implikasi implementasi** — Penetapan peran tetap membutuhkan konfirmasi inbox, penetapan kata sandi secara privat, dan persetujuan promosi untuk ID profil yang sudah diverifikasi. Akun undangan sebelumnya `warisanlch@gmail.com` dipertahankan pada peran User.
+
+<a id="dd-010"></a>
+
+## DD-010 — Google OAuth dan pembatasan sesi Admin
+
+- **Status** — Rancangan Google OAuth, aturan sesi Admin berbasis kata sandi, dan migrasi development disetujui oleh pemilik proyek.
+- **Keputusan** — WARISAN mendukung login dan pendaftaran Google melalui Supabase Auth SSR dengan PKCE serta scope `openid`, `email`, dan `profile`. Akun baru menerima peran User. Penautan ke akun yang sudah terverifikasi mengikuti mekanisme otomatis Supabase.
+- **Alasan** — Pengguna dapat memilih metode masuk sambil mempertahankan profil dan peran yang sudah ada. Akses Admin memerlukan bukti autentikasi kata sandi dari sesi aktif. Database menolak penautan identitas Google ke akun Admin.
+- **Implikasi implementasi** — Pengguna yang terdaftar pertama kali lewat Google wajib menyatakan usia minimal 18 tahun dan menyetujui ketentuan dan privasi. Server dan RLS membatasi akses sampai persetujuan tersimpan. Konfigurasi Google, redirect URL, dan kredensial produksi diverifikasi pada Phase 7.15.

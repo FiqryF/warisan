@@ -7,6 +7,7 @@ import {
   accountProfile,
   canAccess,
   destinations,
+  oauthContext,
   type ApplicationRole,
 } from "../policy";
 
@@ -14,7 +15,10 @@ export type RequestAuth = Awaited<
   ReturnType<typeof createRequestSupabaseClient>
 >;
 
-export async function readAccount(client: RequestAuth) {
+export async function readAccount(
+  client: RequestAuth,
+  requireGooglePolicy = false,
+) {
   const { data, error } = await client.auth.getUser();
   if (
     error &&
@@ -26,6 +30,11 @@ export async function readAccount(client: RequestAuth) {
     return { state: "denied" } as const;
   const result = await client.rpc("current_auth_context");
   if (result.error) return { state: "unavailable" } as const;
+  const oauth = oauthContext.safeParse(result.data);
+  if (requireGooglePolicy && !oauth.success)
+    return { state: "denied" } as const;
+  if (oauth.success && oauth.data.state)
+    return { state: oauth.data.state } as const;
   const profile = accountProfile.safeParse(result.data);
   if (
     !profile.success ||
@@ -58,6 +67,7 @@ export const readPageAccount = cache(async () => {
 export async function requirePageAccount(role?: ApplicationRole) {
   const account = await readPageAccount();
   if (account.state === "guest") redirect("/masuk");
+  if (account.state === "consent_required") redirect("/lengkapi-pendaftaran");
   if (account.state !== "allowed" || !canAccess(account.profile.role, role))
     redirect("/akses-ditolak");
   return account;

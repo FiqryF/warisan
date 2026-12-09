@@ -14,3 +14,16 @@ Akun belum terkonfirmasi ditolak saat login. Akun suspended/deactivated dan Part
 RLS serta privilese kolom tetap berlaku untuk pembacaan dan pembaruan profil. REST hanya menerima `full_name`, `bio`, `avatar_path`, `portfolio_visibility`, dan `privacy_settings.show_portfolio`. Hak Partner dan Admin diverifikasi di server untuk setiap akses terlindungi. Onboarding Partner, persetujuan berkas, dan dasbor mengikuti Phase 7.13–7.14. Rincian kebijakan data ada pada [matriks RLS](RLS_POLICY_MATRIX.md).
 
 Undangan administrator membuat profil awal berperan User. Hak Admin baru berlaku setelah pemilik membuktikan akses inbox, menetapkan kata sandi, dan menyetujui promosi terpisah untuk ID yang diverifikasi. Lihat [prosedur provisioning administrator](ADMIN_PROVISIONING.md).
+
+## Aturan tambahan Google OAuth
+
+| Sesi                                                                                          | Hasil                                                                                                         |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| User Google dengan persetujuan belum lengkap                                                  | Halaman privat mengalihkan ke `/lengkapi-pendaftaran`, API profil memberi 403, dan RLS membatasi data privat. |
+| User aktif dengan persetujuan lengkap                                                         | Masuk ke `/profil`, termasuk saat kembali dengan Google.                                                      |
+| Partner aktif terverifikasi dengan identitas Google yang sah                                  | Masuk ke `/mitra`; otorisasi tetap memerlukan status verified dan verifikasi approved.                        |
+| Admin dengan sesi aktif berbasis kata sandi                                                   | Masuk ke `/admin` dengan hak sesuai database.                                                                 |
+| Sesi Admin tanpa bukti kata sandi                                                             | Akses Admin ditolak di server dan RLS. Database juga mencegah pembentukan identitas Google pada akun Admin.   |
+| Akun suspended atau deactivated, Partner belum terverifikasi, atau identitas Google tidak sah | Akses privat ditolak.                                                                                         |
+
+Logout tersedia dari formulir persetujuan dan halaman privat. [DD-010](DESIGN_DECISIONS.md#dd-010)

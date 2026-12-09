@@ -5,6 +5,7 @@
 | 7.1     | Project Initialization            | COMPLETED   |
 | 7.2     | Database & Infrastructure         | COMPLETED   |
 | 7.3     | Authentication & Authorization    | COMPLETED   |
+| 7.3.11  | Google OAuth Integration          | COMPLETED   |
 | 7.4     | Frontend Foundation               | NOT STARTED |
 | 7.5     | Landing Page Development          | NOT STARTED |
 | 7.6     | Cultural Exploration & GIS        | NOT STARTED |
@@ -26,16 +27,18 @@ Phase 7.3 mengimplementasikan sesi SSR, satu halaman login untuk ketiga peran, o
 
 Minimum kata sandi pendaftaran dan reset di aplikasi dan Supabase development telah diperbarui menjadi 6 karakter sesuai [DD-007](architecture/DESIGN_DECISIONS.md#dd-007). Tes lokal mencakup penolakan 5 karakter dan penerimaan 6 karakter. Uji langsung setelah pembaruan App Password mendapat SMTP `235` dari Gmail. Pemilik berhasil menerima email melalui Supabase, mengonfirmasi akun, dan masuk ke /profil. AC-05 lulus. Lihat [laporan pengujian autentikasi](architecture/AUTHENTICATION_TEST_REPORT.md).
 
+Migrasi otorisasi Google OAuth Phase 7.3.11 diterapkan di Supabase development dengan persetujuan pemilik. Pemilik menguji pendaftaran dan login Google ulang, penautan ke akun lama, login kata sandi setelah penautan, dan logout. Lihat [laporan pengujian autentikasi](architecture/AUTHENTICATION_TEST_REPORT.md#phase-7311--google-oauth).
+
 ## Pekerjaan terjadwal
 
-| Fase                       | Pekerjaan                                                                                    |
-| -------------------------- | -------------------------------------------------------------------------------------------- |
-| 7.4                        | Styling akhir autentikasi dan design system.                                                 |
-| 7.5                        | Landing page akhir.                                                                          |
-| 7.6 dan fase fitur terkait | Ingesti konten budaya.                                                                       |
-| Fase unggahan terkait      | Validasi konten dan signature, pemindaian malware, serta penghapusan EXIF.                   |
-| 7.11                       | Benchmark HNSW dan keputusan indeks vektor.                                                  |
-| 7.13                       | Pendaftaran dan dasbor Partner.                                                              |
-| 7.14                       | Verifikasi dan dasbor Admin serta reautentikasi kata sandi untuk tindakan sensitif.          |
-| 7.15 atau menjelang rilis  | Infrastruktur produksi terpisah dan verifikasi CAPTCHA berbasis risiko sebelum rilis publik. |
-| 08                         | Verifikasi CI remote.                                                                        |
+| Fase                       | Pekerjaan                                                                                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.4                        | Styling akhir autentikasi dan design system.                                                                                                                 |
+| 7.5                        | Landing page akhir.                                                                                                                                          |
+| 7.6 dan fase fitur terkait | Ingesti konten budaya.                                                                                                                                       |
+| Fase unggahan terkait      | Validasi konten dan signature, pemindaian malware, serta penghapusan EXIF.                                                                                   |
+| 7.11                       | Benchmark HNSW dan keputusan indeks vektor.                                                                                                                  |
+| 7.13                       | Pendaftaran dan dasbor Partner.                                                                                                                              |
+| 7.14                       | Verifikasi dan dasbor Admin serta reautentikasi kata sandi untuk tindakan sensitif.                                                                          |
+| 7.15 atau menjelang rilis  | Infrastruktur produksi terpisah, CAPTCHA berbasis risiko, origin serta callback OAuth produksi, kredensial produksi terpisah, dan kesiapan publikasi Google. |
+| 08                         | Verifikasi CI remote.                                                                                                                                        |

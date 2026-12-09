@@ -30,11 +30,34 @@ UPDATE public.profiles SET role = 'partner' WHERE id IN (
   '7a200001-0000-4000-8000-000000000004','7a200001-0000-4000-8000-000000000005','7a200001-0000-4000-8000-000000000006');
 UPDATE public.profiles SET account_status = 'suspended' WHERE id = '7a200001-0000-4000-8000-000000000006';
 UPDATE public.profiles SET role = 'admin' WHERE id = '7a200001-0000-4000-8000-000000000007';
+UPDATE auth.users SET email='fixture-admin@example.invalid', email_confirmed_at=now()
+  WHERE id='7a200001-0000-4000-8000-000000000007';
+INSERT INTO auth.users (id, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data) VALUES
+  ('7a200001-0000-4000-8000-000000000008','fixture-google@example.invalid',now(),
+   '{"provider":"google","providers":["google"]}','{"full_name":"Fixture Google","role":"admin"}');
+INSERT INTO auth.identities (provider_id,user_id,identity_data,provider) VALUES
+  ('751087','7a200001-0000-4000-8000-000000000008',
+   '{"sub":"751087","email":"fixture-google@example.invalid","email_verified":true}','google');
+UPDATE auth.users SET email='fixture-partner-google@example.invalid', email_confirmed_at=now(),
+    raw_app_meta_data='{"provider":"email","providers":["email","google"]}'
+  WHERE id='7a200001-0000-4000-8000-000000000004';
+INSERT INTO auth.identities (provider_id,user_id,identity_data,provider) VALUES
+  ('751088','7a200001-0000-4000-8000-000000000004',
+   '{"sub":"751088","email":"fixture-partner-google@example.invalid","email_verified":true}','google');
+INSERT INTO auth.sessions (id,user_id,not_after) VALUES
+  ('7a200007-0000-4000-8000-000000000004','7a200001-0000-4000-8000-000000000004',now()+interval '1 hour'),
+  ('7a200007-0000-4000-8000-000000000007','7a200001-0000-4000-8000-000000000007',now()+interval '1 hour'),
+  ('7a200007-0000-4000-8000-000000000008','7a200001-0000-4000-8000-000000000008',now()+interval '1 hour');
+SELECT pg_temp.expect_error($fixture$INSERT INTO auth.identities (provider_id,user_id,identity_data,provider)
+  VALUES ('751086','7a200001-0000-4000-8000-000000000007',
+    '{"sub":"751086","email":"fixture-admin@example.invalid","email_verified":true}','google')$fixture$,'42501');
 INSERT INTO public.partners (id,owner_id,name,type,status) VALUES
   ('7a200002-0000-4000-8000-000000000003','7a200001-0000-4000-8000-000000000003','Fixture pending','community','pending'),
   ('7a200002-0000-4000-8000-000000000004','7a200001-0000-4000-8000-000000000004','Fixture partner A','community','verified'),
   ('7a200002-0000-4000-8000-000000000005','7a200001-0000-4000-8000-000000000005','Fixture partner B','community','verified'),
   ('7a200002-0000-4000-8000-000000000006','7a200001-0000-4000-8000-000000000006','Fixture suspended','community','verified');
+INSERT INTO public.partner_verifications(partner_id,reviewer_id,status,reviewed_at) VALUES
+  ('7a200002-0000-4000-8000-000000000004','7a200001-0000-4000-8000-000000000007','approved',now());
 INSERT INTO public.culture_categories (id,name,slug) VALUES
   ('7a200003-0000-4000-8000-000000000001','Fixture category','fixture-p72-test-category');
 INSERT INTO public.cultures (id,category_id,name,slug,description) VALUES
@@ -189,7 +212,34 @@ SELECT pg_temp.expect_error($f$INSERT INTO public.skill_validations(evaluation_i
 SELECT set_config('request.jwt.claims','{"sub":"7a200001-0000-4000-8000-000000000006","role":"authenticated"}',true);
 SELECT pg_temp.check_result((SELECT count(id) FROM public.notifications WHERE title='Fixture suspended')=0,'suspended session loses private access');
 
-SELECT set_config('request.jwt.claims','{"sub":"7a200001-0000-4000-8000-000000000007","role":"authenticated"}',true);
+SELECT set_config('request.jwt.claims','{"sub":"7a200001-0000-4000-8000-000000000008","role":"authenticated","session_id":"7a200007-0000-4000-8000-000000000008","amr":[{"method":"oauth"}]}',true);
+SELECT pg_temp.check_result(public.current_auth_context()->>'state'='consent_required','Google session awaits explicit consent');
+SELECT pg_temp.check_result((SELECT count(id) FROM public.profiles WHERE id='7a200001-0000-4000-8000-000000000008')=0,'consent pending profile hidden by RLS');
+SELECT pg_temp.expect_error($f$INSERT INTO public.consent_records (user_id,consent_type,policy_version)
+  VALUES ('7a200001-0000-4000-8000-000000000008','terms_of_service','development-v1')$f$,'42501');
+SELECT pg_temp.expect_error($f$SELECT public.complete_google_registration(true,false,true)$f$,'22023');
+SELECT public.complete_google_registration(true,true,true);
+SELECT public.complete_google_registration(true,true,true);
+SELECT pg_temp.check_result(public.current_auth_context()->>'role'='user','consent unlocks only an ordinary User');
+SELECT pg_temp.check_result((SELECT count(id) FROM public.consent_records WHERE user_id='7a200001-0000-4000-8000-000000000008')=2,'exactly two consents after retry');
+
+SELECT set_config('request.jwt.claims','{"sub":"7a200001-0000-4000-8000-000000000004","role":"authenticated","session_id":"7a200007-0000-4000-8000-000000000004","amr":[{"method":"oauth"}]}',true);
+SELECT pg_temp.check_result(public.current_auth_context() @> '{"role":"partner","partner_verified":true}','linked Google preserves verified Partner authorization');
+SELECT pg_temp.check_result((SELECT count(name) FROM storage.objects WHERE name='7a200002-0000-4000-8000-000000000004/fixture.pdf')=1,'Google Partner retains permitted storage access');
+SELECT pg_temp.check_result((SELECT count(id) FROM public.profiles WHERE id='7a200001-0000-4000-8000-000000000002')=0,'Google Partner cannot read another profile');
+RESET ROLE;
+UPDATE auth.identities SET identity_data=jsonb_set(identity_data,'{email_verified}','false')
+  WHERE user_id='7a200001-0000-4000-8000-000000000004' AND provider='google';
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.check_result(public.current_auth_context() IS NULL,'Google session requires a verified provider email');
+SELECT pg_temp.check_result((SELECT count(name) FROM storage.objects WHERE name='7a200002-0000-4000-8000-000000000004/fixture.pdf')=0,'unverified Google session loses private Storage access');
+
+SELECT set_config('request.jwt.claims','{"sub":"7a200001-0000-4000-8000-000000000007","role":"authenticated","session_id":"7a200007-0000-4000-8000-000000000007","amr":[{"method":"oauth"}]}',true);
+SELECT pg_temp.check_result(public.current_auth_context()->>'state'='password_required','OAuth session cannot use Admin role');
+SELECT pg_temp.check_result((SELECT count(id) FROM public.audit_logs WHERE id='7a200006-0000-4000-8000-000000000001')=0,'OAuth session cannot read Admin audit');
+SELECT pg_temp.check_result((SELECT count(id) FROM public.profiles WHERE id='7a200001-0000-4000-8000-000000000007')=0,'OAuth Admin session loses personal private access');
+
+SELECT set_config('request.jwt.claims','{"sub":"7a200001-0000-4000-8000-000000000007","role":"authenticated","session_id":"7a200007-0000-4000-8000-000000000007","amr":[{"method":"password"}]}',true);
 SELECT pg_temp.check_result((SELECT count(id) FROM public.audit_logs WHERE id='7a200006-0000-4000-8000-000000000001')=1,'authorized admin audit projection');
 SELECT pg_temp.check_result((SELECT count(id) FROM public.knowledge_sources WHERE id='7a200006-0000-4000-8000-000000000002')=1,'authorized admin knowledge metadata');
 RESET ROLE;

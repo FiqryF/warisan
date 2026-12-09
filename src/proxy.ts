@@ -46,6 +46,7 @@ export const config = {
     "/admin/:path*",
     "/masuk",
     "/daftar",
+    "/lengkapi-pendaftaran",
     "/akses-ditolak",
     "/api/v1/profiles/:path*",
   ],

@@ -1,5 +1,13 @@
 # Implementasi autentikasi Phase 7.3
 
+## Pendaftaran dan akses Google
+
+Tombol pada `/masuk` dan `/daftar` memulai `signInWithOAuth` dengan provider Google, pemilih akun, PKCE, dan hanya scope `openid email profile`. Callback `/auth/callback` memisahkan penukaran kode OAuth dari konfirmasi email, undangan, dan recovery. Verifier disimpan di cookie HttpOnly terpisah. Setelah penukaran kode dan pemeriksaan identitas serta otorisasi, aplikasi menyimpan sesi Supabase SSR. Token Google dibuang.
+
+Trigger profil yang ada memberi peran User kepada pendaftar Google baru. Untuk email Google terverifikasi, `/lengkapi-pendaftaran` meminta pengguna menyatakan usia minimal 18 tahun dan secara eksplisit menyetujui ketentuan serta privasi. RPC `complete_google_registration` menyimpan dua catatan persetujuan berversi serta audit pernyataan usia dalam satu transaksi. Server dan RLS menahan akses halaman privat, API profil dan data privat sampai proses tuntas. OAuth Google mengandalkan bukti email terverifikasi dari provider sehingga tidak memerlukan tautan verifikasi SMTP tersendiri.
+
+Supabase menautkan identitas Google yang terverifikasi secara otomatis ke akun yang memenuhi kebijakan penautannya. Aplikasi memakai ID profil, peran, status, serta persetujuan yang sudah tersedia. Penyediaan peran dan status selalu berasal dari database. Peran Admin memerlukan metode kata sandi dari klaim sesi tepercaya dan sesi aktif di database. Trigger melarang penautan Google ke Admin. Lihat [DD-010](DESIGN_DECISIONS.md#dd-010) dan [matriks otorisasi](AUTHORIZATION_MATRIX.md).
+
 Baseline sistem ialah [SDD Final v1.2](SDD.md) dan [PRD v1.1](../planning/PRD.md). Aplikasi memakai satu Supabase Auth email/kata sandi dan satu formulir `/masuk`. Rute tujuan ditentukan server dari `profiles`: User ke `/profil`, Partner terverifikasi ke `/mitra`, Admin ke `/admin`.
 
 ## Pendaftaran dan verifikasi

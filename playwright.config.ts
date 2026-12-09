@@ -10,7 +10,11 @@ export default defineConfig({
   webServer: {
     command: "npm run start -- --hostname 127.0.0.1 --port 3100",
     url: baseURL,
-    env: { NEXT_PUBLIC_APP_URL: baseURL },
+    env: {
+      NEXT_PUBLIC_APP_URL: baseURL,
+      NEXT_PUBLIC_SUPABASE_URL: "https://oauth-fixture.supabase.co",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_playwright_fixture",
+    },
     timeout: 60_000,
   },
 });

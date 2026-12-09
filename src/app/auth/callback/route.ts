@@ -8,6 +8,7 @@ import {
   setRecoveryGrant,
 } from "@/features/auth/server/flow";
 import { appOrigin } from "@/features/auth/server/origin";
+import { completeGoogleFlow } from "@/features/auth/server/google";
 
 function navigate(path: string) {
   return NextResponse.redirect(new URL(path, appOrigin()), {
@@ -21,6 +22,8 @@ function navigate(path: string) {
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
+  if (params.has("code") || params.has("error"))
+    return navigate(await completeGoogleFlow(params));
   const entries = [...params];
   const data = linkInput.safeParse(Object.fromEntries(entries));
   if (entries.length !== 2 || !data.success)
