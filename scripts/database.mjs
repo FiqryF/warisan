@@ -111,7 +111,13 @@ function verifySchema() {
   const relationNames = actualRelations.map(
     ({ child, fk, parent, pk }) => `${child}.${fk} -> ${parent}.${pk}`,
   );
-  const sorted = (values) => JSON.stringify([...values].sort());
+  const sorted = (values) =>
+    JSON.stringify(
+      [...values].sort((left, right) => {
+        if (left === right) return 0;
+        return left < right ? -1 : 1;
+      }),
+    );
   const mismatches = actualColumns.filter((column) => {
     const expected = expectedColumns.get(
       `${column.table_name}.${column.column_name}`,
@@ -142,8 +148,11 @@ function verifySchema() {
     !buckets.includes("upload-staging") ||
     Number(counts.storage_buckets) !== 12
   ) {
+    const columns = mismatches.map(
+      ({ table_name, column_name }) => table_name + "." + column_name,
+    );
     throw new Error(
-      `Applied schema differs from baseline. Column differences: ${mismatches.map((column) => `${column.table_name}.${column.column_name}`).join(", ") || "none"}.`,
+      `Applied schema differs from baseline. Column differences: ${columns.join(", ") || "none"}.`,
     );
   }
   process.stdout.write(

@@ -12,8 +12,15 @@ export default defineConfig({
     url: baseURL,
     env: {
       NEXT_PUBLIC_APP_URL: baseURL,
-      NEXT_PUBLIC_SUPABASE_URL: "https://oauth-fixture.supabase.co",
+      NEXT_PUBLIC_SUPABASE_URL: "https://oauthfixture.supabase.co",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_playwright_fixture",
+      AUTH_FLOW_SECRET: "a".repeat(64),
+      NODE_OPTIONS: [
+        process.env.NODE_OPTIONS,
+        "--import=./tests/e2e/auth-transport.mjs",
+      ]
+        .filter(Boolean)
+        .join(" "),
     },
     timeout: 60_000,
   },

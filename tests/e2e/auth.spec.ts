@@ -8,8 +8,8 @@ for (const width of [320, 390, 768, 1440]) {
     page.on("pageerror", (error) => runtimeErrors.push(error.name));
     await page.setViewportSize({ width, height: 720 });
     for (const [path, title] of [
-      ["/masuk", "Masuk"],
-      ["/daftar", "Daftar"],
+      ["/masuk", "Halo Pelestari"],
+      ["/daftar", "Daftar Akun"],
       ["/lupa-password", "Lupa kata sandi"],
       ["/verifikasi-email", "Verifikasi email"],
     ]) {

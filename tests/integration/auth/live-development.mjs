@@ -162,6 +162,30 @@ async function checkLink(page, type, hash, target) {
   await expect(page).toHaveURL(origin + target);
 }
 
+// Keep browser navigation, rate-limit attempts, and fixture mutations ordered.
+function forEachSequential(items, visit) {
+  return items.reduce(
+    (previous, item, index) => previous.then(() => visit(item, index)),
+    Promise.resolve(),
+  );
+}
+
+async function waitForServer(process, attempts = 40) {
+  let ready = false;
+  try {
+    ready = (
+      await globalThis.fetch(origin, {
+        signal: globalThis.AbortSignal.timeout(1000),
+      })
+    ).ok;
+  } catch {
+    // The loopback server may still be starting.
+  }
+  if (ready || process.exitCode !== null) return ready;
+  await delay(300);
+  return attempts > 1 && waitForServer(process, attempts - 1);
+}
+
 async function simulateExpiredSession(ctx, page) {
   const stem = `sb-${project}-auth-token`;
   const cookies = (await ctx.cookies())
@@ -179,7 +203,7 @@ async function simulateExpiredSession(ctx, page) {
   const simulated =
     "base64-" + Buffer.from(JSON.stringify(session)).toString("base64url");
   const chunks = simulated.match(/.{1,3000}/g);
-  for (const { name } of cookies) await ctx.clearCookies({ name });
+  await forEachSequential(cookies, ({ name }) => ctx.clearCookies({ name }));
   await ctx.addCookies(
     chunks.map((v, i) => ({
       ...cookies[0],
@@ -226,21 +250,10 @@ try {
       windowsHide: true,
     },
   );
-  let ready = false;
-  for (let i = 0; i < 40; i++) {
-    try {
-      ready = (
-        await globalThis.fetch(origin, {
-          signal: globalThis.AbortSignal.timeout(1000),
-        })
-      ).ok;
-    } catch {
-      /* Wait for the loopback server. */
-    }
-    if (ready || server.exitCode !== null) break;
-    await delay(300);
-  }
-  assert.ok(ready, "Local production Next.js service did not start");
+  assert.ok(
+    await waitForServer(server),
+    "Local production Next.js service did not start",
+  );
   browser = await chromium.launch();
 
   step = "fixtures and trusted roles";
@@ -266,22 +279,25 @@ try {
     "UPDATE public.profiles SET account_status='deactivated' WHERE id=$1",
     [deactivated.id],
   );
-  for (const [person, status] of [
-    [verifiedPartner, "verified"],
-    [pendingPartner, "pending"],
-  ]) {
-    const id = randomUUID();
-    partnerRows.push(id);
-    await db.query(
-      "INSERT INTO public.partners (id,owner_id,name,type,status) VALUES ($1,$2,'Mitra uji','community',$3)",
-      [id, person.id, status],
-    );
-    if (status === "verified")
+  await forEachSequential(
+    [
+      { person: verifiedPartner, status: "verified" },
+      { person: pendingPartner, status: "pending" },
+    ],
+    async ({ person, status }) => {
+      const id = randomUUID();
+      partnerRows.push(id);
       await db.query(
-        "INSERT INTO public.partner_verifications(partner_id,reviewer_id,status,reviewed_at) VALUES ($1,$2,'approved',now())",
-        [id, trustedAdmin.id],
+        "INSERT INTO public.partners (id,owner_id,name,type,status) VALUES ($1,$2,'Mitra uji','community',$3)",
+        [id, person.id, status],
       );
-  }
+      if (status === "verified")
+        await db.query(
+          "INSERT INTO public.partner_verifications(partner_id,reviewer_id,status,reviewed_at) VALUES ($1,$2,'approved',now())",
+          [id, trustedAdmin.id],
+        );
+    },
+  );
   assert.deepEqual(
     (
       await db.query(
@@ -373,98 +389,122 @@ try {
     "unverified denied; confirmed; invalid, reused and expired links denied",
   );
 
-  for (const [person, role, destination, denied] of [
-    [ordinary, "user", "/profil", ["/mitra", "/admin"]],
-    [verifiedPartner, "partner", "/mitra", ["/admin"]],
-    [trustedAdmin, "admin", "/admin", ["/mitra"]],
-  ]) {
-    step = `browser role ${role}`;
-    const ctx = await context();
-    const page = await ctx.newPage();
-    await expectDestination(page, person, role, destination);
-    if (role === "user") {
-      const anotherTab = await ctx.newPage();
-      await anotherTab.goto(origin + "/profil");
-      await expect(anotherTab).toHaveURL(origin + "/profil");
-      await anotherTab.close();
-      await simulateExpiredSession(ctx, page);
-      const headers = { origin };
-      const profile = origin + "/api/v1/profiles/me";
-      assert.equal(
-        (
-          await ctx.request.patch(profile, { data: { role: "admin" }, headers })
-        ).status(),
-        422,
+  await forEachSequential(
+    [
+      {
+        person: ordinary,
+        role: "user",
+        destination: "/profil",
+        denied: ["/mitra", "/admin"],
+      },
+      {
+        person: verifiedPartner,
+        role: "partner",
+        destination: "/mitra",
+        denied: ["/admin"],
+      },
+      {
+        person: trustedAdmin,
+        role: "admin",
+        destination: "/admin",
+        denied: ["/mitra"],
+      },
+    ],
+    async ({ person, role, destination, denied }) => {
+      step = `browser role ${role}`;
+      const ctx = await context();
+      const page = await ctx.newPage();
+      await expectDestination(page, person, role, destination);
+      if (role === "user") {
+        const anotherTab = await ctx.newPage();
+        await anotherTab.goto(origin + "/profil");
+        await expect(anotherTab).toHaveURL(origin + "/profil");
+        await anotherTab.close();
+        await simulateExpiredSession(ctx, page);
+        const headers = { origin };
+        const profile = origin + "/api/v1/profiles/me";
+        assert.equal(
+          (
+            await ctx.request.patch(profile, {
+              data: { role: "admin" },
+              headers,
+            })
+          ).status(),
+          422,
+        );
+        assert.equal(
+          (
+            await ctx.request.patch(profile, {
+              data: { bio: "Profil uji" },
+              headers,
+            })
+          ).status(),
+          200,
+        );
+        assert.equal(
+          (await (await ctx.request.get(profile)).json()).data.bio,
+          "Profil uji",
+        );
+        assert.equal(
+          (await anon.rpc("current_auth_context")).error?.code,
+          "42501",
+        );
+      }
+      if (role === "partner") {
+        const partnerClient = createClient(
+          url,
+          env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+          authOptions,
+        );
+        accepted(
+          await partnerClient.auth.signInWithPassword({
+            email: person.email,
+            password: person.password,
+          }),
+          "Authenticate Partner for RLS check",
+        );
+        const updated = accepted(
+          await partnerClient
+            .from("partners")
+            .update({ name: "Perubahan lintas mitra dilarang" })
+            .eq("id", partnerRows[1])
+            .select("id"),
+          "Check RLS on a different Partner record",
+        );
+        assert.deepEqual(updated, []);
+        await partnerClient.auth.signOut({ scope: "local" });
+      }
+      await forEachSequential(denied, async (path) => {
+        await page.goto(origin + path);
+        await expect(page).toHaveURL(origin + "/akses-ditolak");
+      });
+      await page.goto(origin + destination);
+      await page.getByRole("button", { name: "Keluar" }).click();
+      await expect(page).toHaveURL(origin + "/");
+      await page.goto(origin + destination);
+      await expect(page).toHaveURL(origin + "/masuk");
+      await ctx.close();
+      report.push(
+        `${role} -> ${destination}; forbidden routes denied; logout and guest revisit`,
       );
-      assert.equal(
-        (
-          await ctx.request.patch(profile, {
-            data: { bio: "Profil uji" },
-            headers,
-          })
-        ).status(),
-        200,
-      );
-      assert.equal(
-        (await (await ctx.request.get(profile)).json()).data.bio,
-        "Profil uji",
-      );
-      assert.equal(
-        (await anon.rpc("current_auth_context")).error?.code,
-        "42501",
-      );
-    }
-    if (role === "partner") {
-      const partnerClient = createClient(
-        url,
-        env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-        authOptions,
-      );
-      accepted(
-        await partnerClient.auth.signInWithPassword({
-          email: person.email,
-          password: person.password,
-        }),
-        "Authenticate Partner for RLS check",
-      );
-      const updated = accepted(
-        await partnerClient
-          .from("partners")
-          .update({ name: "Perubahan lintas mitra dilarang" })
-          .eq("id", partnerRows[1])
-          .select("id"),
-        "Check RLS on a different Partner record",
-      );
-      assert.deepEqual(updated, []);
-      await partnerClient.auth.signOut({ scope: "local" });
-    }
-    for (const path of denied) {
-      await page.goto(origin + path);
-      await expect(page).toHaveURL(origin + "/akses-ditolak");
-    }
-    await page.goto(origin + destination);
-    await page.getByRole("button", { name: "Keluar" }).click();
-    await expect(page).toHaveURL(origin + "/");
-    await page.goto(origin + destination);
-    await expect(page).toHaveURL(origin + "/masuk");
-    await ctx.close();
-    report.push(
-      `${role} -> ${destination}; forbidden routes denied; logout and guest revisit`,
-    );
-  }
+    },
+  );
 
   step = "restricted accounts and revocation";
   const restrictions = await context();
   const restrictedPage = await restrictions.newPage();
-  for (const person of [pendingPartner, suspended, deactivated]) {
-    assert.equal((await clickLogin(restrictedPage, person)).status(), 403);
-    assert.equal(
-      (
-        await restrictedPage.request.get(origin + "/api/v1/profiles/me")
-      ).status(),
-      401,
-    );
-  }
+  await forEachSequential(
+    [pendingPartner, suspended, deactivated],
+    async (person) => {
+      assert.equal((await clickLogin(restrictedPage, person)).status(), 403);
+      assert.equal(
+        (
+          await restrictedPage.request.get(origin + "/api/v1/profiles/me")
+        ).status(),
+        401,
+      );
+    },
+  );
   await expectDestination(restrictedPage, ordinary, "user", "/profil");
   await db.query(
     "UPDATE public.profiles SET account_status='suspended' WHERE id=$1",
@@ -557,7 +597,7 @@ try {
 
   step = "persistent login limit";
   const limit = await context();
-  for (let i = 0; i < 6; i++) {
+  await forEachSequential([401, 401, 401, 401, 401, 429], async (status) => {
     const result = await limit.request.post(origin + "/api/v1/auth/login", {
       headers: { origin },
       data: {
@@ -565,9 +605,9 @@ try {
         password: "IncorrectFixtureSecret91!",
       },
     });
-    assert.equal(result.status(), i < 5 ? 401 : 429);
-    if (i === 5) assert.equal(result.headers()["retry-after"], "60");
-  }
+    assert.equal(result.status(), status);
+    if (status === 429) assert.equal(result.headers()["retry-after"], "60");
+  });
   await limit.close();
   report.push("5 bad login attempts; 6th returns 429");
 } catch (error) {
@@ -594,7 +634,7 @@ try {
 } finally {
   try {
     await browser?.close();
-    if (server && server.exitCode === null) server.kill();
+    if (server?.exitCode === null) server.kill();
     if (connected) {
       const emails = identities.map(({ email }) => email);
       const { rows } = await db.query(
@@ -618,11 +658,12 @@ try {
         "DELETE FROM public.consent_records WHERE user_id=ANY($1::uuid[])",
         [ids],
       );
-      for (const id of ids)
+      await forEachSequential(ids, async (id) => {
         accepted(
           await admin.auth.admin.deleteUser(id),
           "Delete synthetic Auth identity",
         );
+      });
       const remaining = await db.query(
         `SELECT
         (SELECT count(*) FROM auth.users WHERE email=ANY($1::text[]))+

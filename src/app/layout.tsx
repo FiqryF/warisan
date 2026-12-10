@@ -8,7 +8,9 @@ export const metadata: Metadata = {
     "Ekosistem digital untuk eksplorasi, pembelajaran, regenerasi, dan pelestarian budaya Nusantara.",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="id">
       <body>{children}</body>

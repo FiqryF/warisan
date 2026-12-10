@@ -6,7 +6,7 @@
 | 7.2     | Database & Infrastructure         | COMPLETED   |
 | 7.3     | Authentication & Authorization    | COMPLETED   |
 | 7.3.11  | Google OAuth Integration          | COMPLETED   |
-| 7.4     | Frontend Foundation               | NOT STARTED |
+| 7.4     | Frontend Foundation               | COMPLETED   |
 | 7.5     | Landing Page Development          | NOT STARTED |
 | 7.6     | Cultural Exploration & GIS        | NOT STARTED |
 | 7.7     | Cultural Learning                 | NOT STARTED |
@@ -29,16 +29,32 @@ Minimum kata sandi pendaftaran dan reset di aplikasi dan Supabase development te
 
 Migrasi otorisasi Google OAuth Phase 7.3.11 diterapkan di Supabase development dengan persetujuan pemilik. Pemilik menguji pendaftaran dan login Google ulang, penautan ke akun lama, login kata sandi setelah penautan, dan logout. Lihat [laporan pengujian autentikasi](architecture/AUTHENTICATION_TEST_REPORT.md#phase-7311--google-oauth).
 
+Phase 7.4 **COMPLETED** pada **10 Desember 2026 WIB** dengan quality gate development **PASS WITH NOTES**. Audit akhir memverifikasi sistem desain, Cultural Showcase, enam halaman autentikasi, dan dua halaman kebijakan pengembangan. Quality gate lokal mencakup 27 tes Vitest, 28 tes Playwright, dan tujuh operasi OpenAPI. Bukti visual tersedia untuk delapan halaman pada 390 dan 1440 px. Tinjauan visual final pemilik, INP, metrik produksi, uji manual pembaca layar, dan CI remote belum tercatat. Phase 7.5 **READY** untuk dikerjakan setelah diminta dan tetap berstatus **NOT STARTED**. [Pemetaan desain](design/AUTHENTICATION_UI.md) · [Laporan pengujian](architecture/FRONTEND_TEST_REPORT.md)
+
+Revisi Phase 7.4 menyegarkan layout autentikasi dan memisahkan markup Cultural Showcase dari kontrol karusel untuk menjaga keluaran awal server dan browser tetap konsisten. [Antarmuka autentikasi](design/AUTHENTICATION_UI.md)
+
+Penyesuaian visual lanjutan menempatkan formulir di kiri dan foto budaya bertepi lengkung di kanan pada desktop. Di mobile, foto tampil di atas formulir dalam satu panel. [Antarmuka autentikasi](design/AUTHENTICATION_UI.md)
+
+Revisi layar penuh menjaga ukuran panel autentikasi antarhalaman di desktop, mengisolasi gulir formulir panjang, dan menambahkan transisi rute yang menghormati reduced motion.
+
+Panel foto membulat tetap di kiri pada desktop. Formulir lebih rapat tanpa ikon dekoratif di atas judul. Animasi ringan berlaku pada isi formulir dan pergantian foto, dengan dukungan reduced motion.
+
+Susunan Masuk dan Daftar mengikuti referensi formulir terbaru. Formulir memakai judul rata tengah dan menempatkan opsi Google di atas tombol utama dengan aksesibilitas label serta persetujuan tetap tersedia.
+
+Panel foto desktop memiliki sisi kiri lurus dan input lebih lega. Halaman Masuk, Daftar, dan persetujuan Google menautkan Syarat & Ketentuan serta Kebijakan Privasi untuk lingkungan pengembangan WARISAN.
+
+Pemeliharaan Phase 7.4 memperbaiki temuan analisis statis pada UI autentikasi, prototipe desain, dan skrip verifikasi. Konfigurasi editor mengenali direktif Tailwind CSS, dan skrip uji hosted tetap menjalankan skenario yang saling bergantung secara berurutan.
+
 ## Pekerjaan terjadwal
 
-| Fase                       | Pekerjaan                                                                                                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 7.4                        | Styling akhir autentikasi dan design system.                                                                                                                 |
-| 7.5                        | Landing page akhir.                                                                                                                                          |
-| 7.6 dan fase fitur terkait | Ingesti konten budaya.                                                                                                                                       |
-| Fase unggahan terkait      | Validasi konten dan signature, pemindaian malware, serta penghapusan EXIF.                                                                                   |
-| 7.11                       | Benchmark HNSW dan keputusan indeks vektor.                                                                                                                  |
-| 7.13                       | Pendaftaran dan dasbor Partner.                                                                                                                              |
-| 7.14                       | Verifikasi dan dasbor Admin serta reautentikasi kata sandi untuk tindakan sensitif.                                                                          |
-| 7.15 atau menjelang rilis  | Infrastruktur produksi terpisah, CAPTCHA berbasis risiko, origin serta callback OAuth produksi, kredensial produksi terpisah, dan kesiapan publikasi Google. |
-| 08                         | Verifikasi CI remote.                                                                                                                                        |
+| Fase                       | Pekerjaan                                                                                                                                                                                                                        |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7.5                        | Landing page dan beranda User.                                                                                                                                                                                                   |
+| 7.6 dan fase fitur terkait | Ingesti konten budaya dan koneksi data destinasi untuk Cultural Showcase.                                                                                                                                                        |
+| Fase unggahan terkait      | Validasi konten dan signature, pemindaian malware, serta penghapusan EXIF.                                                                                                                                                       |
+| 7.11                       | Benchmark HNSW dan keputusan indeks vektor.                                                                                                                                                                                      |
+| 7.12                       | Profil dan fitur pendukung.                                                                                                                                                                                                      |
+| 7.13                       | Pendaftaran, dasbor Partner, dan data Mitra terverifikasi untuk Cultural Showcase.                                                                                                                                               |
+| 7.14                       | Verifikasi dan dasbor Admin serta reautentikasi kata sandi untuk tindakan sensitif.                                                                                                                                              |
+| 7.15 sebelum rilis publik  | Tinjauan legal final atas Syarat & Ketentuan dan Kebijakan Privasi, infrastruktur produksi terpisah, CAPTCHA berbasis risiko, origin serta callback OAuth produksi, kredensial produksi terpisah, dan kesiapan publikasi Google. |
+| 08                         | Verifikasi CI remote serta uji browser hosted Partner dengan Google.                                                                                                                                                             |

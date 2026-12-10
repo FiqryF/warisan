@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/feedback";
+import { FormField, Input } from "@/components/ui/form-controls";
 import { AuthShell } from "@/features/auth/components/shell";
+import { ServerSubmit } from "@/features/auth/components/server-submit";
 import { resendConfirmation } from "@/features/auth/server/actions";
 import { LINK_COOKIE } from "@/features/auth/server/flow";
 
@@ -16,54 +21,59 @@ const messages: Record<string, string> = {
 
 export default async function VerifyPage({
   searchParams,
-}: {
+}: Readonly<{
   searchParams: Promise<{ status?: string }>;
-}) {
+}>) {
   const status = (await searchParams).status ?? "";
   const pending = status === "link" && (await cookies()).has(LINK_COOKIE);
+  let tone: "success" | "warning" | "info" = "info";
+  if (status === "confirmed") tone = "success";
+  else if (status && status !== "pending") tone = "warning";
   return (
-    <AuthShell title="Verifikasi email">
+    <AuthShell
+      title="Verifikasi email"
+      description={
+        status !== "confirmed" && !pending
+          ? "Gunakan tautan konfirmasi dari email WARISAN untuk mengaktifkan akun Anda."
+          : undefined
+      }
+    >
       {pending ? (
         <form className="grid gap-3" action="/auth/callback" method="post">
-          <p>Lanjutkan hanya jika Anda meminta tindakan ini.</p>
-          <button
-            className="min-h-11 rounded bg-slate-900 px-4 text-white"
-            type="submit"
-          >
-            Lanjutkan dari tautan email
-          </button>
+          <Alert>Lanjutkan hanya jika Anda meminta tindakan ini.</Alert>
+          <Button type="submit">Lanjutkan dari tautan email</Button>
         </form>
       ) : (
         <>
-          <p role="status">
+          <Alert role="status" tone={tone}>
             {Object.hasOwn(messages, status)
               ? messages[status]
-              : "Buka tautan verifikasi dari email WARISAN."}
-          </p>
+              : "Periksa kotak masuk dan folder spam untuk menemukan email verifikasi."}
+          </Alert>
           {status !== "confirmed" && (
             <form action={resendConfirmation} className="grid gap-3">
-              <label className="grid gap-1">
-                Email
-                <input
-                  className="min-h-11 rounded border border-slate-500 px-3"
+              <FormField id="verify-email" label="Email">
+                <Input
+                  id="verify-email"
                   type="email"
                   name="email"
                   autoComplete="email"
                   required
                   maxLength={254}
                 />
-              </label>
-              <button
-                className="min-h-11 rounded bg-slate-900 px-4 text-white"
-                type="submit"
-              >
+              </FormField>
+              <ServerSubmit variant="outline" pendingLabel="Meminta tautan…">
                 Minta ulang verifikasi
-              </button>
+              </ServerSubmit>
             </form>
           )}
         </>
       )}
-      <Link className="underline" href="/masuk">
+      <Link
+        className="auth-link gap-2 justify-self-center text-sm"
+        href="/masuk"
+      >
+        <ArrowLeft aria-hidden="true" size={16} />
         Kembali ke halaman masuk
       </Link>
     </AuthShell>

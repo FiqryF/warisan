@@ -1,19 +1,22 @@
 import Link from "next/link";
 import { AuthForm } from "./form";
-import { AuthShell } from "./shell";
 import { requirePageAccount } from "../server/account";
 import type { ApplicationRole } from "../policy";
 
 export async function AccountPage({
   title,
   role,
-}: {
+}: Readonly<{
   title: string;
   role?: ApplicationRole;
-}) {
+}>) {
   const { email, profile } = await requirePageAccount(role);
   return (
-    <AuthShell title={title}>
+    <main className="mx-auto grid w-full max-w-xl gap-5 px-4 py-10 text-slate-900">
+      <Link className="w-fit underline" href="/">
+        WARISAN
+      </Link>
+      <h1 className="text-2xl font-semibold">{title}</h1>
       <p>Selamat datang, {profile.full_name}.</p>
       <dl className="grid gap-2 break-all">
         <div>
@@ -54,7 +57,7 @@ export async function AccountPage({
           <p>Pendaftaran Mitra Budaya dijadwalkan pada Phase 7.13.</p>
         )
       )}
-      <AuthForm mode="logout" />
-    </AuthShell>
+      <AuthForm mode="logout" preservePlaceholderStyle />
+    </main>
   );
 }

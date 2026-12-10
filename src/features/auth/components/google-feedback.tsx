@@ -7,7 +7,12 @@ const feedback = {
   password: "Akun Administrator harus masuk dengan email dan kata sandi.",
 } as const;
 
-export function GoogleFeedback({ status }: { status?: string }) {
+export function GoogleFeedback({ status }: Readonly<{ status?: string }>) {
   if (!status || !Object.hasOwn(feedback, status)) return null;
-  return <p role="status">{feedback[status as keyof typeof feedback]}</p>;
+  return (
+    <Alert role="status" tone={status === "cancelled" ? "info" : "warning"}>
+      {feedback[status as keyof typeof feedback]}
+    </Alert>
+  );
 }
+import { Alert } from "@/components/ui/feedback";

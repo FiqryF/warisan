@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ErrorState } from "@/components/ui/feedback";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { AuthForm } from "@/features/auth/components/form";
 import { AuthShell } from "@/features/auth/components/shell";
@@ -24,15 +25,31 @@ async function canReset() {
 }
 
 export default async function ResetPage() {
+  const allowed = await canReset();
   return (
-    <AuthShell title="Atur ulang kata sandi">
-      {(await canReset()) ? (
+    <AuthShell
+      title="Atur ulang kata sandi"
+      description={
+        allowed
+          ? "Tetapkan kata sandi baru untuk akun WARISAN Anda."
+          : undefined
+      }
+    >
+      {allowed ? (
         <AuthForm mode="reset" />
       ) : (
         <>
-          <p>Tautan pemulihan tidak tersedia atau sudah kedaluwarsa.</p>
-          <Link className="underline" href="/lupa-password">
+          <ErrorState title="Tautan pemulihan tidak tersedia">
+            Tautan mungkin sudah dipakai atau kedaluwarsa.
+          </ErrorState>
+          <Link
+            className="auth-link justify-self-start text-sm"
+            href="/lupa-password"
+          >
             Minta tautan pemulihan baru
+          </Link>
+          <Link className="auth-link justify-self-start text-sm" href="/masuk">
+            Kembali ke halaman masuk
           </Link>
         </>
       )}

@@ -69,7 +69,7 @@ export const profileInput = z
     avatar_path: z
       .string()
       .max(300)
-      .regex(/^[a-f0-9-]{36}\/[A-Za-z0-9_-]+\.(?:webp|png|jpe?g)$/i)
+      .regex(/^[a-f0-9-]{36}\/[a-z0-9_-]+\.(?:webp|png|jpe?g)$/i)
       .nullable()
       .optional(),
     portfolio_visibility: z.enum(["private", "public"]).optional(),
