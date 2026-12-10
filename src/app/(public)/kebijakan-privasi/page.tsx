@@ -40,6 +40,15 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section>
+        <h2>Peta budaya</h2>
+        <p>
+          Peta dasar dimuat dari WARISAN. Jika Anda memilih detail jalan,
+          browser meminta gambar peta dari OpenStreetMap. Permintaan tersebut
+          menyertakan data koneksi seperti alamat IP dan alamat asal situs.
+          WARISAN tidak meminta lokasi perangkat untuk menampilkan peta.
+        </p>
+      </section>
+      <section>
         <h2>Akses dan penyimpanan data</h2>
         <p>
           Akses ke data yang dilindungi dibatasi berdasarkan sesi, peran, dan

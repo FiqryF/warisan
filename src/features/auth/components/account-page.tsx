@@ -12,7 +12,11 @@ export async function AccountPage({
 }>) {
   const { email, profile } = await requirePageAccount(role);
   return (
-    <main className="mx-auto grid w-full max-w-xl gap-5 px-4 py-10 text-slate-900">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto grid w-full max-w-xl gap-5 px-4 py-10 text-slate-900"
+    >
       <Link className="w-fit underline" href="/">
         WARISAN
       </Link>

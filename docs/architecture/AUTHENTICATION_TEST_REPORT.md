@@ -152,3 +152,7 @@ Pada penutupan Phase 7.3, pemilik menerima email pemulihan nyata untuk akun User
 Skrip live menghapus delapan identitas sintetis berdasarkan ID dan email persis, bersama profil, sesi, persetujuan, dan catatan mitra terkait. Verifikasi menemukan nol baris fixture tersisa. Audit pembatasan berbasis HMAC dipertahankan sesuai persetujuan. Administrator resmi di luar cakupan pembersihan fixture. Rincian undangan, verifikasi, dan promosi ada pada [provisioning administrator](ADMIN_PROVISIONING.md).
 
 **Quality gate Phase 7.3: PASS.** AC-01–AC-53 lulus. Pengiriman email konfirmasi, pemulihan, dan undangan Admin resmi serta login setelah promosi terverifikasi. OP-07 tetap NOT RUN sesuai penundaan yang disetujui untuk Phase 7.15 sebelum rilis publik. Phase 7.4 tetap NOT STARTED.
+
+## Perubahan tujuan mulai Phase 7.5
+
+Bukti hosted pada bagian sebelumnya mencatat tujuan yang berlaku saat pengujian. Tujuan default User menjadi `/beranda` mulai Phase 7.5. [DD-011](DESIGN_DECISIONS.md#dd-011)

@@ -27,3 +27,7 @@ Permintaan yang mengubah keadaan memakai origin yang sama. REST membatasi JSON h
 Lihat [matriks otorisasi](AUTHORIZATION_MATRIX.md), [konfigurasi penyedia](AUTH_PROVIDER_CONFIGURATION.md), dan [kontrak OpenAPI](../api/authentication.openapi.yaml).
 
 CAPTCHA berbasis risiko dijadwalkan pada Phase 7.15 sebelum pendaftaran publik dirilis, sesuai [DD-008](DESIGN_DECISIONS.md#dd-008). Token opsional sudah diteruskan oleh server ketika diberikan. Integrasi widget, pilihan provider, dan pengujian penolakan bot termasuk dalam lingkup fase tersebut.
+
+## Tujuan setelah login mulai Phase 7.5
+
+User yang memenuhi pemeriksaan sesi, status akun, dan persetujuan menuju `/beranda` setelah login kata sandi, login Google, atau penyelesaian consent Google. Tujuan Partner tetap `/mitra` dan Admin `/admin`. Konfirmasi email menampilkan keberhasilan lalu meminta login, karena sesi konfirmasi diisolasi. Rute `/profil` tetap memakai izin yang sudah berlaku. [DD-011](DESIGN_DECISIONS.md#dd-011)

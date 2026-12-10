@@ -10,7 +10,7 @@ export const POLICY_VERSION = "development-v1";
 export const ROLES = ["user", "partner", "admin"] as const;
 export type ApplicationRole = (typeof ROLES)[number];
 export const destinations = {
-  user: "/profil",
+  user: "/beranda",
   partner: "/mitra",
   admin: "/admin",
 } satisfies Record<ApplicationRole, string>;

@@ -89,3 +89,11 @@ Dokumen ini mencatat keputusan final Phase 7.1 untuk membaca dan menerapkan base
 - **Keputusan** — WARISAN mendukung login dan pendaftaran Google melalui Supabase Auth SSR dengan PKCE serta scope `openid`, `email`, dan `profile`. Akun baru menerima peran User. Penautan ke akun yang sudah terverifikasi mengikuti mekanisme otomatis Supabase.
 - **Alasan** — Pengguna dapat memilih metode masuk sambil mempertahankan profil dan peran yang sudah ada. Akses Admin memerlukan bukti autentikasi kata sandi dari sesi aktif. Database menolak penautan identitas Google ke akun Admin.
 - **Implikasi implementasi** — Pengguna yang terdaftar pertama kali lewat Google wajib menyatakan usia minimal 18 tahun dan menyetujui ketentuan dan privasi. Server dan RLS membatasi akses sampai persetujuan tersimpan. Konfigurasi Google, redirect URL, dan kredensial produksi diverifikasi pada Phase 7.15.
+
+<a id="dd-011"></a>
+
+## DD-011 — Tujuan default User pada Phase 7.5
+
+- **Status** — Disetujui melalui brief Phase 7.5.
+- **Alasan** — Beranda memberi akses awal ke peta, pratinjau budaya, dan aktivitas.
+- **Implikasi implementasi** — User dengan sesi sah dan persetujuan lengkap memakai `/beranda` setelah login kata sandi, Google, atau penyelesaian consent Google. Partner terverifikasi menuju `/mitra` dan Admin menuju `/admin`. `/profil` tetap tersedia. Konfirmasi email tetap memakai sesi isolasi dan meminta pengguna login sebelum membuka rute privat.

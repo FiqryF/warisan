@@ -213,3 +213,7 @@ Revisi tampilan ringkas menempatkan foto di kiri untuk semua halaman desktop, me
 Revisi formulir memeriksa posisi input dan persetujuan sebelum Google, posisi Google sebelum tombol utama, pemilik formulir untuk tiap tombol, dan pengiriman kata sandi dengan Enter. Preview mobile 390 px juga memverifikasi urutan dan reflow tanpa error browser. Quality gate lokal lulus dengan 27 tes Vitest, 23 tes Playwright, dan validasi tujuh operasi OpenAPI.
 
 Revisi kebijakan memeriksa tepi kiri foto desktop, perbedaan ukuran dan jarak input desktop dari mobile, serta pembukaan dua halaman kebijakan di tab baru tanpa mengosongkan isi Daftar. Preview localhost mengembalikan HTTP 200 untuk kedua halaman publik. Quality gate lokal lulus dengan 27 tes Vitest, 24 tes Playwright, dan validasi tujuh operasi OpenAPI.
+
+## Pengujian Phase 7.5
+
+Bukti di atas merekam kondisi akhir Phase 7.4. Regresi UI autentikasi dan perubahan tujuan User mulai Phase 7.5 tercatat di [laporan Phase 7.5](DISCOVERY_TEST_REPORT.md).

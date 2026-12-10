@@ -1,13 +1,14 @@
 # Matriks otorisasi Phase 7.3
 
-| Akses                               | Tamu                  | User aktif             | Partner aktif terverifikasi | Admin aktif           |
-| ----------------------------------- | --------------------- | ---------------------- | --------------------------- | --------------------- |
-| Konten publik                       | Diizinkan             | Diizinkan              | Diizinkan                   | Diizinkan             |
-| `/masuk`                            | Formulir bersama      | Dialihkan ke `/profil` | Dialihkan ke `/mitra`       | Dialihkan ke `/admin` |
-| `/profil`                           | Dialihkan ke `/masuk` | Profil sendiri         | Profil sendiri              | Profil sendiri        |
-| `/mitra`                            | Dialihkan ke `/masuk` | Ditolak                | Diizinkan                   | Ditolak               |
-| `/admin`                            | Dialihkan ke `/masuk` | Ditolak                | Ditolak                     | Diizinkan             |
-| GET dan PATCH `/api/v1/profiles/me` | 401                   | Milik sendiri          | Milik sendiri               | Milik sendiri         |
+| Akses                               | Tamu                  | User aktif              | Partner aktif terverifikasi | Admin aktif           |
+| ----------------------------------- | --------------------- | ----------------------- | --------------------------- | --------------------- |
+| Konten publik                       | Diizinkan             | Diizinkan               | Diizinkan                   | Diizinkan             |
+| `/masuk`                            | Formulir bersama      | Dialihkan ke `/beranda` | Dialihkan ke `/mitra`       | Dialihkan ke `/admin` |
+| `/beranda`                          | Dialihkan ke `/masuk` | Diizinkan               | Ditolak                     | Ditolak               |
+| `/profil`                           | Dialihkan ke `/masuk` | Profil sendiri          | Profil sendiri              | Profil sendiri        |
+| `/mitra`                            | Dialihkan ke `/masuk` | Ditolak                 | Diizinkan                   | Ditolak               |
+| `/admin`                            | Dialihkan ke `/masuk` | Ditolak                 | Ditolak                     | Diizinkan             |
+| GET dan PATCH `/api/v1/profiles/me` | 401                   | Milik sendiri           | Milik sendiri               | Milik sendiri         |
 
 Akun belum terkonfirmasi ditolak saat login. Akun suspended/deactivated dan Partner tanpa status verified serta catatan approved ditolak, termasuk ketika status berubah sesudah login. Halaman menampilkan `/akses-ditolak`; API memakai 403 untuk sesi dengan status atau izin yang ditolak. API pendaftaran, login, dan pemulihan dapat dibuka tamu dari origin aplikasi. Reset membutuhkan sesi pemulihan khusus dan bukti pemulihan berumur pendek. Logout mengakhiri sesi lokal dan bersifat idempoten.
 
@@ -20,7 +21,7 @@ Undangan administrator membuat profil awal berperan User. Hak Admin baru berlaku
 | Sesi                                                                                          | Hasil                                                                                                         |
 | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | User Google dengan persetujuan belum lengkap                                                  | Halaman privat mengalihkan ke `/lengkapi-pendaftaran`, API profil memberi 403, dan RLS membatasi data privat. |
-| User aktif dengan persetujuan lengkap                                                         | Masuk ke `/profil`, termasuk saat kembali dengan Google.                                                      |
+| User aktif dengan persetujuan lengkap                                                         | Masuk ke `/beranda`, termasuk saat kembali dengan Google.                                                     |
 | Partner aktif terverifikasi dengan identitas Google yang sah                                  | Masuk ke `/mitra`; otorisasi tetap memerlukan status verified dan verifikasi approved.                        |
 | Admin dengan sesi aktif berbasis kata sandi                                                   | Masuk ke `/admin` dengan hak sesuai database.                                                                 |
 | Sesi Admin tanpa bukti kata sandi                                                             | Akses Admin ditolak di server dan RLS. Database juga mencegah pembentukan identitas Google pada akun Admin.   |

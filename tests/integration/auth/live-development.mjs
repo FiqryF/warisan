@@ -143,11 +143,11 @@ async function expectDestination(page, person, role, destination) {
   const result = await clickLogin(page, person);
   assert.equal(result.status(), 200);
   await expect(page).toHaveURL(origin + destination);
-  await expect(page.getByText(role, { exact: true })).toBeVisible();
-  assert.equal(
-    (await page.request.get(origin + "/api/v1/profiles/me")).status(),
-    200,
-  );
+  const response = await page.request.get(origin + "/api/v1/profiles/me");
+  assert.equal(response.status(), 200);
+  assert.equal((await response.json()).data.role, role);
+  if (role !== "user")
+    await expect(page.getByText(role, { exact: true })).toBeVisible();
 }
 
 async function checkLink(page, type, hash, target) {
@@ -212,7 +212,7 @@ async function simulateExpiredSession(ctx, page) {
     })),
   );
   await page.reload();
-  await expect(page).toHaveURL(origin + "/profil");
+  await expect(page).toHaveURL(origin + "/beranda");
   const renewed = (await ctx.cookies())
     .filter(({ name }) => name === stem || name.startsWith(stem + "."))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
@@ -353,7 +353,7 @@ try {
     expired.hash,
     "/verifikasi-email?status=invalid",
   );
-  await expectDestination(confirmationPage, unverified, "user", "/profil");
+  await expectDestination(confirmationPage, unverified, "user", "/beranda");
   const isolatedProfile = await confirmationContext.request.get(
     origin + "/api/v1/profiles/me",
   );
@@ -394,7 +394,7 @@ try {
       {
         person: ordinary,
         role: "user",
-        destination: "/profil",
+        destination: "/beranda",
         denied: ["/mitra", "/admin"],
       },
       {
@@ -505,7 +505,7 @@ try {
       );
     },
   );
-  await expectDestination(restrictedPage, ordinary, "user", "/profil");
+  await expectDestination(restrictedPage, ordinary, "user", "/beranda");
   await db.query(
     "UPDATE public.profiles SET account_status='suspended' WHERE id=$1",
     [ordinary.id],
@@ -582,7 +582,7 @@ try {
     recoveryPage,
     { ...ordinary, password: nextPassword },
     "user",
-    "/profil",
+    "/beranda",
   );
   await checkLink(
     recoveryPage,

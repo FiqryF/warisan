@@ -30,7 +30,7 @@ test("guest is redirected away from each protected route", async ({
   page,
   request,
 }) => {
-  for (const path of ["/profil", "/mitra", "/admin"]) {
+  for (const path of ["/beranda", "/profil", "/mitra", "/admin"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/masuk$/);
   }

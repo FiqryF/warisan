@@ -1,0 +1,131 @@
+@layer components {
+  .cultural-map {
+    display: grid;
+    gap: 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--background);
+    padding: clamp(0.75rem, 2vw, 1rem);
+  }
+  .cultural-map-layout {
+    display: grid;
+    gap: 0.95rem;
+    min-width: 0;
+  }
+  .cultural-map-filters {
+    flex-wrap: wrap;
+  }
+  @media (max-width: 63.999rem) {
+    .stitch-map-section .cultural-map-filters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding: 4px;
+    }
+  }
+  .cultural-viewport {
+    position: relative;
+    min-width: 0;
+  }
+  .cultural-surface,
+  .cultural-map-placeholder {
+    height: clamp(15rem, 37vw, 25rem);
+    isolation: isolate;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.75rem;
+    background: #d9e5e1;
+  }
+  .cultural-surface:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .cultural-map-placeholder,
+  .cultural-loading {
+    display: grid;
+    place-items: center;
+    color: var(--primary-hover);
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 650;
+  }
+  .cultural-loading {
+    position: absolute;
+    inset: 0 0 auto;
+    height: clamp(15rem, 37vw, 25rem);
+    padding: 1rem;
+    pointer-events: none;
+  }
+  .cultural-map-tools {
+    display: grid;
+    gap: 0.26rem;
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 1;
+  }
+  .cultural-map-tools button {
+    background: var(--background);
+    border: 1px solid var(--border-strong);
+    color: var(--primary);
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .cultural-map-tools button:hover {
+    background: var(--secondary);
+  }
+  .cultural-map-caption {
+    padding: 0.32rem 0.2rem;
+    font-size: 0.71rem;
+    color: var(--primary);
+  }
+  .cultural-map-actions {
+    padding-inline: 0.2rem;
+  }
+  .cultural-map-details {
+    min-width: 0;
+    padding: 0.6rem;
+    border: 1px solid var(--border);
+    background: var(--surface-warm);
+    border-radius: 0.75rem;
+  }
+  .cultural-pin {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 2px solid white;
+    background: var(--primary);
+    box-shadow: 0 2px 9px #0e372755;
+  }
+  .cultural-pin:before {
+    content: "";
+    width: 0.46rem;
+    height: 0.46rem;
+    border-radius: 50%;
+    background: white;
+  }
+  .cultural-pin-selected {
+    background: var(--accent);
+    outline: 2px solid var(--primary);
+  }
+  .cultural-pin:focus-visible {
+    outline: 3px solid var(--primary-hover);
+    outline-offset: 3px;
+  }
+  .cultural-surface[data-tiles="true"] .leaflet-overlay-pane {
+    visibility: hidden;
+  }
+  @media (pointer: fine) {
+    .touch-map-toggle {
+      display: none;
+    }
+  }
+}
+
+.leaflet-container.cultural-surface {
+  background: #e5ede6;
+}
+@media (min-width: 64rem) {
+  .stitch-map-section .cultural-map-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(244px, 1fr);
+  }
+}

@@ -97,7 +97,7 @@ describe("authentication policy", () => {
     ).toBe(false);
     expect(canAccess("partner", "admin")).toBe(false);
     expect(destinations).toEqual({
-      user: "/profil",
+      user: "/beranda",
       partner: "/mitra",
       admin: "/admin",
     });

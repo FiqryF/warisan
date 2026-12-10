@@ -27,7 +27,7 @@ npm ci
 npm run dev
 ```
 
-Buka [http://localhost:3000](http://localhost:3000). Halaman awal menampilkan status inisialisasi.
+Buka [http://localhost:3000](http://localhost:3000) untuk landing page publik. User yang sudah masuk dapat membuka `/beranda` dan `/profil`.
 
 Untuk mengubah konfigurasi lokal, salin `.env.example` ke `.env.local` lalu sesuaikan `NEXT_PUBLIC_APP_NAME` dan `NEXT_PUBLIC_APP_URL`. Keduanya memiliki default lokal dan divalidasi saat konfigurasi Next.js dimuat. Variabel dengan awalan `NEXT_PUBLIC_` boleh terlihat di browser. Simpan kredensial privat di penyimpanan rahasia lingkungan atau di `.env.local` selama pengembangan. Kredensial fase mendatang boleh kosong.
 
@@ -64,7 +64,7 @@ Gunakan `npm run db:inspect` untuk inventaris read-only, `npm run db:dry-run` un
 
 ## Autentikasi development
 
-Buka `/masuk` untuk ketiga peran. Akun aktif diarahkan oleh server ke `/profil`, `/mitra`, atau `/admin` sesuai peran dan status verifikasi. Siapkan konfigurasi Supabase development dan `AUTH_FLOW_SECRET` privat untuk uji autentikasi. Lihat [implementasi autentikasi](docs/architecture/AUTHENTICATION_IMPLEMENTATION.md), [konfigurasi penyedia](docs/architecture/AUTH_PROVIDER_CONFIGURATION.md), dan [kontrak REST](docs/api/authentication.openapi.yaml).
+Buka `/masuk` untuk ketiga peran. Server mengarahkan User ke `/beranda`, Partner terverifikasi ke `/mitra`, dan Admin ke `/admin`. Siapkan konfigurasi Supabase development dan `AUTH_FLOW_SECRET` privat untuk uji autentikasi. [Implementasi autentikasi](docs/architecture/AUTHENTICATION_IMPLEMENTATION.md) · [Konfigurasi penyedia](docs/architecture/AUTH_PROVIDER_CONFIGURATION.md) · [Kontrak REST](docs/api/authentication.openapi.yaml)
 
 Jalankan `npm run auth:openapi` untuk validasi kontrak. Setelah menyelesaikan build produksi lokal dan menyiapkan Chromium, jalankan `npm run auth:test:live -- --approved-temporary-development-fixtures` hanya setelah ada persetujuan khusus untuk akun sementara pada proyek development.
 

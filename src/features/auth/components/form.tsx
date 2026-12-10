@@ -31,7 +31,7 @@ const configurations = {
 } as const;
 
 const destinations = new Set([
-  "/profil",
+  "/beranda",
   "/mitra",
   "/admin",
   "/masuk?status=reset",

@@ -577,7 +577,7 @@ components:
         redirect_to:
           type: string
           enum:
-            - /profil
+            - /beranda
             - /mitra
             - /admin
     Message:

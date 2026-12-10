@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "../styles/discovery-sections.css";
+@import "../styles/discovery-navigation.css";
+@import "../styles/discovery-map.css";
+@import "../styles/discovery.css";
 
 :root {
   color-scheme: light;

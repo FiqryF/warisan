@@ -7,7 +7,7 @@
 | 7.3     | Authentication & Authorization    | COMPLETED   |
 | 7.3.11  | Google OAuth Integration          | COMPLETED   |
 | 7.4     | Frontend Foundation               | COMPLETED   |
-| 7.5     | Landing Page Development          | NOT STARTED |
+| 7.5     | Landing Page & User Homepage      | COMPLETED   |
 | 7.6     | Cultural Exploration & GIS        | NOT STARTED |
 | 7.7     | Cultural Learning                 | NOT STARTED |
 | 7.8     | Cultural Regeneration             | NOT STARTED |
@@ -29,7 +29,7 @@ Minimum kata sandi pendaftaran dan reset di aplikasi dan Supabase development te
 
 Migrasi otorisasi Google OAuth Phase 7.3.11 diterapkan di Supabase development dengan persetujuan pemilik. Pemilik menguji pendaftaran dan login Google ulang, penautan ke akun lama, login kata sandi setelah penautan, dan logout. Lihat [laporan pengujian autentikasi](architecture/AUTHENTICATION_TEST_REPORT.md#phase-7311--google-oauth).
 
-Phase 7.4 **COMPLETED** pada **10 Desember 2026 WIB** dengan quality gate development **PASS WITH NOTES**. Audit akhir memverifikasi sistem desain, Cultural Showcase, enam halaman autentikasi, dan dua halaman kebijakan pengembangan. Quality gate lokal mencakup 27 tes Vitest, 28 tes Playwright, dan tujuh operasi OpenAPI. Bukti visual tersedia untuk delapan halaman pada 390 dan 1440 px. Tinjauan visual final pemilik, INP, metrik produksi, uji manual pembaca layar, dan CI remote belum tercatat. Phase 7.5 **READY** untuk dikerjakan setelah diminta dan tetap berstatus **NOT STARTED**. [Pemetaan desain](design/AUTHENTICATION_UI.md) · [Laporan pengujian](architecture/FRONTEND_TEST_REPORT.md)
+Phase 7.4 **COMPLETED** pada **10 Desember 2026 WIB** dengan quality gate development **PASS WITH NOTES**. Audit akhir memverifikasi sistem desain, Cultural Showcase, enam halaman autentikasi, dan dua halaman kebijakan pengembangan. Quality gate lokal mencakup 27 tes Vitest, 28 tes Playwright, dan tujuh operasi OpenAPI. Bukti visual tersedia untuk delapan halaman pada 390 dan 1440 px. Tinjauan visual final pemilik, INP, metrik produksi, uji manual pembaca layar, dan CI remote belum tercatat. [Pemetaan desain](design/AUTHENTICATION_UI.md) · [Laporan pengujian](architecture/FRONTEND_TEST_REPORT.md)
 
 Revisi Phase 7.4 menyegarkan layout autentikasi dan memisahkan markup Cultural Showcase dari kontrol karusel untuk menjaga keluaran awal server dan browser tetap konsisten. [Antarmuka autentikasi](design/AUTHENTICATION_UI.md)
 
@@ -45,11 +45,16 @@ Panel foto desktop memiliki sisi kiri lurus dan input lebih lega. Halaman Masuk,
 
 Pemeliharaan Phase 7.4 memperbaiki temuan analisis statis pada UI autentikasi, prototipe desain, dan skrip verifikasi. Konfigurasi editor mengenali direktif Tailwind CSS, dan skrip uji hosted tetap menjalankan skenario yang saling bergantung secara berurutan.
 
+Phase 7.5 **COMPLETED** pada **11 Desember 2026 WIB** dengan quality gate development **PASS WITH NOTES**. Landing, beranda User, navigasi responsif dan fondasi peta Leaflet lulus pemeriksaan lokal. Tujuan default User menjadi `/beranda` sesuai DD-011. Hasil final mencakup 29 tes Vitest, 39 tes Playwright, tujuh operasi OpenAPI, 90 kriteria penerimaan, dan delapan tangkapan layar. Tinjauan visual pemilik dan validasi produksi tetap tertunda. Phase 7.6 **READY** setelah diminta, dengan status **NOT STARTED**. [Pemetaan UI](design/DISCOVERY_UI.md) · [Laporan Phase 7.5](architecture/DISCOVERY_TEST_REPORT.md)
+
+Koreksi visual Phase 7.5 mengikuti empat HTML Stitch. QA Chromium mencatat ukuran hero, navigasi dan tipografi utama yang sepadan, serta selisih tersisa pada foto dan bagian dinamis. Persetujuan visual pemilik tetap tertunda. [Pengukuran dan bukti perbandingan](design/DISCOVERY_VISUAL_CORRECTION.md)
+
+Pemeliharaan Phase 7.5 memindahkan impor stylesheet Discovery bertingkat ke entri CSS global dengan urutan yang sama. Server Turbopack yang sebelumnya merespons HTTP 500 kembali melayani landing, Masuk dan Daftar. Akses tamu ke beranda kembali dialihkan ke Masuk.
+
 ## Pekerjaan terjadwal
 
 | Fase                       | Pekerjaan                                                                                                                                                                                                                        |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 7.5                        | Landing page dan beranda User.                                                                                                                                                                                                   |
 | 7.6 dan fase fitur terkait | Ingesti konten budaya dan koneksi data destinasi untuk Cultural Showcase.                                                                                                                                                        |
 | Fase unggahan terkait      | Validasi konten dan signature, pemindaian malware, serta penghapusan EXIF.                                                                                                                                                       |
 | 7.11                       | Benchmark HNSW dan keputusan indeks vektor.                                                                                                                                                                                      |
