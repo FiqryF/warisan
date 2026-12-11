@@ -36,6 +36,31 @@
   .stitch-page :is(section[id], div[id], details[id]) {
     scroll-margin-top: 85px;
   }
+  .discovery-public {
+    --landing-hero-extension: 32px;
+  }
+  .discovery-public > .stitch-hero {
+    min-height: calc(540px + var(--landing-hero-extension));
+    mask-image: linear-gradient(black calc(100% - 112px), transparent);
+  }
+  .discovery-public .stitch-hero-fade {
+    display: none;
+  }
+  .discovery-public .stitch-hero-inner {
+    padding-bottom: calc(96px + var(--landing-hero-extension));
+  }
+  .stitch-landing :is(.stitch-map-landing, .stitch-partner, .stitch-footer) {
+    background-color: transparent;
+  }
+  .stitch-landing
+    :is(
+      .stitch-map-landing,
+      .stitch-workshops-landing,
+      .stitch-partner,
+      .stitch-footer
+    ) {
+    border-block-color: transparent;
+  }
   .stitch-frame {
     width: 100%;
     max-width: 1440px;
@@ -254,72 +279,198 @@
   }
 
   .stitch-urgency {
-    padding-block: 16px 32px;
+    --urgency-accent: #96391f;
+    padding-block: 24px 40px;
   }
   .stitch-urgency-heading {
     display: grid;
-    gap: 10px;
-    margin-inline: auto;
-    max-width: 710px;
-    text-align: center;
-    text-wrap: balance;
+    gap: 16px;
   }
-  .stitch-urgency-heading .stitch-mono {
-    color: #805018;
-    text-transform: uppercase;
+  .stitch-urgency-heading .stitch-heading {
+    font-size: clamp(2rem, 5.25vw, 4.5rem);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    font-weight: 650;
+  }
+  .stitch-urgency-heading em {
+    display: block;
+    color: var(--primary);
+    font-weight: 550;
+  }
+  .stitch-urgency-figure {
+    margin-block: 32px;
   }
   .stitch-urgency-photo {
     position: relative;
-    min-height: 200px;
-    margin-block: 24px;
-    border-radius: var(--stitch-radius);
+    width: 100%;
+    aspect-ratio: 2.33;
+    min-height: 184px;
+    border-radius: 12px;
     overflow: hidden;
     background: var(--surface-sage);
   }
+  .stitch-urgency-photo img {
+    filter: grayscale(1) contrast(1.08);
+  }
+  .stitch-urgency-figure figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 16px;
+    margin-top: 8px;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+  }
+  .stitch-urgency-figure .stitch-mono {
+    text-transform: uppercase;
+  }
+  .stitch-urgency-figure .stitch-urgency-focus {
+    padding: 3px 9px;
+    border-radius: 9999px;
+    background: #ffffff24;
+    font-size: 0.65rem;
+    text-transform: none;
+  }
   .stitch-urgency-list {
     display: grid;
-    gap: 12px;
+    gap: 20px;
   }
   .stitch-urgency-list li {
     min-width: 0;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+  .stitch-urgency-list .stitch-urgency-current {
+    border-top-color: var(--foreground);
   }
   .stitch-urgency-select {
     display: grid;
     width: 100%;
     min-height: 44px;
+    cursor: pointer;
     gap: 6px;
     text-align: left;
-    font: 600 1rem/1.5 var(--stitch-display-font);
+    font: 650 0.875rem/1.5 var(--stitch-display-font);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--muted-foreground);
   }
   .stitch-urgency-select .stitch-mono {
-    color: var(--foreground);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
   .stitch-urgency-current .stitch-urgency-select {
     color: var(--foreground);
   }
-  .stitch-urgency-rule {
-    display: block;
-    height: 3px;
-    background: var(--border);
-  }
-  .stitch-urgency-current .stitch-urgency-rule::before {
+  .stitch-urgency-current .stitch-mono::after {
     content: "";
-    display: block;
-    width: 33%;
-    height: 3px;
-    background: var(--primary);
-  }
-  .stitch-urgency-action {
-    display: none;
-    min-height: 44px;
-    align-items: center;
-    color: var(--primary);
-    font: 600 0.875rem/1.43 var(--stitch-display-font);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--urgency-accent);
   }
   .stitch-urgency-list .stitch-intro {
-    margin-top: 4px;
+    margin-block: 8px 4px;
+  }
+
+  @media (width < 48rem) {
+    .stitch-urgency-heading .stitch-heading {
+      text-transform: capitalize;
+    }
+    .stitch-urgency-heading .stitch-intro,
+    .stitch-urgency-detail .stitch-intro {
+      font-size: 0.875rem;
+      line-height: 1.55;
+    }
+    .stitch-urgency-figure {
+      position: relative;
+      margin-block: 20px;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+    .stitch-urgency-photo {
+      aspect-ratio: 1.47;
+      border-radius: inherit;
+    }
+    .stitch-urgency-figure figcaption {
+      position: absolute;
+      inset: auto 0 0;
+      align-items: end;
+      margin: 0;
+      padding: 32px 14px 14px;
+      background: linear-gradient(transparent, #191c1c 90%);
+      color: white;
+      font-weight: 600;
+    }
+    .stitch-urgency-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid #e4dfd5;
+      border-radius: 12px;
+      background: #f1eee8;
+    }
+    .stitch-urgency-list li {
+      display: flex;
+      padding: 0;
+      border: 0;
+    }
+    .stitch-urgency-select {
+      align-content: center;
+      justify-items: center;
+      gap: 4px;
+      min-height: 50px;
+      padding: 4px 2px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 550;
+      letter-spacing: normal;
+      text-align: center;
+      text-transform: none;
+      overflow-wrap: anywhere;
+    }
+    .stitch-urgency-select .stitch-mono {
+      font-size: 0.65rem;
+    }
+    .stitch-urgency-current .stitch-urgency-select {
+      background: var(--background);
+    }
+    .stitch-urgency-current .stitch-mono {
+      color: var(--urgency-accent);
+    }
+    .stitch-urgency-current .stitch-mono::after {
+      content: none;
+    }
+    .stitch-urgency-detail {
+      display: grid;
+      gap: 8px;
+      margin-top: 20px;
+    }
+    .stitch-urgency-detail .stitch-mono {
+      color: var(--urgency-accent);
+      text-transform: uppercase;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .stitch-urgency-heading {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      column-gap: clamp(24px, 5vw, 80px);
+      align-items: end;
+    }
+    .stitch-urgency-figure {
+      margin-block: clamp(48px, 7vw, 96px) clamp(32px, 5vw, 64px);
+    }
+    .stitch-urgency-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(24px, 4vw, 60px);
+    }
+    .stitch-urgency-list li {
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
   }
 
   .stitch-closing-frame {
@@ -397,6 +548,24 @@
     .stitch-hero {
       min-height: 760px;
     }
+    .discovery-public {
+      --landing-hero-extension: 40px;
+    }
+    .discovery-public > .stitch-hero {
+      min-height: calc(760px + var(--landing-hero-extension));
+      mask-image: linear-gradient(black calc(100% - 160px), transparent);
+    }
+    .stitch-landing .stitch-partner-photo {
+      mask-image: linear-gradient(
+        transparent,
+        black 48px,
+        black calc(100% - 48px),
+        transparent
+      );
+    }
+    .discovery-public .stitch-hero-inner {
+      padding-bottom: calc(144px + var(--landing-hero-extension));
+    }
     .stitch-hero-user {
       min-height: 640px;
     }
@@ -442,21 +611,7 @@
       font-size: 0.9375rem;
     }
     .stitch-urgency {
-      padding-block: 24px 80px;
-    }
-    .stitch-urgency-heading {
-      padding-top: 16px;
-    }
-    .stitch-urgency-photo {
-      min-height: 456px;
-      margin-block: 48px 32px;
-    }
-    .stitch-urgency-list {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 24px;
-    }
-    .stitch-urgency-action {
-      display: inline-flex;
+      padding-block: 40px 80px;
     }
     .stitch-closing-frame {
       padding-block: 80px;

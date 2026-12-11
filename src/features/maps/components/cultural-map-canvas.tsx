@@ -9,8 +9,36 @@ import type { CulturalLocation } from "../preview-locations";
 import "leaflet/dist/leaflet.css";
 
 const tileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const nusantaraBounds: [[number, number], [number, number]] = [
+  [-11.2, 94.7],
+  [6.1, 141.2],
+];
 type Leaflet = typeof import("leaflet");
 type MapInstance = { map: LeafletMap; leaflet: Leaflet; points: LayerGroup };
+
+function setOverview(map: LeafletMap) {
+  const width = map.getSize().x;
+  if (width < 640) {
+    map.setView([-10, 116], 4.25, { animate: false });
+    return;
+  }
+  const wide = width >= 1024;
+  map.fitBounds(nusantaraBounds, {
+    paddingTopLeft: wide ? [72, 52] : [16, 28],
+    paddingBottomRight: wide ? [Math.round(width * 0.25), 60] : [16, 32],
+    maxZoom: 5.5,
+    animate: false,
+  });
+}
+
+function showSelectedMarker(map: LeafletMap, marker: Marker, restoreFocus: boolean) {
+  map.panInside(marker.getLatLng(), {
+    paddingTopLeft: [28, 28],
+    paddingBottomRight: [76, 36],
+    animate: false,
+  });
+  if (restoreFocus) marker.getElement()?.focus({ preventScroll: true });
+}
 
 export function CulturalMapCanvas({
   locations,
@@ -18,12 +46,14 @@ export function CulturalMapCanvas({
   onSelect,
   center,
   zoom,
+  overview,
 }: Readonly<{
   locations: readonly CulturalLocation[];
   selected?: string;
   onSelect: (id: string) => void;
   center: readonly [number, number];
   zoom: number;
+  overview: boolean;
 }>) {
   const container = useRef<HTMLDivElement>(null);
   const markerFocus = useRef<string>(null);
@@ -49,17 +79,31 @@ export function CulturalMapCanvas({
       map = leaflet
         .map(target, {
           zoomControl: false,
-          minZoom: 4,
+          minZoom: overview ? 2.5 : 4,
           maxZoom: 15,
+          zoomSnap: overview ? 0.25 : 1,
           scrollWheelZoom: false,
           touchZoom: false,
-          dragging: !leaflet.Browser.touch,
+          dragging: window.matchMedia("(pointer: fine)").matches,
           attributionControl: false,
           worldCopyJump: true,
         })
         .setView([latitude, longitude], zoom);
+      if (overview) setOverview(map);
       const points = leaflet.layerGroup().addTo(map);
-      observer = new ResizeObserver(() => map?.invalidateSize({ pan: false }));
+      let previousWidth = map.getSize().x;
+      observer = new ResizeObserver(() => {
+        if (!map) return;
+        map.invalidateSize({ pan: false });
+        const width = map.getSize().x;
+        if (
+          overview &&
+          (width >= 1024 !== previousWidth >= 1024 ||
+            width >= 640 !== previousWidth >= 640)
+        )
+          setOverview(map);
+        previousWidth = width;
+      });
       observer.observe(target);
       setInstance({ map, leaflet, points });
 
@@ -74,8 +118,8 @@ export function CulturalMapCanvas({
           .geoJSON(land, {
             interactive: false,
             style: {
-              color: "#a4b2a1",
-              fillColor: "#e8ead8",
+              color: overview ? "#b7af97" : "#a4b2a1",
+              fillColor: overview ? "#e7e1d3" : "#e8ead8",
               fillOpacity: 1,
               weight: 1.1,
             },
@@ -95,25 +139,26 @@ export function CulturalMapCanvas({
       observer?.disconnect();
       map?.remove();
     };
-  }, [latitude, longitude, zoom]);
+  }, [latitude, longitude, zoom, overview]);
 
   useEffect(() => {
     if (!instance) return;
     const markers = new Map<string, Marker>();
     const { map, leaflet, points } = instance;
     for (const location of locations) {
+      const isSelected = location.id === selected;
       const marker = leaflet.marker([...location.coordinates], {
         title: location.name,
         alt: location.name,
         icon: leaflet.divIcon({
           className:
-            location.id === selected
+            isSelected
               ? "cultural-pin cultural-pin-selected"
               : "cultural-pin",
-          iconSize: [28, 28],
-          iconAnchor: [14, 14],
+          iconSize: overview ? [26, 30] : [28, 28],
+          iconAnchor: overview ? [13, 15] : [14, 14],
         }),
-        zIndexOffset: location.id === selected ? 1_000 : 0,
+        zIndexOffset: isSelected ? 1_000 : 0,
         riseOnHover: true,
       });
       marker.on("click", () => {
@@ -122,24 +167,26 @@ export function CulturalMapCanvas({
         select(location.id);
       });
       marker.addTo(points);
+      if (overview && isSelected) {
+        const label = document.createElement("span");
+        label.textContent = location.name;
+        marker.bindTooltip(label, {
+          permanent: true,
+          direction: "top",
+          offset: [0, -12],
+          className: "cultural-map-label",
+        });
+      }
       markers.set(location.id, marker);
     }
 
     const active = selected ? markers.get(selected) : undefined;
-    if (active) {
-      map.panInside(active.getLatLng(), {
-        paddingTopLeft: [28, 28],
-        paddingBottomRight: [76, 36],
-        animate: false,
-      });
-      if (markerFocus.current === selected)
-        active.getElement()?.focus({ preventScroll: true });
-    }
+    if (active) showSelectedMarker(map, active, markerFocus.current === selected);
     markerFocus.current = null;
     return () => {
       points.clearLayers();
     };
-  }, [instance, locations, selected]);
+  }, [instance, locations, selected, overview]);
 
   useEffect(() => {
     if (!instance || !tilesEnabled) return;
@@ -158,7 +205,8 @@ export function CulturalMapCanvas({
   function changeTouchPan() {
     if (!instance) return;
     if (touchPan) {
-      instance.map.dragging.disable();
+      if (!window.matchMedia("(pointer: fine)").matches)
+        instance.map.dragging.disable();
       instance.map.touchZoom.disable();
     } else {
       instance.map.dragging.enable();
@@ -166,6 +214,28 @@ export function CulturalMapCanvas({
     }
     setTouchPan(!touchPan);
   }
+
+  const releaseTouchPan = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key === "Escape" && touchPan) changeTouchPan();
+  });
+
+  useEffect(() => {
+    if (!instance) return;
+    const { map } = instance;
+    const target = map.getContainer();
+
+    function updateDragging(event: PointerEvent) {
+      if (event.pointerType === "mouse" || touchPan) map.dragging.enable();
+      else map.dragging.disable();
+    }
+
+    target.addEventListener("pointerdown", updateDragging, true);
+    target.addEventListener("keydown", releaseTouchPan);
+    return () => {
+      target.removeEventListener("pointerdown", updateDragging, true);
+      target.removeEventListener("keydown", releaseTouchPan);
+    };
+  }, [instance, touchPan]);
 
   function enableTiles() {
     setTileFailed(false);
@@ -179,26 +249,29 @@ export function CulturalMapCanvas({
   }
 
   function reset() {
-    instance?.map.setView([latitude, longitude], zoom, { animate: false });
+    if (!instance) return;
+    if (overview) setOverview(instance.map);
+    else instance.map.setView([latitude, longitude], zoom, { animate: false });
   }
+
+  let tileAction = "Tampilkan detail jalan";
+  if (tileFailed) tileAction = "Muat ulang detail peta";
+  else if (tilesEnabled) tileAction = "Sembunyikan detail jalan";
 
   return (
     <div className="cultural-viewport">
-      <div
+      <section
+        id="peta-interaktif"
         ref={container}
         className="cultural-surface"
         data-tiles={tilesEnabled && !tileFailed}
-        role="region"
         aria-label="Peta interaktif lokasi budaya"
         aria-describedby="cultural-map-help"
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && touchPan) changeTouchPan();
-        }}
       />
       {!instance && (
         <output className="cultural-loading">
           {failed
-            ? "Peta tidak dapat dimuat. Pilih lokasi melalui daftar."
+            ? "Peta tidak dapat dimuat. Gunakan pilihan lokasi yang tersedia."
             : "Menyiapkan peta budaya…"}
         </output>
       )}
@@ -243,8 +316,7 @@ export function CulturalMapCanvas({
       </div>
       <div className="cultural-map-actions">
         <p id="cultural-map-help" className="text-xs text-muted-foreground">
-          Gunakan tombol panah saat peta berfokus, atau pilih lokasi dari
-          daftar.
+          Tarik peta dengan mouse atau gunakan tombol panah saat peta berfokus.
         </p>
         {instance && (
           <div className="flex flex-wrap gap-x-4">
@@ -262,17 +334,13 @@ export function CulturalMapCanvas({
               aria-pressed={tilesEnabled}
               onClick={enableTiles}
             >
-              {tileFailed
-                ? "Muat ulang detail peta"
-                : tilesEnabled
-                  ? "Sembunyikan detail jalan"
-                  : "Tampilkan detail jalan"}
+              {tileAction}
             </button>
           </div>
         )}
         {(tileFailed || basemapFailed) && (
           <output className="block text-sm text-muted-foreground">
-            Sebagian peta tidak tersedia. Daftar lokasi tetap dapat digunakan.
+            Sebagian peta tidak tersedia. Pilihan lokasi tetap dapat digunakan.
           </output>
         )}
       </div>

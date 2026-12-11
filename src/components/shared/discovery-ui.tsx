@@ -59,7 +59,7 @@ export function DiscoveryHeading({
   title,
   kicker,
   children,
-}: Readonly<{ title: string; kicker?: string; children?: ReactNode }>) {
+}: Readonly<{ title: ReactNode; kicker?: string; children?: ReactNode }>) {
   return (
     <div className="stitch-heading-group">
       {kicker && <p className="stitch-eyebrow">{kicker}</p>}

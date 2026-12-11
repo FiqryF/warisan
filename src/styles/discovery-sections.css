@@ -1,20 +1,25 @@
 @layer components {
   .stitch-map-landing {
-    border-block: 1px solid var(--border);
+    --map-gutter: clamp(16px, 3.33vw, 64px);
     padding-block: 32px;
-    background: var(--surface-sage);
   }
   .stitch-map-shell {
     display: grid;
     gap: 16px;
     min-width: 0;
   }
-  .stitch-map-landing .stitch-map-jump,
-  .stitch-map-landing .stitch-map-description {
-    display: none;
-  }
   .stitch-map-landing .stitch-heading-group {
-    max-width: 672px;
+    max-width: 38rem;
+  }
+  .stitch-map-landing .stitch-heading {
+    font-weight: 650;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+  }
+  .stitch-map-landing .stitch-heading em {
+    display: block;
+    color: var(--primary);
+    font-weight: 550;
   }
   .stitch-map-user .stitch-heading,
   .stitch-regeneration-user .stitch-heading,
@@ -529,21 +534,15 @@
 
   @media (min-width: 64rem) {
     .stitch-map-landing {
-      padding-block: 80px;
+      position: relative;
+      isolation: isolate;
+      padding: 0;
+    }
+    .stitch-map-landing .stitch-heading {
+      font-size: clamp(2rem, 3.1vw, 3rem);
     }
     .stitch-map-shell {
       gap: 24px;
-    }
-    .stitch-map-landing .stitch-map-description {
-      display: block;
-      margin-top: 4px;
-    }
-    .stitch-map-landing .stitch-map-jump {
-      display: inline-flex;
-    }
-    .stitch-map-section
-      :is(.cultural-surface, .cultural-map-placeholder, .cultural-loading) {
-      height: 418px;
     }
     .stitch-map-user {
       padding: 32px;

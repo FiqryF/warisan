@@ -51,6 +51,18 @@ Koreksi visual Phase 7.5 mengikuti empat HTML Stitch. QA Chromium mencatat ukura
 
 Pemeliharaan Phase 7.5 memindahkan impor stylesheet Discovery bertingkat ke entri CSS global dengan urutan yang sama. Server Turbopack yang sebelumnya merespons HTTP 500 kembali melayani landing, Masuk dan Daftar. Akses tamu ke beranda kembali dialihkan ke Masuk.
 
+Landing publik memiliki hero 800 px di desktop dan 572 px di mobile pada viewport uji. Foto hero melebur ke satu latar putih yang berlanjut hingga footer.
+
+Bagian tantangan budaya memakai judul beraksen hijau WARISAN dan foto dokumenter monokrom. Desktop menampilkan tiga topik berdampingan. Mobile memakai tiga pilihan topik dengan keterangan di atas foto dan satu uraian aktif.
+
+Arsip Budaya di landing memakai peta Leaflet selebar halaman. Desktop membuka cakupan Nusantara dengan filter dan kartu lokasi di atas peta. Mobile menempatkan kontrol dan kartu secara vertikal serta memperbesar tampilan awal agar kedua penanda contoh bisa dipilih. Peta dasar GeoJSON tetap dapat digunakan ketika detail jalan belum dimuat.
+
+Judul dan filter Arsip Budaya berada di atas bidang peta, dengan filter di sisi kanan pada desktop. Kartu lokasi berukuran ringkas di kanan bawah peta desktop dan memakai gradasi yang disesuaikan dengan foto tiap lokasi. Nama lokasi memakai Plus Jakarta Sans, dengan Inter untuk kategori, wilayah, dan uraian. Peta bisa ditarik dengan mouse, termasuk pada perangkat yang juga mendukung sentuhan. Mode geser dengan sentuhan tetap dapat diaktifkan melalui kontrol peta.
+
+Destinasi pada kartu peta landing dipilih melalui penanda atau filter peta. Area deskripsi menyediakan ruang yang konsisten agar ukuran kartu setara saat destinasi berganti.
+
+Peta landing menyediakan pencarian berdasarkan nama, wilayah, atau kategori. Ikon filter membuka pilihan kategori dan dapat digunakan bersama pencarian. Pada mobile, bagian peta memakai tinggi layar dengan kartu lokasi ringkas di atas peta.
+
 ## Pekerjaan terjadwal
 
 | Fase                       | Pekerjaan                                                                                                                                                                                                                        |

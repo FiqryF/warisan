@@ -13,6 +13,26 @@ import {
 } from "./discovery-ui";
 
 export function MapSection({ user = false }: Readonly<{ user?: boolean }>) {
+  const heading = (
+    <DiscoveryHeading
+      title={
+        user ? (
+          "Jelajahi Budaya Nusantara"
+        ) : (
+          <>
+            Jelajahi Budaya dari Berbagai <em>Penjuru Nusantara.</em>
+          </>
+        )
+      }
+    >
+      <p>
+        {user
+          ? "Temukan tradisi, kesenian, dan warisan budaya dari berbagai daerah."
+          : "Pilih penanda pada peta untuk mengenal arsitektur tradisional dan kampung adat di Nusantara."}
+      </p>
+    </DiscoveryHeading>
+  );
+
   return (
     <section
       id="arsip"
@@ -23,36 +43,12 @@ export function MapSection({ user = false }: Readonly<{ user?: boolean }>) {
           : "stitch-map-section stitch-map-landing"
       }
     >
-      <div
-        className={user ? "stitch-map-shell" : "stitch-map-shell stitch-frame"}
-      >
-        <div className="stitch-section-top">
-          <DiscoveryHeading
-            kicker={user ? undefined : "Arsip Budaya & Peta Nusantara"}
-            title={
-              user
-                ? "Jelajahi Budaya Nusantara"
-                : "Jelajahi Budaya dari Berbagai Penjuru Nusantara."
-            }
-          >
-            <p className="stitch-map-description">
-              {user
-                ? "Temukan tradisi, kesenian, dan warisan budaya dari berbagai daerah."
-                : "Pilih titik daerah pada peta untuk melihat pratinjau warisan budaya dari berbagai daerah."}
-            </p>
-          </DiscoveryHeading>
-          {!user && (
-            <a
-              className="ui-focus stitch-button stitch-button-solid stitch-map-jump"
-              href="#peta-lokasi"
-            >
-              <DiscoveryIcon name="map" /> Buka Peta Lengkap
-            </a>
-          )}
-        </div>
+      <div className="stitch-map-shell">
+        {user && <div className="stitch-section-top">{heading}</div>}
         <CulturalMap
           locations={previewLocations}
           mode={user ? "user" : "public"}
+          heading={user ? undefined : heading}
         />
         {user && (
           <nav
@@ -217,6 +213,7 @@ function RegenerationJourney() {
 export function RegenerationSection({
   user = false,
 }: Readonly<{ user?: boolean }>) {
+  const desktopOnlyIndex = user ? 1 : 0;
   return (
     <section
       id="regenerasi"
@@ -269,7 +266,7 @@ export function RegenerationSection({
             {regeneration.map((item, index) => (
               <article
                 className={
-                  index === (user ? 1 : 0) ? "stitch-desktop-card" : undefined
+                  index === desktopOnlyIndex ? "stitch-desktop-card" : undefined
                 }
                 key={item.title}
               >

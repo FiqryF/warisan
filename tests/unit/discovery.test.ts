@@ -17,6 +17,16 @@ describe("local cultural discovery", () => {
       ),
     ).toEqual(["borobudur"]);
     expect(filterCulturalLocations([], "community")).toEqual([]);
+    expect(
+      filterCulturalLocations(
+        previewLocations,
+        "architecture",
+        "  MAGELANG candi  ",
+      ).map(({ id }) => id),
+    ).toEqual(["borobudur"]);
+    expect(
+      filterCulturalLocations(previewLocations, "community", "Magelang"),
+    ).toEqual([]);
   });
 
   it("assigns all authenticated feature sections to an active mobile destination", () => {

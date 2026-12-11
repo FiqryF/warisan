@@ -29,6 +29,24 @@ async function openMap(page: Page) {
   return map;
 }
 
+async function dragMapWithMouse(page: Page) {
+  const map = page.getByRole("region", {
+    name: "Peta interaktif lokasi budaya",
+  });
+  await map.scrollIntoViewIfNeeded();
+  const surface = await map.boundingBox();
+  if (!surface) throw new Error("Expected a visible map viewport");
+  const pane = map.locator(".leaflet-map-pane");
+  const position = await pane.getAttribute("style");
+  const x = surface.x + surface.width * 0.47;
+  const y = surface.y + surface.height * 0.45;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 54, y + 38, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(() => pane.getAttribute("style")).not.toBe(position);
+}
+
 for (const user of [false, true]) {
   test(
     user
@@ -61,6 +79,52 @@ for (const user of [false, true]) {
       } else {
         await page.goto("/");
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        const urgency = page.locator("#kenali");
+        const urgencyTitle = urgency.getByRole("heading", {
+          name: "Budaya tidak cukup hanya diingat.",
+        });
+        await expect(urgencyTitle).toHaveCSS(
+          "font-family",
+          '"Plus Jakarta Sans", sans-serif',
+        );
+        await expect(urgencyTitle.locator("em")).toHaveCSS(
+          "color",
+          "rgb(27, 67, 50)",
+        );
+        const accessTopic = urgency.getByRole("button", {
+          name: /Akses Belajar Terbatas/i,
+        });
+        await accessTopic.click();
+        await expect(accessTopic).toHaveAttribute("aria-pressed", "true");
+        await expect(urgency.locator("figcaption")).toContainText(
+          "Praktik batik tulis",
+        );
+        await expect(urgency.getByRole("link")).toHaveCount(0);
+        await urgency
+          .getByRole("button", { name: /Regenerasi Pelaku Budaya/i })
+          .click();
+        const landing = page.locator(".stitch-landing");
+        await expect(landing).toHaveCSS(
+          "background-color",
+          "rgb(255, 255, 255)",
+        );
+        await expect(landing).toHaveCSS("background-image", "none");
+        await expect(page.locator(".stitch-hero")).toHaveCSS(
+          "mask-image",
+          /^linear-gradient\(/,
+        );
+        for (const section of ["#arsip", ".stitch-partner", ".stitch-footer"]) {
+          const surface = page.locator(section);
+          await expect(surface).toHaveCSS("background-image", "none");
+          await expect(surface).toHaveCSS(
+            "background-color",
+            "rgba(0, 0, 0, 0)",
+          );
+          await expect(surface).toHaveCSS(
+            "border-top-color",
+            "rgba(0, 0, 0, 0)",
+          );
+        }
       }
 
       for (const viewport of viewports) {
@@ -88,6 +152,25 @@ for (const user of [false, true]) {
         }
         if ([390, 1440].includes(viewport.width)) {
           const desktop = viewport.width === 1440;
+          if (!user && !desktop) {
+            const urgency = page.locator("#kenali");
+            const detail = urgency.locator(".stitch-urgency-detail");
+            const knowledge = urgency.getByRole("button", {
+              name: /03 Pengetahuan/,
+            });
+            await expect(detail.getByRole("heading")).toHaveText(
+              "Regenerasi Pelaku Budaya",
+            );
+            await knowledge.click();
+            await expect(knowledge).toHaveAttribute("aria-pressed", "true");
+            await expect(detail.getByRole("heading")).toHaveText(
+              "Pengetahuan Terancam Hilang",
+            );
+            await expect(urgency.getByText("Fokus 03")).toBeVisible();
+            await urgency
+              .getByRole("button", { name: /01 Regenerasi/ })
+              .click();
+          }
           const hero = page.locator(".stitch-hero");
           const display = hero.getByRole("heading", { level: 1 });
           await page.evaluate(() => document.fonts.ready);
@@ -110,7 +193,7 @@ for (const user of [false, true]) {
           );
           await expect(hero).toHaveCSS(
             "height",
-            desktop ? (user ? "640px" : "760px") : "540px",
+            user ? (desktop ? "640px" : "540px") : desktop ? "800px" : "572px",
           );
           if (user && desktop)
             await expect(page.locator(".user-sidebar")).toHaveCSS(
@@ -232,6 +315,7 @@ test("discovery reflows enlarged text and allows opt-in touch dragging", async (
       await expect(map).toHaveClass(/leaflet-grab/);
       await toggle.tap();
       await expect(toggle).toHaveAttribute("aria-pressed", "false");
+      if (path === "/") await dragMapWithMouse(page);
     }
   } finally {
     await context.close();
@@ -316,6 +400,56 @@ for (const viewport of [viewports[1], viewports[4]]) {
       await page.goto("/");
       const map = await openMap(page);
       const section = page.locator("#arsip");
+      const surface = await map.boundingBox();
+      const card = section.locator(".cultural-map-details");
+      await expect(card).toHaveCSS("--location-tone", "#414a31");
+      const locationTitle = card.getByRole("heading", { name: "Kampung Naga" });
+      await expect(locationTitle).toHaveCSS(
+        "font-family",
+        '"Plus Jakarta Sans", sans-serif',
+      );
+      await expect(locationTitle).toHaveCSS("font-weight", "650");
+      await expect(
+        card.locator(".cultural-location-description:visible"),
+      ).toHaveCSS("font-family", "Inter, sans-serif");
+      const cardBounds = await card.boundingBox();
+      expect(cardBounds?.width).toBeLessThanOrEqual(296);
+      expect(surface?.width).toBe(viewport.width);
+      expect(surface?.height).toBeGreaterThanOrEqual(
+        viewport.width === 1440 ? 736 : 304,
+      );
+      const header = await section
+        .locator(".cultural-map-header")
+        .boundingBox();
+      const toolbar = await section
+        .locator(".cultural-map-toolbar")
+        .boundingBox();
+      expect(header).not.toBeNull();
+      expect(toolbar).not.toBeNull();
+      expect(header!.y + header!.height).toBeLessThanOrEqual(surface!.y);
+      if (viewport.width === 1440)
+        expect(toolbar!.x).toBeGreaterThan(viewport.width / 2);
+      if (viewport.width === 1440) {
+        expect(cardBounds!.x).toBeGreaterThan(viewport.width / 2);
+        expect(
+          surface!.y + surface!.height - cardBounds!.y - cardBounds!.height,
+        ).toBeCloseTo(24, 0);
+      } else {
+        const sectionBounds = await section.boundingBox();
+        expect(sectionBounds!.height + 68).toBeCloseTo(viewport.height, 0);
+        expect(cardBounds!.y).toBeGreaterThan(surface!.y);
+        expect(
+          surface!.y + surface!.height - cardBounds!.y - cardBounds!.height,
+        ).toBeCloseTo(40, 0);
+      }
+      await expect(
+        section.getByRole("link", { name: "Fokus ke Peta" }),
+      ).toHaveCount(0);
+      await expect(
+        section.getByRole("heading", { level: 2 }).locator("em"),
+      ).toHaveCSS("color", "rgb(27, 67, 50)");
+      await map.focus();
+      await expect(map).toBeFocused();
       const geometry = map.locator("path").first();
       const initial = await geometry.getAttribute("d");
       await section.getByRole("button", { name: "Perbesar peta" }).click();
@@ -328,23 +462,47 @@ for (const viewport of [viewports[1], viewports[4]]) {
       const pan = await pane.getAttribute("style");
       await page.keyboard.press("ArrowRight");
       await expect.poll(() => pane.getAttribute("style")).not.toBe(pan);
+      await dragMapWithMouse(page);
+      const search = section.getByRole("searchbox", {
+        name: "Cari destinasi budaya",
+      });
+      await search.fill("  MAGELANG ");
+      await expect(map.locator(".leaflet-marker-icon")).toHaveCount(1);
+      await expect(
+        card.getByRole("heading", { name: "Candi Borobudur" }),
+      ).toBeVisible();
+      await search.fill("tidak tersedia");
+      await expect(map.locator(".leaflet-marker-icon")).toHaveCount(0);
+      await expect(card.locator("p")).toHaveText(
+        "Destinasi tidak ditemukan. Coba kata kunci atau kategori lain.",
+      );
+      await search.clear();
+      const filter = section.locator(".cultural-map-filter-menu summary");
+      await filter.press("Enter");
+      await expect(
+        section.getByRole("group", { name: "Kategori lokasi budaya" }),
+      ).toBeVisible();
       await section
         .getByRole("button", { name: "Arsitektur", exact: true })
         .click();
       await expect(
         section.getByRole("heading", { name: "Candi Borobudur" }),
       ).toBeVisible();
+      await expect(card).toHaveCSS("--location-tone", "#323f53");
+      const selectedBounds = await card.boundingBox();
+      expect(selectedBounds?.width).toBe(cardBounds?.width);
+      expect(selectedBounds?.height).toBe(cardBounds?.height);
       await expect(map.locator(".leaflet-marker-icon")).toHaveCount(1);
+      await expect(filter).toBeFocused();
+      await filter.press("Enter");
       await section
         .getByRole("button", { name: "Semua lokasi", exact: true })
         .click();
-      await section
-        .getByText("Daftar lokasi pada peta", { exact: true })
-        .click();
-      await section
-        .getByRole("group", { name: "Daftar lokasi alternatif peta" })
-        .getByRole("button", { name: "Kampung Naga" })
-        .click();
+      await expect(
+        section.getByText("Daftar lokasi pada peta", { exact: true }),
+      ).toHaveCount(0);
+      await expect(card.getByRole("button")).toHaveCount(0);
+      await map.getByRole("button", { name: "Kampung Naga" }).click();
       await expect(
         section.getByRole("heading", { name: "Kampung Naga" }),
       ).toBeVisible();

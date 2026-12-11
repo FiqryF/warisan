@@ -13,6 +13,7 @@ export type CulturalLocation = Readonly<{
   category: CulturalCategory;
   description: string;
   photo: string;
+  photoTone?: string;
   source: string;
 }>;
 
@@ -26,6 +27,7 @@ export const previewLocations: readonly CulturalLocation[] = [
     description:
       "Permukiman Sunda di lembah Sungai Ciwulan dengan rumah-rumah tradisional dan tata ruang yang diwariskan lintas generasi.",
     photo: "/images/discovery/kampung.webp",
+    photoTone: "#414a31",
     source: "https://commons.wikimedia.org/wiki/Category:Kampung_Naga",
   },
   {
@@ -37,6 +39,7 @@ export const previewLocations: readonly CulturalLocation[] = [
     description:
       "Susuri kisah yang dipahat di relief dan kenali bentuk stupa pada candi Buddha di Lembah Kedu.",
     photo: "/images/auth/borobudur.webp",
+    photoTone: "#323f53",
     source: "https://whc.unesco.org/en/list/592/",
   },
 ];
@@ -44,8 +47,23 @@ export const previewLocations: readonly CulturalLocation[] = [
 export function filterCulturalLocations(
   locations: readonly CulturalLocation[],
   category: CulturalCategory | "all",
+  query = "",
 ) {
-  return category === "all"
-    ? locations
-    : locations.filter((location) => location.category === category);
+  const terms = query
+    .trim()
+    .toLocaleLowerCase("id")
+    .split(/\s+/)
+    .filter(Boolean);
+  if (category === "all" && !terms.length) return locations;
+  return locations.filter((location) => {
+    if (category !== "all" && location.category !== category) return false;
+    const label = [
+      location.name,
+      location.region,
+      culturalCategories[location.category],
+    ]
+      .join(" ")
+      .toLocaleLowerCase("id");
+    return terms.every((term) => label.includes(term));
+  });
 }
