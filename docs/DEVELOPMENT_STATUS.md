@@ -63,6 +63,8 @@ Destinasi pada kartu peta landing dipilih melalui penanda atau filter peta. Area
 
 Peta landing menyediakan pencarian berdasarkan nama, wilayah, atau kategori. Ikon filter membuka pilihan kategori dan dapat digunakan bersama pencarian. Pada mobile, bagian peta memakai tinggi layar dengan kartu lokasi ringkas di atas peta.
 
+Pemeliharaan frontend merapikan logika penanda Leaflet dan event keyboard, memakai landmark peta semantik, serta memperbaiki kontras label dan deklarasi CSS.
+
 ## Pekerjaan terjadwal
 
 | Fase                       | Pekerjaan                                                                                                                                                                                                                        |

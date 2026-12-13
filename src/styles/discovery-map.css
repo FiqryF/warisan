@@ -315,7 +315,7 @@
   .cultural-location-meta p {
     max-width: 100%;
     border-radius: 9999px;
-    background: #ffffff1e;
+    background: color-mix(in srgb, var(--location-shade) 82%, #67796c);
     padding: 4px 8px;
     color: #f3f5ee;
     font: 550 0.6875rem/1.4 var(--stitch-body-font);

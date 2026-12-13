@@ -31,7 +31,11 @@ function setOverview(map: LeafletMap) {
   });
 }
 
-function showSelectedMarker(map: LeafletMap, marker: Marker, restoreFocus: boolean) {
+function showSelectedMarker(
+  map: LeafletMap,
+  marker: Marker,
+  restoreFocus: boolean,
+) {
   map.panInside(marker.getLatLng(), {
     paddingTopLeft: [28, 28],
     paddingBottomRight: [76, 36],
@@ -151,10 +155,9 @@ export function CulturalMapCanvas({
         title: location.name,
         alt: location.name,
         icon: leaflet.divIcon({
-          className:
-            isSelected
-              ? "cultural-pin cultural-pin-selected"
-              : "cultural-pin",
+          className: isSelected
+            ? "cultural-pin cultural-pin-selected"
+            : "cultural-pin",
           iconSize: overview ? [26, 30] : [28, 28],
           iconAnchor: overview ? [13, 15] : [14, 14],
         }),
@@ -181,7 +184,8 @@ export function CulturalMapCanvas({
     }
 
     const active = selected ? markers.get(selected) : undefined;
-    if (active) showSelectedMarker(map, active, markerFocus.current === selected);
+    if (active)
+      showSelectedMarker(map, active, markerFocus.current === selected);
     markerFocus.current = null;
     return () => {
       points.clearLayers();
@@ -229,11 +233,15 @@ export function CulturalMapCanvas({
       else map.dragging.disable();
     }
 
+    function handleKeyDown(event: KeyboardEvent) {
+      releaseTouchPan(event);
+    }
+
     target.addEventListener("pointerdown", updateDragging, true);
-    target.addEventListener("keydown", releaseTouchPan);
+    target.addEventListener("keydown", handleKeyDown);
     return () => {
       target.removeEventListener("pointerdown", updateDragging, true);
-      target.removeEventListener("keydown", releaseTouchPan);
+      target.removeEventListener("keydown", handleKeyDown);
     };
   }, [instance, touchPan]);
 

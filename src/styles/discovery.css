@@ -20,7 +20,7 @@
   font-family: "Material Symbols Outlined";
   src: url("./fonts/material-symbols-discovery.woff2") format("woff2");
   font-weight: 100 700;
-  font-display: block;
+  font-display: swap;
 }
 
 @layer components {
@@ -119,7 +119,9 @@
     overflow: hidden;
     white-space: nowrap;
     direction: ltr;
-    font: 400 1.125rem/1 "Material Symbols Outlined";
+    font:
+      400 1.125rem/1 "Material Symbols Outlined",
+      sans-serif;
     font-feature-settings: "liga";
     font-variation-settings:
       "FILL" 0,
@@ -591,19 +593,17 @@
     }
     .stitch-hero-actions {
       grid-column: span 4;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 16px;
+      padding: 0;
     }
     .stitch-hero-user .stitch-hero-message {
       grid-column: span 7;
     }
     .stitch-hero-user .stitch-hero-actions {
       grid-column: span 5;
-    }
-    .stitch-hero-actions {
-      flex-direction: row;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 16px;
-      padding: 0;
     }
     .stitch-hero-actions .stitch-button {
       width: auto;

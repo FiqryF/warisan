@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type KeyboardEvent,
   type ReactNode,
 } from "react";
 import { ListFilter, MapPin, Search } from "lucide-react";
@@ -105,6 +106,12 @@ export function CulturalMap({
     filterTrigger.current?.focus();
   }
 
+  function handleFilterKeyDown(event: KeyboardEvent) {
+    if (event.key !== "Escape" || !filterMenu.current?.open) return;
+    event.preventDefault();
+    closeFilterMenu();
+  }
+
   return (
     <div
       id="peta-lokasi"
@@ -126,20 +133,12 @@ export function CulturalMap({
                   onChange={(event) => setQuery(event.target.value)}
                 />
               </label>
-              <details
-                className="cultural-map-filter-menu"
-                ref={filterMenu}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape" && filterMenu.current?.open) {
-                    event.preventDefault();
-                    closeFilterMenu();
-                  }
-                }}
-              >
+              <details className="cultural-map-filter-menu" ref={filterMenu}>
                 <summary
                   className="ui-focus"
                   ref={filterTrigger}
                   data-active={category !== "all"}
+                  onKeyDown={handleFilterKeyDown}
                 >
                   <ListFilter size={20} aria-hidden="true" />
                   <span className="sr-only">
@@ -156,6 +155,7 @@ export function CulturalMap({
                       className="ui-focus"
                       key={value}
                       type="button"
+                      onKeyDown={handleFilterKeyDown}
                       onClick={() => {
                         changeCategory(value);
                         closeFilterMenu();

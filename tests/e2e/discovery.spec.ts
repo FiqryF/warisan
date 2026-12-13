@@ -313,7 +313,7 @@ test("discovery reflows enlarged text and allows opt-in touch dragging", async (
       await toggle.tap();
       await expect(toggle).toHaveAttribute("aria-pressed", "true");
       await expect(map).toHaveClass(/leaflet-grab/);
-      await toggle.tap();
+      await map.press("Escape");
       await expect(toggle).toHaveAttribute("aria-pressed", "false");
       if (path === "/") await dragMapWithMouse(page);
     }
@@ -482,6 +482,14 @@ for (const viewport of [viewports[1], viewports[4]]) {
       await expect(
         section.getByRole("group", { name: "Kategori lokasi budaya" }),
       ).toBeVisible();
+      await section
+        .getByRole("button", { name: "Arsitektur", exact: true })
+        .press("Escape");
+      await expect(filter).toBeFocused();
+      await expect(
+        section.getByRole("group", { name: "Kategori lokasi budaya" }),
+      ).toBeHidden();
+      await filter.press("Enter");
       await section
         .getByRole("button", { name: "Arsitektur", exact: true })
         .click();
