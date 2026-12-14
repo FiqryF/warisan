@@ -51,7 +51,7 @@ Koreksi visual Phase 7.5 mengikuti empat HTML Stitch. QA Chromium mencatat ukura
 
 Pemeliharaan Phase 7.5 memindahkan impor stylesheet Discovery bertingkat ke entri CSS global dengan urutan yang sama. Server Turbopack yang sebelumnya merespons HTTP 500 kembali melayani landing, Masuk dan Daftar. Akses tamu ke beranda kembali dialihkan ke Masuk.
 
-Landing publik memiliki hero 800 px di desktop dan 572 px di mobile pada viewport uji. Foto hero melebur ke satu latar putih yang berlanjut hingga footer.
+Hero landing memiliki tinggi minimum 896 px di desktop dan 620 px di mobile. Teks dan tombol berada di atas gradasi menuju bagian tantangan budaya. Jarak dari tombol ke tepi bawah hero adalah 180 px di desktop dan 124 px di mobile.
 
 Bagian tantangan budaya memakai judul beraksen hijau WARISAN dan foto dokumenter monokrom. Desktop menampilkan tiga topik berdampingan. Mobile memakai tiga pilihan topik dengan keterangan di atas foto dan satu uraian aktif.
 
@@ -64,6 +64,26 @@ Destinasi pada kartu peta landing dipilih melalui penanda atau filter peta. Area
 Peta landing menyediakan pencarian berdasarkan nama, wilayah, atau kategori. Ikon filter membuka pilihan kategori dan dapat digunakan bersama pencarian. Pada mobile, bagian peta memakai tinggi layar dengan kartu lokasi ringkas di atas peta.
 
 Pemeliharaan frontend merapikan logika penanda Leaflet dan event keyboard, memakai landmark peta semantik, serta memperbaiki kontras label dan deklarasi CSS.
+
+Bagian Program Regenerasi di landing menampilkan pendekatan pendampingan dan dua kartu pratinjau program lokal secara langsung. Kelima kartu tahapan memakai latar hijau sage yang seragam, dengan judul dan deskripsi sejajar pada desktop.
+
+Pada layar di bawah 768 px, Program Regenerasi memakai judul beraksen hijau miring, dua kartu program dengan posisi bertingkat, dan lima tombol tahap yang membuka satu uraian aktif.
+
+Pratinjau Asisten Budaya AI pada landing dibuka dari tombol mengambang di kanan bawah sebagai panel ringkas. Panel menyisakan ruang di tepi layar dan dapat digulir jika kontennya panjang. Jawaban editorial tersedia melalui pilihan contoh. Integrasi model dan rujukan terkurasi mengikuti Phase 7.11.
+
+Stylesheet Asisten Budaya dimuat langsung dari layout root agar Turbopack melacak berkasnya sebagai dependensi tersendiri saat server development berjalan.
+
+Katalog Workshop pada landing memakai judul beraksen hijau miring, filter kategori bergaris bawah, dan karusel kartu dengan foto di sisi kiri pada desktop. Pada mobile, karusel menampilkan satu kartu utuh di tengah setiap kali berhenti. Biaya ditandai sebagai ilustrasi. Kontrol karusel di kiri sejajar dengan tombol Jelajahi Workshop di kanan.
+
+Banner penutup dihapus dari landing. Kredit foto budaya tersedia di footer.
+
+Pratinjau Bahasa Daerah di landing memakai judul beraksen hijau miring, kartu kosakata, dan kuis singkat untuk Sunda, Jawa, Minang, dan Bali. Pilihan bahasa di pengantar dan di kartu tersinkron, dan skor kuis tersimpan selama sesi pratinjau.
+
+Bagian Mitra Budaya memakai latar hijau dengan gradasi ke latar putih di atas dan bawah. Foto batik Trusmi tampil di kanan pada desktop, dan berada di antara pengantar dan daftar manfaat pada mobile. Tombol bergabung berada di bawah daftar manfaat.
+
+Tipografi landing memakai skala yang sama untuk judul bagian dan skala tersendiri untuk judul kartu. Plus Jakarta Sans digunakan pada judul dan tombol, Inter pada teks pengantar, serta Sometype Mono pada nomor dan informasi ringkas.
+
+Bagian Bahasa Daerah dan Mitra Budaya langsung dimulai dengan judul utama.
 
 ## Pekerjaan terjadwal
 

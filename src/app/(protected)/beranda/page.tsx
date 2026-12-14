@@ -81,7 +81,7 @@ export default async function UserHomepage() {
         <WorkshopSection user />
         <div className="stitch-dashboard-learning">
           <LearningSection user />
-          <AssistantSection user />
+          <AssistantSection />
         </div>
       </div>
     </main>

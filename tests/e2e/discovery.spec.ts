@@ -113,7 +113,7 @@ for (const user of [false, true]) {
           "mask-image",
           /^linear-gradient\(/,
         );
-        for (const section of ["#arsip", ".stitch-partner", ".stitch-footer"]) {
+        for (const section of ["#arsip", ".stitch-footer"]) {
           const surface = page.locator(section);
           await expect(surface).toHaveCSS("background-image", "none");
           await expect(surface).toHaveCSS(
@@ -125,6 +125,10 @@ for (const user of [false, true]) {
             "rgba(0, 0, 0, 0)",
           );
         }
+        await expect(page.locator(".stitch-partner")).toHaveCSS(
+          "background-image",
+          /^linear-gradient\(/,
+        );
       }
 
       for (const viewport of viewports) {
@@ -193,8 +197,31 @@ for (const user of [false, true]) {
           );
           await expect(hero).toHaveCSS(
             "height",
-            user ? (desktop ? "640px" : "540px") : desktop ? "800px" : "572px",
+            user ? (desktop ? "640px" : "540px") : desktop ? "896px" : "620px",
           );
+          if (!user) {
+            const headings = await page
+              .locator(
+                ".discovery-public :is(.stitch-heading, .stitch-journey-heading)",
+              )
+              .evaluateAll((elements) =>
+                elements.map((element) => {
+                  const style = getComputedStyle(element);
+                  return [
+                    style.fontFamily,
+                    style.fontSize,
+                    style.fontWeight,
+                    style.lineHeight,
+                    style.letterSpacing,
+                  ];
+                }),
+              );
+            expect(headings).toHaveLength(7);
+            expect(headings[0][0]).toBe('"Plus Jakarta Sans", sans-serif');
+            expect(
+              new Set(headings.map((style) => JSON.stringify(style))).size,
+            ).toBe(1);
+          }
           if (user && desktop)
             await expect(page.locator(".user-sidebar")).toHaveCSS(
               "width",
@@ -262,6 +289,9 @@ test("public sections, legal links, mobile menu and local language quiz work", a
   await expect(navigation).toBeHidden();
   await expect(page).toHaveURL(/#belajar$/);
   const quiz = page.locator("#belajar");
+  await expect(
+    quiz.locator(".stitch-heading-group .stitch-eyebrow"),
+  ).toHaveCount(0);
   await quiz.getByRole("button", { name: "Mulai Belajar Bahasa" }).click();
   await quiz.getByRole("button", { name: "Selamat pagi", exact: true }).click();
   await expect(quiz.getByText(/Belum tepat/)).toBeVisible();
@@ -270,13 +300,238 @@ test("public sections, legal links, mobile menu and local language quiz work", a
   await quiz.getByRole("button", { name: "Soal berikutnya" }).click();
   await expect(quiz.getByText("Punten", { exact: true })).toBeVisible();
   await quiz.getByRole("combobox", { name: "Bahasa" }).selectOption("jawa");
-  await expect(quiz.getByText("Matur nuwun", { exact: true })).toBeVisible();
+  await expect(
+    quiz
+      .locator(".stitch-landing-quiz")
+      .getByText("Matur nuwun", { exact: true }),
+  ).toBeVisible();
+  await quiz.getByRole("button", { name: "Kartu Kosakata" }).click();
+  await quiz.getByRole("button", { name: "Minang", exact: true }).click();
+  await expect(quiz.getByRole("combobox", { name: "Bahasa" })).toHaveValue(
+    "minang",
+  );
+  await expect(
+    quiz.getByRole("heading", { name: "Tarimo kasih" }),
+  ).toBeVisible();
+  await quiz.getByRole("combobox", { name: "Bahasa" }).selectOption("bali");
+  await expect(
+    quiz.getByRole("button", { name: "Bali", exact: true, pressed: true }),
+  ).toBeVisible();
+  await expect(quiz.getByRole("heading", { name: "Suksma" })).toBeVisible();
+  await quiz.getByRole("button", { name: "Uji Pemahaman" }).click();
+  await quiz.getByRole("button", { name: "Terima kasih", exact: true }).click();
+  await expect(quiz.getByText("Skor: 1")).toBeVisible();
+  const regeneration = page.locator("#regenerasi");
+  await expect(
+    regeneration.getByRole("heading", { level: 2 }).locator("em"),
+  ).toHaveCSS("color", "rgb(27, 67, 50)");
+  await regeneration
+    .locator("summary")
+    .filter({ hasText: "Praktik Bengkel & Sanggar" })
+    .click();
+  await expect(
+    regeneration.getByText(/Latih teknik yang dipelajari/),
+  ).toBeVisible();
+  const programs = regeneration.locator("#pilihan-regenerasi");
+  await expect(programs.getByRole("article")).toHaveCount(2);
+  await expect(
+    regeneration.getByText("Living Cultural Heritage", { exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    regeneration.getByText("Program Regenerasi", { exact: true }),
+  ).toHaveCount(0);
+  await expect(programs.getByRole("button")).toHaveCount(0);
+  await expect(programs.getByText("Lihat Rincian & Silabus")).toHaveCount(0);
+  await expect(regeneration.locator(".stitch-journey li")).toHaveCount(5);
+  const partner = page.locator("#mitra-budaya");
+  await expect(
+    partner.locator(".stitch-heading-group .stitch-eyebrow"),
+  ).toHaveCount(0);
+  await expect(partner.getByRole("heading").locator("em")).toHaveText(
+    "Warisan Nusantara.",
+  );
+  await expect(partner.getByRole("listitem")).toHaveCount(5);
+  await expect(
+    partner.getByRole("link", { name: "Lihat manfaat kemitraan" }),
+  ).toHaveCount(0);
+  await partner
+    .locator("summary")
+    .filter({ hasText: "Bergabung sebagai Mitra Budaya" })
+    .click();
+  await expect(
+    partner.getByRole("link", { name: "Buat akun WARISAN" }),
+  ).toHaveAttribute("href", "/daftar");
+  await expect(
+    page.getByRole("heading", {
+      name: "Masa Depan Budaya Ada di Tangan Kita.",
+    }),
+  ).toHaveCount(0);
   const footer = page.getByRole("contentinfo");
+  await expect(
+    footer.getByRole("link", { name: "Kredit foto", exact: true }),
+  ).toHaveAttribute("href", "/#kredit-foto");
+  const credits = footer.locator("#kredit-foto");
+  await credits.locator("summary").click();
+  await expect(credits.getByRole("link", { name: "Kerildoank" })).toBeVisible();
   await expect(
     footer.getByRole("link", { name: "Syarat & Ketentuan" }),
   ).toHaveAttribute("href", "/syarat-dan-ketentuan");
   await footer.getByRole("link", { name: "Kebijakan Privasi" }).click();
   await expect(page).toHaveURL(/\/kebijakan-privasi$/);
+});
+
+test("regeneration uses staggered cards and step controls only on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize(viewports[0]);
+  await page.goto("/#regenerasi");
+
+  const regeneration = page.locator("#regenerasi");
+  const cards = regeneration.getByRole("article");
+  const stage = page.locator("#regeneration-stage");
+  const steps = regeneration.locator(".stitch-mobile-journey");
+  await expect(steps.getByRole("button")).toHaveCount(5);
+  await expect(
+    steps.getByRole("button", { name: "Regenerasi", pressed: true }),
+  ).toBeVisible();
+  await expect(stage).toContainText("Tahap 4 dari 5");
+  await steps.getByRole("button", { name: "Praktik" }).click();
+  await expect(stage).toContainText("Mencoba langsung");
+
+  const first = await cards.nth(0).boundingBox();
+  const second = await cards.nth(1).boundingBox();
+  expect(first).not.toBeNull();
+  expect(second).not.toBeNull();
+  if (!first || !second) throw new Error("Program cards must be visible");
+  expect(second.x).toBeGreaterThanOrEqual(first.x + first.width);
+  expect(second.y).toBeGreaterThan(first.y);
+  expect(second.x + second.width).toBeLessThanOrEqual(viewports[0].width);
+
+  await page.setViewportSize(viewports[4]);
+  await expect(steps).toBeHidden();
+  await expect(regeneration.getByRole("listitem")).toHaveCount(5);
+  await expect(
+    regeneration.locator(".stitch-regeneration-card-copy h3").first(),
+  ).toHaveCSS("font-size", "20px");
+});
+
+test("landing workshop filters and carousel track the visible preview", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1224, height: 900 });
+  await page.goto("/#workshop");
+  const catalog = page.getByRole("region", { name: "Katalog Workshop" });
+  const track = catalog.getByRole("region", {
+    name: "Daftar pratinjau workshop",
+  });
+  const cards = track.getByRole("article");
+  const count = catalog.locator("output");
+  const workshopLink = catalog.getByRole("link", { name: "Jelajahi Workshop" });
+  await expect(workshopLink).toHaveAttribute("href", "#daftar-workshop");
+  for (const width of [320, 1224]) {
+    await page.setViewportSize({ width, height: 900 });
+    const slides = await catalog
+      .locator(".stitch-workshop-controls")
+      .boundingBox();
+    const link = await workshopLink.boundingBox();
+    if (!slides || !link)
+      throw new Error("Expected both workshop actions to be visible");
+    expect(slides.x + slides.width).toBeLessThan(link.x);
+    expect(slides.y + slides.height / 2).toBeCloseTo(
+      link.y + link.height / 2,
+      0,
+    );
+    expect(link.x + link.width).toBeLessThanOrEqual(width);
+  }
+  await expect(
+    catalog.getByRole("heading", { level: 2 }).locator("em"),
+  ).toHaveCSS("color", "rgb(27, 67, 50)");
+  await expect(cards).toHaveCount(4);
+  await catalog.getByRole("button", { name: "Workshop berikutnya" }).click();
+  await expect(count).toHaveText("2 dari 4");
+  await track.evaluate((element) =>
+    element.scrollTo({ left: element.scrollWidth, behavior: "instant" }),
+  );
+  await expect(count).toHaveText("4 dari 4");
+
+  await catalog
+    .getByRole("button", { name: "Batik & Tenun", exact: true })
+    .click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText("Praktik Canting & Warna Alam");
+  await expect(count).toHaveText("1 dari 1");
+  await expect(
+    catalog.getByRole("button", { name: "Workshop berikutnya" }),
+  ).toBeDisabled();
+  await cards.getByText("Jelajahi", { exact: false }).click();
+  await expect(cards.getByText(/Contoh pengalaman/)).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await catalog.getByRole("button", { name: "Semua", exact: true }).click();
+  for (const activeIndex of [0, 1]) {
+    if (activeIndex === 1) {
+      await catalog
+        .getByRole("button", { name: "Workshop berikutnya" })
+        .click();
+    }
+    await expect(count).toHaveText(`${activeIndex + 1} dari 4`);
+    await expect
+      .poll(() =>
+        track.evaluate((element) => {
+          const viewport = element.getBoundingClientRect();
+          return Array.from(element.children)
+            .map((card) => card.getBoundingClientRect())
+            .filter(
+              (card) =>
+                card.right > viewport.left && card.left < viewport.right,
+            )
+            .map((card) => [
+              card.left - viewport.left,
+              card.right - viewport.right,
+            ]);
+        }),
+      )
+      .toEqual([[0, 0]]);
+  }
+});
+
+test("the landing chat opens a compact panel with space around it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Kenali Budaya Lebih Dekat." }),
+  ).toHaveCount(0);
+
+  const launcher = page.getByRole("button", { name: "Buka Asisten Budaya AI" });
+  const chat = page.getByRole("dialog", { name: "Asisten Budaya AI" });
+  const close = chat.getByRole("button", { name: "Tutup Asisten Budaya AI" });
+
+  for (const viewport of [viewports[0], viewports[4]]) {
+    await page.setViewportSize(viewport);
+    await expect(launcher).toHaveCSS("position", "fixed");
+    await launcher.focus();
+    await page.keyboard.press("Enter");
+    await expect(chat).toBeVisible();
+    await expect(close).toBeFocused();
+    const panel = await chat.boundingBox();
+    if (!panel) throw new Error("Expected a visible chat panel");
+    expect(panel.width).toBeLessThan(viewport.width);
+    expect(panel.height).toBeLessThanOrEqual(viewport.height * 0.72);
+    expect(panel.x).toBeGreaterThanOrEqual(12);
+    expect(panel.y).toBeGreaterThanOrEqual(12);
+    expect(viewport.width - panel.x - panel.width).toBeGreaterThanOrEqual(12);
+    expect(viewport.height - panel.y - panel.height).toBeGreaterThanOrEqual(12);
+    await chat.getByRole("button", { name: "Apa arti hatur nuhun?" }).click();
+    await expect(chat.getByText(/berarti terima kasih/)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(chat).toBeHidden();
+    await expect(launcher).toBeFocused();
+  }
+
+  await launcher.click();
+  await close.click();
+  await expect(chat).toBeHidden();
 });
 
 test("discovery reflows enlarged text and allows opt-in touch dragging", async ({

@@ -15,7 +15,7 @@ Empat file dianalisis tanpa menjalankan skrip referensi. URL foto Stitch bersifa
 
 ## Landing page
 
-Rute publik `/` memakai hero Kampung Naga dan dua CTA. Bagian berikutnya membahas kebutuhan pelestarian, Arsip Budaya, Program Regenerasi, alur Eksplorasi–Pembelajaran–Praktik–Regenerasi–Dokumentasi, Katalog Workshop, latihan Bahasa Daerah, contoh percakapan Asisten Budaya AI, undangan mitra, CTA penutup, dan footer kebijakan. Foto dokumenter dan contoh kegiatan diidentifikasi sesuai konteks. Pendaftaran mitra memiliki status yang jelas dan tautan ke pendaftaran akun umum.
+Rute publik `/` memakai hero Kampung Naga dan dua CTA. Bagian berikutnya membahas kebutuhan pelestarian, Arsip Budaya, Program Regenerasi, alur Eksplorasi–Pembelajaran–Praktik–Regenerasi–Dokumentasi, Katalog Workshop, latihan Bahasa Daerah, dan undangan mitra. Footer memuat tautan kebijakan dan kredit foto. Tombol Asisten Budaya AI mengambang di kanan bawah dan membuka panel pratinjau percakapan dengan ukuran responsif. Foto dokumenter dan contoh kegiatan diidentifikasi sesuai konteks. Pendaftaran mitra memiliki status yang jelas dan tautan ke pendaftaran akun umum.
 
 ## Beranda User
 
@@ -29,7 +29,7 @@ Lima pintu navigasi Phase 7.5 adalah Arsip Budaya, Program Regenerasi, Katalog W
 - Sidebar User punya mode ringkas, label aksesibel, judul hover, serta indikator halaman atau bagian aktif. Header membuka pencarian lokal berdasarkan nama atau topik, status notifikasi, dan menu akun dengan tautan profil dan aksi logout.
 - Mobile menampilkan Beranda, Jelajahi, Belajar, Aktivitas dan Profil. Jelajahi mengarah ke arsip, peta, serta akses workshop. Belajar memulai dari latihan bahasa, dengan jalur ke bagian regenerasi dan AI. Aktivitas memberi status riwayat serta pintu ke latihan dan workshop. Profil mempertahankan rute lama.
 - Halaman fitur lengkap, notifikasi fungsional, data kegiatan, dan alur mitra mengikuti fase yang tercantum pada [status pengembangan](../DEVELOPMENT_STATUS.md).
-- Kuis Sunda dan Jawa berjalan lokal tanpa menyimpan progres. Contoh percakapan AI adalah konten editorial tanpa kotak input atau permintaan inferensi. [Kamus Jawa UII](https://www.uii.ac.id/wp-content/uploads/2025/08/Guidebook-Maba-2025.pdf#page=5) · [Rujukan kosakata Sunda](https://openjournal.unpam.ac.id/index.php/SNS/article/download/10816/6757#page=4)
+- Pratinjau bahasa di landing memuat kartu kosakata dan kuis singkat untuk Sunda, Jawa, Minang, dan Bali tanpa menyimpan progres. Contoh percakapan AI adalah konten editorial. [Kamus Jawa UII](https://www.uii.ac.id/wp-content/uploads/2025/08/Guidebook-Maba-2025.pdf#page=5) · [Rujukan kosakata Sunda](https://openjournal.unpam.ac.id/index.php/SNS/article/download/10816/6757#page=4) · [Sapaan Minangkabau di Kabupaten Agam](https://repositori.kemendikdasmen.go.id/2964/1/kata%20sapaan%20bahasa%20minangkabau%20di%20kabupaten%20agam.pdf) · [Rujukan bahasa Bali](https://www.wgtn.ac.nz/lals/resources/paul-nations-resources/vocabulary-lists/survival-vocabulary-lists/survival-balinese.pdf) · [Contoh percakapan Bali](https://basaibubali.org/Sakadi)
 
 ## Foto dan atribusi
 

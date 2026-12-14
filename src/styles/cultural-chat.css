@@ -1,0 +1,167 @@
+@layer components {
+  html:has(.cultural-chat-dialog[open]) {
+    overflow: hidden;
+  }
+
+  .cultural-chat-launcher {
+    position: fixed;
+    z-index: 39;
+    right: max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-right));
+    bottom: calc(clamp(1rem, 3vw, 2rem) + env(safe-area-inset-bottom));
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border: 2px solid var(--background);
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: 0 8px 24px #1b433244;
+    cursor: pointer;
+  }
+  .cultural-chat-launcher:hover {
+    background: var(--primary-hover);
+  }
+  .cultural-chat-sparkle {
+    position: absolute;
+    inset: 11px 10px auto auto;
+    background: inherit;
+  }
+
+  .cultural-chat-dialog {
+    --chat-edge: clamp(0.75rem, 3vw, 2rem);
+    --chat-left: max(var(--chat-edge), env(safe-area-inset-left));
+    --chat-right: max(var(--chat-edge), env(safe-area-inset-right));
+    --chat-bottom: calc(var(--chat-edge) + env(safe-area-inset-bottom));
+    position: fixed;
+    inset: auto var(--chat-right) var(--chat-bottom) auto;
+    width: min(28rem, calc(100% - var(--chat-left) - var(--chat-right)));
+    max-width: none;
+    max-height: min(
+      35rem,
+      72dvh,
+      calc(
+        100dvh - var(--chat-bottom) - env(safe-area-inset-top) -
+          var(--chat-edge)
+      )
+    );
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface-sage);
+    color: var(--foreground);
+    box-shadow: 0 16px 48px #0e372733;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .cultural-chat-dialog::backdrop {
+    background: #0e372725;
+  }
+  .cultural-chat-header {
+    position: sticky;
+    top: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--background);
+    padding-inline: 1rem;
+  }
+  .cultural-chat-header-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+  }
+  .cultural-chat-mark,
+  .cultural-chat-close {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--primary);
+  }
+  .cultural-chat-mark {
+    width: 36px;
+    height: 36px;
+    background: var(--secondary);
+  }
+  .cultural-chat-close {
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .cultural-chat-close:hover {
+    background: var(--secondary);
+  }
+  .cultural-chat-header h2 {
+    font: 750 1rem/1.3 var(--stitch-display-font);
+  }
+  .cultural-chat-body {
+    padding: 1.25rem 1rem;
+  }
+  .cultural-chat-intro {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+  .cultural-chat-intro h3 {
+    color: var(--primary);
+    font: 750 clamp(1.25rem, 4.5vw, 1.625rem) / 1.2 var(--stitch-display-font);
+    letter-spacing: -0.035em;
+  }
+  .cultural-chat-intro p {
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+  }
+  .cultural-chat-messages {
+    display: grid;
+    gap: 12px;
+  }
+  .cultural-chat-messages:not(:empty) {
+    margin-bottom: 1rem;
+  }
+  .cultural-chat-messages p {
+    max-width: min(92%, 58ch);
+    padding: 12px 16px;
+    line-height: 1.6;
+  }
+  .cultural-chat-question {
+    justify-self: end;
+    border-radius: 18px 18px 4px 18px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .cultural-chat-answer {
+    justify-self: start;
+    border: 1px solid var(--border);
+    border-radius: 18px 18px 18px 4px;
+    background: var(--background);
+  }
+  .cultural-chat-examples {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .cultural-chat-examples button {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 8px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 9999px;
+    background: var(--background);
+    color: var(--primary);
+    font-size: 0.875rem;
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .cultural-chat-examples button:hover {
+    background: var(--secondary);
+  }
+  .cultural-chat-examples svg {
+    flex: none;
+  }
+}

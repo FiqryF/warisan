@@ -302,8 +302,6 @@
   .stitch-map-landing .cultural-location-title {
     margin-top: 4px;
     color: #fff;
-    font: 650 1.375rem/1.2 var(--stitch-display-font);
-    letter-spacing: -0.035em;
     text-wrap: balance;
   }
   .cultural-location-meta {
@@ -385,9 +383,6 @@
   .stitch-map-landing .cultural-map-header {
     gap: 14px;
     padding-block: 18px 14px;
-  }
-  .stitch-map-landing .stitch-heading {
-    font-size: clamp(1.375rem, 6.15vw, 1.625rem);
   }
   .stitch-map-landing .cultural-map-header .stitch-intro {
     display: none;
@@ -472,7 +467,6 @@
   .stitch-map-landing .cultural-location-title {
     margin-top: 2px;
     color: var(--foreground);
-    font-size: 1rem;
   }
   .stitch-map-landing .cultural-location-description {
     margin-top: 4px;

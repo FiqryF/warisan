@@ -4,7 +4,11 @@ import {
   previewLocations,
 } from "@/features/maps/preview-locations";
 import { LanguagePreview } from "@/features/learning/components/language-preview";
+import { LandingLanguagePreview } from "@/features/learning/components/landing-language-preview";
+import { instrumentExample } from "@/features/cultural-ai/chat-examples";
 import { WorkshopShowcase } from "@/components/shared/workshop-showcase";
+import { RegenerationPrograms } from "@/components/landing/regeneration-programs";
+import { MobileRegenerationJourney } from "@/components/landing/mobile-regeneration-journey";
 import {
   DiscoveryHeading,
   DiscoveryIcon,
@@ -183,91 +187,119 @@ function RegenerationJourney() {
     <div className="stitch-journey">
       <div className="stitch-section-top">
         <div>
-          <p className="stitch-eyebrow">Living Cultural Heritage</p>
-          <h3>Bukan Sekadar Melestarikan, Tetapi Menghidupkan Kembali.</h3>
+          <h3 className="stitch-journey-heading">
+            Bukan Sekadar Melestarikan, Tetapi <em>Menghidupkan Kembali.</em>
+          </h3>
         </div>
-        <p className="stitch-intro hidden lg:block">
-          WARISAN merangkai tahap-tahap yang membantu budaya terus hidup dan
-          memberi ruang belajar bagi generasi berikutnya.
+        <p className="stitch-intro">
+          <strong>WARISAN</strong> merangkai tahap-tahap yang membantu budaya
+          terus hidup dan memberi ruang belajar bagi generasi berikutnya.
         </p>
       </div>
-      <ol>
+      <ol className="hidden md:grid">
         {journey.map(([title, text, icon], index) => (
-          <li
-            key={title}
-            className={index === 3 ? "stitch-journey-active" : undefined}
-          >
-            <span className="stitch-mono">0{index + 1}</span>
+          <li key={title}>
             <DiscoveryIcon name={icon} className="stitch-journey-icon" />
+            <span className="stitch-mono">0{index + 1}</span>
             <div>
-              <strong>{title}</strong>
+              <h4>{title}</h4>
               <p>{text}</p>
             </div>
           </li>
         ))}
       </ol>
+      <MobileRegenerationJourney stages={journey} />
     </div>
+  );
+}
+
+const regenerationApproach = [
+  [
+    "Bimbingan Terarah Bersama Mentor",
+    "Belajar dari praktisi budaya, mulai dari pengenalan bahan dan etika tradisi hingga penguasaan teknik dasar.",
+  ],
+  [
+    "Praktik Bengkel & Sanggar",
+    "Latih teknik yang dipelajari melalui praktik langsung dan umpan balik mentor.",
+  ],
+  [
+    "Dokumentasi & Karya Akhir",
+    "Catat proses dan hasil praktik agar pengetahuan dapat diteruskan.",
+  ],
+] as const;
+
+function LandingRegeneration() {
+  return (
+    <section
+      id="regenerasi"
+      aria-label="Program Regenerasi"
+      className="stitch-regeneration-landing"
+    >
+      <div className="stitch-frame">
+        <div className="stitch-regeneration-layout">
+          <div className="stitch-regeneration-intro">
+            <DiscoveryHeading
+              title={
+                <>
+                  Belajar dari Mereka, <br className="md:hidden" />
+                  Teruskan untuk <em>Generasi Berikutnya.</em>
+                </>
+              }
+            >
+              <p>
+                Bukan sekadar kelas daring. Melalui Program Regenerasi, Anda
+                belajar langsung dari mentor budaya dalam pendampingan bertahap
+                hingga benar-benar menguasai keahliannya.
+              </p>
+            </DiscoveryHeading>
+            <div className="stitch-regeneration-approach">
+              {regenerationApproach.map(([title, description], index) => (
+                <details
+                  key={title}
+                  name="pendekatan-regenerasi"
+                  open={index === 0}
+                >
+                  <summary className="ui-focus">
+                    <span aria-hidden="true" className="stitch-mono">
+                      0{index + 1}
+                    </span>
+                    {title}
+                  </summary>
+                  <p className="stitch-intro">{description}</p>
+                </details>
+              ))}
+            </div>
+            <DiscoveryLink href="#pilihan-regenerasi">
+              Temukan Program Regenerasi
+            </DiscoveryLink>
+          </div>
+          <RegenerationPrograms programs={regeneration} />
+        </div>
+        <RegenerationJourney />
+      </div>
+    </section>
   );
 }
 
 export function RegenerationSection({
   user = false,
 }: Readonly<{ user?: boolean }>) {
-  const desktopOnlyIndex = user ? 1 : 0;
+  if (!user) return <LandingRegeneration />;
   return (
     <section
       id="regenerasi"
       aria-label="Program Regenerasi"
-      className={
-        user
-          ? "stitch-regeneration stitch-regeneration-user"
-          : "stitch-regeneration stitch-regeneration-landing"
-      }
+      className="stitch-regeneration stitch-regeneration-user"
     >
-      <div className={user ? undefined : "stitch-frame"}>
+      <div>
         <div className="stitch-regeneration-layout">
           <div className="stitch-regeneration-intro">
-            <DiscoveryHeading
-              kicker={user ? undefined : "Program Regenerasi"}
-              title={
-                user
-                  ? "Belajar Langsung dari Pelaku Budaya"
-                  : "Belajar dari Mereka, Teruskan untuk Generasi Berikutnya."
-              }
-            >
-              {!user && (
-                <p>
-                  <span className="hidden lg:inline">
-                    Bukan sekadar kelas daring. Melalui Program Regenerasi, Anda
-                    belajar langsung dari mentor budaya dalam pendampingan
-                    bertahap hingga benar-benar menguasai keahliannya.
-                  </span>
-                  <span className="lg:hidden">
-                    Pendampingan bertahap bersama mentor budaya agar kamu
-                    benar-benar menguasai keahliannya.
-                  </span>
-                </p>
-              )}
-            </DiscoveryHeading>
-            {!user && (
-              <div className="stitch-regeneration-note">
-                <DiscoveryIcon name="diversity_3" />
-                <div>
-                  <strong>Bimbingan Terarah Bersama Mentor</strong>
-                  <p>
-                    Belajar dari praktisi budaya, mulai dari praktik dasar
-                    hingga penguasaan keterampilan.
-                  </p>
-                </div>
-              </div>
-            )}
+            <DiscoveryHeading title="Belajar Langsung dari Pelaku Budaya" />
           </div>
           <div className="stitch-regeneration-cards">
             {regeneration.map((item, index) => (
               <article
-                className={
-                  index === desktopOnlyIndex ? "stitch-desktop-card" : undefined
-                }
+                className={index === 1 ? "stitch-desktop-card" : undefined}
                 key={item.title}
               >
                 <div className="stitch-card-photo">
@@ -287,26 +319,16 @@ export function RegenerationSection({
                     <span className="lg:hidden">{item.short}</span>
                   </h3>
                   <p className="stitch-intro">
-                    {user
-                      ? item.region + " · Tatap Muka · Pratinjau"
-                      : item.text}
+                    {item.region} · Tatap Muka · Pratinjau
                   </p>
                 </div>
               </article>
             ))}
           </div>
-          <DiscoveryLink
-            href={
-              user
-                ? "/#regenerasi"
-                : "https://www.indonesia.travel/id/en/destination/java/west-java/cirebon---trusmi-batik-village"
-            }
-            variant={user ? "outline" : "solid"}
-          >
-            {user ? "Jelajahi Program" : "Temukan Program Regenerasi"}
+          <DiscoveryLink href="/#regenerasi" variant="outline">
+            Jelajahi Program
           </DiscoveryLink>
         </div>
-        {!user && <RegenerationJourney />}
       </div>
     </section>
   );
@@ -315,6 +337,20 @@ export function RegenerationSection({
 export function WorkshopSection({
   user = false,
 }: Readonly<{ user?: boolean }>) {
+  const heading = (
+    <DiscoveryHeading
+      kicker={user ? "Katalog Workshop · Pengalaman Singkat" : undefined}
+      title={
+        user ? (
+          "Pengalaman Budaya Menantimu"
+        ) : (
+          <>
+            Rasakan Budaya, <em>Bukan Hanya Melihatnya.</em>
+          </>
+        )
+      }
+    />
+  );
   return (
     <section
       id="workshop"
@@ -326,22 +362,15 @@ export function WorkshopSection({
       }
     >
       <div className={user ? undefined : "stitch-frame"}>
-        <div className="stitch-section-top">
-          <DiscoveryHeading
-            kicker={user ? "Katalog Workshop · Pengalaman Singkat" : undefined}
-            title={
-              user
-                ? "Pengalaman Budaya Menantimu"
-                : "Rasakan Budaya, Bukan Hanya Melihatnya."
-            }
-          />
-          {user && (
+        {user && (
+          <div className="stitch-section-top">
+            {heading}
             <DiscoveryLink href="/#workshop" variant="text">
               Lihat Semua Workshop
             </DiscoveryLink>
-          )}
-        </div>
-        <WorkshopShowcase user={user} />
+          </div>
+        )}
+        <WorkshopShowcase user={user} heading={user ? undefined : heading} />
       </div>
     </section>
   );
@@ -350,35 +379,43 @@ export function WorkshopSection({
 export function LearningSection({
   user = false,
 }: Readonly<{ user?: boolean }>) {
+  if (!user) {
+    return (
+      <section
+        id="belajar"
+        aria-label="Pembelajaran Bahasa Daerah"
+        className="stitch-learning"
+      >
+        <LandingLanguagePreview
+          heading={
+            <DiscoveryHeading
+              title={
+                <>
+                  Bahasa Daerah, Tetap Hidup di <em>Setiap Generasi.</em>
+                </>
+              }
+            >
+              <p>
+                Kenali kosakata sehari-hari dari berbagai daerah, pahami konteks
+                tuturnya, dan uji pemahamanmu lewat kuis singkat.
+              </p>
+            </DiscoveryHeading>
+          }
+        />
+      </section>
+    );
+  }
   return (
     <section
       id="belajar"
       aria-label="Pembelajaran Bahasa Daerah"
-      className={
-        user ? "stitch-learning stitch-learning-user" : "stitch-learning"
-      }
+      className="stitch-learning stitch-learning-user"
     >
       <div className="stitch-learning-intro">
         <DiscoveryHeading
           kicker="Pembelajaran Bahasa Daerah"
-          title={
-            user
-              ? "Beda Bahasa, Satu Nusantara"
-              : "Bahasa Daerah, Tetap Hidup di Setiap Generasi."
-          }
-        >
-          {!user && (
-            <p>
-              Kenali kosakata sehari-hari dari berbagai daerah dan uji
-              pemahamanmu lewat kuis singkat.
-            </p>
-          )}
-        </DiscoveryHeading>
-        {!user && (
-          <DiscoveryLink href="#latihan-bahasa">
-            Mulai Belajar Bahasa
-          </DiscoveryLink>
-        )}
+          title="Beda Bahasa, Satu Nusantara"
+        />
       </div>
       <div className="stitch-language-frame" id="latihan-bahasa">
         <div className="stitch-language-word">
@@ -387,75 +424,49 @@ export function LearningSection({
           <p className="stitch-mono">/ha·tur nu·hun/</p>
           <p>Artinya: Terima kasih dalam sapaan sehari-hari.</p>
         </div>
-        <LanguagePreview user={user} />
+        <LanguagePreview />
       </div>
-      {user && (
-        <nav
-          aria-label="Pilihan belajar"
-          className="stitch-group-links lg:hidden"
-        >
-          <DiscoveryLink href="#regenerasi" variant="text">
-            Program Regenerasi
-          </DiscoveryLink>
-          <DiscoveryLink href="#asisten" variant="text">
-            Asisten Budaya AI
-          </DiscoveryLink>
-        </nav>
-      )}
+      <nav
+        aria-label="Pilihan belajar"
+        className="stitch-group-links lg:hidden"
+      >
+        <DiscoveryLink href="#regenerasi" variant="text">
+          Program Regenerasi
+        </DiscoveryLink>
+        <DiscoveryLink href="#asisten" variant="text">
+          Asisten Budaya AI
+        </DiscoveryLink>
+      </nav>
     </section>
   );
 }
 
-export function AssistantSection({
-  user = false,
-}: Readonly<{ user?: boolean }>) {
+export function AssistantSection() {
   return (
     <section
       id="asisten"
       aria-label="Asisten Budaya AI"
-      className={
-        user ? "stitch-assistant stitch-assistant-user" : "stitch-assistant"
-      }
+      className="stitch-assistant stitch-assistant-user"
     >
       <div className="stitch-assistant-intro">
-        <DiscoveryHeading
-          kicker={user ? undefined : "Pendamping Belajar"}
-          title={
-            user ? "Penasaran tentang Budaya?" : "Kenali Budaya Lebih Dekat."
-          }
-        >
+        <DiscoveryHeading title="Penasaran tentang Budaya?">
           <p>
-            {user
-              ? "Tanyakan makna motif batik, sejarah angklung, atau tradisi daerah."
-              : "Tanyakan sejarah tradisi, istilah adat, atau rekomendasi program belajar yang cocok untukmu."}
+            Tanyakan makna motif batik, sejarah angklung, atau tradisi daerah.
           </p>
         </DiscoveryHeading>
       </div>
-      <details
-        id="contoh-asisten"
-        open={!user}
-        className="stitch-assistant-preview"
-      >
+      <details id="contoh-asisten" className="stitch-assistant-preview">
         <summary className="ui-focus">
           <DiscoveryIcon name="forum" />
-          {user ? "Tanya Asisten Budaya" : "Asisten Budaya AI"}
+          Tanya Asisten Budaya
           <span className="stitch-mono">Pratinjau</span>
         </summary>
         <div className="stitch-assistant-chat">
-          <p lang="id">Apa perbedaan angklung dan calung?</p>
-          <p>
-            Angklung dimainkan dengan cara digoyangkan, sedangkan calung umumnya
-            dimainkan dengan cara dipukul. Keduanya merupakan alat musik
-            tradisional berbahan bambu.
-          </p>
+          <p>{instrumentExample.question}</p>
+          <p>{instrumentExample.answer}</p>
           <small>Contoh jawaban editorial</small>
         </div>
       </details>
-      {!user && (
-        <DiscoveryLink href="#contoh-asisten" variant="outline" icon={false}>
-          Kenali Asisten Budaya
-        </DiscoveryLink>
-      )}
     </section>
   );
 }
@@ -467,51 +478,60 @@ export function PartnerInvitation() {
       aria-label="Bergabung sebagai Mitra Budaya"
       className="stitch-partner"
     >
-      <div className="stitch-partner-copy">
+      <div className="stitch-frame stitch-partner-layout">
         <DiscoveryHeading
-          kicker="Untuk Mentor, Seniman, Pengrajin & Komunitas"
-          title="Bersama Pelaku Budaya, Kita Jaga Warisan Nusantara."
+          title={
+            <>
+              Bersama Pelaku Budaya, Kita Jaga <em>Warisan Nusantara.</em>
+            </>
+          }
         >
           <p>
-            WARISAN membuka ruang kolaborasi bagi mentor budaya, seniman,
-            pengrajin, sanggar seni, komunitas budaya, dan pengelola destinasi
-            budaya.
+            <strong>WARISAN</strong> membuka ruang kolaborasi bagi mentor
+            budaya, seniman, pengrajin, sanggar seni, komunitas budaya, dan
+            pengelola destinasi budaya.
           </p>
         </DiscoveryHeading>
-        <ul className="stitch-partner-benefits">
-          {[
-            "Menjangkau generasi baru",
-            "Mendokumentasikan pengetahuan budaya",
-            "Menyelenggarakan program belajar",
-            "Memperkenalkan pengalaman budaya",
-            "Mendukung regenerasi bersama komunitas",
-          ].map((item) => (
-            <li key={item}>
-              <DiscoveryIcon name="check_circle" />
-              {item}
-            </li>
-          ))}
-        </ul>
-        <details>
-          <summary className="ui-focus stitch-button stitch-button-solid">
-            Bergabung sebagai Mitra Budaya{" "}
-            <DiscoveryIcon name="arrow_forward" />
-          </summary>
-          <p className="stitch-intro mt-3">
-            Pendaftaran Mitra Budaya belum dibuka. Kamu dapat membuat akun
-            WARISAN untuk mulai menjelajah.
-          </p>
-          <DiscoveryLink href="/daftar" variant="text">
-            Buat akun WARISAN
-          </DiscoveryLink>
-        </details>
-      </div>
-      <div className="stitch-partner-photo">
-        <DiscoveryPhoto
-          src="/images/discovery/batik.webp"
-          alt="Pelaku budaya membatik bersama di Cirebon"
-          sizes="(min-width: 1024px) 50vw, 92vw"
-        />
+        <figure className="stitch-partner-photo">
+          <DiscoveryPhoto
+            src="/images/discovery/batik.webp"
+            alt="Dua generasi perajin membatik bersama di Trusmi, Cirebon"
+            sizes="(min-width: 1440px) 640px, (min-width: 1024px) 46vw, 92vw"
+          />
+          <figcaption>
+            <span className="stitch-mono">Dokumentasi budaya · Cirebon</span>
+            <em>Pewarisan teknik batik tulis lintas generasi.</em>
+          </figcaption>
+        </figure>
+        <div id="manfaat-mitra" className="stitch-partner-copy">
+          <ul className="stitch-partner-benefits">
+            {[
+              "Menjangkau generasi baru",
+              "Mendokumentasikan pengetahuan budaya",
+              "Menyelenggarakan program belajar",
+              "Memperkenalkan pengalaman budaya",
+              "Mendukung regenerasi bersama komunitas",
+            ].map((item) => (
+              <li key={item}>
+                <DiscoveryIcon name="check_circle" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+          <details className="stitch-partner-actions">
+            <summary className="ui-focus stitch-button stitch-button-light">
+              Bergabung sebagai Mitra Budaya{" "}
+              <DiscoveryIcon name="arrow_forward" />
+            </summary>
+            <p className="stitch-intro mt-3">
+              Pendaftaran Mitra Budaya belum dibuka. Kamu dapat membuat akun
+              WARISAN untuk mulai menjelajah.
+            </p>
+            <DiscoveryLink href="/daftar" variant="text">
+              Buat akun WARISAN
+            </DiscoveryLink>
+          </details>
+        </div>
       </div>
     </section>
   );

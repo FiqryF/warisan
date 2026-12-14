@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PublicMobileMenu } from "./public-mobile-menu";
 import { PublicHeader } from "./public-header";
 import { featureNavigation } from "@/config/discovery-navigation";
+import { PhotoCredits } from "@/components/shared/cultural-previews";
 import {
   DiscoveryBrand,
   DiscoveryIcon,
@@ -91,6 +92,7 @@ export function PublicFooter() {
             </Link>
           </nav>
         </div>
+        <PhotoCredits />
         <div className="stitch-footer-foot">
           <span>© 2026 WARISAN — Living Cultural Heritage Ecosystem.</span>
           <span className="hidden lg:inline">Bahasa Indonesia</span>

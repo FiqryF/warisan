@@ -28,7 +28,7 @@ it("renders the public editorial heading and required feature previews", () => {
   expect(
     screen.getByRole("searchbox", { name: "Cari destinasi budaya" }),
   ).toBeTruthy();
-  expect(screen.getByText("Jadwal dan pemesanan belum tersedia.")).toBeTruthy();
+  expect(screen.queryByText(/Jadwal dan pemesanan belum tersedia/)).toBeNull();
   expect(
     screen.queryByText("Satu Ekosistem, Banyak Cara Mengenal Budaya."),
   ).toBeNull();

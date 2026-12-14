@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, type ReactNode } from "react";
 import { DiscoveryIcon, DiscoveryLink, DiscoveryPhoto } from "./discovery-ui";
 
 const categories = [
@@ -55,7 +55,8 @@ const workshops = [
 
 export function WorkshopShowcase({
   user = false,
-}: Readonly<{ user?: boolean }>) {
+  heading,
+}: Readonly<{ user?: boolean; heading?: ReactNode }>) {
   const track = useRef<HTMLDivElement>(null);
   const [category, setCategory] =
     useState<(typeof categories)[number]>("Semua");
@@ -68,39 +69,65 @@ export function WorkshopShowcase({
     : visible;
   function move(step: number) {
     const next = (index + step + items.length) % items.length;
-    setIndex(next);
-    const card = track.current?.children[next] as HTMLElement | undefined;
-    if (card && track.current)
-      track.current.scrollTo({ left: card.offsetLeft, behavior: "instant" });
+    const carousel = track.current;
+    const card = carousel?.children[next];
+    if (carousel && card instanceof HTMLElement) {
+      carousel.scrollTo({ left: card.offsetLeft, behavior: "instant" });
+      setIndex(next);
+    }
   }
   return (
     <>
       {!user && (
-        <fieldset className="stitch-workshop-filters">
-          <legend className="sr-only">Kategori workshop</legend>
-          {categories.map((name) => (
-            <button
-              type="button"
-              className="ui-focus"
-              aria-pressed={category === name}
-              key={name}
-              onClick={() => {
-                setCategory(name);
-                setIndex(0);
-                track.current?.scrollTo({ left: 0 });
-              }}
-            >
-              {name}
-            </button>
-          ))}
-        </fieldset>
+        <div className="stitch-workshop-heading">
+          {heading}
+          <fieldset className="stitch-workshop-filters">
+            <legend className="sr-only">Kategori workshop</legend>
+            {categories.map((name) => (
+              <button
+                type="button"
+                className="ui-focus"
+                aria-pressed={category === name}
+                key={name}
+                onClick={() => {
+                  setCategory(name);
+                  setIndex(0);
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </fieldset>
+        </div>
       )}
       <div
+        key={category}
         ref={track}
+        id={user ? undefined : "daftar-workshop"}
         className="ui-focus stitch-workshop-track"
         tabIndex={0}
         role="region"
         aria-label="Daftar pratinjau workshop"
+        onScroll={
+          user
+            ? undefined
+            : ({ currentTarget }) => {
+                const secondCard = currentTarget.children[1];
+                if (
+                  secondCard instanceof HTMLElement &&
+                  secondCard.offsetLeft > 0
+                ) {
+                  setIndex(
+                    Math.min(
+                      items.length - 1,
+                      Math.round(
+                        currentTarget.scrollLeft / secondCard.offsetLeft,
+                      ),
+                    ),
+                  );
+                }
+              }
+        }
       >
         {items.map(
           ({
@@ -118,7 +145,11 @@ export function WorkshopShowcase({
                   <DiscoveryPhoto
                     src={photo}
                     alt=""
-                    sizes="(min-width: 1024px) 340px, 92vw"
+                    sizes={
+                      user
+                        ? "(min-width: 1024px) 340px, 85vw"
+                        : "(min-width: 1024px) 22vw, 88vw"
+                    }
                   />
                 )}
                 <span className="stitch-workshop-tag">{label}</span>
@@ -151,10 +182,9 @@ export function WorkshopShowcase({
                     <details>
                       <summary className="ui-focus stitch-button stitch-button-light">
                         Jelajahi<span className="sr-only"> {title}</span>
+                        <DiscoveryIcon name="arrow_forward" />
                       </summary>
-                      <p className="stitch-intro">
-                        Contoh pengalaman. Jadwal dan pemesanan belum tersedia.
-                      </p>
+                      <p className="stitch-intro">Contoh pengalaman.</p>
                     </details>
                   </>
                 )}
@@ -164,36 +194,33 @@ export function WorkshopShowcase({
         )}
       </div>
       {!user && (
-        <div className="stitch-workshop-controls">
-          <button
-            type="button"
-            className="ui-focus"
-            onClick={() => move(-1)}
-            disabled={items.length < 2}
-            aria-label="Workshop sebelumnya"
-          >
-            <DiscoveryIcon name="chevron_left" />
-          </button>
-          <output>
-            {index + 1} dari {items.length}
-          </output>
-          <button
-            type="button"
-            className="ui-focus"
-            onClick={() => move(1)}
-            disabled={items.length < 2}
-            aria-label="Workshop berikutnya"
-          >
-            <DiscoveryIcon name="chevron_right" />
-          </button>
-        </div>
-      )}
-      {!user && (
         <div className="stitch-workshop-actions">
-          <DiscoveryLink href="#workshop" variant="outline" icon={false}>
+          <div className="stitch-workshop-controls">
+            <button
+              type="button"
+              className="ui-focus"
+              onClick={() => move(-1)}
+              disabled={items.length < 2}
+              aria-label="Workshop sebelumnya"
+            >
+              <DiscoveryIcon name="chevron_left" />
+            </button>
+            <output>
+              {index + 1} dari {items.length}
+            </output>
+            <button
+              type="button"
+              className="ui-focus"
+              onClick={() => move(1)}
+              disabled={items.length < 2}
+              aria-label="Workshop berikutnya"
+            >
+              <DiscoveryIcon name="chevron_right" />
+            </button>
+          </div>
+          <DiscoveryLink href="#daftar-workshop" variant="outline">
             Jelajahi Workshop
           </DiscoveryLink>
-          <p className="stitch-intro">Jadwal dan pemesanan belum tersedia.</p>
         </div>
       )}
     </>
