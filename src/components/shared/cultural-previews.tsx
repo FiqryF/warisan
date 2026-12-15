@@ -1,8 +1,5 @@
 import { CulturalMap } from "@/features/maps/components/cultural-map";
-import {
-  culturalCategories,
-  previewLocations,
-} from "@/features/maps/preview-locations";
+import type { CulturalLocation } from "@/features/maps/preview-locations";
 import { LanguagePreview } from "@/features/learning/components/language-preview";
 import { LandingLanguagePreview } from "@/features/learning/components/landing-language-preview";
 import { instrumentExample } from "@/features/cultural-ai/chat-examples";
@@ -16,7 +13,15 @@ import {
   DiscoveryPhoto,
 } from "./discovery-ui";
 
-export function MapSection({ user = false }: Readonly<{ user?: boolean }>) {
+export function MapSection({
+  user = false,
+  locations,
+  unavailable,
+}: Readonly<{
+  user?: boolean;
+  locations: readonly CulturalLocation[];
+  unavailable: boolean;
+}>) {
   const heading = (
     <DiscoveryHeading
       title={
@@ -50,10 +55,13 @@ export function MapSection({ user = false }: Readonly<{ user?: boolean }>) {
       <div className="stitch-map-shell">
         {user && <div className="stitch-section-top">{heading}</div>}
         <CulturalMap
-          locations={previewLocations}
+          locations={locations}
           mode={user ? "user" : "public"}
           heading={user ? undefined : heading}
         />
+        {unavailable && (
+          <p role="status">Pratinjau peta sementara tidak tersedia.</p>
+        )}
         {user && (
           <nav
             aria-label="Pilihan jelajah"
@@ -64,68 +72,6 @@ export function MapSection({ user = false }: Readonly<{ user?: boolean }>) {
             </DiscoveryLink>
           </nav>
         )}
-      </div>
-    </section>
-  );
-}
-
-export function EditorialDiscovery() {
-  return (
-    <section id="pilihan" className="stitch-discovery">
-      <div className="stitch-section-top">
-        <DiscoveryHeading title="Budaya Pilihan Untukmu">
-          <p>
-            Ragam seni tradisi, arsitektur, dan kriya dari berbagai penjuru
-            Indonesia. Pilihan editorial WARISAN.
-          </p>
-        </DiscoveryHeading>
-        <DiscoveryLink href="#arsip" variant="text">
-          Lihat Semua
-        </DiscoveryLink>
-      </div>
-      <div className="stitch-editorial-grid">
-        <article className="stitch-editorial-feature">
-          <DiscoveryPhoto
-            src="/images/discovery/angklung.webp"
-            alt="Orkes angklung pada pertunjukan budaya"
-            sizes="(min-width: 1024px) 580px, 92vw"
-          />
-          <div>
-            <p>Seni Musik · Jawa Barat</p>
-            <h3>Seni Angklung Sunda</h3>
-            <p>
-              Harmoni bambu yang dimainkan bersama sebagai simbol gotong royong.
-            </p>
-          </div>
-        </article>
-        {previewLocations.map((location) => (
-          <article className="stitch-editorial-item" key={location.id}>
-            <a className="ui-focus" href={location.source}>
-              <div className="stitch-card-photo">
-                <DiscoveryPhoto
-                  src={location.photo}
-                  alt=""
-                  sizes="(min-width: 1024px) 260px, 92vw"
-                />
-              </div>
-              <p className="stitch-eyebrow">
-                {culturalCategories[location.category]} · {location.region}
-              </p>
-              <h3>{location.name}</h3>
-            </a>
-          </article>
-        ))}
-        <article className="stitch-editorial-note">
-          <p className="stitch-eyebrow">Kerajinan · Jawa Barat</p>
-          <h3>Batik Tulis &amp; Pewarna Alam Nusantara</h3>
-          <p className="stitch-intro">
-            Baca tentang teknik canting dan pewarna alami di pratinjau Program
-            Regenerasi.
-          </p>
-          <DiscoveryLink href="#regenerasi" variant="text">
-            Lihat Program Regenerasi
-          </DiscoveryLink>
-        </article>
       </div>
     </section>
   );

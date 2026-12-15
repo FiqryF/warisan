@@ -10,43 +10,20 @@ export type CulturalLocation = Readonly<{
   name: string;
   region: string;
   coordinates: readonly [latitude: number, longitude: number];
-  category: CulturalCategory;
+  category: string;
+  categoryLabel?: string;
   description: string;
   photo: string;
   photoTone?: string;
   source: string;
+  detailHref?: string;
+  priorityLabel?: string;
+  priority?: "unassessed" | "low" | "medium" | "high";
 }>;
-
-export const previewLocations: readonly CulturalLocation[] = [
-  {
-    id: "kampung-naga",
-    name: "Kampung Naga",
-    region: "Tasikmalaya, Jawa Barat",
-    coordinates: [-7.36096, 107.99231],
-    category: "community",
-    description:
-      "Permukiman Sunda di lembah Sungai Ciwulan dengan rumah-rumah tradisional dan tata ruang yang diwariskan lintas generasi.",
-    photo: "/images/discovery/kampung.webp",
-    photoTone: "#414a31",
-    source: "https://commons.wikimedia.org/wiki/Category:Kampung_Naga",
-  },
-  {
-    id: "borobudur",
-    name: "Candi Borobudur",
-    region: "Magelang, Jawa Tengah",
-    coordinates: [-7.60778, 110.20386],
-    category: "architecture",
-    description:
-      "Susuri kisah yang dipahat di relief dan kenali bentuk stupa pada candi Buddha di Lembah Kedu.",
-    photo: "/images/auth/borobudur.webp",
-    photoTone: "#323f53",
-    source: "https://whc.unesco.org/en/list/592/",
-  },
-];
 
 export function filterCulturalLocations(
   locations: readonly CulturalLocation[],
-  category: CulturalCategory | "all",
+  category: string,
   query = "",
 ) {
   const terms = query
@@ -60,7 +37,10 @@ export function filterCulturalLocations(
     const label = [
       location.name,
       location.region,
-      culturalCategories[location.category],
+      location.categoryLabel ??
+        (Object.hasOwn(culturalCategories, location.category)
+          ? culturalCategories[location.category as CulturalCategory]
+          : location.category),
     ]
       .join(" ")
       .toLocaleLowerCase("id");

@@ -1,0 +1,174 @@
+import { publicAssessment } from "../assessment";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { DiscoveryPhoto } from "@/components/shared/discovery-ui";
+import { CulturalMap } from "@/features/maps/components/cultural-map";
+import { archivePhoto, regionName, safeSource } from "../presentation";
+import { cultureSlug, priorityLabels } from "../queries";
+import { cultureDetail } from "../server/catalogue";
+
+export async function CultureDetailContent({
+  slug,
+  base,
+}: Readonly<{ slug: string; base: string }>) {
+  if (!cultureSlug.safeParse(slug).success) notFound();
+  let record;
+  try {
+    record = await cultureDetail(slug);
+  } catch {
+    return (
+      <p role="alert">
+        Catatan budaya sementara tidak tersedia.{" "}
+        <a className="ui-focus underline" href={base + "/" + slug}>
+          Coba lagi
+        </a>
+      </p>
+    );
+  }
+  if (!record) notFound();
+  const assessment = publicAssessment(record.assessments);
+  const images = record.media.flatMap((media) => {
+    const src = archivePhoto(media.storage_path);
+    return src ? [{ ...media, src }] : [];
+  });
+  const mapLocations = record.locations.map((location) => ({
+    id: location.id,
+    name: location.location_name,
+    region: regionName(location),
+    category: record.category.slug,
+    categoryLabel: record.category.name,
+    coordinates: [location.latitude, location.longitude] as const,
+    description: record.description,
+    photo: images[0]?.src ?? "",
+    source: "#sumber-budaya",
+    priorityLabel:
+      priorityLabels[
+        publicAssessment(record.assessments, location.id).priority
+      ],
+  }));
+  return (
+    <>
+      <nav aria-label="Jejak navigasi">
+        <Link className="ui-focus underline" href={base}>
+          Arsip Budaya
+        </Link>
+      </nav>
+      <header className="user-feature-heading grid gap-2">
+        <p>
+          {record.category.name} · {regionName(record.locations[0])}
+        </p>
+        <h1 className="stitch-display">{record.name}</h1>
+      </header>
+      {images.length > 0 && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {images.map((image) => (
+            <figure key={image.id}>
+              <div className="relative aspect-video overflow-hidden rounded-xl">
+                <DiscoveryPhoto
+                  src={image.src}
+                  alt={image.caption ?? record.name}
+                  sizes="(min-width: 768px) 45vw, 90vw"
+                />
+              </div>
+              {image.attribution && (
+                <figcaption className="mt-2 text-sm text-muted-foreground">
+                  {image.attribution}
+                </figcaption>
+              )}
+            </figure>
+          ))}
+        </div>
+      )}
+      <section className="grid gap-3">
+        <h2>Gambaran umum</h2>
+        <p>{record.description}</p>
+      </section>
+      {record.history && (
+        <section className="grid gap-3">
+          <h2>Sejarah</h2>
+          <p>{record.history}</p>
+        </section>
+      )}
+      {record.philosophy && (
+        <section className="grid gap-3">
+          <h2>Makna budaya</h2>
+          <p>{record.philosophy}</p>
+        </section>
+      )}
+      <section className="grid gap-3">
+        <h2>Prioritas regenerasi</h2>
+        <p>
+          {priorityLabels[assessment.priority]}
+          {assessment.reviewed_at &&
+            ` · Ditinjau ${assessment.reviewed_at.slice(0, 10)}`}
+        </p>
+        {assessment.priority === "unassessed" && (
+          <p>Belum tersedia penilaian terbit untuk keseluruhan catatan ini.</p>
+        )}
+      </section>
+      {mapLocations.length > 0 && (
+        <section className="grid gap-3" aria-label="Lokasi budaya">
+          <h2>Lokasi</h2>
+          <ul className="list-disc pl-5">
+            {record.locations.map((location) => (
+              <li key={location.id}>
+                {location.location_name} · {regionName(location)}
+                {location.coordinate_precision !== "exact" &&
+                  " · Titik representatif"}
+              </li>
+            ))}
+          </ul>
+          <CulturalMap
+            locations={mapLocations}
+            mode="user"
+            center={mapLocations[0].coordinates}
+            zoom={7}
+            filterControls={false}
+            displayPriority
+          />
+        </section>
+      )}
+      <section id="sumber-budaya" className="grid gap-3">
+        <h2>Sumber</h2>
+        {record.sources.length ? (
+          <ul className="list-disc pl-5">
+            {record.sources.map((source) => {
+              const url = safeSource(source.source_url);
+              return (
+                <li key={source.id}>
+                  {url ? (
+                    <a className="ui-focus underline" href={url}>
+                      {source.title}
+                    </a>
+                  ) : (
+                    source.title
+                  )}
+                  {source.publisher && ` · ${source.publisher}`}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p>Belum ada sumber yang tersedia untuk publik.</p>
+        )}
+      </section>
+      {record.related.length > 0 && (
+        <section className="grid gap-3">
+          <h2>Budaya terkait</h2>
+          <ul className="list-disc pl-5">
+            {record.related.map((item) => (
+              <li key={item.slug}>
+                <Link
+                  className="ui-focus underline"
+                  href={base + "/" + item.slug}
+                >
+                  {item.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}

@@ -1,25 +1,28 @@
 # Status pengembangan WARISAN
 
-| Subfase | Lingkup                           | Status      |
-| ------- | --------------------------------- | ----------- |
-| 7.1     | Project Initialization            | COMPLETED   |
-| 7.2     | Database & Infrastructure         | COMPLETED   |
-| 7.3     | Authentication & Authorization    | COMPLETED   |
-| 7.3.11  | Google OAuth Integration          | COMPLETED   |
-| 7.4     | Frontend Foundation               | COMPLETED   |
-| 7.5     | Landing Page & User Homepage      | COMPLETED   |
-| 7.6     | Cultural Exploration & GIS        | NOT STARTED |
-| 7.7     | Cultural Learning                 | NOT STARTED |
-| 7.8     | Cultural Regeneration             | NOT STARTED |
-| 7.9     | Tourism & Workshop                | NOT STARTED |
-| 7.10    | Skill Portfolio                   | NOT STARTED |
-| 7.11    | Cultural AI Assistant             | NOT STARTED |
-| 7.12    | Supporting Features               | NOT STARTED |
-| 7.13    | Partner Dashboard                 | NOT STARTED |
-| 7.14    | Admin Dashboard                   | NOT STARTED |
-| 7.15    | System Integration & Finalization | NOT STARTED |
+| Subfase | Lingkup                                | Status      |
+| ------- | -------------------------------------- | ----------- |
+| 7.1     | Project Initialization                 | COMPLETED   |
+| 7.2     | Database & Infrastructure              | COMPLETED   |
+| 7.3     | Authentication & Authorization         | COMPLETED   |
+| 7.3.11  | Google OAuth Integration               | COMPLETED   |
+| 7.4     | Frontend Foundation                    | COMPLETED   |
+| 7.5     | Landing Page & User Homepage           | COMPLETED   |
+| 7.6     | Cultural Exploration & GIS             | IN PROGRESS |
+| 7.7     | Cultural Learning                      | NOT STARTED |
+| 7.8     | Cultural Regeneration                  | NOT STARTED |
+| 7.9     | Tourism & Workshop                     | NOT STARTED |
+| 7.10    | Skill Portfolio                        | NOT STARTED |
+| 7.11    | Cultural AI Assistant                  | NOT STARTED |
+| 7.12    | Supporting Features                    | NOT STARTED |
+| 7.13    | Partner Dashboard                      | NOT STARTED |
+| 7.14    | Admin Dashboard                        | NOT STARTED |
+| 7.15    | System Integration & Finalization      | NOT STARTED |
+| 7.16    | UI/UX Refinement & Visual Finalization | NOT STARTED |
 
 Status yang digunakan ialah NOT STARTED, IN PROGRESS, COMPLETED, dan BLOCKED. Status COMPLETED diberikan setelah kriteria penerimaan dan quality gate fase lulus.
+
+Mulai Phase 7.6, pemilik menyetujui pengembangan dengan prioritas fungsi, ketepatan data, keamanan, dan pengujian. Implementasi memakai sistem desain WARISAN serta tetap menyediakan keadaan memuat, kosong, gagal, dan berhasil. Polesan visual akhir dijadwalkan pada Phase 7.16.
 
 Phase 7.2 selesai setelah tujuh migrasi diterapkan dengan persetujuan pada Supabase Cloud Development. Skema, tipe, RLS, Storage, dan concurrency diverifikasi, fixture pengujian dibersihkan, dan quality gate aplikasi lulus. Lihat [laporan pengujian database](architecture/DATABASE_TEST_REPORT.md).
 
@@ -45,9 +48,27 @@ Panel foto desktop memiliki sisi kiri lurus dan input lebih lega. Halaman Masuk,
 
 Pemeliharaan Phase 7.4 memperbaiki temuan analisis statis pada UI autentikasi, prototipe desain, dan skrip verifikasi. Konfigurasi editor mengenali direktif Tailwind CSS, dan skrip uji hosted tetap menjalankan skenario yang saling bergantung secara berurutan.
 
-Phase 7.5 **COMPLETED** pada **11 Desember 2026 WIB** dengan quality gate development **PASS WITH NOTES**. Landing, beranda User, navigasi responsif dan fondasi peta Leaflet lulus pemeriksaan lokal. Tujuan default User menjadi `/beranda` sesuai DD-011. Hasil final mencakup 29 tes Vitest, 39 tes Playwright, tujuh operasi OpenAPI, 90 kriteria penerimaan, dan delapan tangkapan layar. Tinjauan visual pemilik dan validasi produksi tetap tertunda. Phase 7.6 **READY** setelah diminta, dengan status **NOT STARTED**. [Pemetaan UI](design/DISCOVERY_UI.md) · [Laporan Phase 7.5](architecture/DISCOVERY_TEST_REPORT.md)
+Baseline Phase 7.5 pada **11 Desember 2026 WIB** meraih quality gate development **PASS WITH NOTES**. Tujuan default User menjadi `/beranda` sesuai DD-011. Laporan baseline mencatat 29 tes Vitest, 39 tes Playwright, tujuh operasi OpenAPI, 90 kriteria penerimaan, dan delapan tangkapan layar. [Laporan baseline Phase 7.5](architecture/DISCOVERY_TEST_REPORT.md)
 
-Koreksi visual Phase 7.5 mengikuti empat HTML Stitch. QA Chromium mencatat ukuran hero, navigasi dan tipografi utama yang sepadan, serta selisih tersisa pada foto dan bagian dinamis. Persetujuan visual pemilik tetap tertunda. [Pengukuran dan bukti perbandingan](design/DISCOVERY_VISUAL_CORRECTION.md)
+### Penutupan resmi Phase 7.5
+
+| Atribut                  | Hasil                              |
+| ------------------------ | ---------------------------------- |
+| Phase                    | 7.5 — Landing Page & User Homepage |
+| Status                   | COMPLETED                          |
+| Development Quality Gate | PASS                               |
+| Owner Visual Approval    | APPROVED                           |
+| Tanggal selesai          | 15 Desember 2026 WIB               |
+| Kesiapan Phase 7.6       | READY                              |
+| Status Phase 7.6         | NOT STARTED                        |
+
+Pemilik menyetujui landing, Beranda User, sidebar desktop, navigasi berbasis rute, tipografi, pratinjau peta budaya, dan navigasi bawah mobile. Pemeriksaan lokal mencatat 29 tes Vitest dan 42 tes Playwright Chromium lulus, termasuk sepuluh tujuan navigasi User dan regresi autentikasi serta otorisasi. Lint, format, TypeScript, build produksi, dan `git diff --check` lulus. Tangkapan landing sebelum dan sesudah revisi identik pada 390 dan 1440 px. Verifikasi lanjutan dijadwalkan sesuai fase terkait. [Pemetaan UI dan rute](design/DISCOVERY_UI.md) · [Laporan penutupan](architecture/DISCOVERY_TEST_REPORT.md#penutupan-resmi-phase-75)
+
+Pemilik menyetujui Midtrans sebagai payment gateway transaksi workshop untuk Phase 7.9. Rancangan integrasi dan pengujiannya mengikuti perencanaan Phase 7.9. [DD-012](architecture/DESIGN_DECISIONS.md#dd-012)
+
+### Riwayat penyempurnaan Phase 7.5
+
+Koreksi visual awal Phase 7.5 mengikuti empat HTML Stitch. QA Chromium mencatat ukuran hero, navigasi dan tipografi utama yang sepadan, serta selisih pada foto dan bagian dinamis. [Pengukuran historis dan bukti perbandingan](design/DISCOVERY_VISUAL_CORRECTION.md)
 
 Pemeliharaan Phase 7.5 memindahkan impor stylesheet Discovery bertingkat ke entri CSS global dengan urutan yang sama. Server Turbopack yang sebelumnya merespons HTTP 500 kembali melayani landing, Masuk dan Daftar. Akses tamu ke beranda kembali dialihkan ke Masuk.
 
@@ -64,6 +85,8 @@ Destinasi pada kartu peta landing dipilih melalui penanda atau filter peta. Area
 Peta landing menyediakan pencarian berdasarkan nama, wilayah, atau kategori. Ikon filter membuka pilihan kategori dan dapat digunakan bersama pencarian. Pada mobile, bagian peta memakai tinggi layar dengan kartu lokasi ringkas di atas peta.
 
 Pemeliharaan frontend merapikan logika penanda Leaflet dan event keyboard, memakai landmark peta semantik, serta memperbaiki kontras label dan deklarasi CSS.
+
+Perbaikan analisis statis menyelaraskan spasi JSX dan umpan balik kuis, memakai landmark semantik serta kontrol keyboard untuk karusel Workshop, dan menetapkan warna label destinasi peta dengan kontras yang konsisten.
 
 Bagian Program Regenerasi di landing menampilkan pendekatan pendampingan dan dua kartu pratinjau program lokal secara langsung. Kelima kartu tahapan memakai latar hijau sage yang seragam, dengan judul dan deskripsi sejajar pada desktop.
 
@@ -87,13 +110,13 @@ Bagian Bahasa Daerah dan Mitra Budaya langsung dimulai dengan judul utama.
 
 ## Pekerjaan terjadwal
 
-| Fase                       | Pekerjaan                                                                                                                                                                                                                        |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 7.6 dan fase fitur terkait | Ingesti konten budaya dan koneksi data destinasi untuk Cultural Showcase.                                                                                                                                                        |
-| Fase unggahan terkait      | Validasi konten dan signature, pemindaian malware, serta penghapusan EXIF.                                                                                                                                                       |
-| 7.11                       | Benchmark HNSW dan keputusan indeks vektor.                                                                                                                                                                                      |
-| 7.12                       | Profil dan fitur pendukung.                                                                                                                                                                                                      |
-| 7.13                       | Pendaftaran, dasbor Partner, dan data Mitra terverifikasi untuk Cultural Showcase.                                                                                                                                               |
-| 7.14                       | Verifikasi dan dasbor Admin serta reautentikasi kata sandi untuk tindakan sensitif.                                                                                                                                              |
-| 7.15 sebelum rilis publik  | Tinjauan legal final atas Syarat & Ketentuan dan Kebijakan Privasi, infrastruktur produksi terpisah, CAPTCHA berbasis risiko, origin serta callback OAuth produksi, kredensial produksi terpisah, dan kesiapan publikasi Google. |
-| 08                         | Verifikasi CI remote serta uji browser hosted Partner dengan Google.                                                                                                                                                             |
+| Fase                       | Pekerjaan                                                                                                                                                                                                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7.6 dan fase fitur terkait | Ingesti konten budaya dan koneksi data destinasi untuk Cultural Showcase.                                                                                                                                                                                                   |
+| Fase unggahan terkait      | Validasi konten dan signature, pemindaian malware, serta penghapusan EXIF.                                                                                                                                                                                                  |
+| 7.11                       | Benchmark HNSW dan keputusan indeks vektor.                                                                                                                                                                                                                                 |
+| 7.12                       | Profil dan fitur pendukung.                                                                                                                                                                                                                                                 |
+| 7.13                       | Pendaftaran, dasbor Partner, dan data Mitra terverifikasi untuk Cultural Showcase.                                                                                                                                                                                          |
+| 7.14                       | Verifikasi dan dasbor Admin serta reautentikasi kata sandi untuk tindakan sensitif.                                                                                                                                                                                         |
+| 7.15                       | Tinjauan legal, infrastruktur produksi terpisah, CAPTCHA berbasis risiko, origin dan callback OAuth produksi, kredensial produksi terpisah, dan kesiapan publikasi Google sebelum rilis. Pengukuran performa pengguna dilakukan saat lingkungan dan data produksi tersedia. |
+| 08                         | Verifikasi CI remote, regresi aplikasi di lingkungan hosted termasuk login Google Partner, audit manual pembaca layar, dan pengukuran INP dengan interaksi representatif.                                                                                                   |

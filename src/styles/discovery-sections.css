@@ -504,6 +504,7 @@
   }
   .stitch-workshops-landing .stitch-workshop-card {
     width: var(--workshop-card-width);
+    scroll-margin-block-start: 85px;
     border-radius: 24px;
     background: var(--background);
   }

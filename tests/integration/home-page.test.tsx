@@ -3,6 +3,13 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import HomePage from "@/app/(public)/(discovery)/page";
 
+vi.mock("next/server", () => ({ connection: vi.fn() }));
+vi.mock("@/features/exploration/server/preview", () => ({
+  readCulturePreview: vi
+    .fn()
+    .mockResolvedValue({ locations: [], unavailable: false }),
+}));
+
 afterEach(cleanup);
 vi.stubGlobal(
   "IntersectionObserver",
@@ -12,8 +19,8 @@ vi.stubGlobal(
   },
 );
 
-it("renders the public editorial heading and required feature previews", () => {
-  render(<HomePage />);
+it("renders the public editorial heading and required feature previews", async () => {
+  render(await HomePage());
   const heading = screen.getByRole("heading", {
     level: 1,
     name: "Hidupkan Budaya, Sambungkan Generasi.",

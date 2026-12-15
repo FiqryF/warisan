@@ -13,3 +13,18 @@ assert.equal(
 process.stdout.write(
   "OpenAPI 3.1: 7 validated authentication/profile operations.\n",
 );
+
+const culture = await SwaggerParser.validate(
+  "docs/api/cultural-archive.openapi.yaml",
+);
+assert.deepEqual(Object.keys(culture.paths).sort(), [
+  "/culture-categories",
+  "/cultures",
+  "/cultures/{slug}",
+  "/maps/cultures",
+]);
+for (const route of Object.values(culture.paths))
+  assert.deepEqual(Object.keys(route), ["get"]);
+process.stdout.write(
+  "OpenAPI 3.1: 4 validated Cultural Archive/GIS operations.\n",
+);

@@ -25,7 +25,7 @@ export function LanguagePreview() {
       <div className="language-demo" id={quizId}>
         <LanguageQuiz key={language} language={language}>
           <label className="flex flex-wrap items-center gap-2 text-xs font-bold text-primary">
-            Bahasa
+            <span>Bahasa</span>
             <select
               value={language}
               onChange={(event) =>
@@ -53,6 +53,12 @@ export function LanguageQuiz({
   const lesson = exercises[step];
   const correct = answer === lesson.correct;
   const last = step + 1 === exercises.length;
+  let feedback = children ? "" : "Pilih salah satu arti yang tepat.";
+  if (answer !== undefined) {
+    feedback = correct
+      ? `Tepat! ${lesson.word} berarti ${lesson.options[lesson.correct].toLowerCase()}.`
+      : "Belum tepat. Coba pilih jawaban lain.";
+  }
 
   return (
     <>
@@ -100,15 +106,7 @@ export function LanguageQuiz({
         ))}
       </fieldset>
       <output className="mt-3 block min-h-5 text-sm font-semibold text-primary">
-        {answer === undefined
-          ? !children && "Pilih salah satu arti yang tepat."
-          : correct
-            ? "Tepat! " +
-              lesson.word +
-              " berarti " +
-              lesson.options[lesson.correct].toLowerCase() +
-              "."
-            : "Belum tepat. Coba pilih jawaban lain."}
+        {feedback}
       </output>
       {correct && (
         <Button

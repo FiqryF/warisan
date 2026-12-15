@@ -1,8 +1,16 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
+import { X } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import Form from "next/form";
 import { usePathname } from "next/navigation";
 import { AuthForm } from "@/features/auth/components/form";
 import {
@@ -10,70 +18,42 @@ import {
   DiscoveryIcon,
 } from "@/components/shared/discovery-ui";
 import {
-  currentMobileDestination,
-  featureNavigation,
-  userMobileDestinations,
-} from "@/config/discovery-navigation";
-import { previewLocations } from "@/features/maps/preview-locations";
+  currentUserRoute,
+  userPersonalRoutes,
+  userPrimaryRoutes,
+  userRoutes,
+} from "@/config/user-navigation";
 import { cn } from "@/lib/utils/cn";
-import { useHeroHeaderSolid } from "./use-hero-header-solid";
 
-const mobileIcons = [
-  "home",
-  "explore",
-  "menu_book",
-  "calendar_today",
-  "person",
-] as const;
-const desktopIcons = [
-  "explore",
-  "diversity_3",
-  "event",
-  "translate",
-  "forum",
-] as const;
 const searchItems = [
-  ...featureNavigation.map(({ label, id }) => ({
-    label,
-    section: id,
-    hint: "Pratinjau fitur",
-  })),
-  ...previewLocations.map(({ name, region }) => ({
-    label: name,
-    section: "arsip",
-    hint: region,
-  })),
+  ...userPrimaryRoutes
+    .slice(1)
+    .map(({ label, href }) => ({ label, href, hint: "Fitur WARISAN" })),
   {
     label: "Praktik Canting & Warna Alam",
-    section: "workshop",
-    hint: "Contoh workshop",
+    href: userRoutes.workshop.href + "#workshop-batik",
+    hint: "Pratinjau workshop",
   },
   {
     label: "Batik Tulis & Pewarna Alam Nusantara",
-    section: "regenerasi",
-    hint: "Contoh program dan mentor",
+    href: userRoutes.regenerasi.href,
+    hint: "Pratinjau program",
   },
 ];
-const sideClass = "ui-focus stitch-side-link";
 
-function subscribeToSection(callback: () => void) {
-  globalThis.addEventListener("hashchange", callback);
-  globalThis.addEventListener("popstate", callback);
-  return () => {
-    globalThis.removeEventListener("hashchange", callback);
-    globalThis.removeEventListener("popstate", callback);
-  };
+function closeDetails(event: MouseEvent<HTMLAnchorElement>) {
+  event.currentTarget.closest("details")?.removeAttribute("open");
 }
 
 export function PreviewSearch() {
   const [query, setQuery] = useState("");
-  const matches = query.trim()
+  const term = query.trim().toLocaleLowerCase("id");
+  const matches = term
     ? searchItems.filter(({ label, hint }) =>
-        (label + " " + hint)
-          .toLocaleLowerCase("id")
-          .includes(query.trim().toLocaleLowerCase("id")),
+        (label + " " + hint).toLocaleLowerCase("id").includes(term),
       )
     : [];
+
   return (
     <details className="user-menu user-search">
       <summary className="ui-focus" aria-label="Buka pencarian">
@@ -81,38 +61,49 @@ export function PreviewSearch() {
         <span>Cari budaya, workshop, atau mentor...</span>
       </summary>
       <div className="user-dropdown">
-        <label className="grid gap-2 text-sm font-semibold text-primary">
-          Cari konten pratinjau
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Cari budaya, workshop, atau mentor..."
-            className="ui-focus min-h-11 w-full rounded-lg border border-input bg-background px-3 font-normal text-foreground"
-          />
-        </label>
+        <Form
+          action={userRoutes.arsip.href}
+          onSubmit={(event) =>
+            event.currentTarget.closest("details")?.removeAttribute("open")
+          }
+        >
+          <label className="grid gap-2 text-sm font-semibold text-primary">
+            <span>Cari konten pratinjau</span>
+            <input
+              type="search"
+              name="search"
+              maxLength={120}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Coba Borobudur atau batik"
+              className="ui-focus min-h-11 w-full rounded-lg border border-input bg-background px-3 font-normal text-foreground"
+            />
+          </label>
+          <button
+            type="submit"
+            className="ui-focus mt-2 min-h-11 text-sm font-semibold text-primary underline"
+          >
+            Cari di Arsip Budaya
+          </button>
+        </Form>
         <output className="mt-2 block text-xs text-muted-foreground">
-          {query.trim()
+          {term
             ? matches.length + " hasil pratinjau"
             : "Coba cari Borobudur atau batik."}
         </output>
         <ul className="mt-2 grid">
-          {matches.map(({ label, section, hint }) => (
+          {matches.map(({ label, href, hint }) => (
             <li key={label}>
-              <a
-                href={"/beranda#" + section}
-                onClick={(event) =>
-                  event.currentTarget
-                    .closest("details")
-                    ?.removeAttribute("open")
-                }
+              <Link
+                href={href}
+                onClick={closeDetails}
                 className="ui-focus flex min-h-11 flex-col justify-center rounded-lg px-2 py-2 text-sm font-semibold text-primary hover:bg-secondary"
               >
                 {label}
                 <small className="text-xs font-normal text-muted-foreground">
                   {hint}
                 </small>
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
@@ -145,36 +136,154 @@ function AccountAvatar({
   );
 }
 
+const groups = {
+  Jelajahi: {
+    icon: "explore",
+    routes: [userRoutes.arsip, userRoutes.workshop],
+  },
+  Belajar: {
+    icon: "menu_book",
+    routes: [userRoutes.belajar, userRoutes.regenerasi, userRoutes.asisten],
+  },
+} as const;
+type MobileGroup = keyof typeof groups;
+
+function UserMobileNavigation({ pathname }: Readonly<{ pathname: string }>) {
+  const active = currentUserRoute(pathname);
+  const [group, setGroup] = useState<MobileGroup>("Jelajahi");
+  const sheet = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const desktop = globalThis.matchMedia("(min-width: 64rem)");
+    function closeOnDesktop(event: MediaQueryListEvent) {
+      if (event.matches) sheet.current?.close();
+    }
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  function showGroup(name: MobileGroup) {
+    setGroup(name);
+    sheet.current?.showModal();
+  }
+
+  return (
+    <>
+      <nav className="user-bottom-nav" aria-label="Navigasi pengguna mobile">
+        <Link
+          href={userRoutes.beranda.href}
+          className="ui-focus"
+          aria-current={active?.mobile === "Beranda" ? "page" : undefined}
+        >
+          <DiscoveryIcon name="home" />
+          <span>Beranda</span>
+        </Link>
+        {(["Jelajahi", "Belajar"] as const).map((name) => (
+          <button
+            key={name}
+            type="button"
+            className="ui-focus"
+            aria-haspopup="dialog"
+            aria-controls="user-navigation-sheet"
+            aria-current={active?.mobile === name ? "true" : undefined}
+            onClick={() => showGroup(name)}
+          >
+            <DiscoveryIcon name={groups[name].icon} />
+            <span>{name}</span>
+          </button>
+        ))}
+        <Link
+          href={userRoutes.aktivitas.href}
+          className="ui-focus"
+          aria-current={
+            active?.mobile === "Aktivitas"
+              ? active.href === userRoutes.aktivitas.href
+                ? "page"
+                : "location"
+              : undefined
+          }
+        >
+          <DiscoveryIcon name="calendar_today" />
+          <span>Aktivitas</span>
+        </Link>
+        <Link
+          href={userRoutes.profil.href}
+          className="ui-focus"
+          aria-current={
+            active?.mobile === "Profil"
+              ? active.href === userRoutes.profil.href
+                ? "page"
+                : "location"
+              : undefined
+          }
+        >
+          <DiscoveryIcon name="person" />
+          <span>Profil</span>
+        </Link>
+      </nav>
+      <dialog
+        ref={sheet}
+        id="user-navigation-sheet"
+        className="user-navigation-sheet"
+        aria-labelledby="user-navigation-sheet-title"
+      >
+        <div className="user-navigation-sheet-heading">
+          <h2 id="user-navigation-sheet-title">{group}</h2>
+          <button
+            type="button"
+            className="ui-focus"
+            aria-label="Tutup menu navigasi"
+            onClick={() => sheet.current?.close()}
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <ul>
+          {groups[group].routes.map(({ label, href, icon }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                className="ui-focus stitch-side-link"
+                aria-current={active?.href === href ? "page" : undefined}
+                onClick={() => sheet.current?.close()}
+              >
+                <DiscoveryIcon name={icon} />
+                <span>{label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </dialog>
+    </>
+  );
+}
+
 export function UserDiscoveryLayout({
   name,
   avatarUrl,
   children,
-}: Readonly<{ name: string; avatarUrl?: string; children: ReactNode }>) {
+}: Readonly<{
+  name: string;
+  avatarUrl?: string;
+  children: ReactNode;
+}>) {
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
-  const solid = useHeroHeaderSolid();
-  const section = useSyncExternalStore(
-    subscribeToSection,
-    () => globalThis.location.hash.slice(1),
-    () => "",
-  );
-  const mobileActive = currentMobileDestination(pathname, section);
+  const active = currentUserRoute(pathname);
+  const nameParts = name.trim().split(/\s+/u);
+  const shortName = nameParts[0] || "Akun";
   const initials =
-    name
-      .trim()
-      .split(/\s+/u)
+    nameParts
       .slice(0, 2)
       .map((part) => Array.from(part)[0] ?? "")
       .join("")
       .toLocaleUpperCase("id") || "W";
-  const atHome = pathname === "/beranda";
-  const shortName = name.trim().split(/\s+/u)[0] || "Akun";
+
   return (
     <div
       className={cn(
         "stitch-page user-discovery",
         collapsed && "user-discovery-collapsed",
-        !atHome && "user-discovery-profile",
       )}
     >
       <a
@@ -184,121 +293,54 @@ export function UserDiscoveryLayout({
         Lewati ke konten
       </a>
       <aside className="user-sidebar" aria-label="Bilah samping pengguna">
-        <div>
-          <div className="user-side-brand">
-            <DiscoveryBrand href="/beranda" />
-            <button
-              className="ui-focus stitch-sidebar-toggle"
-              type="button"
-              onClick={() => setCollapsed(!collapsed)}
-              aria-label={
-                collapsed ? "Perluas bilah samping" : "Ringkas bilah samping"
-              }
-              aria-expanded={!collapsed}
-              aria-controls="user-sidebar-links"
-              title={
-                collapsed ? "Perluas bilah samping" : "Ringkas bilah samping"
-              }
-            >
-              <DiscoveryIcon name={collapsed ? "menu" : "menu_open"} />
-            </button>
-          </div>
-          <nav id="user-sidebar-links" aria-label="Navigasi pengguna desktop">
-            <a
-              className={sideClass}
-              href="/beranda"
-              aria-current={atHome && !section ? "page" : undefined}
-              title="Beranda"
-            >
-              <DiscoveryIcon name="home" />
-              <span className="user-side-label">Beranda</span>
-            </a>
-            {featureNavigation.map(({ id, label }, index) => (
-              <a
-                key={id}
-                className={sideClass}
-                href={"/beranda#" + id}
-                aria-current={atHome && section === id ? "location" : undefined}
-                title={label}
-              >
-                <DiscoveryIcon name={desktopIcons[index]} />
-                <span className="user-side-label">
-                  {id === "belajar" ? "Bahasa Daerah" : label}
-                </span>
-              </a>
-            ))}
-            <p className="user-side-label stitch-sidebar-group">Pribadi</p>
-            <a
-              className={sideClass}
-              href="/beranda#aktivitas"
-              aria-current={
-                atHome && section === "aktivitas" ? "location" : undefined
-              }
-              title="Aktivitas Saya"
-            >
-              <DiscoveryIcon name="calendar_today" />
-              <span className="user-side-label">Aktivitas Saya</span>
-            </a>
-            <span
-              className="stitch-side-link stitch-preview-link"
-              aria-disabled="true"
-              title="Portofolio belum tersedia"
-            >
-              <DiscoveryIcon name="workspace_premium" />
-              <span className="user-side-label">Portofolio</span>
-            </span>
-            <span
-              className="stitch-side-link stitch-preview-link"
-              aria-disabled="true"
-              title="Tersimpan belum tersedia"
-            >
-              <DiscoveryIcon name="bookmark" />
-              <span className="user-side-label">Tersimpan</span>
-            </span>
-          </nav>
-        </div>
-        <div className="stitch-sidebar-footer">
-          <Link
-            href="/#mitra-budaya"
-            className={sideClass}
-            title="Daftar Mitra Budaya"
+        <div className="user-side-brand">
+          <DiscoveryBrand href={userRoutes.beranda.href} />
+          <button
+            className="ui-focus stitch-sidebar-toggle"
+            type="button"
+            onClick={() => setCollapsed(!collapsed)}
+            aria-label={
+              collapsed ? "Perluas bilah samping" : "Ringkas bilah samping"
+            }
+            aria-expanded={!collapsed}
+            aria-controls="user-sidebar-links"
           >
-            <DiscoveryIcon name="handshake" />
-            <span className="user-side-label">Daftar Mitra Budaya</span>
-            <DiscoveryIcon
-              className="user-side-label ml-auto"
-              name="arrow_forward"
-            />
-          </Link>
-          <Link
-            className={sideClass}
-            href="/profil"
-            aria-current={pathname === "/profil" ? "page" : undefined}
-            title="Profil"
-          >
-            <AccountAvatar avatarUrl={avatarUrl} initials={initials} />
-            <span className="user-side-label">
-              <strong>{shortName}</strong>
-              <small>Pelestari Budaya</small>
-            </span>
-          </Link>
+            <DiscoveryIcon name={collapsed ? "menu" : "menu_open"} />
+          </button>
         </div>
+        <nav aria-label="Navigasi pengguna desktop" id="user-sidebar-links">
+          {[userPrimaryRoutes, userPersonalRoutes].map((routes, index) => (
+            <div className="user-side-group" key={routes[0].href}>
+              {index === 1 && (
+                <p className="user-side-label stitch-sidebar-group">Pribadi</p>
+              )}
+              {routes.map(({ label, href, icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="ui-focus stitch-side-link"
+                  title={collapsed ? label : undefined}
+                  aria-current={active?.href === href ? "page" : undefined}
+                >
+                  <DiscoveryIcon name={icon} />
+                  <span className="user-side-label">{label}</span>
+                </Link>
+              ))}
+            </div>
+          ))}
+        </nav>
       </aside>
       <div className="user-stage">
-        <header className="user-topbar" data-solid={solid}>
+        <header className="user-topbar" data-solid="true">
           <div className="min-w-0 lg:hidden">
-            <DiscoveryBrand href="/beranda" inverse={atHome} />
+            <DiscoveryBrand href={userRoutes.beranda.href} />
           </div>
           <div className="stitch-top-search hidden lg:block">
             <PreviewSearch />
           </div>
           <div className="stitch-user-controls">
             <details className="user-menu user-notifications">
-              <summary
-                className="ui-focus"
-                aria-label="Notifikasi"
-                title="Notifikasi"
-              >
+              <summary className="ui-focus" aria-label="Notifikasi">
                 <DiscoveryIcon name="notifications" />
               </summary>
               <p className="user-dropdown text-sm leading-6 text-muted-foreground">
@@ -321,42 +363,33 @@ export function UserDiscoveryLayout({
                 <p className="break-words border-b border-border pb-3 text-sm font-bold text-primary">
                   {name || "Akun saya"}
                 </p>
-                <Link className={sideClass} href="/profil">
+                <Link
+                  href={userRoutes.profil.href}
+                  className="ui-focus stitch-side-link"
+                  onClick={closeDetails}
+                >
                   <DiscoveryIcon name="person" />
-                  Profil Saya
+                  <span>Profil Saya</span>
                 </Link>
-                <Link className={sideClass} href="/#mitra-budaya">
+                <Link
+                  href="/#mitra-budaya"
+                  className="ui-focus stitch-side-link"
+                  onClick={closeDetails}
+                >
                   <DiscoveryIcon name="handshake" />
-                  Daftar Mitra Budaya
+                  <span>Daftar Mitra Budaya</span>
                 </Link>
                 <AuthForm mode="logout" />
               </div>
             </details>
           </div>
         </header>
+        <div className="user-mobile-search lg:hidden">
+          <PreviewSearch />
+        </div>
         {children}
+        <UserMobileNavigation pathname={pathname} />
       </div>
-      <nav className="user-bottom-nav" aria-label="Navigasi pengguna mobile">
-        {userMobileDestinations.map(({ label, href }, index) => {
-          return (
-            <a
-              key={label}
-              className="ui-focus"
-              href={href}
-              aria-current={
-                mobileActive === label
-                  ? href.includes("#")
-                    ? "location"
-                    : "page"
-                  : undefined
-              }
-            >
-              <DiscoveryIcon name={mobileIcons[index]} />
-              <span>{label}</span>
-            </a>
-          );
-        })}
-      </nav>
     </div>
   );
 }

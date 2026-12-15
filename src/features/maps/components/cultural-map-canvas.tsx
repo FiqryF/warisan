@@ -19,7 +19,7 @@ type MapInstance = { map: LeafletMap; leaflet: Leaflet; points: LayerGroup };
 function setOverview(map: LeafletMap) {
   const width = map.getSize().x;
   if (width < 640) {
-    map.setView([-10, 116], 4.25, { animate: false });
+    map.setView([-12, 116], 4.25, { animate: false });
     return;
   }
   const wide = width >= 1024;
@@ -51,6 +51,10 @@ export function CulturalMapCanvas({
   center,
   zoom,
   overview,
+  onViewportChange,
+  markPriority = false,
+  cluster = false,
+  followSelection = true,
 }: Readonly<{
   locations: readonly CulturalLocation[];
   selected?: string;
@@ -58,6 +62,10 @@ export function CulturalMapCanvas({
   center: readonly [number, number];
   zoom: number;
   overview: boolean;
+  onViewportChange?: (bbox: string, zoom: number) => void;
+  markPriority?: boolean;
+  cluster?: boolean;
+  followSelection?: boolean;
 }>) {
   const container = useRef<HTMLDivElement>(null);
   const markerFocus = useRef<string>(null);
@@ -67,7 +75,22 @@ export function CulturalMapCanvas({
   const [tileFailed, setTileFailed] = useState(false);
   const [tilesEnabled, setTilesEnabled] = useState(false);
   const [touchPan, setTouchPan] = useState(false);
+  const [mapZoom, setMapZoom] = useState(zoom);
   const select = useEffectEvent((id: string) => onSelect(id));
+  const reportViewport = useEffectEvent((map: LeafletMap) => {
+    const bounds = map.getBounds();
+    const bbox = [
+      Math.max(-180, bounds.getWest()),
+      Math.max(-90, bounds.getSouth()),
+      Math.min(180, bounds.getEast()),
+      Math.min(90, bounds.getNorth()),
+    ];
+    if (bbox[0] < bbox[2] && bbox[1] < bbox[3])
+      onViewportChange?.(
+        bbox.map((value) => value.toFixed(5)).join(","),
+        Math.round(map.getZoom()),
+      );
+  });
 
   const [latitude, longitude] = center;
   useEffect(() => {
@@ -84,7 +107,7 @@ export function CulturalMapCanvas({
         .map(target, {
           zoomControl: false,
           minZoom: overview ? 2.5 : 4,
-          maxZoom: 15,
+          maxZoom: 19,
           zoomSnap: overview ? 0.25 : 1,
           scrollWheelZoom: false,
           touchZoom: false,
@@ -147,17 +170,83 @@ export function CulturalMapCanvas({
 
   useEffect(() => {
     if (!instance) return;
+    function changed() {
+      if (instance) {
+        setMapZoom(instance.map.getZoom());
+        reportViewport(instance.map);
+      }
+    }
+    instance.map.on("moveend", changed);
+    return () => {
+      instance.map.off("moveend", changed);
+    };
+  }, [instance]);
+
+  useEffect(() => {
+    if (!instance) return;
     const markers = new Map<string, Marker>();
     const { map, leaflet, points } = instance;
+    const groups: CulturalLocation[][] = [];
     for (const location of locations) {
+      const point = map.project([...location.coordinates], mapZoom);
+      const group =
+        cluster && mapZoom < 16
+          ? groups.find(
+              ([first]) =>
+                map
+                  .project([...first.coordinates], mapZoom)
+                  .distanceTo(point) <= 60,
+            )
+          : undefined;
+      if (group) group.push(location);
+      else groups.push([location]);
+    }
+    for (const group of groups) {
+      const [location] = group;
+      if (group.length > 1) {
+        const bounds = leaflet.latLngBounds(
+          group.map(({ coordinates }) => [...coordinates]),
+        );
+        const title = `${group.length} lokasi budaya, perbesar peta`;
+        const marker = leaflet.marker(bounds.getCenter(), {
+          title,
+          alt: title,
+          icon: leaflet.divIcon({
+            className: "cultural-marker-cluster",
+            html: String(group.length),
+            iconSize: [34, 34],
+          }),
+        });
+        marker
+          .on("click", () =>
+            map.fitBounds(bounds, {
+              padding: [48, 48],
+              maxZoom: 16,
+              animate: false,
+            }),
+          )
+          .addTo(points);
+        continue;
+      }
       const isSelected = location.id === selected;
+      const priority = markPriority
+        ? (location.priority ?? "unassessed")
+        : undefined;
+      const label =
+        priority && location.priorityLabel
+          ? location.name + " · " + location.priorityLabel
+          : location.name;
       const marker = leaflet.marker([...location.coordinates], {
-        title: location.name,
-        alt: location.name,
+        title: label,
+        alt: label,
         icon: leaflet.divIcon({
-          className: isSelected
-            ? "cultural-pin cultural-pin-selected"
-            : "cultural-pin",
+          className: [
+            "cultural-pin",
+            isSelected && "cultural-pin-selected",
+            priority && "cultural-pin-" + priority,
+          ]
+            .filter(Boolean)
+            .join(" "),
           iconSize: overview ? [26, 30] : [28, 28],
           iconAnchor: overview ? [13, 15] : [14, 14],
         }),
@@ -184,20 +273,29 @@ export function CulturalMapCanvas({
     }
 
     const active = selected ? markers.get(selected) : undefined;
-    if (active)
+    if (active && followSelection)
       showSelectedMarker(map, active, markerFocus.current === selected);
     markerFocus.current = null;
     return () => {
       points.clearLayers();
     };
-  }, [instance, locations, selected, overview]);
+  }, [
+    instance,
+    locations,
+    selected,
+    overview,
+    markPriority,
+    cluster,
+    mapZoom,
+    followSelection,
+  ]);
 
   useEffect(() => {
     if (!instance || !tilesEnabled) return;
     const { map, leaflet } = instance;
     const layer = leaflet.tileLayer(tileUrl, {
       referrerPolicy: "strict-origin-when-cross-origin",
-      maxZoom: 15,
+      maxZoom: 19,
     });
     layer.on("tileerror", () => setTileFailed(true));
     layer.addTo(map);

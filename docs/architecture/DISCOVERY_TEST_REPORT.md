@@ -1,10 +1,34 @@
 # Finalisasi Phase 7.5 — Landing Page & User Homepage
 
-Laporan ini mencatat pengujian sebelum koreksi visual. Hasil terbaru dan tangkapan QA yang berhasil dipulihkan dari arsip chat tersedia di [koreksi visual Phase 7.5](../design/DISCOVERY_VISUAL_CORRECTION.md). Direktori lokal `test-results/phase-7-5/` yang disebut dalam laporan historis dibersihkan oleh konfigurasi Playwright sebelumnya. Keluaran Playwright sekarang berada di subdirektori tersendiri.
+## Penutupan resmi Phase 7.5
+
+Pada **15 Desember 2026 WIB**, pemilik proyek menyetujui Landing Page, Beranda User, sidebar desktop, navigasi berbasis rute, tipografi, pratinjau peta budaya, dan navigasi bawah mobile. **Owner Visual Approval APPROVED**, **Development Quality Gate PASS**, dan **Phase 7.5 COMPLETED**. Phase 7.6 **READY** dengan status **NOT STARTED**. [Status pengembangan](../DEVELOPMENT_STATUS.md)
+
+| Bukti verifikasi revisi           | Hasil aktual                                                                                                                                                          |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`                   | Lint, format, TypeScript, build produksi lokal Next.js 16.5.1, 29 tes Vitest, dan 42 tes Playwright Chromium lulus.                                                   |
+| `git diff --check`                | Lulus.                                                                                                                                                                |
+| Navigasi User                     | Sepuluh tujuan rute terverifikasi, termasuk indikator aktif, riwayat browser, dan pemuatan ulang rute fitur. Sidebar desktop dan navigasi bawah mobile terverifikasi. |
+| Baseline landing                  | Tangkapan sebelum dan sesudah revisi menghasilkan SHA-256 identik pada 390 dan 1440 px.                                                                               |
+| Tipografi                         | Computed styles dan font yang benar-benar dirender diperiksa pada kedua ukuran.                                                                                       |
+| Regresi autentikasi dan otorisasi | Skenario lokal dengan fixture lulus, termasuk sesi, tujuan peran, pembatasan akses, consent, OAuth, dan logout.                                                       |
+
+Bukti lokal dan persetujuan pemilik memenuhi cakupan penerimaan Phase 7.5. Pemeriksaan di bawah berstatus **BELUM DIJALANKAN** untuk revisi ini dan dicatat sebagai verifikasi lanjutan. Fungsionalitas arsip, pembelajaran, regenerasi, workshop, portofolio, AI, dan fitur pendukung mengikuti fase 7.6–7.12. [Bukti revisi dashboard](../design/DISCOVERY_UI.md#verifikasi-revisi-dashboard)
+
+| Verifikasi yang ditangguhkan                                                                                                               | Fase                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| CI remote serta regresi di lingkungan hosted, termasuk login Google Partner di browser                                                     | Phase 08                                |
+| Audit manual dengan pembaca layar dan pengukuran INP dengan interaksi representatif                                                        | Phase 08                                |
+| Validasi lingkungan produksi dan kesiapan rilis, termasuk review legal, CAPTCHA, konfigurasi OAuth produksi, dan kesiapan publikasi Google | Phase 7.15                              |
+| Pengukuran performa pengguna produksi setelah lingkungan dan data pengukuran tersedia                                                      | Phase 7.15 dan pemantauan setelah rilis |
+
+## Laporan historis baseline
+
+Bagian A–W mencatat hasil pada 11 Desember 2026 WIB, termasuk **PASS WITH NOTES** dan status peninjauan pada saat itu. Direktori lokal `test-results/phase-7-5/` yang disebut di bawah dibersihkan oleh konfigurasi Playwright sebelumnya. Keluaran Playwright sekarang berada di subdirektori tersendiri. [Koreksi visual historis Phase 7.5](../design/DISCOVERY_VISUAL_CORRECTION.md)
 
 ## A. Ringkasan eksekutif
 
-Phase 7.5 **COMPLETED** pada **11 Desember 2026 WIB**. Quality gate development **PASS WITH NOTES**. Phase 7.6 **READY** dan tetap **NOT STARTED**. Persetujuan visual final pemilik belum tercatat.
+Baseline teknis Phase 7.5 selesai pada **11 Desember 2026 WIB** dengan quality gate development **PASS WITH NOTES**. Phase 7.6 dicatat **READY** dan **NOT STARTED**. Pada saat laporan baseline disusun, persetujuan visual final pemilik masih tertunda.
 
 ## B. Analisis referensi
 

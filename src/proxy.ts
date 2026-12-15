@@ -43,6 +43,13 @@ export const config = {
   matcher: [
     "/beranda/:path*",
     "/profil/:path*",
+    "/arsip-budaya/:path*",
+    "/regenerasi/:path*",
+    "/workshop/:path*",
+    "/belajar-bahasa/:path*",
+    "/asisten-budaya/:path*",
+    "/aktivitas/:path*",
+    "/tersimpan/:path*",
     "/mitra/:path*",
     "/admin/:path*",
     "/masuk",

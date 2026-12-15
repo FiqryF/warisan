@@ -76,7 +76,7 @@ export function LandingLanguagePreview({
             </button>
           </fieldset>
           <label className="stitch-language-select">
-            Bahasa
+            <span>Bahasa</span>
             <select
               className="ui-focus"
               value={language}

@@ -178,6 +178,26 @@ switch (action) {
   case "verify":
     verifySchema();
     break;
+  case "verify-culture-public":
+    if (
+      options.length !== 1 ||
+      options[0] !== "--approved-culture-rollback-check"
+    ) {
+      process.stderr.write(
+        "Pass --approved-culture-rollback-check only for the approved development fixture.\n",
+      );
+      process.exit(1);
+    }
+    run([
+      "db",
+      "query",
+      target,
+      "--file",
+      "supabase/tests/verify-culture-public.sql",
+      "--agent=no",
+      "--yes",
+    ]);
+    break;
   case "test":
     if (options.length !== 1 || options[0] !== "--approved-rollback-tests") {
       process.stderr.write(

@@ -51,8 +51,10 @@ export function PublicFooter() {
           <div className="stitch-footer-identity">
             <DiscoveryBrand />
             <p>
-              Ruang digital untuk mengenal, mempelajari, dan meneruskan warisan
-              budaya Nusantara
+              <span>
+                Ruang digital untuk mengenal, mempelajari, dan meneruskan
+                warisan budaya Nusantara
+              </span>
               <span className="hidden lg:inline"> bersama pelaku budaya</span>.
             </p>
           </div>

@@ -1,6 +1,6 @@
 # Landing page dan beranda User
 
-Untuk implementasi terbaru dan bukti perbandingan Chromium, lihat [koreksi visual Phase 7.5](DISCOVERY_VISUAL_CORRECTION.md). Inventaris di bawah mencatat penelaahan awal sebelum koreksi terhadap empat referensi Stitch.
+Inventaris di bawah mencatat penelaahan awal terhadap empat referensi Stitch. Revisi dashboard memakai landing yang saat ini dirender aplikasi sebagai acuan visual. [Koreksi visual historis Phase 7.5](DISCOVERY_VISUAL_CORRECTION.md)
 
 ## Inventaris Stitch
 
@@ -19,17 +19,40 @@ Rute publik `/` memakai hero Kampung Naga dan dua CTA. Bagian berikutnya membaha
 
 ## Beranda User
 
-Rute `/beranda` menggunakan nama dari konteks akun server. Banner Borobudur, panel aktivitas, dan peta muncul sebelum pilihan editorial, program, workshop, latihan bahasa, serta asisten. Aplikasi belum memiliki sumber aktivitas yang diotorisasi untuk ditampilkan di layar ini. Akun baru dan akun yang kembali mendapat akses awal yang sama, dengan pesan bahwa riwayat belum tersedia. Tanggal pendaftaran, persentase fiktif, dan switch simulasi akun tidak digunakan.
+Beranda menyapa pengguna dengan nama di profil server. Foto pilihan Kampung Naga mengantar ke entri arsip. Peta Leaflet menampilkan lokasi pilihan dengan penanda, filter, dan detail lokasi. Arsip menampilkan dua pilihan, Regenerasi satu contoh program, dan Workshop dua contoh lokakarya. Kosakata Sunda serta satu contoh pertanyaan AI mengarah ke halaman masing-masing. Aktivitas dan Portofolio mengarahkan pengguna ke ruang pribadinya tanpa menampilkan progres atau pencapaian rekaan.
 
-Lima pintu navigasi Phase 7.5 adalah Arsip Budaya, Program Regenerasi, Katalog Workshop, Pembelajaran Bahasa Daerah, dan Asisten Budaya AI. PRD tetap mendefinisikan lima fitur produknya dengan Portofolio Keterampilan, serta AI sebagai pendukung. Daftar UI Phase 7.5 berfungsi sebagai lingkup presentasi dan tidak mengubah definisi PRD atau roadmap Portofolio.
+Komposisi desktop memakai foto lebar, peta, galeri, dan daftar ringkas. Mobile memakai susunan vertikal dengan peta selebar ruang konten. Tipografi mengacu pada landing yang dirender, dengan Plus Jakarta Sans untuk judul serta tombol, Inter untuk isi, dan Sometype Mono untuk keterangan singkat. Aset foto dan palet hijau WARISAN mengikuti sumber yang sama. Tautan dan tombol memakai fokus terlihat, dan kredit foto juga tersedia dari layout User.
 
 ## Navigasi dan ketersediaan
 
 - Publik memakai navigasi desktop dan menu mobile. Tautan fitur menuju bagian yang relevan pada landing page.
-- Sidebar User punya mode ringkas, label aksesibel, judul hover, serta indikator halaman atau bagian aktif. Header membuka pencarian lokal berdasarkan nama atau topik, status notifikasi, dan menu akun dengan tautan profil dan aksi logout.
-- Mobile menampilkan Beranda, Jelajahi, Belajar, Aktivitas dan Profil. Jelajahi mengarah ke arsip, peta, serta akses workshop. Belajar memulai dari latihan bahasa, dengan jalur ke bagian regenerasi dan AI. Aktivitas memberi status riwayat serta pintu ke latihan dan workshop. Profil mempertahankan rute lama.
-- Halaman fitur lengkap, notifikasi fungsional, data kegiatan, dan alur mitra mengikuti fase yang tercantum pada [status pengembangan](../DEVELOPMENT_STATUS.md).
+- Layout App Router `(protected)` memasang satu shell persisten bagi peran User. Sidebar desktop memuat tautan rute, indikator berdasarkan pathname, dan mode ringkas yang bertahan saat berpindah halaman. Header memuat pencarian konten pratinjau, status kesiapan notifikasi, identitas akun, dan logout.
+- Bilah mobile tetap di bawah, memperhitungkan safe area, dan menampilkan Beranda, Jelajahi, Belajar, Aktivitas, serta Profil. Jelajahi membuka lembar navigasi ke Arsip Budaya dan Katalog Workshop. Belajar membuka lembar navigasi ke Bahasa Daerah, Program Regenerasi, dan Asisten Budaya AI. Tiga tujuan lain membuka rute secara langsung. Lembar navigasi mendukung fokus keyboard, tutup dengan Escape, dan tutup setelah memilih tautan.
+- Rute fitur menggunakan penjagaan peran User. Profil menggunakan akses akun yang sudah ada, termasuk tampilan akun Partner dan Admin. Landing, halaman autentikasi, serta dashboard Partner dan Admin memakai layout masing-masing.
 - Pratinjau bahasa di landing memuat kartu kosakata dan kuis singkat untuk Sunda, Jawa, Minang, dan Bali tanpa menyimpan progres. Contoh percakapan AI adalah konten editorial. [Kamus Jawa UII](https://www.uii.ac.id/wp-content/uploads/2025/08/Guidebook-Maba-2025.pdf#page=5) · [Rujukan kosakata Sunda](https://openjournal.unpam.ac.id/index.php/SNS/article/download/10816/6757#page=4) · [Sapaan Minangkabau di Kabupaten Agam](https://repositori.kemendikdasmen.go.id/2964/1/kata%20sapaan%20bahasa%20minangkabau%20di%20kabupaten%20agam.pdf) · [Rujukan bahasa Bali](https://www.wgtn.ac.nz/lals/resources/paul-nations-resources/vocabulary-lists/survival-vocabulary-lists/survival-balinese.pdf) · [Contoh percakapan Bali](https://basaibubali.org/Sakadi)
+
+## Rute dan kesiapan fitur
+
+| Tujuan                     | Rute                 | Cakupan revisi                                                                      |
+| -------------------------- | -------------------- | ----------------------------------------------------------------------------------- |
+| Beranda                    | `/beranda`           | Pratinjau fitur dan navigasi.                                                       |
+| Arsip Budaya               | `/arsip-budaya`      | Peta, filter, dan konten editorial lokal. Implementasi arsip dan GIS mengikuti 7.6. |
+| Program Regenerasi         | `/regenerasi`        | Contoh program. Alur peserta dan mentor mengikuti 7.8.                              |
+| Katalog Workshop           | `/workshop`          | Contoh lokakarya. Jadwal dan reservasi mengikuti 7.9.                               |
+| Pembelajaran Bahasa Daerah | `/belajar-bahasa`    | Kartu dan kuis lokal. Kursus dan progres akun mengikuti 7.7.                        |
+| Asisten Budaya AI          | `/asisten-budaya`    | Contoh jawaban editorial. Integrasi model dan sumber terkurasi mengikuti 7.11.      |
+| Aktivitas Saya             | `/aktivitas`         | Panduan mulai dan tautan ke fitur. Riwayat mengikuti modul terkait dan 7.12.        |
+| Portofolio                 | `/profil/portofolio` | Rute dalam Profil sesuai posisi fitur di PRD. Unggahan dan validasi mengikuti 7.10. |
+| Tersimpan                  | `/tersimpan`         | Halaman awal. Penyimpanan koleksi mengikuti 7.12.                                   |
+| Profil                     | `/profil`            | Identitas, peran, status, dan tautan pribadi.                                       |
+
+## Verifikasi revisi dashboard
+
+Pada 15 Desember 2026 WIB, `npm run check` lulus dengan lint, Prettier, TypeScript, 29 tes Vitest, build produksi Next.js 16.5.1, dan 42 tes Playwright Chromium. Pengujian lokal menjalankan akun sintetis untuk login, logout, OAuth, tujuan tiap peran, dan penolakan akses langsung. Pengujian navigasi mencakup sepuluh tujuan sidebar, tombol kembali dan maju, pemuatan ulang halaman fitur, serta buka dan tutup lembar navigasi mobile. Ukuran pengujian landing dan Beranda mencakup 320, 390, 768, 1024, dan 1440 px. Pemeriksaan axe pada 390 dan 1440 px tidak menemukan pelanggaran dalam aturan WCAG yang dijalankan.
+
+Chromium membandingkan font yang dirender beserta ukuran, bobot, tinggi baris, dan spasi huruf. Pada 390 dan 1440 px, sampel judul utama, judul bagian, teks pengantar, dan tombol utama memiliki nilai yang sama pada landing dan Beranda. Teks navigasi desktop memakai Plus Jakarta Sans 14/20,02 px dengan bobot 600 pada kedua halaman. Bilah navigasi mobile User memakai Plus Jakarta Sans 12/15,6 px dengan bobot 600 agar lima label muat. Tangkapan landing sebelum dan sesudah revisi memiliki SHA-256 yang sama pada kedua ukuran, dengan reduced motion dan peta dasar GeoJSON. Tangkapan dashboard dan hasil pengukuran font disimpan sebagai bukti lokal di luar repositori.
+
+Pemilik menyetujui landing, Beranda User, sidebar desktop, navigasi berbasis rute, tipografi, pratinjau peta budaya, dan navigasi bawah mobile pada **15 Desember 2026 WIB**. Owner Visual Approval **APPROVED**, Development Quality Gate **PASS**, dan Phase 7.5 **COMPLETED**. Phase 7.6 **READY** dengan status **NOT STARTED**. [Penutupan dan verifikasi lanjutan](../architecture/DISCOVERY_TEST_REPORT.md#penutupan-resmi-phase-75)
 
 ## Foto dan atribusi
 

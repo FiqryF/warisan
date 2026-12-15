@@ -1,0 +1,355 @@
+import { publicAssessment } from "../assessment";
+import Link from "next/link";
+import {
+  DiscoveryLink,
+  DiscoveryPhoto,
+} from "@/components/shared/discovery-ui";
+import { archivePhoto, regionName } from "../presentation";
+import {
+  listQuery,
+  mapQuery,
+  priorities,
+  priorityLabels,
+  type CultureListQuery,
+  type CultureMapQuery,
+} from "../queries";
+import {
+  cultureCategories,
+  cultureFeatures,
+  cultureRegions,
+  listCultures,
+  type CultureSummary,
+} from "../server/catalogue";
+import { ArchiveMap } from "./archive-map";
+
+type Parameters = Record<string, string | string[] | undefined>;
+const control =
+  "ui-focus min-h-11 w-full rounded-lg border border-input bg-background px-3";
+
+function filterHref(base: string, params: object) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params))
+    if (value !== undefined && value !== "") query.set(key, String(value));
+  return query.size ? base + "?" + query : base;
+}
+
+function ArchiveFilters({
+  params,
+  action,
+  categories,
+  regions,
+  map,
+}: Readonly<{
+  params: Partial<CultureListQuery & CultureMapQuery>;
+  action: string;
+  categories: readonly { slug: string; name: string }[];
+  regions: Awaited<ReturnType<typeof cultureRegions>>;
+  map: boolean;
+}>) {
+  return (
+    <form
+      action={action}
+      className="grid gap-4 rounded-xl border border-border bg-background p-4"
+    >
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <label className="grid gap-1 text-sm font-semibold">
+          Cari budaya
+          <input
+            className={control}
+            type="search"
+            name="search"
+            defaultValue={params.search}
+            maxLength={120}
+            placeholder="Contoh Candi Borobudur"
+          />
+        </label>
+        <label className="grid gap-1 text-sm font-semibold">
+          Kategori
+          <select
+            className={control}
+            name="category"
+            defaultValue={params.category ?? ""}
+          >
+            <option value="">Semua kategori</option>
+            {categories.map(({ slug, name }) => (
+              <option key={slug} value={slug}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="grid gap-1 text-sm font-semibold">
+          Provinsi
+          <input
+            className={control}
+            name="province"
+            list="cultural-provinces"
+            defaultValue={params.province}
+            maxLength={100}
+            placeholder="Contoh Jawa Barat"
+          />
+          <datalist id="cultural-provinces">
+            {regions.map(({ province }) => (
+              <option value={province} key={province} />
+            ))}
+          </datalist>
+        </label>
+        <label className="grid gap-1 text-sm font-semibold">
+          Kabupaten atau kota
+          <input
+            className={control}
+            name="city"
+            list="cultural-cities"
+            defaultValue={params.city}
+            maxLength={100}
+            placeholder="Contoh Tasikmalaya"
+          />
+          <datalist id="cultural-cities">
+            {[
+              ...new Set(
+                regions
+                  .filter(
+                    ({ province }) =>
+                      !params.province || province === params.province,
+                  )
+                  .flatMap(({ cities }) => cities),
+              ),
+            ].map((city) => (
+              <option value={city} key={city} />
+            ))}
+          </datalist>
+        </label>
+        <label className="grid gap-1 text-sm font-semibold">
+          Prioritas regenerasi
+          <select
+            className={control}
+            name="priority"
+            defaultValue={params.priority ?? ""}
+          >
+            <option value="">Semua prioritas</option>
+            {priorities.map((priority) => (
+              <option key={priority} value={priority}>
+                {priorityLabels[priority]}
+              </option>
+            ))}
+          </select>
+        </label>
+        {map ? (
+          <label className="grid gap-1 text-sm font-semibold">
+            Lapisan peta
+            <select
+              className={control}
+              name="layer"
+              defaultValue={params.layer ?? "culture"}
+            >
+              <option value="culture">Lokasi budaya</option>
+              <option value="regeneration">Prioritas regenerasi</option>
+            </select>
+          </label>
+        ) : (
+          <label className="grid gap-1 text-sm font-semibold">
+            Urutkan
+            <select
+              className={control}
+              name="sort"
+              defaultValue={params.sort ?? "name"}
+            >
+              <option value="name">Nama A–Z</option>
+              <option value="recent">Terakhir diperbarui</option>
+            </select>
+          </label>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="submit"
+          className="ui-focus min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground"
+        >
+          Terapkan filter
+        </button>
+        <Link
+          href={action}
+          className="ui-focus min-h-11 content-center px-2 text-sm font-semibold underline"
+        >
+          Atur ulang
+        </Link>
+      </div>
+    </form>
+  );
+}
+
+function CultureCard({
+  item,
+  base,
+}: Readonly<{ item: CultureSummary; base: string }>) {
+  const photo = archivePhoto(item.media[0]?.storage_path);
+  const region = regionName(item.locations[0]);
+  const assessment = publicAssessment(item.assessments);
+  return (
+    <article className="grid gap-3 rounded-xl border border-border p-4">
+      {photo && (
+        <div className="relative aspect-video overflow-hidden rounded-lg">
+          <DiscoveryPhoto
+            src={photo}
+            alt=""
+            sizes="(min-width: 768px) 32vw, 90vw"
+          />
+        </div>
+      )}
+      <div className="grid content-start gap-2">
+        <p className="text-sm text-muted-foreground">
+          {item.category.name} · {region}
+        </p>
+        <h2 className="font-display text-xl font-bold">
+          <Link
+            href={base + "/" + item.slug}
+            className="ui-focus underline-offset-4 hover:underline"
+          >
+            {item.name}
+          </Link>
+        </h2>
+        <p className="line-clamp-3 text-sm leading-6">{item.description}</p>
+        <p className="text-sm text-muted-foreground">
+          Prioritas regenerasi · {priorityLabels[assessment.priority]}
+        </p>
+      </div>
+    </article>
+  );
+}
+
+export async function ArchiveContent({
+  raw,
+  base,
+  isMap = false,
+}: Readonly<{ raw: Parameters; base: string; isMap?: boolean }>) {
+  const input = Object.fromEntries(
+    Object.entries(raw).filter(
+      ([, value]) => value !== "" && value !== undefined,
+    ),
+  );
+  const action = isMap ? base + "/peta" : base;
+  const list = isMap ? undefined : listQuery.safeParse(input);
+  const map = isMap ? mapQuery.safeParse(input) : undefined;
+  if (!list?.success && !map?.success)
+    return (
+      <p role="alert">
+        Parameter Arsip Budaya tidak valid.{" "}
+        <Link className="underline" href={action}>
+          Atur ulang filter
+        </Link>
+      </p>
+    );
+
+  const failure = (
+    <p role="alert">
+      Arsip Budaya sementara tidak tersedia.{" "}
+      <a className="ui-focus underline" href={filterHref(action, input)}>
+        Coba lagi
+      </a>
+    </p>
+  );
+  const [categories, regions] = await Promise.all([
+    cultureCategories().catch(() => null),
+    cultureRegions().catch(() => []),
+  ]);
+  if (!categories) return failure;
+  if (map?.success) {
+    const data = await cultureFeatures(map.data).catch(() => null);
+    if (!data) return failure;
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(map.data))
+      if (value !== undefined) query.set(key, String(value));
+    return (
+      <>
+        <DiscoveryLink href={base} variant="text">
+          Kembali ke Arsip Budaya
+        </DiscoveryLink>
+        <ArchiveFilters
+          params={map.data}
+          action={action}
+          categories={categories}
+          regions={regions}
+          map
+        />
+        <section
+          id="arsip"
+          aria-label="Peta Budaya Nusantara"
+          className="grid gap-3"
+        >
+          <ArchiveMap
+            key={query.toString()}
+            initial={data}
+            query={query.toString()}
+            base={base}
+          />
+        </section>
+      </>
+    );
+  }
+  if (!list?.success) return null;
+  const data = await listCultures(list.data).catch(() => null);
+  if (!data) return failure;
+  const { search, category, province, city, priority } = list.data;
+  const mapFilters = { search, category, province, city, priority };
+  const pages = Math.ceil(data.total / data.page_size);
+  return (
+    <>
+      <DiscoveryLink
+        href={filterHref(base + "/peta", mapFilters)}
+        variant="outline"
+      >
+        Buka Peta Budaya
+      </DiscoveryLink>
+      <ArchiveFilters
+        params={list.data}
+        action={action}
+        categories={categories}
+        regions={regions}
+        map={false}
+      />
+      <section aria-label="Hasil pencarian arsip" className="grid gap-4">
+        <p className="text-sm text-muted-foreground">
+          {data.total} catatan budaya
+        </p>
+        {data.items.length ? (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {data.items.map((item) => (
+              <CultureCard key={item.id} item={item} base={base} />
+            ))}
+          </div>
+        ) : (
+          <p>
+            Catatan budaya tidak ditemukan pada halaman ini. Coba ubah filter
+            atau kembali ke halaman pertama.
+          </p>
+        )}
+        {(pages > 1 || data.page > 1) && (
+          <nav
+            aria-label="Halaman hasil arsip"
+            className="flex flex-wrap items-center gap-4 text-sm"
+          >
+            {data.page > 1 && (
+              <Link
+                className="ui-focus underline"
+                href={filterHref(base, { ...list.data, page: data.page - 1 })}
+              >
+                Sebelumnya
+              </Link>
+            )}
+            <span>
+              Halaman {data.page} dari {Math.max(1, pages)}
+            </span>
+            {data.page < pages && data.page < 500 && (
+              <Link
+                className="ui-focus underline"
+                href={filterHref(base, { ...list.data, page: data.page + 1 })}
+              >
+                Berikutnya
+              </Link>
+            )}
+          </nav>
+        )}
+      </section>
+    </>
+  );
+}

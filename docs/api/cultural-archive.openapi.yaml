@@ -1,0 +1,327 @@
+openapi: 3.1.0
+info:
+  title: WARISAN Cultural Archive API
+  version: 1.0.0
+  description: Data publik yang sudah terbit. Sumber privat dan bukti kajian internal dibatasi oleh RLS dan grant kolom.
+servers:
+  - url: /api/v1
+paths:
+  /cultures:
+    get:
+      operationId: listCultures
+      summary: Cari dan paginasi arsip budaya
+      parameters:
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/Category"
+        - $ref: "#/components/parameters/Province"
+        - $ref: "#/components/parameters/City"
+        - $ref: "#/components/parameters/Priority"
+        - name: sort
+          in: query
+          schema: { type: string, enum: [name, recent], default: name }
+          description: Nama A–Z atau waktu pembaruan terbaru.
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 48, default: 12 }
+      responses:
+        "200":
+          description: Halaman arsip yang cocok
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [items, total, page, page_size]
+                        properties:
+                          items:
+                            type: array
+                            items: { $ref: "#/components/schemas/Culture" }
+                          total: { type: integer, minimum: 0 }
+                          page: { type: integer }
+                          page_size: { type: integer }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /cultures/{slug}:
+    get:
+      operationId: cultureDetail
+      summary: Ambil rincian arsip publik
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            {
+              type: string,
+              pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              maxLength: 150,
+            }
+      responses:
+        "200":
+          description: Rincian arsip publik
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        allOf:
+                          - $ref: "#/components/schemas/Culture"
+                          - type: object
+                            required: [history, philosophy, sources, related]
+                            properties:
+                              history: { type: [string, "null"] }
+                              philosophy: { type: [string, "null"] }
+                              sources:
+                                type: array
+                                items: { $ref: "#/components/schemas/Source" }
+                              related:
+                                type: array
+                                items: { $ref: "#/components/schemas/Category" }
+        "404":
+          description: Slug tidak valid atau catatan tidak tersedia untuk publik
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /culture-categories:
+    get:
+      operationId: cultureCategories
+      summary: Daftar kategori dengan budaya terbit
+      responses:
+        "200":
+          description: Kategori publik
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Success"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        maxItems: 100
+                        items: { $ref: "#/components/schemas/Category" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /maps/cultures:
+    get:
+      operationId: cultureFeatures
+      summary: Titik budaya publik dalam GeoJSON
+      parameters:
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/Category"
+        - $ref: "#/components/parameters/Province"
+        - $ref: "#/components/parameters/City"
+        - $ref: "#/components/parameters/Priority"
+        - name: layer
+          in: query
+          schema:
+            { type: string, enum: [culture, regeneration], default: culture }
+        - name: bbox
+          in: query
+          description: Empat bilangan desimal dalam urutan barat, selatan, timur, utara pada WGS 84.
+          schema: { type: string }
+          example: "95,-11,142,6"
+        - name: zoom
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 19 }
+      responses:
+        "200":
+          description: Koleksi titik dengan koordinat urutan bujur dan lintang.
+          content:
+            application/geo+json:
+              schema:
+                type: object
+                required: [type, features, meta]
+                properties:
+                  type: { const: FeatureCollection }
+                  features:
+                    type: array
+                    maxItems: 500
+                    items:
+                      type: object
+                      required: [type, id, geometry, properties]
+                      properties:
+                        type: { const: Feature }
+                        id: { type: string, format: uuid }
+                        geometry:
+                          type: object
+                          required: [type, coordinates]
+                          properties:
+                            type: { const: Point }
+                            coordinates:
+                              type: array
+                              minItems: 2
+                              maxItems: 2
+                              items: { type: number }
+                        properties:
+                          type: object
+                          required:
+                            [
+                              slug,
+                              name,
+                              province,
+                              category,
+                              priority,
+                              reviewed_at,
+                            ]
+                          properties:
+                            slug: { type: string }
+                            name: { type: string }
+                            description: { type: string, maxLength: 320 }
+                            category: { $ref: "#/components/schemas/Category" }
+                            province: { type: string }
+                            city: { type: [string, "null"] }
+                            location_name: { type: string }
+                            location_type: { type: string }
+                            coordinate_precision: { type: string }
+                            priority: { $ref: "#/components/schemas/Priority" }
+                            reviewed_at:
+                              { type: [string, "null"], format: date-time }
+                            media:
+                              type: array
+                              items: { $ref: "#/components/schemas/Media" }
+                  meta:
+                    type: object
+                    required: [truncated]
+                    properties:
+                      truncated: { type: boolean }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+components:
+  parameters:
+    Search:
+      name: search
+      in: query
+      schema: { type: string, maxLength: 120 }
+    Category:
+      name: category
+      in: query
+      schema:
+        { type: string, maxLength: 150, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+    Province:
+      name: province
+      in: query
+      schema: { type: string, minLength: 1, maxLength: 100 }
+    City:
+      name: city
+      in: query
+      schema: { type: string, minLength: 1, maxLength: 100 }
+    Priority:
+      name: priority
+      in: query
+      schema: { $ref: "#/components/schemas/Priority" }
+  responses:
+    Invalid:
+      description: Parameter permintaan tidak valid
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unavailable:
+      description: Layanan data sementara tidak tersedia
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Success:
+      type: object
+      required: [success, data, request_id]
+      properties:
+        success: { const: true }
+        data: {}
+        request_id: { type: string, format: uuid }
+    Error:
+      type: object
+      required: [success, error, request_id]
+      properties:
+        success: { const: false }
+        request_id: { type: string, format: uuid }
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { enum: [VALIDATION_ERROR, NOT_FOUND, SERVICE_UNAVAILABLE] }
+            message: { type: string }
+    Category:
+      type: object
+      required: [slug, name]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+    Priority:
+      type: string
+      enum: [unassessed, low, medium, high]
+    Assessment:
+      type: object
+      required: [id, location_id, priority_level, reviewed_at]
+      properties:
+        id: { type: string, format: uuid }
+        location_id: { type: [string, "null"], format: uuid }
+        priority_level: { $ref: "#/components/schemas/Priority" }
+        reviewed_at: { type: [string, "null"], format: date-time }
+    Location:
+      type: object
+      required:
+        [
+          id,
+          location_name,
+          location_type,
+          province,
+          city,
+          latitude,
+          longitude,
+          coordinate_precision,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        location_name: { type: string }
+        location_type: { type: string }
+        province: { type: string }
+        city: { type: [string, "null"] }
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+        coordinate_precision: { enum: [exact, approximate, city, province] }
+    Media:
+      type: object
+      required: [id, storage_path, caption, attribution]
+      properties:
+        id: { type: string, format: uuid }
+        storage_path: { type: string }
+        caption: { type: [string, "null"] }
+        attribution: { type: [string, "null"] }
+    Source:
+      type: object
+      required: [id, title, publisher, source_url]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        publisher: { type: [string, "null"] }
+        source_url: { type: [string, "null"], format: uri }
+    Culture:
+      type: object
+      required:
+        [id, slug, name, description, category, locations, media, assessments]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        name: { type: string }
+        description: { type: string }
+        category: { $ref: "#/components/schemas/Category" }
+        locations:
+          type: array
+          items: { $ref: "#/components/schemas/Location" }
+        media:
+          type: array
+          items: { $ref: "#/components/schemas/Media" }
+        assessments:
+          type: array
+          items: { $ref: "#/components/schemas/Assessment" }

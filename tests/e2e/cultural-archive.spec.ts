@@ -1,0 +1,213 @@
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+async function picture(page: Page, info: TestInfo, name: string) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({
+    path: info.outputPath(name + ".png"),
+    animations: "disabled",
+    fullPage: true,
+  });
+}
+
+test("public catalogue API validates queries, paginates, and returns GeoJSON", async ({
+  request,
+}) => {
+  const first = await request.get("/api/v1/cultures?page_size=5");
+  const next = await request.get("/api/v1/cultures?page_size=5&page=2");
+  expect(first.status()).toBe(200);
+  expect(next.status()).toBe(200);
+  const a = (await first.json()).data;
+  const b = (await next.json()).data;
+  expect(a.total).toBe(20);
+  expect(a.items).toHaveLength(5);
+  expect(b.items).toHaveLength(5);
+  expect(b.items.map(({ slug }: { slug: string }) => slug)).not.toContain(
+    a.items[0].slug,
+  );
+  const combined = await request.get(
+    "/api/v1/cultures?province=Jawa%20Tengah&category=architecture&search=magelang",
+  );
+  const { data } = await combined.json();
+  expect(data.items.map(({ slug }: { slug: string }) => slug)).toEqual([
+    "borobudur",
+  ]);
+  expect(
+    await (await request.get("/api/v1/cultures?priority=high")).json(),
+  ).toMatchObject({ data: { total: 1 } });
+  expect(
+    await (await request.get("/api/v1/cultures?priority=unassessed")).json(),
+  ).toMatchObject({ data: { total: 17 } });
+  for (const path of [
+    "/api/v1/cultures?page=1&page=2",
+    "/api/v1/cultures?status=draft",
+    "/api/v1/cultures?page_size=999",
+    "/api/v1/maps/cultures?bbox=142,-11,95,6",
+  ])
+    expect((await request.get(path)).status()).toBe(400);
+  expect(
+    (await request.get("/api/v1/cultures/arsip-yang-tidak-ada")).status(),
+  ).toBe(404);
+  const categoryResponse = await request.get("/api/v1/culture-categories");
+  expect((await categoryResponse.json()).data).toHaveLength(8);
+  const map = await request.get(
+    "/api/v1/maps/cultures?category=architecture&province=Jawa%20Tengah&bbox=95,-11,142,6",
+  );
+  expect(map.headers()["content-type"]).toContain("application/geo+json");
+  const features = (await map.json()).features;
+  expect(features).toHaveLength(1);
+  expect(features[0].geometry.coordinates[0]).toBeGreaterThan(100);
+  expect(features[0].properties.priority).toBe("unassessed");
+});
+
+test("archive filters, real navigation, source detail, empty and error UI", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/budaya");
+  await expect(
+    page.getByRole("heading", { name: "Arsip Budaya", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("20 catatan budaya")).toBeVisible();
+  await picture(page, info, "arsip-desktop");
+  await page.getByRole("link", { name: "Berikutnya" }).click();
+  await expect(page).toHaveURL(/page=2/);
+  await expect(page.getByText("Halaman 2 dari 2")).toBeVisible();
+  await page.goBack();
+  await page.getByRole("searchbox", { name: "Cari budaya" }).fill("Borobudur");
+  await page.getByRole("button", { name: "Terapkan filter" }).click();
+  await expect(page).toHaveURL(/search=Borobudur/);
+  await expect(page.getByText("1 catatan budaya")).toBeVisible();
+  await picture(page, info, "arsip-pencarian");
+  await page
+    .getByRole("combobox", { name: "Kategori", exact: true })
+    .selectOption("architecture");
+  await page.getByLabel("Provinsi", { exact: true }).fill("Jawa Tengah");
+  await page.getByRole("button", { name: "Terapkan filter" }).click();
+  await expect(page.getByText("1 catatan budaya")).toBeVisible();
+  await picture(page, info, "arsip-filter");
+  await page
+    .getByRole("link", { name: "Candi Borobudur", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/budaya\/borobudur$/);
+  await expect(
+    page.getByRole("link", { name: "Borobudur Temple Compounds", exact: true }),
+  ).toHaveAttribute("href", "https://whc.unesco.org/en/list/592/");
+  await expect(
+    page.getByText("Belum tersedia penilaian terbit", { exact: false }),
+  ).toBeVisible();
+  await picture(page, info, "arsip-detail-desktop");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(
+    page.getByRole("heading", {
+      name: "Candi Borobudur",
+      exact: true,
+      level: 1,
+    }),
+  ).toBeVisible();
+  await picture(page, info, "arsip-detail-mobile");
+  await page.goto("/budaya?search=tidakadacatatan");
+  await expect(page.getByText("0 catatan budaya")).toBeVisible();
+  await page.goto("/budaya?search=fixturefehler");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "sementara tidak tersedia",
+  );
+  await expect(page.getByRole("link", { name: "Coba lagi" })).toHaveAttribute(
+    "href",
+    "/budaya?search=fixturefehler",
+  );
+  await page
+    .getByRole("link", { name: "WARISAN", exact: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("dedicated map filters, selection, viewport query, and evidence", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/budaya/peta?province=Jawa+Tengah&category=architecture");
+  const map = page.getByRole("region", {
+    name: "Peta interaktif lokasi budaya",
+  });
+  const marker = map.getByRole("button", { name: "Candi Borobudur" });
+  await expect(marker).toBeVisible();
+  await marker.click();
+  await expect(
+    page.getByRole("link", { name: "Lihat detail budaya" }),
+  ).toHaveAttribute("href", "/budaya/borobudur");
+  await expect(
+    page.getByText("Prioritas regenerasi · Belum dinilai"),
+  ).toBeVisible();
+  await picture(page, info, "arsip-peta-desktop");
+  const bounds = page.waitForResponse(
+    (res) =>
+      res.url().includes("/api/v1/maps/cultures") && res.url().includes("bbox"),
+  );
+  await page.getByRole("button", { name: "Perbesar peta" }).click();
+  expect((await bounds).status()).toBe(200);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(marker).toBeVisible();
+  await picture(page, info, "arsip-peta-mobile");
+  await marker.click();
+  await picture(page, info, "arsip-penanda");
+  await page
+    .getByRole("combobox", { name: "Prioritas regenerasi", exact: true })
+    .selectOption("high");
+  await page.getByRole("button", { name: "Terapkan filter" }).click();
+  await expect(page.getByText("0 lokasi pada hasil pencarian.")).toBeVisible();
+  await picture(page, info, "arsip-prioritas");
+});
+
+test("archive fits five viewports and keeps the User shell", async ({
+  page,
+}, info) => {
+  await page.goto("/masuk");
+  await page
+    .getByRole("textbox", { name: "Email", exact: true })
+    .fill("fixture-user@example.invalid");
+  await page
+    .getByLabel("Kata sandi", { exact: true })
+    .fill("LocalFixturePassword!");
+  await page.getByRole("button", { name: "Masuk", exact: true }).click();
+  await expect(page).toHaveURL(/\/beranda$/);
+  await expect(
+    page.getByRole("heading", { name: "Mengenal Kampung Naga." }),
+  ).toBeVisible();
+  await picture(page, info, "arsip-beranda");
+  await page.goto("/arsip-budaya");
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 860 });
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBe(width);
+    const mobile = page.getByRole("navigation", {
+      name: "Navigasi pengguna mobile",
+    });
+    if (width < 1024) await expect(mobile).toBeVisible();
+    else await expect(mobile).toBeHidden();
+    if (width === 390) {
+      const audit = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+        .analyze();
+      expect(
+        audit.violations.map(({ id, nodes }) => ({
+          id,
+          targets: nodes.map(({ target }) => target),
+        })),
+      ).toEqual([]);
+      await picture(page, info, "arsip-mobile");
+    }
+  }
+  await page.goto("/");
+  await page.locator("#arsip").scrollIntoViewIfNeeded();
+  await expect(
+    page
+      .getByRole("region", { name: "Peta interaktif lokasi budaya" })
+      .getByRole("button", { name: "Kampung Naga" }),
+  ).toBeVisible();
+  await picture(page, info, "arsip-landing");
+});

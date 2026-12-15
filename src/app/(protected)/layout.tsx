@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { UserDiscoveryLayout } from "@/components/navigation/user-navigation";
 import { readSupabaseUrl } from "@/config/public-env";
+import { PhotoCredits } from "@/components/shared/cultural-previews";
+import "@/styles/user-discovery.css";
 
 export default async function ProtectedLayout({
   children,
@@ -25,6 +27,9 @@ export default async function ProtectedLayout({
   return (
     <UserDiscoveryLayout name={profile.full_name} avatarUrl={avatarUrl}>
       {children}
+      <footer className="user-photo-credits">
+        <PhotoCredits />
+      </footer>
     </UserDiscoveryLayout>
   );
 }

@@ -1,6 +1,7 @@
 import { Buffer } from "node:buffer";
 import process from "node:process";
 import { URL } from "node:url";
+import { cultureFixture } from "./culture-transport.mjs";
 
 // Transport fixtures run only in the Playwright server with a synthetic project URL.
 const fixtureHost = "https://oauthfixture.supabase.co";
@@ -90,6 +91,10 @@ if (process.env.NEXT_PUBLIC_SUPABASE_URL === fixtureHost) {
       globalThis.Response.json(body, { status });
 
     if (pathname === "/rest/v1/rpc/reserve_auth_attempt") return json(true);
+    if (url.origin === fixtureHost && pathname.startsWith("/rest/v1/culture")) {
+      const data = cultureFixture(url);
+      if (data) return data;
+    }
     if (pathname === "/auth/v1/token") {
       const grant = url.searchParams.get("grant_type");
       const body = JSON.parse(String(init?.body ?? "{}"));

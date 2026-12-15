@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useRef, type ReactNode } from "react";
 import { DiscoveryIcon, DiscoveryLink, DiscoveryPhoto } from "./discovery-ui";
 
@@ -12,6 +13,7 @@ const categories = [
 ] as const;
 const workshops = [
   {
+    id: "workshop-angklung",
     title: "Lokakarya Angklung & Bambu",
     category: "Seni Musik",
     region: "Bandung, Jawa Barat",
@@ -22,6 +24,7 @@ const workshops = [
     price: "Rp150.000",
   },
   {
+    id: "workshop-batik",
     title: "Praktik Canting & Warna Alam",
     category: "Batik & Tenun",
     region: "Cirebon, Jawa Barat",
@@ -32,6 +35,7 @@ const workshops = [
     price: "Rp220.000",
   },
   {
+    id: "workshop-kerajinan",
     title: "Seni Ukir Kayu & Anyaman",
     category: "Kerajinan",
     region: "Jepara, Jawa Tengah",
@@ -42,6 +46,7 @@ const workshops = [
     price: "Rp200.000",
   },
   {
+    id: "workshop-desa-budaya",
     title: "Tradisi & Tari Kampung Adat",
     category: "Desa Budaya",
     region: "Tasikmalaya, Jawa Barat",
@@ -57,7 +62,7 @@ export function WorkshopShowcase({
   user = false,
   heading,
 }: Readonly<{ user?: boolean; heading?: ReactNode }>) {
-  const track = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLElement>(null);
   const [category, setCategory] =
     useState<(typeof categories)[number]>("Semua");
   const [index, setIndex] = useState(0);
@@ -100,13 +105,11 @@ export function WorkshopShowcase({
           </fieldset>
         </div>
       )}
-      <div
+      <section
         key={category}
         ref={track}
         id={user ? undefined : "daftar-workshop"}
-        className="ui-focus stitch-workshop-track"
-        tabIndex={0}
-        role="region"
+        className="stitch-workshop-track"
         aria-label="Daftar pratinjau workshop"
         onScroll={
           user
@@ -131,6 +134,7 @@ export function WorkshopShowcase({
       >
         {items.map(
           ({
+            id,
             title,
             region,
             category: label,
@@ -139,7 +143,11 @@ export function WorkshopShowcase({
             duration,
             price,
           }) => (
-            <article key={title} className="stitch-workshop-card">
+            <article
+              key={id}
+              id={user ? undefined : id}
+              className="stitch-workshop-card"
+            >
               <div className="stitch-card-photo">
                 {photo && (
                   <DiscoveryPhoto
@@ -163,7 +171,15 @@ export function WorkshopShowcase({
                 <p className="stitch-eyebrow">
                   {user ? duration + " · " + region.split(",")[0] : region}
                 </p>
-                <h3>{title}</h3>
+                <h3>
+                  {user ? (
+                    <Link href={`/#${id}`} className="ui-focus hover:underline">
+                      {title}
+                    </Link>
+                  ) : (
+                    title
+                  )}
+                </h3>
                 {user ? (
                   <p className="stitch-intro">Ilustrasi · {price}</p>
                 ) : (
@@ -192,7 +208,7 @@ export function WorkshopShowcase({
             </article>
           ),
         )}
-      </div>
+      </section>
       {!user && (
         <div className="stitch-workshop-actions">
           <div className="stitch-workshop-controls">

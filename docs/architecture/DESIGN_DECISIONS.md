@@ -1,6 +1,6 @@
 # Keputusan desain WARISAN
 
-Dokumen ini mencatat keputusan final Phase 7.1 untuk membaca dan menerapkan baseline WARISAN. Label historis serta isi dokumen sumber tetap dipertahankan. Status pelaksanaan setiap subfase tercatat di [status pengembangan](../DEVELOPMENT_STATUS.md).
+Dokumen ini mencatat keputusan baseline Phase 7.1 dan keputusan desain yang disetujui pada fase berikutnya. Label historis serta isi dokumen sumber tetap dipertahankan. Status pelaksanaan setiap subfase tercatat di [status pengembangan](../DEVELOPMENT_STATUS.md).
 
 <a id="dd-001"></a>
 
@@ -97,3 +97,20 @@ Dokumen ini mencatat keputusan final Phase 7.1 untuk membaca dan menerapkan base
 - **Status** — Disetujui melalui brief Phase 7.5.
 - **Alasan** — Beranda memberi akses awal ke peta, pratinjau budaya, dan aktivitas.
 - **Implikasi implementasi** — User dengan sesi sah dan persetujuan lengkap memakai `/beranda` setelah login kata sandi, Google, atau penyelesaian consent Google. Partner terverifikasi menuju `/mitra` dan Admin menuju `/admin`. `/profil` tetap tersedia. Konfirmasi email tetap memakai sesi isolasi dan meminta pengguna login sebelum membuka rute privat.
+
+<a id="dd-012"></a>
+
+## DD-012 — Midtrans untuk pembayaran workshop
+
+- **Status** — APPROVED. Pemilik proyek menyetujui keputusan pada 15 Desember 2026 WIB.
+- **Keputusan** — Midtrans dipilih sebagai payment gateway WARISAN untuk transaksi workshop pada Phase 7.9.
+- **Alasan** — Pilihan penyedia memberi acuan untuk merencanakan integrasi pembayaran pada fase Workshop.
+- **Implikasi implementasi** — Desain integrasi dan pengujiannya ditetapkan dalam perencanaan Phase 7.9. Baseline pembayaran manual pada [DD-004](#dd-004) tetap tercatat untuk lingkup MVP. Persetujuan ini menetapkan penyedia untuk transaksi workshop. Status implementasi Phase 7.9 **NOT STARTED**.
+
+<a id="dd-013"></a>
+
+## DD-013 — Prioritas fungsi mulai Phase 7.6
+
+- **Status** — APPROVED melalui brief Phase 7.6.
+- **Keputusan** — Prioritaskan kelengkapan fungsi, integritas dan akurasi data, keamanan, kegunaan responsif, dan verifikasi.
+- **Implikasi implementasi** — Gunakan sistem desain dan layout WARISAN yang sudah tersedia. Sertakan umpan balik memuat, kosong, gagal, dan berhasil pada fitur yang relevan. Penyempurnaan estetika akhir dijadwalkan pada Phase 7.16.
