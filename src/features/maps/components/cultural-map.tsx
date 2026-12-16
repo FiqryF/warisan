@@ -35,6 +35,32 @@ const MapCanvas = dynamic(
 );
 const initialCenter = [-6.63, 109.1] as const;
 
+function getCategoryLabels(locations: readonly CulturalLocation[]) {
+  const labels = new Map<string, string>(Object.entries(culturalCategories));
+  for (const location of locations) {
+    if (location.categoryLabel) {
+      labels.set(location.category, location.categoryLabel);
+    }
+  }
+  return labels;
+}
+
+function LocationPriority({ location }: Readonly<{ location: CulturalLocation }>) {
+  if (!location.priorityLabel) return null;
+
+  return (
+    <div className="my-2 grid gap-1 text-sm">
+      <p>Prioritas regenerasi · {location.priorityLabel}</p>
+      {location.priorityScope && <p>{location.priorityScope}</p>}
+      {location.priorityHref && (
+        <a className="ui-focus underline" href={location.priorityHref}>
+          Lihat alasan dan sumber
+        </a>
+      )}
+    </div>
+  );
+}
+
 export function CulturalMap({
   locations,
   center = initialCenter,
@@ -85,12 +111,7 @@ export function CulturalMap({
     mode === "public" && active?.photoTone
       ? { "--location-tone": active.photoTone }
       : undefined;
-  const categoryLabels = new Map<string, string>(
-    Object.entries(culturalCategories),
-  );
-  for (const location of locations)
-    if (location.categoryLabel)
-      categoryLabels.set(location.category, location.categoryLabel);
+  const categoryLabels = getCategoryLabels(locations);
   useEffect(() => {
     if (!section.current) return;
     const observer = new IntersectionObserver(
@@ -300,20 +321,7 @@ export function CulturalMap({
                   </p>
                 </>
               )}
-              {displayPriority && active.priorityLabel && (
-                <div className="my-2 grid gap-1 text-sm">
-                  <p>Prioritas regenerasi · {active.priorityLabel}</p>
-                  {active.priorityScope && <p>{active.priorityScope}</p>}
-                  {active.priorityHref && (
-                    <a
-                      className="ui-focus underline"
-                      href={active.priorityHref}
-                    >
-                      Lihat alasan dan sumber
-                    </a>
-                  )}
-                </div>
-              )}
+              {displayPriority && <LocationPriority location={active} />}
               {selectedLocationContent ?? (
                 <a
                   href={active.detailHref || active.source}

@@ -15,8 +15,9 @@ export function scoreRegeneration(scores: {
       "Each regeneration indicator must be an integer between 0 and 3",
     );
   const weighted = 40 * transmission + 35 * successors + 25 * barriers;
-  const priority =
-    weighted >= 195 ? "high" : weighted >= 105 ? "medium" : "low";
+  let priority: "low" | "medium" | "high" = "low";
+  if (weighted >= 195) priority = "high";
+  else if (weighted >= 105) priority = "medium";
   return { score: weighted / 3, priority };
 }
 
@@ -48,7 +49,7 @@ export function selectPublicAssessment(
         ? row.location_id === null || row.location_id === locationId
         : row.location_id === null),
   );
-  return eligible.sort((a, b) => {
+  eligible.sort((a, b) => {
     const locationOrder =
       Number(b.location_id !== null) - Number(a.location_id !== null);
     if (locationOrder) return locationOrder;
@@ -56,7 +57,8 @@ export function selectPublicAssessment(
       Date.parse(b.reviewed_at ?? "") - Date.parse(a.reviewed_at ?? "") ||
       a.id.localeCompare(b.id)
     );
-  })[0];
+  });
+  return eligible[0];
 }
 
 export function publicAssessment(

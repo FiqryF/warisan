@@ -86,11 +86,13 @@ export function cultureFixture(url) {
   const params = url.searchParams;
   const relation = url.pathname.split("/").at(-1);
   if (relation === "regeneration_public_summaries") {
-    const ids = value(params, "assessment_id", "in.").slice(1, -1).split(",");
+    const ids = new Set(
+      value(params, "assessment_id", "in.").slice(1, -1).split(","),
+    );
     return globalThis.Response.json(
       fixtureRows.flatMap((row) =>
         row.assessments
-          .filter(({ id }) => ids.includes(id))
+          .filter(({ id }) => ids.has(id))
           .map(({ id }) => ({
             assessment_id: id,
             scope: "Komunitas uji sintetis",
@@ -114,9 +116,8 @@ export function cultureFixture(url) {
       slug,
       name,
     }));
-    return globalThis.Response.json(
-      data.sort((a, b) => a.name.localeCompare(b.name, "id")),
-    );
+    data.sort((a, b) => a.name.localeCompare(b.name, "id"));
+    return globalThis.Response.json(data);
   }
 
   if (relation === "culture_locations") {

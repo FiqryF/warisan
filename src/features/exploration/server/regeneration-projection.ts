@@ -23,14 +23,19 @@ export async function readRegenerationScopes(
   assessmentIds: readonly string[],
 ) {
   const ids = [...new Set(assessmentIds)];
-  const scopes = new Map<string, string>();
+  const batches: string[][] = [];
   for (let offset = 0; offset < ids.length; offset += 80) {
-    const { data, error } = await client
-      .from("regeneration_public_summaries")
-      .select("assessment_id,scope")
-      .in("assessment_id", ids.slice(offset, offset + 80));
-    if (error) throw error;
-    for (const row of data) scopes.set(row.assessment_id, row.scope);
+    batches.push(ids.slice(offset, offset + 80));
   }
-  return scopes;
+  const rows = await Promise.all(
+    batches.map(async (batch) => {
+      const { data, error } = await client
+        .from("regeneration_public_summaries")
+        .select("assessment_id,scope")
+        .in("assessment_id", batch);
+      if (error) throw error;
+      return data;
+    }),
+  );
+  return new Map(rows.flat().map(({ assessment_id, scope }) => [assessment_id, scope]));
 }

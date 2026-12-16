@@ -79,6 +79,84 @@ function profile(variant) {
   };
 }
 
+const oauthCodes = new Map([
+  ["aaaaaaaa-0001-4000-8000-aaaaaaaaaaaa", "google-user"],
+  ["aaaaaaaa-0002-4000-8000-aaaaaaaaaaaa", "google-consent"],
+  ["aaaaaaaa-0003-4000-8000-aaaaaaaaaaaa", "google-admin"],
+]);
+
+function json(body, status = 200) {
+  return globalThis.Response.json(body, { status });
+}
+
+function readJsonBody(init) {
+  const body = init?.body;
+  if (body == null) return {};
+  if (typeof body !== "string" && !(body instanceof Uint8Array)) {
+    throw new TypeError("Expected a JSON string or UTF-8 bytes in fixture request");
+  }
+  return JSON.parse(typeof body === "string" ? body : Buffer.from(body).toString("utf8"));
+}
+
+function tokenResponse(url, init) {
+  const grant = url.searchParams.get("grant_type");
+  const body = readJsonBody(init);
+  if (grant === "password") {
+    const variant = body.email?.split("@")[0]?.replace(/^fixture-/, "");
+    if (variants.has(variant) && body.password === "LocalFixturePassword!") {
+      return json(fixtureSession(variant));
+    }
+  }
+  if (grant === "pkce" && body.code_verifier) {
+    const variant = oauthCodes.get(body.auth_code);
+    if (variant) {
+      completed.delete(variant);
+      return json(fixtureSession(variant));
+    }
+  }
+  return json(
+    { message: "Fixture credentials rejected", code: "invalid_grant" },
+    400,
+  );
+}
+
+function registrationResponse(init) {
+  const consent = readJsonBody(init);
+  if (!consent.age_18_confirmed || !consent.accept_terms || !consent.accept_privacy) {
+    return json({ message: "Consent required" }, 400);
+  }
+  completed.add("google-consent");
+  return json({ status: "complete" });
+}
+
+function sessionResponse(pathname, input, init) {
+  const headers = new globalThis.Headers(
+    init?.headers ??
+      (input instanceof globalThis.Request ? input.headers : undefined),
+  );
+  const signature = (headers.get("authorization") ?? "").split(".").at(-1);
+  const marker = Buffer.from(signature ?? "", "base64url").toString();
+  const variant =
+    signature === previousSignature
+      ? "legacy"
+      : marker.startsWith("phase75:") && marker.slice(8);
+  if (variant !== "legacy" && !variants.has(variant))
+    return json({ message: "Fixture session missing" }, 401);
+
+  switch (pathname) {
+    case "/auth/v1/user":
+      return json(fixtureUser);
+    case "/auth/v1/logout":
+      return new globalThis.Response(null, { status: 204 });
+    case "/rest/v1/rpc/current_auth_context":
+      return json(profile(variant));
+    case "/rest/v1/rpc/complete_google_registration":
+      if (variant === "google-consent") return registrationResponse(init);
+      break;
+  }
+  return json({ message: "Fixture endpoint not implemented" }, 404);
+}
+
 if (process.env.NEXT_PUBLIC_SUPABASE_URL === fixtureHost) {
   globalThis.fetch = async (input, init) => {
     const url = new URL(
@@ -87,9 +165,6 @@ if (process.env.NEXT_PUBLIC_SUPABASE_URL === fixtureHost) {
     if (!url.hostname.endsWith(".supabase.co"))
       return originalFetch(input, init);
     const { pathname } = url;
-    const json = (body, status = 200) =>
-      globalThis.Response.json(body, { status });
-
     if (pathname === "/rest/v1/rpc/reserve_auth_attempt") return json(true);
     if (
       url.origin === fixtureHost &&
@@ -99,63 +174,7 @@ if (process.env.NEXT_PUBLIC_SUPABASE_URL === fixtureHost) {
       const data = cultureFixture(url);
       if (data) return data;
     }
-    if (pathname === "/auth/v1/token") {
-      const grant = url.searchParams.get("grant_type");
-      const body = JSON.parse(String(init?.body ?? "{}"));
-      if (grant === "password") {
-        const variant = body.email?.split("@")[0]?.replace(/^fixture-/, "");
-        if (variants.has(variant) && body.password === "LocalFixturePassword!")
-          return json(fixtureSession(variant));
-      }
-      if (grant === "pkce" && body.code_verifier) {
-        const codes = {
-          "aaaaaaaa-0001-4000-8000-aaaaaaaaaaaa": "google-user",
-          "aaaaaaaa-0002-4000-8000-aaaaaaaaaaaa": "google-consent",
-          "aaaaaaaa-0003-4000-8000-aaaaaaaaaaaa": "google-admin",
-        };
-        if (Object.hasOwn(codes, body.auth_code)) {
-          completed.delete(codes[body.auth_code]);
-          return json(fixtureSession(codes[body.auth_code]));
-        }
-      }
-      return json(
-        { message: "Fixture credentials rejected", code: "invalid_grant" },
-        400,
-      );
-    }
-
-    const headers = new globalThis.Headers(
-      init?.headers ??
-        (input instanceof globalThis.Request ? input.headers : undefined),
-    );
-    const signature = (headers.get("authorization") ?? "").split(".").at(-1);
-    const marker = Buffer.from(signature ?? "", "base64url").toString();
-    const variant =
-      signature === previousSignature
-        ? "legacy"
-        : marker.startsWith("phase75:") && marker.slice(8);
-    if (variant !== "legacy" && !variants.has(variant))
-      return json({ message: "Fixture session missing" }, 401);
-
-    if (pathname === "/auth/v1/user") return json(fixtureUser);
-    if (pathname === "/auth/v1/logout")
-      return new globalThis.Response(null, { status: 204 });
-    if (pathname === "/rest/v1/rpc/current_auth_context")
-      return json(profile(variant));
-    if (
-      pathname === "/rest/v1/rpc/complete_google_registration" &&
-      variant === "google-consent"
-    ) {
-      const consent = JSON.parse(String(init?.body ?? "{}"));
-      if (
-        !consent.age_18_confirmed ||
-        !consent.accept_terms ||
-        !consent.accept_privacy
-      )
-        return json({ message: "Consent required" }, 400);
-      completed.add(variant);
-      return json({ status: "complete" });
-    }
-    return json({ message: "Fixture endpoint not implemented" }, 404);
+    if (pathname === "/auth/v1/token") return tokenResponse(url, init);
+    return sessionResponse(pathname, input, init);
   };
 }
