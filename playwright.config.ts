@@ -17,6 +17,14 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_playwright_fixture",
       SUPABASE_SECRET_KEY: "sb_secret_playwright_fixture",
       AUTH_FLOW_SECRET: "a".repeat(64),
+      MIDTRANS_IS_PRODUCTION: "false",
+      MIDTRANS_MERCHANT_ID: "G-PLAYWRIGHT",
+      MIDTRANS_SERVER_KEY: "SB-Mid-server-playwright-fixture",
+      MIDTRANS_SIGNATURE_SECRET_KEY:
+        "playwright-signature-secret-fixture-key-01",
+      NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: "SB-Mid-client-playwright-fixture",
+      MIDTRANS_NOTIFICATION_URL:
+        "https://playwright-fixture.example.invalid/api/v1/payments/midtrans/webhook",
       NODE_OPTIONS: [
         process.env.NODE_OPTIONS,
         "--import=./tests/e2e/auth-transport.mjs",

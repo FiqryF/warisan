@@ -6,6 +6,13 @@ import { readUserLearningOverview } from "@/features/learning/server/catalogue";
 import { APPLICATION_STATUS_LABELS } from "@/features/regeneration/engine";
 import { readUserRegenerationSummary } from "@/features/regeneration/server/catalogue";
 import {
+  formatBookingStatusLabel,
+  formatRupiah,
+  formatShortWorkshopDate,
+} from "@/features/experiences/engine";
+import { readUserWorkshopSummary } from "@/features/experiences/server/catalogue";
+import { readUserPortfolioPreview } from "@/features/portfolio/server/catalogue";
+import {
   DiscoveryIcon,
   DiscoveryLink,
   DiscoveryPhoto,
@@ -15,7 +22,6 @@ import {
   regenerationPreview,
   UserArchivePreview,
   UserCultureMap,
-  UserWorkshopList,
 } from "@/features/discovery/components/user-discovery-previews";
 
 export const metadata: Metadata = { title: "Beranda | WARISAN" };
@@ -26,6 +32,127 @@ type LearningOverviewResult = Awaited<
 type RegenerationSummaryResult = Awaited<
   ReturnType<typeof readUserRegenerationSummary>
 >;
+type WorkshopSummaryResult = Awaited<
+  ReturnType<typeof readUserWorkshopSummary>
+>;
+type PortfolioPreviewResult = Awaited<
+  ReturnType<typeof readUserPortfolioPreview>
+>;
+
+function PortfolioPreviewBody({
+  preview,
+}: Readonly<{ preview: PortfolioPreviewResult | null }>) {
+  if (preview === null) {
+    return (
+      <p>Simpan karya dan keterampilan budaya yang sudah kamu pelajari.</p>
+    );
+  }
+  const hasAny =
+    preview.stats.verified_skills_count > 0 ||
+    preview.stats.cultural_works_count > 0 ||
+    preview.stats.completed_lessons_count > 0 ||
+    preview.stats.attended_workshops_count > 0;
+  if (!hasAny) {
+    return (
+      <p>
+        Portofolio Anda masih kosong (
+        {preview.visibility === "public" ? "Publik" : "Privat"}). Mulai bangun
+        karya budaya mandiri atau selesaikan Program Regenerasi.
+      </p>
+    );
+  }
+  return (
+    <div className="grid gap-1">
+      <p className="stitch-mono">
+        {preview.stats.verified_skills_count} keterampilan tervalidasi ·{" "}
+        {preview.stats.cultural_works_count} karya budaya ·{" "}
+        {preview.stats.attended_workshops_count} workshop dihadiri
+      </p>
+      {preview.latest_skill && (
+        <p className="text-xs text-muted-foreground">
+          Validasi terbaru: <strong>{preview.latest_skill.skill_name}</strong> (
+          {preview.latest_skill.program_title})
+        </p>
+      )}
+      {!preview.latest_skill && preview.latest_work && (
+        <p className="text-xs text-muted-foreground">
+          Karya terbaru: <strong>{preview.latest_work.title}</strong> (
+          {preview.latest_work.culture_name})
+        </p>
+      )}
+    </div>
+  );
+}
+
+function WorkshopPreviewBody({
+  summary,
+}: Readonly<{ summary: WorkshopSummaryResult | null }>) {
+  if (summary === null) {
+    return (
+      <output className="stitch-intro block">
+        Ringkasan katalog workshop sementara tidak tersedia.
+      </output>
+    );
+  }
+
+  const featured = summary.featured_workshops.slice(0, 2);
+  const latestBooking = summary.recent_bookings[0] ?? null;
+
+  return (
+    <div className="grid gap-3">
+      {latestBooking && (
+        <div className="rounded-xl border border-primary/25 bg-primary/5 p-3 text-xs">
+          <p className="stitch-mono text-primary">
+            Reservasi Terbaru · {formatBookingStatusLabel(latestBooking.status)}
+          </p>
+          <p className="mt-0.5 font-semibold text-foreground">
+            {latestBooking.workshop_title} (
+            {formatShortWorkshopDate(latestBooking.starts_at)})
+          </p>
+          <div className="mt-1 flex flex-wrap gap-3">
+            <DiscoveryLink
+              href={`/workshop/reservasi/${latestBooking.id}`}
+              variant="text"
+            >
+              Lihat Reservasi
+            </DiscoveryLink>
+            {latestBooking.ticket && (
+              <DiscoveryLink
+                href={`/workshop/tiket/${latestBooking.ticket.id}`}
+                variant="text"
+              >
+                Buka E-Tiket ({latestBooking.ticket.ticket_code})
+              </DiscoveryLink>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className="user-workshop-list">
+        {featured.map((item) => (
+          <article key={item.id}>
+            {item.photo && (
+              <div className="user-preview-photo">
+                <DiscoveryPhoto src={item.photo} alt="" sizes="160px" />
+              </div>
+            )}
+            <div>
+              <h3>
+                <DiscoveryLink href={`/workshop/${item.slug}`} variant="text">
+                  {item.title}
+                </DiscoveryLink>
+              </h3>
+              <p className="stitch-mono">
+                {item.region} · {formatRupiah(item.price)}
+              </p>
+              <p>{item.summary}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function resolveContinueLearningHref(
   activeCourse: LearningOverviewResult["active_course"] | null,
@@ -228,16 +355,27 @@ export default async function UserHomepage() {
   const { profile } = await requirePageAccount("user");
   const name = profile.full_name.trim();
   const client = await createRequestSupabaseClient();
-  const [{ locations, unavailable }, learningOverview, regenerationSummary] =
-    await Promise.all([
-      readCulturePreview("/arsip-budaya"),
-      readUserLearningOverview(client, profile.id).catch(
-        (): LearningOverviewResult | null => null,
-      ),
-      readUserRegenerationSummary(client, profile.id).catch(
-        (): RegenerationSummaryResult | null => null,
-      ),
-    ]);
+  const [
+    { locations, unavailable },
+    learningOverview,
+    regenerationSummary,
+    workshopSummary,
+    portfolioPreview,
+  ] = await Promise.all([
+    readCulturePreview("/arsip-budaya"),
+    readUserLearningOverview(client, profile.id).catch(
+      (): LearningOverviewResult | null => null,
+    ),
+    readUserRegenerationSummary(client, profile.id).catch(
+      (): RegenerationSummaryResult | null => null,
+    ),
+    readUserWorkshopSummary(client, profile.id).catch(
+      (): WorkshopSummaryResult | null => null,
+    ),
+    readUserPortfolioPreview(client, profile.id).catch(
+      (): PortfolioPreviewResult | null => null,
+    ),
+  ]);
   const featured = locations[0];
 
   return (
@@ -297,7 +435,7 @@ export default async function UserHomepage() {
           <div className="user-section-heading">
             <h2 id="user-workshops-title">Katalog Workshop</h2>
           </div>
-          <UserWorkshopList overview />
+          <WorkshopPreviewBody summary={workshopSummary} />
           <DiscoveryLink href={userRoutes.workshop.href} variant="text">
             Lihat Semua Workshop
           </DiscoveryLink>
@@ -332,7 +470,7 @@ export default async function UserHomepage() {
         </section>
         <section aria-labelledby="user-portfolio-title">
           <h2 id="user-portfolio-title">Portofolio</h2>
-          <p>Simpan karya dan keterampilan budaya yang sudah kamu pelajari.</p>
+          <PortfolioPreviewBody preview={portfolioPreview} />
           <DiscoveryLink href={userRoutes.portofolio.href} variant="text">
             Buka Portofolio
           </DiscoveryLink>

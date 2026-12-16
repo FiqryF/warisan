@@ -69,8 +69,8 @@ Dokumen ini mencatat keputusan baseline Phase 7.1 dan keputusan desain yang dise
 
 ## DD-008 — Penjadwalan CAPTCHA berbasis risiko
 
-- **Status** — Pemilik menyetujui penundaan implementasi ke Phase 7.15 sebelum rilis publik.
-- **Keputusan** — CAPTCHA berbasis risiko tetap menjadi persyaratan SDD. Phase 7.3 memakai pembatasan percobaan dan verifikasi email untuk pengembangan. Phase 7.15 memilih, mengonfigurasi, dan menguji provider serta integrasi browser dan server sebelum pendaftaran publik dirilis.
+- **Status** — Pemilik menyetujui penundaan implementasi ke fase System Integration & Finalization (semula Phase 7.15; direvisi menjadi **Phase 7.16** sesuai [DD-019](#dd-019)) sebelum rilis publik.
+- **Keputusan** — CAPTCHA berbasis risiko tetap menjadi persyaratan SDD. Phase 7.3 memakai pembatasan percobaan dan verifikasi email untuk pengembangan. Fase System Integration & Finalization (**Phase 7.16** sesuai [DD-019](#dd-019)) memilih, mengonfigurasi, dan menguji provider serta integrasi browser dan server sebelum pendaftaran publik dirilis.
 - **Dampak keamanan** — Pengujian development telah mencakup pembatasan percobaan. Perlindungan bot melalui CAPTCHA masih menunggu implementasi dan pengujian pada fase yang disetujui.
 
 <a id="dd-009"></a>
@@ -88,7 +88,7 @@ Dokumen ini mencatat keputusan baseline Phase 7.1 dan keputusan desain yang dise
 - **Status** — Rancangan Google OAuth, aturan sesi Admin berbasis kata sandi, dan migrasi development disetujui oleh pemilik proyek.
 - **Keputusan** — WARISAN mendukung login dan pendaftaran Google melalui Supabase Auth SSR dengan PKCE serta scope `openid`, `email`, dan `profile`. Akun baru menerima peran User. Penautan ke akun yang sudah terverifikasi mengikuti mekanisme otomatis Supabase.
 - **Alasan** — Pengguna dapat memilih metode masuk sambil mempertahankan profil dan peran yang sudah ada. Akses Admin memerlukan bukti autentikasi kata sandi dari sesi aktif. Database menolak penautan identitas Google ke akun Admin.
-- **Implikasi implementasi** — Pengguna yang terdaftar pertama kali lewat Google wajib menyatakan usia minimal 18 tahun dan menyetujui ketentuan dan privasi. Server dan RLS membatasi akses sampai persetujuan tersimpan. Konfigurasi Google, redirect URL, dan kredensial produksi diverifikasi pada Phase 7.15.
+- **Implikasi implementasi** — Pengguna yang terdaftar pertama kali lewat Google wajib menyatakan usia minimal 18 tahun dan menyetujui ketentuan dan privasi. Server dan RLS membatasi akses sampai persetujuan tersimpan. Konfigurasi Google, redirect URL, dan kredensial produksi diverifikasi pada fase System Integration & Finalization (semula Phase 7.15; kini **Phase 7.16** sesuai [DD-019](#dd-019)).
 
 <a id="dd-011"></a>
 
@@ -105,7 +105,7 @@ Dokumen ini mencatat keputusan baseline Phase 7.1 dan keputusan desain yang dise
 - **Status** — APPROVED. Pemilik proyek menyetujui keputusan pada 15 Desember 2026 WIB.
 - **Keputusan** — Midtrans dipilih sebagai payment gateway WARISAN untuk transaksi workshop pada Phase 7.9.
 - **Alasan** — Pilihan penyedia memberi acuan untuk merencanakan integrasi pembayaran pada fase Workshop.
-- **Implikasi implementasi** — Desain integrasi dan pengujiannya ditetapkan dalam perencanaan Phase 7.9. Baseline pembayaran manual pada [DD-004](#dd-004) tetap tercatat untuk lingkup MVP. Persetujuan ini menetapkan penyedia untuk transaksi workshop. Status implementasi Phase 7.9 **NOT STARTED**.
+- **Implikasi implementasi** — Desain integrasi dan pengujiannya ditetapkan dalam perencanaan Phase 7.9. Baseline pembayaran manual pada [DD-004](#dd-004) tetap tercatat untuk lingkup MVP. Persetujuan ini menetapkan penyedia untuk transaksi workshop. Lihat [DD-017](#dd-017) untuk implementasi Phase 7.9 dan kebijakan Midtrans Sandbox.
 
 <a id="dd-013"></a>
 
@@ -113,7 +113,7 @@ Dokumen ini mencatat keputusan baseline Phase 7.1 dan keputusan desain yang dise
 
 - **Status** — APPROVED melalui brief Phase 7.6.
 - **Keputusan** — Prioritaskan kelengkapan fungsi, integritas dan akurasi data, keamanan, kegunaan responsif, dan verifikasi.
-- **Implikasi implementasi** — Gunakan sistem desain dan layout WARISAN yang sudah tersedia. Sertakan umpan balik memuat, kosong, gagal, dan berhasil pada fitur yang relevan. Penyempurnaan estetika akhir dijadwalkan pada Phase 7.16.
+- **Implikasi implementasi** — Gunakan sistem desain dan layout WARISAN yang sudah tersedia. Sertakan umpan balik memuat, kosong, gagal, dan berhasil pada fitur yang relevan. Penyempurnaan estetika akhir semula dijadwalkan pada Phase 7.16 dan resmi dipindahkan ke **Phase 7.15** sebelum integrasi sistem akhir pada **Phase 7.16** sesuai [DD-019](#dd-019).
 
 <a id="dd-014"></a>
 
@@ -150,3 +150,55 @@ Dokumen ini mencatat keputusan baseline Phase 7.1 dan keputusan desain yang dise
   5. **Penuntasan Program & Integrasi Portofolio Masa Depan**: Status `completed` hanya dapat dicatat oleh mentor berwenang setelah seluruh milestone berstatus `approved` dan evaluasi akhir pada `skill_evaluations` berstatus `competent` (dengan validasi opsional ke `skill_validations` untuk konsumsi Phase 7.10). Bukti praktik privat tidak pernah dipublikasikan otomatis ke publik.
   6. **Integritas Prioritas Regenerasi (DD-014)**: Seluruh 20 catatan budaya tetap berstatus `Belum dinilai`; Phase 7.8 tidak mengubah ataupun mengarang penilaian prioritas regenerasi.
 - **Implikasi implementasi** — Nol migrasi SQL, nol perubahan RLS, nol perubahan bucket Storage, dan pemisahan tegas dari Katalog Workshop / pembayaran Midtrans (Phase 7.9) maupun Dasbor Mitra lengkap (Phase 7.13).
+
+<a id="dd-017"></a>
+
+## DD-017 — Katalog Workshop, Midtrans Snap Sandbox, E-Tiket QR, dan Kebijakan Reservasi Phase 7.9
+
+- **Status** — APPROVED oleh pemilik proyek (Keputusan A1, A2, A3) pada 16 Desember 2026 WIB; diterapkan di Supabase Cloud Development (`dodcgsuvunvkeihxmtmi`) melalui migrasi minimal `20261216020100_workshop_midtrans_ticketing.sql` dan hotfix kualifikasi kolom RPC `20261216020200_fix_midtrans_rpc_column_qualification.sql`.
+- **Keputusan** —
+  1. **Skema Minimal Terotorisasi (Persetujuan A1)**: Mempertahankan tabel inti `programs` (`type = 'experience'`), `program_sessions`, `bookings`, dan `transactions`, serta menambahkan dua tabel terkunci RLS (`midtrans_payments` untuk status provider terpisah dari status reservasi internal, dan `workshop_tickets` untuk e-tiket satu-banding-satu dengan `qr_token_hash` SHA-256 tanpa PII), indeks unik parsial `bookings_active_session_user_uidx`, serta tujuh fungsi RPC `service_role`-only (`warisan_reserve_workshop_booking`, `warisan_expire_due_bookings`, `warisan_issue_workshop_ticket`, `warisan_init_midtrans_payment`, `warisan_reconcile_midtrans_payment`, `warisan_cancel_unpaid_booking`, `warisan_checkin_workshop_ticket`). Inventaris Development kini: **37 tabel publik**, **69 kebijakan RLS**, **12 bucket Storage**, dan **45 operasi REST OpenAPI 3.1**.
+  2. **Kebijakan Operasional Development (Persetujuan A2)**:
+     - Mata uang eksklusif **IDR (Rupiah)**; **1 peserta / 1 tiket per reservasi**; **0% komisi platform** dan **Rp0 biaya layanan** selama Development.
+     - Workshop gratis (`price = 0`) terkonfirmasi otomatis dan menerbitkan e-tiket QR tanpa memanggil Midtrans.
+     - Workshop berbayar (`price > 0`) menahan kursi selama **15 menit** (selaras dengan `expiry: { duration: 15, unit: "minute" }` pada Midtrans Snap Sandbox) dan hanya diterbitkan tiket setelah verifikasi pembayaran otoritatif di server.
+     - **Tidak ada refund otomatis** pada tahap Development; notifikasi `refund`/`partial_refund` dari provider dicatat dan membatalkan tiket terkait.
+     - **Jendela Check-in Kehadiran**: dibuka mulai **2 jam sebelum sesi dimulai hingga 1 jam setelah sesi selesai**; setiap tiket berlaku tepat **1 kali check-in atomik** oleh Mitra Budaya terverifikasi pemilik sesi.
+  3. **Isolasi Merchant Shared & Verifikasi Midtrans Sandbox (Persetujuan A3)**:
+     - Mode Development mengunci `MIDTRANS_IS_PRODUCTION=false` serta endpoint resmi Sandbox (`app.sandbox.midtrans.com`, `api.sandbox.midtrans.com`).
+     - Memisahkan `MIDTRANS_SERVER_KEY` (Basic Auth API) dari `MIDTRANS_SIGNATURE_SECRET_KEY` (verifikasi SHA-512 webhook dengan `timingSafeEqual`).
+     - Memakai namespace order `WARISAN-<id>-<suffix>` (maks. 50 karakter), mengirim header `X-Override-Notification` per-transaksi dari `MIDTRANS_NOTIFICATION_URL` tanpa pernah mengubah pengaturan global merchant, serta mengabaikan aman (`200 ignored`) notifikasi order milik aplikasi lain.
+     - Pembayaran terlambat setelah hold berakhir atau konflik kuota dicatat sebagai `review_required` (`late_payment_after_expiry` / `capacity_unavailable`) tanpa pernah menerbitkan tiket melebihi kapasitas.
+- **Implikasi implementasi** — Verifikasi live Midtrans Sandbox + pengiriman webhook nyata mewajibkan `MIDTRANS_NOTIFICATION_URL` HTTPS publik (via Cloudflare Tunnel) di `.env.local`; sebelum dikonfigurasi, inisialisasi live Snap ditahan aman dan uji webhook hosted dicatat jujur sebagai `BLOCKED`.
+
+<a id="dd-018"></a>
+
+## DD-018 — Arsitektur Portofolio Keterampilan Budaya, Privasi Default Privat (Opt-In), dan Proteksi Media Storage Phase 7.10
+
+- **Status** — APPROVED melalui otorisasi Phase 7.10 pada 16 Desember 2026 WIB; diterapkan dengan memanfaatkan ulang skema Group 01–06 (`profiles`, `portfolio_items`, `skills`, `skill_evaluations`, `skill_validations`, `program_applications`, `learning_progress`, `bookings`, `workshop_tickets`) dan bucket privat `portfolio-media` tanpa migrasi skema tambahan, tanpa perubahan RLS, dan tanpa perubahan kebijakan Storage.
+- **Keputusan** —
+  1. **Sumber Kebenaran Tunggal & Klasifikasi Empat Kategori**:
+     - **Kategori A — Keterampilan Tervalidasi**: diturunkan secara otoritatif dari `skill_validations` (`status = 'valid'`) yang tertaut ke `skill_evaluations` (`result = 'competent'`) dan `program_applications` (`status = 'completed'`). Pengguna tidak dapat memalsukan validasi sendiri (ditolak oleh Zod `z.strictObject` dan RLS `mentor_validates`). Validasi berstatus `revoked` tidak dihitung sebagai aktif.
+     - **Kategori B — Karya Budaya (`Karya Mandiri`)**: disimpan di `public.portfolio_items` dengan metadata terstruktur di `description` (`<!-- warisan-portfolio-meta:{...} -->`) tanpa kolom skema baru, dibedakan eksplisit dari kompetensi tervalidasi mentor.
+     - **Kategori C — Pencapaian Pembelajaran**: memakai ulang langsung layanan `readUserLearningOverview` Phase 7.7 tanpa menggandakan logika XP atau streak (DD-015 tetap utuh) dengan penafian eksplisit bukan sertifikasi kemahiran bahasa formal.
+     - **Kategori D — Partisipasi Budaya (`Partisipasi Terverifikasi`)**: memakai ulang `listUserWorkshopBookings` Phase 7.9 dan hanya menghitung sesi berstatus `completed` / `workshop_tickets.status = 'used'` (reservasi belum bayar atau belum check-in tidak dihitung hadir; tidak mengekspos ID transaksi/Midtrans/token QR; tidak dianggap sertifikasi kompetensi).
+  2. **Privasi Default Privat & Proyeksi Publik Opt-In (`/portofolio/[userId]`)**:
+     - Portofolio bersifat **Privat secara default** (`profiles.portfolio_visibility = 'private'`). Publikasi memerlukan tindakan eksplisit pemilik (`PATCH /api/v1/portfolio/visibility` menyinkronkan `portfolio_visibility` dan `privacy_settings.show_portfolio`).
+     - Proyeksi publik (`GET /api/v1/portfolio/[userId]` & `/portofolio/[userId]`) hanya menampilkan nama tampilan, biografi singkat, keterampilan tervalidasi `valid`, karya budaya bertanda `visibility = 'public'`, ringkasan pembelajaran, dan workshop dihadiri, dengan `Cache-Control: no-store` / `force-dynamic` sehingga pencabutan publikasi langsung mengembalikan `404`.
+     - Email, bukti praktik privat Program Regenerasi, catatan evaluasi internal mentor, lamaran ditolak, dan kredensial pembayaran/QR tidak pernah diekspos ke publik.
+  3. **Keamanan Media `portfolio-media` & Retensi Bukti Bersama**:
+     - Bucket `portfolio-media` tetap **privat** (`public = false`, batas 10 MB, MIME `image/jpeg`, `image/png`, `image/webp`, `application/pdf`). Jalur objek dihasilkan server (`<userId>/pf_<id>.<ext>`), unggahan memakai signed upload URL, dan pembacaan media memakai signed URL berumur pendek (5 menit) melalui server setelah memverifikasi kepemilikan atau publikasi eksplisit.
+     - Penghapusan karya budaya hanya menghapus objek Storage yang tidak lagi dirujuk oleh `portfolio_items` lain maupun `milestone_progress.evidence_path`, sehingga bukti praktik Program Regenerasi (Phase 7.8) selalu terlindungi.
+- **Implikasi implementasi** — Nol migrasi SQL, nol perubahan RLS, nol perubahan bucket Storage, serta pemisahan tegas dari Asisten Budaya AI (Phase 7.11) dan Dasbor Mitra/Admin lengkap (Phase 7.13–7.14).
+
+<a id="dd-019"></a>
+
+## DD-019 — Revisi Resmi Urutan Roadmap: Phase 7.15 (UI/UX Refinement & Visual Finalization) dan Phase 7.16 (System Integration & Finalization)
+
+- **Status** — APPROVED oleh pemilik proyek pada 16 Desember 2026 WIB.
+- **Keputusan** — Menukar urutan resmi dua subfase akhir Phase 7:
+  - **Phase 7.15 — UI/UX Refinement & Visual Finalization** (semula Phase 7.16).
+  - **Phase 7.16 — System Integration & Finalization** (semula Phase 7.15).
+  - Urutan roadmap tersisa yang berlaku: Phase 7.10 (COMPLETED) → Phase 7.11 (Cultural AI Assistant) → Phase 7.12 (Supporting Features) → Phase 7.13 (Partner Dashboard) → Phase 7.14 (Admin Dashboard) → **Phase 7.15 (UI/UX Refinement & Visual Finalization)** → **Phase 7.16 (System Integration & Finalization)** → Phase 08 (Testing & Evaluation) → Phase 09 (Competition Preparation & Release).
+- **Alasan** — Seluruh fitur fungsional (Pengguna, Dasbor Mitra, dan Dasbor Admin) harus selesai sebelum penyempurnaan visual menyeluruh, sedangkan integrasi sistem akhir, verifikasi lintas fitur, pengujian regresi akhir, pengerasan keamanan, optimasi performa, dan finalisasi teknis harus memverifikasi tampilan aplikasi final bukan antarmuka antara.
+- **Implikasi implementasi** — Strategi **FUNCTIONALITY FIRST, UI POLISH LATER** ([DD-013](#dd-013)) tetap berlaku tanpa perubahan. Integrasi tingkat fitur, verifikasi keamanan, dan pengujian otomatis tetap wajib dijalankan pada setiap fase pengembangan dan tidak ditunda ke Phase 7.16. Seluruh laporan pengujian historis sebelum keputusan ini dipertahankan sebagai arsip historis.

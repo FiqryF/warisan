@@ -4,6 +4,8 @@ import { URL } from "node:url";
 import { cultureFixture } from "./culture-transport.mjs";
 import { learningFixture } from "./learning-transport.mjs";
 import { regenerationFixture } from "./regeneration-transport.mjs";
+import { midtransFixture, workshopFixture } from "./workshop-transport.mjs";
+import { portfolioFixture } from "./portfolio-transport.mjs";
 import { regenerationPrograms } from "../../supabase/seed/regeneration-preview.mjs";
 
 // Transport fixtures run only in the Playwright server with a synthetic project URL.
@@ -224,10 +226,16 @@ if (process.env.NEXT_PUBLIC_SUPABASE_URL === fixtureHost) {
     const url = new URL(
       input instanceof globalThis.Request ? input.url : input,
     );
+    const midtransData = midtransFixture(url, init);
+    if (midtransData) return midtransData;
     if (!url.hostname.endsWith(".supabase.co"))
       return originalFetch(input, init);
     const { pathname } = url;
     if (pathname === "/rest/v1/rpc/reserve_auth_attempt") return json(true);
+    const workshopData = workshopFixture(url, input, init);
+    if (workshopData) return workshopData;
+    const portfolioData = portfolioFixture(url, input, init);
+    if (portfolioData) return portfolioData;
     if (
       pathname.startsWith("/rest/v1/culture") ||
       pathname === "/rest/v1/regeneration_public_summaries"

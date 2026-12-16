@@ -1,0 +1,155 @@
+openapi: 3.1.0
+info:
+  title: WARISAN Midtrans Sandbox Payment API
+  version: 1.0.0
+  description: >-
+    Kontrak REST API untuk inisialisasi checkout Midtrans Snap Sandbox,
+    rekonsiliasi status transaksi, dan penerima webhook notifikasi pembayaran
+    pada Phase 7.9 (Sandbox ONLY, namespace order WARISAN-, verifikasi SHA-512
+    dengan MIDTRANS_SIGNATURE_SECRET_KEY).
+servers:
+  - url: /api/v1
+    description: WARISAN Application API v1
+tags:
+  - name: Midtrans Payments
+    description: Inisialisasi Snap Sandbox, sinkronisasi status, dan webhook
+paths:
+  /bookings/{id}/payment:
+    post:
+      tags: [Midtrans Payments]
+      operationId: initializeWorkshopPayment
+      summary: Membuat atau menggunakan ulang sesi Midtrans Snap Sandbox untuk reservasi berbayar
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Snap token dan redirect URL tersedia
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "409":
+          description: Reservasi gratis, sudah lunas, atau masa tahan kursi habis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "502":
+          description: Provider Midtrans Sandbox gagal merespons
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "503":
+          description: Konfigurasi Midtrans Sandbox atau URL notifikasi belum siap
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /bookings/{id}/payment/sync:
+    post:
+      tags: [Midtrans Payments]
+      operationId: syncWorkshopPaymentStatus
+      summary: Rekonsiliasi status pembayaran otoritatif melalui Midtrans Status API
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Status reservasi dan transaksi terkini berhasil disinkronkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "404":
+          description: Reservasi tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /payments/midtrans/webhook:
+    post:
+      tags: [Midtrans Payments]
+      operationId: receiveMidtransWebhook
+      summary: Penerima webhook HTTPS Midtrans Sandbox dengan verifikasi signature SHA-512 dan rekonsiliasi Status API
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [order_id, status_code, gross_amount, signature_key]
+              properties:
+                order_id: { type: string, maxLength: 80 }
+                status_code: { type: string, maxLength: 16 }
+                gross_amount: { type: string, maxLength: 32 }
+                signature_key:
+                  type: string
+                  pattern: "^[a-fA-F0-9]{128}$"
+                transaction_id: { type: string }
+                transaction_status: { type: string }
+                fraud_status: { type: ["string", "null"] }
+                payment_type: { type: ["string", "null"] }
+      responses:
+        "200":
+          description: Notifikasi diverifikasi dan direkonsiliasi (atau diabaikan aman bila bukan order WARISAN)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "400":
+          description: Format payload webhook tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Signature SHA-512 tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sb-auth-token
+  schemas:
+    SuccessEnvelope:
+      type: object
+      required: [success, data, request_id]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          type: object
+        request_id:
+          type: string
+          format: uuid
+    ErrorEnvelope:
+      type: object
+      required: [success, error, request_id]
+      properties:
+        success:
+          type: boolean
+          const: false
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+        request_id:
+          type: string
+          format: uuid

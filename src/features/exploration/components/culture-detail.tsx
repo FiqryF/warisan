@@ -7,6 +7,8 @@ import { archivePhoto, regionName, safeSource } from "../presentation";
 import { cultureSlug, priorityLabels } from "../queries";
 import { cultureDetail } from "../server/catalogue";
 import { listPublishedProgramsForCulture } from "@/features/regeneration/server/catalogue";
+import { formatRupiah } from "@/features/experiences/engine";
+import { listWorkshopsByCultureId } from "@/features/experiences/server/catalogue";
 import { Badge } from "@/components/ui/surfaces";
 
 export async function CultureDetailContent({
@@ -28,7 +30,10 @@ export async function CultureDetailContent({
     );
   }
   if (!record) notFound();
-  const relatedPrograms = await listPublishedProgramsForCulture(record.id);
+  const [relatedPrograms, relatedWorkshops] = await Promise.all([
+    listPublishedProgramsForCulture(record.id),
+    listWorkshopsByCultureId(record.id).catch(() => []),
+  ]);
   const assessment = publicAssessment(record.assessments);
   const assessments = new Map(
     record.assessments.map((item) => [item.id, item]),
@@ -253,6 +258,58 @@ export async function CultureDetailContent({
                       {base === "/arsip-budaya"
                         ? "Buka Program Regenerasi"
                         : "Masuk untuk Lihat Program"}
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+      {relatedWorkshops.length > 0 && (
+        <section
+          aria-labelledby="workshop-terkait-heading"
+          className="grid gap-3"
+        >
+          <h2 id="workshop-terkait-heading">Workshop Budaya Terkait</h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {relatedWorkshops.map((workshop) => {
+              const targetHref =
+                base === "/arsip-budaya"
+                  ? `/workshop/${workshop.slug}`
+                  : "/masuk";
+              return (
+                <article
+                  key={workshop.id}
+                  className="grid gap-2 rounded-2xl border border-border bg-surface-sage p-4"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge className="bg-primary text-primary-foreground">
+                      {formatRupiah(workshop.price)}
+                    </Badge>
+                    <Badge>{workshop.demo_label}</Badge>
+                    <span className="stitch-mono text-xs text-muted-foreground">
+                      {workshop.region} · {workshop.duration_hours} jam ·{" "}
+                      {workshop.available_sessions} sesi
+                    </span>
+                  </div>
+                  <h3 className="font-display text-lg font-extrabold text-primary">
+                    {workshop.title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    {workshop.summary}
+                  </p>
+                  <p className="text-xs font-semibold text-foreground">
+                    Penyelenggara: {workshop.organizer.organization_name}
+                  </p>
+                  <div>
+                    <Link
+                      href={targetHref}
+                      className="ui-focus inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+                    >
+                      {base === "/arsip-budaya"
+                        ? "Buka Katalog Workshop"
+                        : "Masuk untuk Reservasi Workshop"}
                     </Link>
                   </div>
                 </article>

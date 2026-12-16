@@ -53,12 +53,20 @@ export async function AccountPage({
             {role === "admin" ? "7.14" : "7.13"}.
           </p>
           {role === "partner" && (
-            <Link
-              className="ui-focus inline-flex min-h-11 w-fit items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
-              href="/mitra/regenerasi"
-            >
-              Kelola Program Regenerasi
-            </Link>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                className="ui-focus inline-flex min-h-11 w-fit items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+                href="/mitra/regenerasi"
+              >
+                Kelola Program Regenerasi
+              </Link>
+              <Link
+                className="ui-focus inline-flex min-h-11 w-fit items-center rounded-full border border-primary px-5 text-sm font-semibold text-primary hover:bg-primary/5"
+                href="/mitra/workshop"
+              >
+                Check-in Workshop Budaya
+              </Link>
+            </div>
           )}
           <Link className="underline" href="/profil">
             Profil Saya

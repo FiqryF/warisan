@@ -1,6 +1,6 @@
 # Phase 7.6 — Arsip Budaya dan GIS
 
-Implementasi memakai pola modular monolith, tabel yang disetujui, dan komponen WARISAN. Strategi mulai Phase 7.6 mengutamakan fungsi, akurasi, keamanan, dan verifikasi. Phase 7.16 menangani penyempurnaan visual. [DD-013](DESIGN_DECISIONS.md#dd-013)
+Implementasi memakai pola modular monolith, tabel yang disetujui, dan komponen WARISAN. Strategi mulai Phase 7.6 mengutamakan fungsi, akurasi, keamanan, dan verifikasi. Phase 7.15 menangani penyempurnaan visual (revisi dari jadwal awal Phase 7.16 sesuai [DD-019](DESIGN_DECISIONS.md#dd-019)). [DD-013](DESIGN_DECISIONS.md#dd-013)
 
 ## Pemetaan persyaratan
 

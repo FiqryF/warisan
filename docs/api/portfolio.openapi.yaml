@@ -1,0 +1,306 @@
+openapi: 3.1.0
+info:
+  title: WARISAN Cultural Skill Portfolio API
+  version: 1.0.0
+  description: >-
+    Kontrak REST API untuk Portofolio Keterampilan Budaya pribadi, manajemen
+    Karya Budaya mandiri, unggah media aman pada bucket privat portfolio-media,
+    kontrol privasi opt-in, serta proyeksi portofolio publik pada Phase 7.10
+    (DD-013, DD-015, DD-016, DD-017, DD-018).
+servers:
+  - url: /api/v1
+    description: WARISAN Application API v1
+tags:
+  - name: Personal Portfolio
+    description: Ringkasan portofolio pribadi dan kontrol visibilitas
+  - name: Cultural Works
+    description: Manajemen karya budaya mandiri (CRUD)
+  - name: Portfolio Media
+    description: Tautan unggah bertanda tangan untuk bucket privat portfolio-media
+  - name: Public Portfolio
+    description: Proyeksi portofolio publik opt-in yang aman dari kebocoran data privat
+paths:
+  /portfolio/me:
+    get:
+      tags: [Personal Portfolio]
+      operationId: getMyPortfolio
+      summary: Mengambil ringkasan portofolio pribadi, keterampilan tervalidasi, karya budaya, pencapaian belajar, partisipasi workshop, dan riwayat regenerasi
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Portofolio pribadi berhasil dimuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "401":
+          description: Belum terautentikasi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /portfolio/visibility:
+    patch:
+      tags: [Personal Portfolio]
+      operationId: updatePortfolioVisibility
+      summary: Mengatur visibilitas portofolio (private atau public opt-in) serta biografi singkat
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [portfolio_visibility]
+              properties:
+                portfolio_visibility:
+                  type: string
+                  enum: [private, public]
+                bio:
+                  type: ["string", "null"]
+                  maxLength: 500
+      responses:
+        "200":
+          description: Pengaturan visibilitas diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "400":
+          description: Payload tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /portfolio/media/upload-url:
+    post:
+      tags: [Portfolio Media]
+      operationId: createPortfolioMediaUploadUrl
+      summary: Membuat signed upload URL sementara untuk unggahan media karya ke bucket privat portfolio-media (JPG/PNG/WebP/PDF maks. 10 MB)
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [filename, content_type, size_bytes]
+              properties:
+                filename: { type: string, minLength: 3, maxLength: 160 }
+                content_type:
+                  type: string
+                  enum: [image/jpeg, image/png, image/webp, application/pdf]
+                size_bytes: { type: integer, minimum: 1, maximum: 10000000 }
+      responses:
+        "200":
+          description: Signed upload URL berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "400":
+          description: Format file, ekstensi, atau ukuran melebihi batas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /portfolio/items:
+    post:
+      tags: [Cultural Works]
+      operationId: createPortfolioItem
+      summary: Membuat entri Karya Budaya mandiri milik Pengguna (menolak manipulasi status validasi)
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [title, culture_id, description]
+              properties:
+                title: { type: string, minLength: 3, maxLength: 200 }
+                culture_id: { type: string, format: uuid }
+                description: { type: string, minLength: 10, maxLength: 2000 }
+                visibility:
+                  { type: string, enum: [private, public], default: private }
+                media_path: { type: ["string", "null"] }
+                category_label: { type: string, maxLength: 80 }
+                created_date:
+                  { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+                learning_context: { type: string, maxLength: 400 }
+                attribution: { type: string, maxLength: 240 }
+      responses:
+        "201":
+          description: Karya budaya berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "400":
+          description: Input tidak valid atau mengandung field terlarang
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Jalur media bukan milik akun
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /portfolio/items/{id}:
+    get:
+      tags: [Cultural Works]
+      operationId: getPortfolioItem
+      summary: Mengambil detail karya budaya milik Pengguna beserta signed URL media sementara
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Karya budaya ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "404":
+          description: Karya tidak ditemukan atau bukan milik akun
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    patch:
+      tags: [Cultural Works]
+      operationId: updatePortfolioItem
+      summary: Memperbarui metadata, visibilitas, atau media karya budaya milik Pengguna
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                title: { type: string, minLength: 3, maxLength: 200 }
+                culture_id: { type: string, format: uuid }
+                description: { type: string, minLength: 10, maxLength: 2000 }
+                visibility: { type: string, enum: [private, public] }
+                media_path: { type: ["string", "null"] }
+                remove_media: { type: boolean }
+                category_label: { type: ["string", "null"], maxLength: 80 }
+                created_date: { type: ["string", "null"] }
+                learning_context: { type: ["string", "null"], maxLength: 400 }
+                attribution: { type: ["string", "null"], maxLength: 240 }
+      responses:
+        "200":
+          description: Karya budaya berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "404":
+          description: Karya tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    delete:
+      tags: [Cultural Works]
+      operationId: deletePortfolioItem
+      summary: Menghapus karya budaya milik Pengguna serta membersihkan media tidak terpakai tanpa menghapus bukti Program Regenerasi
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Karya budaya berhasil dihapus
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "404":
+          description: Karya tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /portfolio/{userId}:
+    get:
+      tags: [Public Portfolio]
+      operationId: getPublicPortfolio
+      summary: Mengambil proyeksi publik portofolio keterampilan yang secara eksplisit dipublikasikan pemilik (404 jika privat)
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Proyeksi publik aman tersedia
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "404":
+          description: Portofolio bersifat privat atau tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sb-auth-token
+  schemas:
+    SuccessEnvelope:
+      type: object
+      required: [success, data, request_id]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          type: object
+        request_id:
+          type: string
+          format: uuid
+    ErrorEnvelope:
+      type: object
+      required: [success, error, request_id]
+      properties:
+        success:
+          type: boolean
+          const: false
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+        request_id:
+          type: string
+          format: uuid

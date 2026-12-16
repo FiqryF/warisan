@@ -18,7 +18,7 @@ Pemilik mengganti akun Gmail pengirim dan memasukkan Google App Password di Dash
 
 Setelah pemilik memperbarui App Password, uji langsung ke Gmail melalui port 465 berhasil dengan SMTP `235`. Pemilik kemudian menyimpan kredensial baru di Supabase, menguji pendaftaran melalui aplikasi, dan mengonfirmasi penerimaan email verifikasi di inbox.
 
-SDD menetapkan CAPTCHA berbasis risiko. Aplikasi meneruskan token opsional ke Supabase dan pembatasan percobaan sudah diuji. Pemilik menyetujui konfigurasi provider, integrasi widget, dan pengujian CAPTCHA pada Phase 7.15 sebelum rilis publik. [DD-008](DESIGN_DECISIONS.md#dd-008)
+SDD menetapkan CAPTCHA berbasis risiko. Aplikasi meneruskan token opsional ke Supabase dan pembatasan percobaan sudah diuji. Pemilik menyetujui konfigurasi provider, integrasi widget, dan pengujian CAPTCHA pada Phase 7.16 (revisi dari Phase 7.15 sesuai [DD-019](DESIGN_DECISIONS.md#dd-019)) sebelum rilis publik. [DD-008](DESIGN_DECISIONS.md#dd-008)
 
 Templat konfirmasi, pemulihan, dan undangan berbahasa Indonesia tersimpan di Supabase Cloud Development. Pemilik menerima email konfirmasi dan pemulihan melalui Gmail SMTP. Sumber templat berada di [supabase/config.jsonc](../../supabase/config.jsonc) dan [supabase/templates](../../supabase/templates). [Dokumentasi SMTP Supabase](https://supabase.com/docs/guides/auth/auth-smtp)
 
@@ -35,4 +35,4 @@ Simpan publishable key sebagaimana di [.env.example](../../.env.example). Simpan
 | Provider Auth                 | Google dan email aktif pada pemeriksaan baca-saja           |
 | Scope aplikasi                | `openid`, `email`, `profile`                                |
 
-Pemilik mengelola kredensial Google langsung di Supabase. Aplikasi menyerahkan penautan otomatis ke Supabase dan tidak menyediakan penautan manual. Pemilik memverifikasi origin HTTPS, callback produksi, status publikasi Google, dan kredensial produksi terpisah di Phase 7.15. Lihat [panduan Google Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) dan [penautan identitas Supabase](https://supabase.com/docs/guides/auth/auth-identity-linking).
+Pemilik mengelola kredensial Google langsung di Supabase. Aplikasi menyerahkan penautan otomatis ke Supabase dan tidak menyediakan penautan manual. Pemilik memverifikasi origin HTTPS, callback produksi, status publikasi Google, dan kredensial produksi terpisah di Phase 7.16 (revisi dari Phase 7.15 sesuai [DD-019](DESIGN_DECISIONS.md#dd-019)). Lihat [panduan Google Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) dan [penautan identitas Supabase](https://supabase.com/docs/guides/auth/auth-identity-linking).

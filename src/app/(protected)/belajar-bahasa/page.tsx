@@ -43,7 +43,13 @@ export default async function LearningCatalogPage() {
         <h1 className="stitch-display">Pembelajaran Bahasa Daerah</h1>
         <p className="stitch-intro">
           Pelajari bahasa daerah Nusantara secara bertahap dengan materi
-          kosakata, tingkat tutur, latihan interaktif, dan progres tersimpan.
+          kosakata, tingkat tutur, latihan interaktif, dan progres tersimpan.{" "}
+          <Link
+            href="/profil/portofolio"
+            className="ui-focus font-semibold text-primary underline"
+          >
+            Lihat Pencapaian di Portofolio
+          </Link>
         </p>
       </header>
 

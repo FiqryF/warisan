@@ -19,7 +19,7 @@ Referensi lanjutan untuk Masuk dan Daftar memakai judul rata tengah, petunjuk di
 
 Halaman Masuk, Daftar, dan persetujuan Google menautkan `/syarat-dan-ketentuan` dan `/kebijakan-privasi`. Kedua halaman memakai isi lingkungan pengembangan WARISAN. Tautan dibuka di tab baru agar isi formulir tetap tersedia. Checkbox persetujuan dan versi consent `development-v1` tetap memakai alur yang sudah ada.
 
-Kedua dokumen publik tersebut berstatus dokumen pengembangan tanpa persetujuan legal formal. Tinjauan akhir atas isi, kontak pengelola, pemrosesan data aktual, dan persyaratan rilis wajib selesai pada Phase 7.15 sebelum produksi publik.
+Kedua dokumen publik tersebut berstatus dokumen pengembangan tanpa persetujuan legal formal. Tinjauan akhir atas isi, kontak pengelola, pemrosesan data aktual, dan persyaratan rilis wajib selesai pada Phase 7.16 (revisi dari Phase 7.15 sesuai [DD-019](../architecture/DESIGN_DECISIONS.md#dd-019)) sebelum produksi publik.
 
 ## Cultural Showcase
 

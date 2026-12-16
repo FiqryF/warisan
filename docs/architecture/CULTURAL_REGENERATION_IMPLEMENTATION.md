@@ -14,7 +14,7 @@ Dokumen ini menjelaskan arsitektur teknis, pemetaan basis data, mesin aturan bis
   - `program_milestones` & `milestone_progress` (kurikulum berurutan, pengumpulan bukti praktik, revisi, persetujuan mentor)
   - `skill_evaluations`, `skills`, & `skill_validations` (evaluasi akhir kompetensi & validasi keterampilan untuk integrasi Phase 7.10)
   - Bucket Storage privat `portfolio-media` (signed upload URL & signed read URL 5 menit)
-- Di luar ruang lingkup Phase 7.8: Katalog Workshop & pembayaran Midtrans (Phase 7.9), Portofolio Keterampilan penuh (Phase 7.10), Asisten Budaya AI (Phase 7.11), Dasbor Mitra penuh (Phase 7.13), Dasbor Admin penuh (Phase 7.14), dan polesan visual akhir (Phase 7.16).
+- Di luar ruang lingkup Phase 7.8: Katalog Workshop & pembayaran Midtrans (Phase 7.9), Portofolio Keterampilan penuh (Phase 7.10), Asisten Budaya AI (Phase 7.11), Dasbor Mitra penuh (Phase 7.13), Dasbor Admin penuh (Phase 7.14), dan polesan visual akhir (Phase 7.15 sesuai [DD-019](DESIGN_DECISIONS.md#dd-019)).
 
 ## 2. Matriks Keterlacakan Persyaratan
 

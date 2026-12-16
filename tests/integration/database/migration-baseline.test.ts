@@ -11,11 +11,17 @@ const foreignKeys = read(
   "supabase/migrations/20261208010300_relationships.sql",
 );
 
+const postBaselineTables = new Set([
+  "regeneration_public_summaries",
+  "midtrans_payments",
+  "workshop_tickets",
+]);
+
 describe("Phase 7.2 migration baseline", () => {
   it("preserves DBML table and column definitions and enables RLS before grants", () => {
     const expected = [
       ...dbml.matchAll(/^Table (\w+) \{\r?\n([\s\S]*?)^}/gm),
-    ].filter(([, name]) => name !== "regeneration_public_summaries");
+    ].filter(([, name]) => !postBaselineTables.has(name));
     const actual = [
       ...ddl.matchAll(/^CREATE TABLE public\.(\w+) \(\r?\n([\s\S]*?)^\);/gm),
     ];
@@ -63,7 +69,7 @@ describe("Phase 7.2 migration baseline", () => {
     const expected = [
       ...dbml.matchAll(/^Ref: (\w+)\.(\w+) [<-] (\w+)\.(\w+)/gm),
     ]
-      .filter(([, , , child]) => child !== "regeneration_public_summaries")
+      .filter(([, , , child]) => !postBaselineTables.has(child))
       .map(([, parent, pk, child, fk]) => `${child}.${fk} -> ${parent}.${pk}`);
     const actual = [
       ...foreignKeys.matchAll(

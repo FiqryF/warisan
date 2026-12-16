@@ -205,6 +205,33 @@ switch (action) {
     run(["db", "push", target, "--skip-vault", "--yes"]);
     break;
   }
+  case "apply-workshop-midtrans": {
+    if (
+      options.length !== 1 ||
+      options[0] !== "--approved-workshop-development"
+    ) {
+      process.stderr.write(
+        "Explicit approval is required for the Phase 7.9 workshop migration.\n",
+      );
+      process.exit(1);
+    }
+    const preview = JSON.parse(
+      run(["db", "push", target, "--dry-run", "--skip-vault"], true),
+    );
+    if (
+      preview.target?.project_ref !== project ||
+      JSON.stringify(preview.migrations) !==
+        JSON.stringify(["20261216020100_workshop_midtrans_ticketing.sql"]) ||
+      preview.seeds?.length !== 0 ||
+      preview.roles?.length !== 0
+    ) {
+      throw new Error(
+        "The approved Phase 7.9 migration must be the only pending change.",
+      );
+    }
+    run(["db", "push", target, "--skip-vault", "--yes"]);
+    break;
+  }
   case "verify-regeneration-public":
     if (
       options.length !== 1 ||

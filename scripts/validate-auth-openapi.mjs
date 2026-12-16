@@ -46,3 +46,32 @@ assert.equal(regenerationOps.length, 14);
 process.stdout.write(
   "OpenAPI 3.1: 14 validated Cultural Regeneration operations.\n",
 );
+
+const workshop = await SwaggerParser.validate("docs/api/workshop.openapi.yaml");
+const workshopOps = Object.values(workshop.paths).flatMap((path) =>
+  Object.keys(path),
+);
+assert.equal(workshopOps.length, 9);
+process.stdout.write(
+  "OpenAPI 3.1: 9 validated Cultural Tourism & Workshop operations.\n",
+);
+
+const payment = await SwaggerParser.validate("docs/api/payment.openapi.yaml");
+const paymentOps = Object.values(payment.paths).flatMap((path) =>
+  Object.keys(path),
+);
+assert.equal(paymentOps.length, 3);
+process.stdout.write(
+  "OpenAPI 3.1: 3 validated Midtrans Sandbox Payment operations.\n",
+);
+
+const portfolio = await SwaggerParser.validate(
+  "docs/api/portfolio.openapi.yaml",
+);
+const portfolioOps = Object.values(portfolio.paths).flatMap((path) =>
+  Object.keys(path),
+);
+assert.equal(portfolioOps.length, 8);
+process.stdout.write(
+  "OpenAPI 3.1: 8 validated Cultural Skill Portfolio operations.\n",
+);

@@ -53,6 +53,20 @@ export default async function ParticipantWorkspacePage({
           milestones={detail.milestones}
           evaluations={detail.evaluations}
         />
+        {detail.status === "completed" && (
+          <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
+            <p className="text-sm font-semibold text-primary">
+              Program Regenerasi telah tuntas — validasi keterampilan Anda
+              tersedia pada Portofolio Keterampilan Budaya.
+            </p>
+            <Link
+              href="/profil/portofolio"
+              className="ui-focus mt-2 inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+            >
+              Lihat di Portofolio Keterampilan
+            </Link>
+          </div>
+        )}
       </div>
     </main>
   );

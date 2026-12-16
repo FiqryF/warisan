@@ -26,7 +26,7 @@ Permintaan yang mengubah keadaan memakai origin yang sama. REST membatasi JSON h
 
 Lihat [matriks otorisasi](AUTHORIZATION_MATRIX.md), [konfigurasi penyedia](AUTH_PROVIDER_CONFIGURATION.md), dan [kontrak OpenAPI](../api/authentication.openapi.yaml).
 
-CAPTCHA berbasis risiko dijadwalkan pada Phase 7.15 sebelum pendaftaran publik dirilis, sesuai [DD-008](DESIGN_DECISIONS.md#dd-008). Token opsional sudah diteruskan oleh server ketika diberikan. Integrasi widget, pilihan provider, dan pengujian penolakan bot termasuk dalam lingkup fase tersebut.
+CAPTCHA berbasis risiko dijadwalkan pada Phase 7.16 (revisi dari jadwal awal Phase 7.15 sesuai [DD-019](DESIGN_DECISIONS.md#dd-019)) sebelum pendaftaran publik dirilis, sesuai [DD-008](DESIGN_DECISIONS.md#dd-008). Token opsional sudah diteruskan oleh server ketika diberikan. Integrasi widget, pilihan provider, dan pengujian penolakan bot termasuk dalam lingkup fase tersebut.
 
 ## Tujuan setelah login mulai Phase 7.5
 

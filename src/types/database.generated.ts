@@ -7,11 +7,6 @@ export type Json =
   | Json[];
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "17.1";
-  };
   public: {
     Tables: {
       ai_request_logs: {
@@ -759,6 +754,88 @@ export type Database = {
             columns: ["course_id"];
             isOneToOne: false;
             referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      midtrans_payments: {
+        Row: {
+          booking_id: string;
+          created_at: string;
+          currency: string;
+          exception_code: string | null;
+          fraud_status: string | null;
+          gross_amount_raw: string;
+          id: string;
+          last_synced_at: string | null;
+          notification_count: number;
+          payment_type: string | null;
+          provider: string;
+          provider_order_id: string;
+          provider_status: string;
+          provider_transaction_id: string | null;
+          redacted_payload: NonNullable<Json>;
+          snap_redirect_url: string | null;
+          snap_token: string | null;
+          transaction_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          booking_id: string;
+          created_at?: string;
+          currency?: string;
+          exception_code?: string | null;
+          fraud_status?: string | null;
+          gross_amount_raw: string;
+          id?: string;
+          last_synced_at?: string | null;
+          notification_count?: number;
+          payment_type?: string | null;
+          provider?: string;
+          provider_order_id: string;
+          provider_status?: string;
+          provider_transaction_id?: string | null;
+          redacted_payload?: NonNullable<Json>;
+          snap_redirect_url?: string | null;
+          snap_token?: string | null;
+          transaction_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          booking_id?: string;
+          created_at?: string;
+          currency?: string;
+          exception_code?: string | null;
+          fraud_status?: string | null;
+          gross_amount_raw?: string;
+          id?: string;
+          last_synced_at?: string | null;
+          notification_count?: number;
+          payment_type?: string | null;
+          provider?: string;
+          provider_order_id?: string;
+          provider_status?: string;
+          provider_transaction_id?: string | null;
+          redacted_payload?: NonNullable<Json>;
+          snap_redirect_url?: string | null;
+          snap_token?: string | null;
+          transaction_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "midtrans_payments_booking_id_fkey";
+            columns: ["booking_id"];
+            isOneToOne: false;
+            referencedRelation: "bookings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "midtrans_payments_transaction_id_fkey";
+            columns: ["transaction_id"];
+            isOneToOne: true;
+            referencedRelation: "transactions";
             referencedColumns: ["id"];
           },
         ];
@@ -1746,6 +1823,81 @@ export type Database = {
           },
         ];
       };
+      workshop_tickets: {
+        Row: {
+          booking_id: string;
+          checked_in_at: string | null;
+          checked_in_by: string | null;
+          created_at: string;
+          id: string;
+          issued_at: string;
+          qr_token_hash: string;
+          session_id: string;
+          status: string;
+          ticket_code: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          booking_id: string;
+          checked_in_at?: string | null;
+          checked_in_by?: string | null;
+          created_at?: string;
+          id?: string;
+          issued_at?: string;
+          qr_token_hash: string;
+          session_id: string;
+          status?: string;
+          ticket_code: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          booking_id?: string;
+          checked_in_at?: string | null;
+          checked_in_by?: string | null;
+          created_at?: string;
+          id?: string;
+          issued_at?: string;
+          qr_token_hash?: string;
+          session_id?: string;
+          status?: string;
+          ticket_code?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workshop_tickets_booking_id_fkey";
+            columns: ["booking_id"];
+            isOneToOne: true;
+            referencedRelation: "bookings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workshop_tickets_checked_in_by_fkey";
+            columns: ["checked_in_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workshop_tickets_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "program_sessions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workshop_tickets_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -1763,6 +1915,101 @@ export type Database = {
       reserve_auth_attempt: {
         Args: { identity_key: string; ip_key: string; operation: string };
         Returns: boolean;
+      };
+      warisan_cancel_unpaid_booking: {
+        Args: { p_actor: string; p_booking_id: string };
+        Returns: {
+          booking_id: string;
+          status: string;
+        }[];
+      };
+      warisan_checkin_workshop_ticket: {
+        Args: {
+          p_now?: string;
+          p_partner_actor: string;
+          p_qr_token_hash?: string;
+          p_session_id: string;
+          p_ticket_code?: string;
+        };
+        Returns: {
+          booking_id: string;
+          checked_in_at: string;
+          outcome: string;
+          participant_name: string;
+          ticket_code: string;
+          ticket_id: string;
+        }[];
+      };
+      warisan_expire_due_bookings: {
+        Args: { p_batch_size?: number };
+        Returns: number;
+      };
+      warisan_init_midtrans_payment: {
+        Args: {
+          p_actor: string;
+          p_booking_id: string;
+          p_order_id: string;
+          p_retry_key: string;
+          p_snap_redirect_url?: string;
+          p_snap_token?: string;
+        };
+        Returns: {
+          amount: number;
+          provider_order_id: string;
+          reused: boolean;
+          snap_redirect_url: string;
+          snap_token: string;
+          status: string;
+          transaction_id: string;
+        }[];
+      };
+      warisan_issue_workshop_ticket: {
+        Args: {
+          p_booking_id: string;
+          p_qr_token_hash: string;
+          p_ticket_code: string;
+        };
+        Returns: {
+          already_existed: boolean;
+          issued_at: string;
+          status: string;
+          ticket_code: string;
+          ticket_id: string;
+        }[];
+      };
+      warisan_reconcile_midtrans_payment: {
+        Args: {
+          p_exception_code: string;
+          p_fraud_status: string;
+          p_gross_amount_raw: string;
+          p_internal_tx_status: string;
+          p_order_id: string;
+          p_payment_type: string;
+          p_provider_status: string;
+          p_provider_transaction_id: string;
+          p_qr_token_hash?: string;
+          p_redacted_payload: Json;
+          p_ticket_code?: string;
+        };
+        Returns: {
+          booking_id: string;
+          booking_status: string;
+          exception_code: string;
+          ticket_code: string;
+          ticket_id: string;
+          transaction_id: string;
+          transaction_status: string;
+        }[];
+      };
+      warisan_reserve_workshop_booking: {
+        Args: {
+          p_actor: string;
+          p_hold_until: string;
+          p_quantity: number;
+          p_retry_key: string;
+          p_session_id: string;
+        };
+        Returns: string;
       };
     };
     Enums: {

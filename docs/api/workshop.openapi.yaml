@@ -1,0 +1,363 @@
+openapi: 3.1.0
+info:
+  title: WARISAN Cultural Tourism & Workshop API
+  version: 1.0.0
+  description: >-
+    Kontrak REST API untuk Katalog Workshop, reservasi sesi, e-tiket QR, dan
+    check-in Mitra Budaya terverifikasi pada Phase 7.9 (DD-012, DD-013, DD-017).
+servers:
+  - url: /api/v1
+    description: WARISAN Application API v1
+tags:
+  - name: Workshops
+    description: Katalog workshop budaya dan jadwal sesi
+  - name: Bookings
+    description: Reservasi peserta workshop
+  - name: Tickets
+    description: E-tiket dan QR Code peserta
+  - name: Partner Check-in
+    description: Validasi kehadiran dan check-in oleh Mitra terverifikasi
+paths:
+  /workshops:
+    get:
+      tags: [Workshops]
+      operationId: listWorkshops
+      summary: Daftar workshop budaya terpublikasi dengan filter dan paginasi
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 120 }
+        - name: category
+          in: query
+          schema: { type: string, maxLength: 80 }
+        - name: region
+          in: query
+          schema: { type: string, maxLength: 80 }
+        - name: culture
+          in: query
+          schema: { type: string, maxLength: 120 }
+        - name: price_type
+          in: query
+          schema: { type: string, enum: [all, free, paid], default: all }
+        - name: availability
+          in: query
+          schema: { type: string, enum: [all, available], default: all }
+        - name: date_from
+          in: query
+          schema: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        - name: date_to
+          in: query
+          schema: { type: string, pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [nearest, price_asc, price_desc, title_asc]
+            default: nearest
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 24, default: 12 }
+      responses:
+        "200":
+          description: Daftar workshop terpublikasi berhasil dimuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "400":
+          description: Parameter filter tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /workshops/{id}:
+    get:
+      tags: [Workshops]
+      operationId: getWorkshopDetail
+      summary: Detail workshop budaya berdasarkan UUID atau slug beserta sesi aktif
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 120 }
+      responses:
+        "200":
+          description: Detail workshop ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "404":
+          description: Workshop tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /bookings:
+    get:
+      tags: [Bookings]
+      operationId: listUserBookings
+      summary: Daftar reservasi workshop milik Pengguna terautentikasi
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Daftar reservasi pengguna
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "401":
+          description: Belum terautentikasi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    post:
+      tags: [Bookings]
+      operationId: createWorkshopBooking
+      summary: Membuat reservasi workshop (gratis otomatis terkonfirmasi, berbayar hold 15 menit)
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [session_id]
+              properties:
+                session_id:
+                  type: string
+                  format: uuid
+                quantity:
+                  type: integer
+                  enum: [1]
+                  default: 1
+                idempotency_key:
+                  type: string
+                  minLength: 8
+                  maxLength: 80
+      responses:
+        "201":
+          description: Reservasi berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "400":
+          description: Payload tidak valid atau mengandung field terlarang
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Belum terautentikasi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "409":
+          description: Kuota penuh, sesi kedaluwarsa, atau reservasi duplikat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /bookings/{id}:
+    get:
+      tags: [Bookings]
+      operationId: getUserBooking
+      summary: Detail reservasi workshop milik Pengguna terautentikasi
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Detail reservasi ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "404":
+          description: Reservasi tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    patch:
+      tags: [Bookings]
+      operationId: cancelUnpaidBooking
+      summary: Membatalkan reservasi belum dibayar yang memenuhi syarat
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [action]
+              properties:
+                action:
+                  type: string
+                  enum: [cancel]
+                reason:
+                  type: string
+                  maxLength: 240
+      responses:
+        "200":
+          description: Reservasi berhasil dibatalkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "409":
+          description: Reservasi tidak dapat dibatalkan (sudah lunas atau selesai)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /tickets/{id}:
+    get:
+      tags: [Tickets]
+      operationId: getUserWorkshopTicket
+      summary: Mengambil e-tiket dan QR Code SVG milik peserta
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: E-tiket valid ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "404":
+          description: Tiket tidak ditemukan atau bukan milik akun
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /partner/workshops:
+    get:
+      tags: [Partner Check-in]
+      operationId: listPartnerWorkshops
+      summary: Daftar sesi workshop milik Mitra Budaya terverifikasi beserta daftar peserta
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Daftar sesi dan peserta milik Mitra
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "403":
+          description: Hanya untuk Mitra terverifikasi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /partner/workshops/checkin:
+    post:
+      tags: [Partner Check-in]
+      operationId: checkinWorkshopTicket
+      summary: Validasi dan catat kehadiran peserta secara atomik via QR atau kode tiket manual
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [session_id]
+              properties:
+                session_id:
+                  type: string
+                  format: uuid
+                qr_token:
+                  type: string
+                  pattern: "^WRSQR1\\.[A-Za-z0-9_-]{32,86}$"
+                ticket_code:
+                  type: string
+                  pattern: "^WRS-[A-Z0-9]{4}-[A-Z0-9]{4}$"
+      responses:
+        "200":
+          description: Check-in berhasil dicatat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "403":
+          description: Mitra tidak berwenang pada sesi ini
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Tiket tidak dikenali
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "409":
+          description: Tiket sudah dipakai, dibatalkan, salah sesi, belum lunas, atau di luar jendela check-in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sb-auth-token
+  schemas:
+    SuccessEnvelope:
+      type: object
+      required: [success, data, request_id]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          type: object
+        request_id:
+          type: string
+          format: uuid
+    ErrorEnvelope:
+      type: object
+      required: [success, error, request_id]
+      properties:
+        success:
+          type: boolean
+          const: false
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+        request_id:
+          type: string
+          format: uuid

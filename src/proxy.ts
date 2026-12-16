@@ -64,5 +64,9 @@ export const config = {
     "/api/v1/regeneration/:path*",
     "/api/v1/mentors/:path*",
     "/api/v1/partner/:path*",
+    "/api/v1/workshops/:path*",
+    "/api/v1/bookings/:path*",
+    "/api/v1/tickets/:path*",
+    "/api/v1/portfolio/:path*",
   ],
 };
