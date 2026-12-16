@@ -3,6 +3,8 @@ import process from "node:process";
 import { URL } from "node:url";
 import { cultureFixture } from "./culture-transport.mjs";
 import { learningFixture } from "./learning-transport.mjs";
+import { regenerationFixture } from "./regeneration-transport.mjs";
+import { regenerationPrograms } from "../../supabase/seed/regeneration-preview.mjs";
 
 // Transport fixtures run only in the Playwright server with a synthetic project URL.
 const fixtureHost = "https://oauthfixture.supabase.co";
@@ -10,6 +12,10 @@ const originalFetch = globalThis.fetch;
 const uid = "2bd7b990-89d3-42db-8aad-fe2a3b8129c1";
 const learnerUid = "3ce8ca01-9ae4-43ec-9bbe-0f3b4c9230d2";
 const learner2Uid = "4df9db12-0bf5-44fd-accf-104c5da341e3";
+const applicantUid = "5e0a1b2c-1cf6-45ae-bdd0-215d6eb452f4";
+const applicant2Uid = "6f1b2c3d-2d07-46bf-aee1-326e7fc56305";
+const mentorAngklungUid = regenerationPrograms[0].mentor.user_id;
+const mentorBatikUid = regenerationPrograms[1].mentor.user_id;
 const sid = "1387b577-9db4-4534-98bc-d62017a09d12";
 const encode = (value) =>
   Buffer.from(
@@ -21,6 +27,10 @@ const variants = new Set([
   "user",
   "learner",
   "learner2",
+  "applicant",
+  "applicant2",
+  "mentor-angklung",
+  "mentor-batik",
   "partner",
   "admin",
   "suspended",
@@ -32,19 +42,26 @@ const variants = new Set([
 function userIdForVariant(variant) {
   if (variant === "learner") return learnerUid;
   if (variant === "learner2") return learner2Uid;
+  if (variant === "applicant") return applicantUid;
+  if (variant === "applicant2") return applicant2Uid;
+  if (variant === "mentor-angklung") return mentorAngklungUid;
+  if (variant === "mentor-batik") return mentorBatikUid;
   return uid;
 }
 function fixtureUserForVariant(variant) {
   const id = userIdForVariant(variant);
+  const emailByVariant = {
+    learner: "fixture-learner@example.invalid",
+    learner2: "fixture-learner2@example.invalid",
+    applicant: "fixture-applicant@example.invalid",
+    applicant2: "fixture-applicant2@example.invalid",
+    "mentor-angklung": "fixture-mentor-angklung@example.invalid",
+    "mentor-batik": "fixture-mentor-batik@example.invalid",
+  };
   return {
     id,
     aud: "authenticated",
-    email:
-      variant === "learner"
-        ? "fixture-learner@example.invalid"
-        : variant === "learner2"
-          ? "fixture-learner2@example.invalid"
-          : "auth-ui-fixture@example.invalid",
+    email: emailByVariant[variant] ?? "auth-ui-fixture@example.invalid",
     email_confirmed_at: "2026-01-01T00:00:00Z",
     app_metadata: {},
     user_metadata: {},
@@ -84,22 +101,29 @@ function profile(variant) {
     return { state: "consent_required", oauth_policy_version: 1 };
   const status =
     variant === "suspended" || variant === "deactivated" ? variant : "active";
+  const isPartnerVariant =
+    variant === "partner" ||
+    variant === "mentor-angklung" ||
+    variant === "mentor-batik";
+  const nameByVariant = {
+    learner: "Ayu Pembelajar",
+    learner2: "Bima Pembelajar",
+    applicant: "Siti Calon Pewaris",
+    applicant2: "Dedi Peserta Lain",
+    "mentor-angklung": "Mentor Angklung — Demo",
+    "mentor-batik": "Mentor Batik — Demo",
+  };
   return {
     oauth_policy_version: 1,
     id: userIdForVariant(variant),
-    role: variant === "partner" || variant === "admin" ? variant : "user",
-    full_name:
-      variant === "learner"
-        ? "Ayu Pembelajar"
-        : variant === "learner2"
-          ? "Bima Pembelajar"
-          : "Rani Uji",
+    role: isPartnerVariant ? "partner" : variant === "admin" ? "admin" : "user",
+    full_name: nameByVariant[variant] ?? "Rani Uji",
     avatar_path: null,
     bio: null,
     portfolio_visibility: "private",
     privacy_settings: {},
     account_status: status,
-    partner_verified: variant === "partner",
+    partner_verified: isPartnerVariant,
   };
 }
 
@@ -207,6 +231,8 @@ if (process.env.NEXT_PUBLIC_SUPABASE_URL === fixtureHost) {
     }
     const learningData = learningFixture(url, input, init);
     if (learningData) return learningData;
+    const regenerationData = regenerationFixture(url, input, init);
+    if (regenerationData) return regenerationData;
     if (pathname === "/auth/v1/token") return tokenResponse(url, init);
     return sessionResponse(pathname, input, init);
   };

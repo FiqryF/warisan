@@ -3,6 +3,7 @@ import type { CulturalLocation } from "@/features/maps/preview-locations";
 import { LanguagePreview } from "@/features/learning/components/language-preview";
 import { LandingLanguagePreview } from "@/features/learning/components/landing-language-preview";
 import type { PublicLandingLanguageItem } from "@/features/learning/schemas";
+import type { PublicProgramSummary } from "@/features/regeneration/schemas";
 import { instrumentExample } from "@/features/cultural-ai/chat-examples";
 import { WorkshopShowcase } from "@/components/shared/workshop-showcase";
 import { RegenerationPrograms } from "@/components/landing/regeneration-programs";
@@ -175,7 +176,45 @@ const regenerationApproach = [
   ],
 ] as const;
 
-function LandingRegeneration() {
+function mapLandingRegenerationCards(
+  dbPrograms?: readonly PublicProgramSummary[],
+) {
+  if (!dbPrograms || dbPrograms.length < 2) return regeneration;
+  const photosBySlug: Record<string, { photo: string; alt: string }> = {
+    "pewaris-nada-angklung": {
+      photo: "/images/discovery/angklung.webp",
+      alt: "Pertunjukan angklung di Bandung",
+    },
+    "jejak-canting-nusantara": {
+      photo: "/images/discovery/batik.webp",
+      alt: "Perajin batik tulis di Trusmi, Cirebon",
+    },
+  };
+  return dbPrograms.slice(0, 2).map((item, idx) => {
+    const media = photosBySlug[item.slug] ?? {
+      photo:
+        idx === 0
+          ? "/images/discovery/angklung.webp"
+          : "/images/discovery/batik.webp",
+      alt: `Ilustrasi program budaya ${item.title}`,
+    };
+    return {
+      title: item.title,
+      short: item.title,
+      discipline: item.category,
+      region: item.region,
+      duration: `${item.duration_weeks} minggu`,
+      text: `${item.demo_label ? `${item.demo_label} · ` : ""}${item.summary}`,
+      photo: media.photo,
+      alt: media.alt,
+    };
+  });
+}
+
+function LandingRegeneration({
+  programs,
+}: Readonly<{ programs?: readonly PublicProgramSummary[] }>) {
+  const cards = mapLandingRegenerationCards(programs);
   return (
     <section
       id="regenerasi"
@@ -220,7 +259,7 @@ function LandingRegeneration() {
               Temukan Program Regenerasi
             </DiscoveryLink>
           </div>
-          <RegenerationPrograms programs={regeneration} />
+          <RegenerationPrograms programs={cards} />
         </div>
         <RegenerationJourney />
       </div>
@@ -230,8 +269,9 @@ function LandingRegeneration() {
 
 export function RegenerationSection({
   user = false,
-}: Readonly<{ user?: boolean }>) {
-  if (!user) return <LandingRegeneration />;
+  programs,
+}: Readonly<{ user?: boolean; programs?: readonly PublicProgramSummary[] }>) {
+  if (!user) return <LandingRegeneration programs={programs} />;
   return (
     <section
       id="regenerasi"

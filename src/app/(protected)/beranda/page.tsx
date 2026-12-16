@@ -3,6 +3,8 @@ import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { readCulturePreview } from "@/features/exploration/server/preview";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { readUserLearningOverview } from "@/features/learning/server/catalogue";
+import { APPLICATION_STATUS_LABELS } from "@/features/regeneration/engine";
+import { readUserRegenerationSummary } from "@/features/regeneration/server/catalogue";
 import {
   DiscoveryIcon,
   DiscoveryLink,
@@ -21,17 +23,24 @@ export const metadata: Metadata = { title: "Beranda | WARISAN" };
 type LearningOverviewResult = Awaited<
   ReturnType<typeof readUserLearningOverview>
 >;
+type RegenerationSummaryResult = Awaited<
+  ReturnType<typeof readUserRegenerationSummary>
+>;
 
 export default async function UserHomepage() {
   const { profile } = await requirePageAccount("user");
   const name = profile.full_name.trim();
   const client = await createRequestSupabaseClient();
-  const [{ locations, unavailable }, learningOverview] = await Promise.all([
-    readCulturePreview("/arsip-budaya"),
-    readUserLearningOverview(client, profile.id).catch(
-      (): LearningOverviewResult | null => null,
-    ),
-  ]);
+  const [{ locations, unavailable }, learningOverview, regenerationSummary] =
+    await Promise.all([
+      readCulturePreview("/arsip-budaya"),
+      readUserLearningOverview(client, profile.id).catch(
+        (): LearningOverviewResult | null => null,
+      ),
+      readUserRegenerationSummary(client, profile.id).catch(
+        (): RegenerationSummaryResult | null => null,
+      ),
+    ]);
   const featured = locations[0];
   const activeCourse = learningOverview?.active_course ?? null;
   const availableCourses = learningOverview?.courses ?? [];
@@ -40,6 +49,11 @@ export default async function UserHomepage() {
       ? `${userRoutes.belajar.href}/${activeCourse.language.slug}/pelajaran/${activeCourse.next_lesson_id}`
       : `${userRoutes.belajar.href}/${activeCourse.language.slug}`
     : userRoutes.belajar.href;
+  const activeRegeneration = regenerationSummary?.active_participant ?? null;
+  const pendingRegeneration = regenerationSummary?.pending_application ?? null;
+  const completedRegeneration =
+    regenerationSummary?.completed_application ?? null;
+  const featuredProgram = regenerationSummary?.featured_programs[0] ?? null;
   return (
     <main id="main-content" tabIndex={-1} className="user-content user-home">
       <header className="user-welcome">
@@ -88,18 +102,108 @@ export default async function UserHomepage() {
           aria-labelledby="user-programs-title"
         >
           <h2 id="user-programs-title">Program Regenerasi</h2>
-          <article>
-            <div className="user-preview-photo">
-              <DiscoveryPhoto
-                src={regenerationPreview.photo}
-                alt="Pertunjukan angklung di Bandung"
-                sizes="(min-width: 1024px) 35vw, 90vw"
-              />
-            </div>
-            <p className="stitch-mono">{regenerationPreview.region}</p>
-            <h3>{regenerationPreview.title}</h3>
-            <p>{regenerationPreview.description}</p>
-          </article>
+          {regenerationSummary === null ? (
+            <p className="stitch-intro" role="status">
+              Ringkasan Program Regenerasi sementara tidak tersedia.
+            </p>
+          ) : activeRegeneration ? (
+            <article>
+              <p className="stitch-mono">
+                {activeRegeneration.program?.region ?? "Program Aktif"} ·{" "}
+                {APPLICATION_STATUS_LABELS[activeRegeneration.status]}
+              </p>
+              <h3>
+                {activeRegeneration.program?.title ?? "Program Regenerasi"}
+              </h3>
+              <p>
+                Progres milestone: {activeRegeneration.progress.approved_count}{" "}
+                dari {activeRegeneration.progress.total_count} disetujui (
+                {activeRegeneration.progress.progress_percent}%).
+                {activeRegeneration.progress.next_milestone_title
+                  ? ` Tahap aktif: ${activeRegeneration.progress.next_milestone_title}.`
+                  : ""}
+              </p>
+              <div
+                role="progressbar"
+                aria-label="Progres milestone Program Regenerasi"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={activeRegeneration.progress.progress_percent}
+                className="h-2 w-full overflow-hidden rounded-full bg-muted"
+              >
+                <div
+                  className="h-full rounded-full bg-primary"
+                  style={{
+                    width: `${activeRegeneration.progress.progress_percent}%`,
+                  }}
+                />
+              </div>
+              <DiscoveryLink
+                href={`${userRoutes.regenerasi.href}/aplikasi/${activeRegeneration.id}`}
+              >
+                Lanjutkan Pendampingan
+              </DiscoveryLink>
+            </article>
+          ) : pendingRegeneration ? (
+            <article>
+              <p className="stitch-mono">
+                Status Pendaftaran ·{" "}
+                {APPLICATION_STATUS_LABELS[pendingRegeneration.status]}
+              </p>
+              <h3>
+                {pendingRegeneration.program?.title ?? "Program Regenerasi"}
+              </h3>
+              <p>
+                Pendaftaranmu telah tercatat dan menunggu tinjauan mentor
+                sebelum akses milestone dibuka.
+              </p>
+              <DiscoveryLink
+                href={`${userRoutes.regenerasi.href}/aplikasi/${pendingRegeneration.id}`}
+              >
+                Lihat Status Pendaftaran
+              </DiscoveryLink>
+            </article>
+          ) : completedRegeneration ? (
+            <article>
+              <p className="stitch-mono">Program Selesai · 100%</p>
+              <h3>
+                {completedRegeneration.program?.title ?? "Program Regenerasi"}
+              </h3>
+              <p>
+                Seluruh milestone dan evaluasi kompetensi mentor telah
+                dituntaskan.
+              </p>
+              <DiscoveryLink
+                href={`${userRoutes.regenerasi.href}/aplikasi/${completedRegeneration.id}`}
+              >
+                Lihat Hasil Pendampingan
+              </DiscoveryLink>
+            </article>
+          ) : featuredProgram ? (
+            <article>
+              <div className="user-preview-photo">
+                <DiscoveryPhoto
+                  src={regenerationPreview.photo}
+                  alt="Pertunjukan angklung di Bandung"
+                  sizes="(min-width: 1024px) 35vw, 90vw"
+                />
+              </div>
+              <p className="stitch-mono">
+                {featuredProgram.region} · {featuredProgram.duration_weeks}{" "}
+                minggu · {featuredProgram.demo_label ?? "Terbuka"}
+              </p>
+              <h3>{featuredProgram.title}</h3>
+              <p>
+                {featuredProgram.summary} Tersedia{" "}
+                {regenerationSummary.total_programs} program regenerasi
+                demonstrasi berbasis database.
+              </p>
+            </article>
+          ) : (
+            <p className="stitch-intro">
+              Belum ada program regenerasi yang dipublikasikan saat ini.
+            </p>
+          )}
           <DiscoveryLink href={userRoutes.regenerasi.href} variant="text">
             Lihat Semua Program
           </DiscoveryLink>

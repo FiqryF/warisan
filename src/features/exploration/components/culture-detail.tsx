@@ -6,6 +6,8 @@ import { CulturalMap } from "@/features/maps/components/cultural-map";
 import { archivePhoto, regionName, safeSource } from "../presentation";
 import { cultureSlug, priorityLabels } from "../queries";
 import { cultureDetail } from "../server/catalogue";
+import { listPublishedProgramsForCulture } from "@/features/regeneration/server/catalogue";
+import { Badge } from "@/components/ui/surfaces";
 
 export async function CultureDetailContent({
   slug,
@@ -26,6 +28,7 @@ export async function CultureDetailContent({
     );
   }
   if (!record) notFound();
+  const relatedPrograms = await listPublishedProgramsForCulture(record.id);
   const assessment = publicAssessment(record.assessments);
   const assessments = new Map(
     record.assessments.map((item) => [item.id, item]),
@@ -203,6 +206,61 @@ export async function CultureDetailContent({
           <p>Belum ada sumber yang tersedia untuk publik.</p>
         )}
       </section>
+      {relatedPrograms.length > 0 && (
+        <section
+          aria-labelledby="program-regenerasi-terkait-heading"
+          className="grid gap-3"
+        >
+          <h2 id="program-regenerasi-terkait-heading">
+            Program Regenerasi Terkait
+          </h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {relatedPrograms.map((program) => {
+              const targetHref =
+                base === "/arsip-budaya"
+                  ? `/regenerasi/${program.slug}`
+                  : `/masuk?next=${encodeURIComponent(`/regenerasi/${program.slug}`)}`;
+              return (
+                <article
+                  key={program.id}
+                  className="grid gap-2.5 rounded-xl border border-border bg-surface-sage p-4"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    {program.demo_label && (
+                      <Badge className="bg-primary text-primary-foreground">
+                        {program.demo_label}
+                      </Badge>
+                    )}
+                    <span className="stitch-mono text-xs text-muted-foreground">
+                      {program.region} · {program.duration_weeks} minggu ·{" "}
+                      {program.milestone_count} milestone
+                    </span>
+                  </div>
+                  <h3 className="font-display text-lg font-extrabold text-primary">
+                    {program.title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    {program.summary}
+                  </p>
+                  <p className="text-xs font-semibold text-foreground">
+                    Mentor: {program.mentor.display_name}
+                  </p>
+                  <div>
+                    <Link
+                      href={targetHref}
+                      className="ui-focus inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+                    >
+                      {base === "/arsip-budaya"
+                        ? "Buka Program Regenerasi"
+                        : "Masuk untuk Lihat Program"}
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
       {record.related.length > 0 && (
         <section className="grid gap-3">
           <h2>Budaya terkait</h2>

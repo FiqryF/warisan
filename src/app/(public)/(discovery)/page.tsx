@@ -11,19 +11,22 @@ import { CulturalChat } from "@/features/cultural-ai/components/cultural-chat";
 import { connection } from "next/server";
 import { readCulturePreview } from "@/features/exploration/server/preview";
 import { readPublicLandingLanguages } from "@/features/learning/server/catalogue";
+import { readPublicLandingRegenerationPrograms } from "@/features/regeneration/server/catalogue";
 
 export default async function HomePage() {
   await connection();
-  const [{ locations, unavailable }, learning] = await Promise.all([
-    readCulturePreview("/budaya"),
-    readPublicLandingLanguages(),
-  ]);
+  const [{ locations, unavailable }, learning, regeneration] =
+    await Promise.all([
+      readCulturePreview("/budaya"),
+      readPublicLandingLanguages(),
+      readPublicLandingRegenerationPrograms(),
+    ]);
   return (
     <main id="main-content" tabIndex={-1} className="discovery-public">
       <DiscoveryHero />
       <CulturalUrgency />
       <MapSection locations={locations} unavailable={unavailable} />
-      <RegenerationSection />
+      <RegenerationSection programs={regeneration.items} />
       <WorkshopSection />
       <div className="stitch-learning-landing stitch-frame">
         <LearningSection

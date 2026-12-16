@@ -1,0 +1,453 @@
+openapi: 3.1.0
+info:
+  title: WARISAN Cultural Regeneration API
+  version: 1.0.0
+  description: >-
+    Kontrak REST API v1 untuk Program Regenerasi & Pendampingan Budaya WARISAN (Phase 7.8):
+    katalog program terbit, profil mentor publik aman, pendaftaran peserta, peninjauan mentor/mitra,
+    penegakan kuota atomik, milestone pembelajaran, pengumpulan bukti praktik privat, evaluasi kompetensi,
+    serta validasi keterampilan siap Portofolio (Phase 7.10).
+servers:
+  - url: /api/v1
+paths:
+  /regeneration/programs:
+    get:
+      summary: Daftar program regenerasi budaya terbit
+      operationId: listRegenerationPrograms
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 120 }
+        - name: category
+          in: query
+          schema: { type: string, maxLength: 120 }
+        - name: region
+          in: query
+          schema: { type: string, maxLength: 120 }
+        - name: availability
+          in: query
+          schema: { type: string, enum: [all, open, full, closed] }
+        - name: format
+          in: query
+          schema: { type: string, enum: [hybrid, in_person, online] }
+        - name: sort
+          in: query
+          schema:
+            {
+              type: string,
+              enum: [title, duration_asc, duration_desc, spots_desc],
+            }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 24 }
+      responses:
+        "200":
+          description: Daftar program regenerasi terbit dan faset filter
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuccessEnvelope" }
+        "400":
+          description: Parameter filter tidak valid
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+        "503":
+          description: Layanan sementara tidak tersedia
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+
+  /regeneration/programs/{id}:
+    get:
+      summary: Detail program regenerasi terbit (UUID atau slug)
+      operationId: getRegenerationProgram
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Detail program, silabus milestone, profil mentor aman, dan status lamaran pengguna bila login
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuccessEnvelope" }
+        "404":
+          description: Program tidak ditemukan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+
+  /regeneration/programs/{id}/applications:
+    post:
+      summary: Ajukan pendaftaran peserta pada program regenerasi
+      operationId: submitRegenerationApplication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [motivation, availability_confirmed, demo_acknowledged]
+              properties:
+                motivation: { type: string, minLength: 20, maxLength: 2000 }
+                experience: { type: string, maxLength: 1000 }
+                learning_goal: { type: string, maxLength: 1000 }
+                availability_confirmed: { type: boolean, const: true }
+                demo_acknowledged: { type: boolean, const: true }
+      responses:
+        "201":
+          description: Pendaftaran berhasil dibuat dengan status submitted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuccessEnvelope" }
+        "401":
+          description: Belum terautentikasi
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+        "409":
+          description: Pendaftaran ganda, kuota penuh, atau pendaftaran ditutup
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+        "422":
+          description: Payload tidak valid
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+
+  /mentors:
+    get:
+      summary: Daftar profil publik aman mentor budaya terverifikasi
+      operationId: listPublicMentors
+      responses:
+        "200":
+          description: Daftar mentor publik tanpa data kontak privat
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuccessEnvelope" }
+
+  /mentors/{id}:
+    get:
+      summary: Profil publik aman satu mentor budaya terverifikasi
+      operationId: getPublicMentor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Profil mentor publik dan daftar program terbit terkait
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuccessEnvelope" }
+        "404":
+          description: Mentor tidak ditemukan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+
+  /regeneration/applications:
+    get:
+      summary: Daftar pendaftaran program milik pengguna aktif
+      operationId: listUserRegenerationApplications
+      responses:
+        "200":
+          description: Daftar pendaftaran dan ringkasan progres milestone pengguna
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuccessEnvelope" }
+        "401":
+          description: Belum terautentikasi
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+
+  /regeneration/applications/{id}:
+    get:
+      summary: Detail pendaftaran, milestone, bukti praktik, dan evaluasi (pemilik atau mentor berwenang)
+      operationId: getRegenerationApplicationDetail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Detail lengkap ruang belajar peserta
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuccessEnvelope" }
+        "401":
+          description: Belum terautentikasi
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+        "404":
+          description: Tidak ditemukan atau di luar kepemilikan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    patch:
+      summary: Tarik/batalkan pendaftaran milik sendiri
+      operationId: withdrawRegenerationApplication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [action]
+              properties:
+                action: { type: string, enum: [withdraw] }
+      responses:
+        "200":
+          description: Pendaftaran dibatalkan (withdrawn)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuccessEnvelope" }
+        "409":
+          description: Transisi status tidak diizinkan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+
+  /regeneration/applications/{id}/evidence-upload-url:
+    post:
+      summary: Terbitkan URL unggah bertanda tangan privat untuk bukti praktik peserta
+      operationId: createEvidenceUploadUrl
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [filename, content_type, size_bytes]
+              properties:
+                filename: { type: string, minLength: 1, maxLength: 160 }
+                content_type:
+                  type: string
+                  enum: [image/jpeg, image/png, image/webp, application/pdf]
+                size_bytes: { type: integer, minimum: 1, maximum: 10000000 }
+      responses:
+        "200":
+          description: URL unggah sementara pada bucket privat portfolio-media
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuccessEnvelope" }
+        "403":
+          description: Peserta belum diterima
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+
+  /regeneration/applications/{id}/milestones/{milestoneId}:
+    patch:
+      summary: Kirim atau perbarui bukti praktik milestone peserta aktif
+      operationId: submitMilestoneEvidence
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: milestoneId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [summary, reflection]
+              properties:
+                summary: { type: string, minLength: 10, maxLength: 500 }
+                reflection: { type: string, minLength: 20, maxLength: 3000 }
+                reference_url: { type: string, format: uri }
+                storage_path: { type: string, minLength: 5, maxLength: 300 }
+                file_name: { type: string, minLength: 1, maxLength: 160 }
+      responses:
+        "200":
+          description: Bukti milestone tersimpan dengan status submitted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuccessEnvelope" }
+        "403":
+          description: Milestone terkunci atau peserta tidak berwenang
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+
+  /partner/applications:
+    get:
+      summary: Daftar program, lamaran, dan pengajuan milestone milik Mitra/Mentor terverifikasi
+      operationId: listPartnerRegenerationApplications
+      responses:
+        "200":
+          description: Daftar program dan pendaftaran sesuai kepemilikan/penugasan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuccessEnvelope" }
+        "403":
+          description: Khusus Mitra Budaya terverifikasi
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+
+  /partner/applications/{id}/decision:
+    post:
+      summary: Keputusan seleksi pendaftaran oleh Mitra pemilik program (penegakan kuota atomik)
+      operationId: decidePartnerApplication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [decision]
+              properties:
+                decision:
+                  { type: string, enum: [under_review, accepted, rejected] }
+                note: { type: string, maxLength: 500 }
+      responses:
+        "200":
+          description: Status pendaftaran diperbarui
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuccessEnvelope" }
+        "403":
+          description: Bukan pemilik program
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+        "409":
+          description: Kuota penuh atau transisi tidak valid
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+
+  /partner/milestone-progress/{id}/review:
+    post:
+      summary: Tinjau bukti milestone peserta oleh mentor yang ditugaskan (setujui atau minta revisi)
+      operationId: reviewMilestoneProgress
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [decision, feedback]
+              properties:
+                decision: { type: string, enum: [approved, rejected] }
+                feedback: { type: string, minLength: 5, maxLength: 1500 }
+      responses:
+        "200":
+          description: Keputusan tinjauan milestone dan umpan balik mentor tersimpan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuccessEnvelope" }
+        "403":
+          description: Bukan mentor yang ditugaskan atau percobaan penilaian diri sendiri
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+
+  /partner/applications/{id}/evaluations:
+    post:
+      summary: Catat evaluasi kompetensi akhir mentor, validasi keterampilan, dan penuntasan program
+      operationId: recordSkillEvaluation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [score, feedback, result]
+              properties:
+                score: { type: number, minimum: 0, maximum: 100 }
+                feedback: { type: string, minLength: 10, maxLength: 2000 }
+                result: { type: string, enum: [competent, not_yet_competent] }
+                skill_id: { type: string, format: uuid }
+                skill_level: { type: string, enum: [dasar, menengah, mahir] }
+                mark_completed: { type: boolean }
+      responses:
+        "201":
+          description: Evaluasi kompetensi dan status penuntasan tercatat
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SuccessEnvelope" }
+        "403":
+          description: Bukan mentor yang ditugaskan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+        "409":
+          description: Syarat penuntasan program belum terpenuhi
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+
+components:
+  schemas:
+    SuccessEnvelope:
+      type: object
+      required: [success, data, request_id]
+      properties:
+        success: { type: boolean, const: true }
+        data: { type: object }
+        request_id: { type: string, format: uuid }
+    ErrorEnvelope:
+      type: object
+      required: [success, error, request_id]
+      properties:
+        success: { type: boolean, const: false }
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+        request_id: { type: string, format: uuid }

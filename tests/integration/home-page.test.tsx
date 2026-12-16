@@ -14,6 +14,11 @@ vi.mock("@/features/learning/server/catalogue", () => ({
     .fn()
     .mockResolvedValue({ items: [], unavailable: false }),
 }));
+vi.mock("@/features/regeneration/server/catalogue", () => ({
+  readPublicLandingRegenerationPrograms: vi
+    .fn()
+    .mockResolvedValue({ items: [], unavailable: false }),
+}));
 
 afterEach(cleanup);
 vi.stubGlobal(

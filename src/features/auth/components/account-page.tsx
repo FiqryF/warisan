@@ -52,6 +52,14 @@ export async function AccountPage({
             Dasbor {role === "admin" ? "Admin" : "Mitra"} dijadwalkan pada Phase{" "}
             {role === "admin" ? "7.14" : "7.13"}.
           </p>
+          {role === "partner" && (
+            <Link
+              className="ui-focus inline-flex min-h-11 w-fit items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+              href="/mitra/regenerasi"
+            >
+              Kelola Program Regenerasi
+            </Link>
+          )}
           <Link className="underline" href="/profil">
             Profil Saya
           </Link>

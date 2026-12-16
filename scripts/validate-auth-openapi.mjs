@@ -37,3 +37,14 @@ assert.equal(learningOps.length, 8);
 process.stdout.write(
   "OpenAPI 3.1: 8 validated Cultural Learning operations.\n",
 );
+
+const regeneration = await SwaggerParser.validate(
+  "docs/api/regeneration.openapi.yaml",
+);
+const regenerationOps = Object.values(regeneration.paths).flatMap((path) =>
+  Object.keys(path),
+);
+assert.equal(regenerationOps.length, 14);
+process.stdout.write(
+  "OpenAPI 3.1: 14 validated Cultural Regeneration operations.\n",
+);
