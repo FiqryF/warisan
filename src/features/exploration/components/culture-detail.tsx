@@ -221,10 +221,11 @@ export async function CultureDetailContent({
           </h2>
           <div className="grid gap-3 md:grid-cols-2">
             {relatedPrograms.map((program) => {
+              const programPath = `/regenerasi/${program.slug}`;
               const targetHref =
                 base === "/arsip-budaya"
-                  ? `/regenerasi/${program.slug}`
-                  : `/masuk?next=${encodeURIComponent(`/regenerasi/${program.slug}`)}`;
+                  ? programPath
+                  : `/masuk?next=${encodeURIComponent(programPath)}`;
               return (
                 <article
                   key={program.id}

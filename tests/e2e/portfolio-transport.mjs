@@ -43,7 +43,6 @@ const profilesStore = new Map([
 ]);
 
 const portfolioItems = new Map();
-const storageObjects = new Set();
 
 const TINY_PNG_DATA_URL =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2m8AAAAASUVORK5CYII=";
@@ -65,7 +64,7 @@ function parseEq(val) {
 }
 
 function parseIn(val) {
-  if (!val || !val.startsWith("in.(") || !val.endsWith(")")) return null;
+  if (!val?.startsWith("in.(") || !val.endsWith(")")) return null;
   return val
     .slice(4, -1)
     .split(",")
@@ -87,31 +86,48 @@ function formatRows(rows, single) {
   return json(rows[0]);
 }
 
-function handlePortfolioItemsRest(url, method, init, single) {
-  if (method === "POST") {
-    const body = readJsonBody(init);
-    const id = randomUUID();
-    const now = new Date().toISOString();
-    const row = {
-      id,
-      user_id: body.user_id,
-      culture_id: body.culture_id,
-      title: body.title,
-      description: body.description ?? null,
-      media_path: body.media_path ?? null,
-      visibility: body.visibility ?? "private",
-      created_at: now,
-      updated_at: now,
-    };
-    portfolioItems.set(id, row);
-    return formatRows([row], single);
-  }
+function createPortfolioItemRow(init, single) {
+  const body = readJsonBody(init);
+  const id = randomUUID();
+  const now = new Date().toISOString();
+  const row = {
+    id,
+    user_id: body.user_id,
+    culture_id: body.culture_id,
+    title: body.title,
+    description: body.description ?? null,
+    media_path: body.media_path ?? null,
+    visibility: body.visibility ?? "private",
+    created_at: now,
+    updated_at: now,
+  };
+  portfolioItems.set(id, row);
+  return formatRows([row], single);
+}
 
+function listFilteredPortfolioItems(url, single) {
   const idEq = parseEq(url.searchParams.get("id"));
   const userEq = parseEq(url.searchParams.get("user_id"));
   const visEq = parseEq(url.searchParams.get("visibility"));
   const idIn = parseIn(url.searchParams.get("id"));
   const mediaEq = parseEq(url.searchParams.get("media_path"));
+  const idSet = idIn ? new Set(idIn) : null;
+
+  const rows = Array.from(portfolioItems.values())
+    .filter((r) => !idEq || r.id === idEq)
+    .filter((r) => !idSet || idSet.has(r.id))
+    .filter((r) => !userEq || r.user_id === userEq)
+    .filter((r) => !visEq || r.visibility === visEq)
+    .filter((r) => !mediaEq || r.media_path === mediaEq)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  return formatRows(rows, single);
+}
+
+function handlePortfolioItemsRest(url, method, init, single) {
+  if (method === "POST") return createPortfolioItemRow(init, single);
+
+  const idEq = parseEq(url.searchParams.get("id"));
+  const userEq = parseEq(url.searchParams.get("user_id"));
 
   if (method === "PATCH") {
     const patch = readJsonBody(init);
@@ -131,20 +147,10 @@ function handlePortfolioItemsRest(url, method, init, single) {
     return new globalThis.Response(null, { status: 204 });
   }
 
-  let rows = Array.from(portfolioItems.values());
-  if (idEq) rows = rows.filter((r) => r.id === idEq);
-  if (idIn) {
-    const set = new Set(idIn);
-    rows = rows.filter((r) => set.has(r.id));
-  }
-  if (userEq) rows = rows.filter((r) => r.user_id === userEq);
-  if (visEq) rows = rows.filter((r) => r.visibility === visEq);
-  if (mediaEq) rows = rows.filter((r) => r.media_path === mediaEq);
-  rows.sort((a, b) => b.created_at.localeCompare(a.created_at));
-  return formatRows(rows, single);
+  return listFilteredPortfolioItems(url, single);
 }
 
-function handleStorageFixture(url, method, init) {
+function handleStorageFixture(url, method) {
   const { pathname } = url;
   if (
     pathname.startsWith("/storage/v1/object/upload/sign/portfolio-media/") &&
@@ -166,7 +172,6 @@ function handleStorageFixture(url, method, init) {
     const objectPath = pathname.slice(
       "/storage/v1/object/upload/sign/portfolio-media/".length,
     );
-    storageObjects.add(objectPath);
     return json({ Key: `portfolio-media/${objectPath}` });
   }
   if (
@@ -179,13 +184,57 @@ function handleStorageFixture(url, method, init) {
     pathname === "/storage/v1/object/portfolio-media" &&
     method === "DELETE"
   ) {
-    const body = readJsonBody(init);
-    for (const p of body.prefixes ?? []) {
-      storageObjects.delete(p);
-    }
     return json([]);
   }
   return null;
+}
+
+function handleProfilesRest(url, method, init, single) {
+  const idEq = parseEq(url.searchParams.get("id"));
+  if (!idEq || !profilesStore.has(idEq)) return null;
+  if (method === "PATCH") {
+    const prof = profilesStore.get(idEq);
+    Object.assign(prof, readJsonBody(init));
+    return formatRows([prof], single);
+  }
+  if (method === "GET") {
+    return formatRows([profilesStore.get(idEq)], single);
+  }
+  return null;
+}
+
+function handleSkillsRest(url, single) {
+  const skillRows = regenerationPrograms.map((p) => ({
+    id: p.skill.id,
+    culture_id: p.culture_id,
+    name: p.skill.name,
+    description: p.skill.description,
+  }));
+  const idIn = parseIn(url.searchParams.get("id"));
+  if (!idIn) return formatRows(skillRows, single);
+  const set = new Set(idIn);
+  return formatRows(
+    skillRows.filter((s) => set.has(s.id)),
+    single,
+  );
+}
+
+function handleSkillValidationsRest(url, single) {
+  const evalIn = parseIn(url.searchParams.get("evaluation_id"));
+  if (!evalIn?.includes("00000000-0000-4000-8000-00000000e710")) return null;
+  return formatRows(
+    [
+      {
+        id: "00000000-0000-4000-8000-00000000v710",
+        evaluation_id: "00000000-0000-4000-8000-00000000e710",
+        skill_id: angklungProgram.skill.id,
+        level: "dasar",
+        status: "valid",
+        validated_at: "2026-12-16T08:00:00Z",
+      },
+    ],
+    single,
+  );
 }
 
 export function portfolioFixture(url, input, init) {
@@ -193,81 +242,32 @@ export function portfolioFixture(url, input, init) {
   const method = (init?.method ?? "GET").toUpperCase();
   const single = isSingle(input, init);
 
-  const storageRes = handleStorageFixture(url, method, init);
+  const storageRes = handleStorageFixture(url, method);
   if (storageRes) return storageRes;
 
   if (pathname === "/rest/v1/cultures") {
     const idEq = parseEq(url.searchParams.get("id"));
-    if (idEq) {
-      const found = fixtureCulturesById.get(idEq);
-      return formatRows(found ? [found] : [], single);
-    }
+    if (!idEq) return null;
+    const found = fixtureCulturesById.get(idEq);
+    return formatRows(found ? [found] : [], single);
   }
-
   if (pathname === "/rest/v1/portfolio_items") {
     return handlePortfolioItemsRest(url, method, init, single);
   }
-
   if (pathname === "/rest/v1/profiles") {
-    const idEq = parseEq(url.searchParams.get("id"));
-    if (method === "PATCH" && idEq && profilesStore.has(idEq)) {
-      const patch = readJsonBody(init);
-      const prof = profilesStore.get(idEq);
-      Object.assign(prof, patch);
-      return formatRows([prof], single);
-    }
-    if (method === "GET" && idEq && profilesStore.has(idEq)) {
-      return formatRows([profilesStore.get(idEq)], single);
-    }
-    return null;
+    return handleProfilesRest(url, method, init, single);
   }
-
-  // Provide authoritative demo skill validation for applicantUid if regeneration fixture hasn't created one yet
   if (pathname === "/rest/v1/skills") {
-    const skillRows = regenerationPrograms.map((p) => ({
-      id: p.skill.id,
-      culture_id: p.culture_id,
-      name: p.skill.name,
-      description: p.skill.description,
-    }));
-    const idIn = parseIn(url.searchParams.get("id"));
-    if (idIn) {
-      const set = new Set(idIn);
-      return formatRows(
-        skillRows.filter((s) => set.has(s.id)),
-        single,
-      );
-    }
-    return formatRows(skillRows, single);
+    return handleSkillsRest(url, single);
   }
-
   if (
     pathname === "/rest/v1/milestone_progress" &&
     url.searchParams.has("evidence_path")
   ) {
     return formatRows([], single);
   }
-
-  // Provide one verified skill fixture specifically when querying skill_validations for applicantUid's completed evaluation
   if (pathname === "/rest/v1/skill_validations") {
-    const evalIn = parseIn(url.searchParams.get("evaluation_id"));
-    if (evalIn && evalIn.includes("00000000-0000-4000-8000-00000000e710")) {
-      return formatRows(
-        [
-          {
-            id: "00000000-0000-4000-8000-00000000v710",
-            evaluation_id: "00000000-0000-4000-8000-00000000e710",
-            skill_id: angklungProgram.skill.id,
-            level: "dasar",
-            status: "valid",
-            validated_at: "2026-12-16T08:00:00Z",
-          },
-        ],
-        single,
-      );
-    }
-    return null;
+    return handleSkillValidationsRest(url, single);
   }
-
   return null;
 }

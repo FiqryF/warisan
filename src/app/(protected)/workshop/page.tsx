@@ -239,7 +239,7 @@ export default async function WorkshopCatalogPage({
                 defaultChecked={query.availability === "available"}
                 className="size-4 accent-primary"
               />
-              Hanya sesi dengan kursi tersedia
+              <span>Hanya sesi dengan kursi tersedia</span>
             </label>
             <button
               type="submit"

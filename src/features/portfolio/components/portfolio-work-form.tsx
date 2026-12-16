@@ -21,6 +21,14 @@ function isAllowedMime(value: string): boolean {
   return (PORTFOLIO_ALLOWED_MIME_TYPES as readonly string[]).includes(value);
 }
 
+function describeSubmitLabel(
+  submitting: boolean,
+  mode: "create" | "edit",
+): string {
+  if (submitting) return "Menyimpan...";
+  return mode === "edit" ? "Simpan Perubahan" : "Simpan Karya Budaya";
+}
+
 export function PortfolioWorkForm({
   mode,
   initialItem,
@@ -387,11 +395,7 @@ export function PortfolioWorkForm({
             disabled={submitting || uploading}
             className="ui-focus inline-flex min-h-11 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
           >
-            {submitting
-              ? "Menyimpan..."
-              : mode === "edit"
-                ? "Simpan Perubahan"
-                : "Simpan Karya Budaya"}
+            {describeSubmitLabel(submitting, mode)}
           </button>
           <button
             type="button"

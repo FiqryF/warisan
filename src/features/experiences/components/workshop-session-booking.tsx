@@ -21,7 +21,7 @@ interface WorkshopSessionBookingProps {
 function buildClientRetryKey(sessionId: string): string {
   const shortSession = sessionId.replaceAll("-", "").slice(0, 12);
   const stamp = Date.now().toString(36);
-  const rand = Math.random().toString(36).slice(2, 8);
+  const rand = globalThis.crypto.randomUUID().replaceAll("-", "").slice(0, 8);
   return `ui-${shortSession}-${stamp}-${rand}`;
 }
 
@@ -127,10 +127,11 @@ export function WorkshopSessionBooking({
             const isSelected = session.id === selectedSessionId;
             const hasExisting = Boolean(existingBookingBySession[session.id]);
             const seatLabel = describeSeatAvailability(session);
+            const inputId = `workshop-session-${session.id}`;
             return (
-              <label
+              <div
                 key={session.id}
-                className={`ui-focus flex cursor-pointer flex-col gap-2 rounded-xl border p-4 transition-colors ${
+                className={`ui-focus flex flex-col gap-2 rounded-xl border p-4 transition-colors ${
                   isSelected
                     ? "border-primary bg-background"
                     : "border-border bg-background/60 hover:bg-background"
@@ -139,6 +140,7 @@ export function WorkshopSessionBooking({
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="flex items-start gap-3">
                     <input
+                      id={inputId}
                       type="radio"
                       name="workshop_session"
                       value={session.id}
@@ -147,9 +149,12 @@ export function WorkshopSessionBooking({
                         setSelectedSessionId(session.id);
                         setErrorMsg(null);
                       }}
-                      className="mt-1 size-4 accent-primary"
+                      className="mt-1 size-4 cursor-pointer accent-primary"
                     />
-                    <div className="grid gap-0.5">
+                    <label
+                      htmlFor={inputId}
+                      className="grid cursor-pointer gap-0.5"
+                    >
                       <span className="font-display text-sm font-bold text-primary">
                         Sesi {index + 1} ·{" "}
                         {formatWorkshopDateTime(session.starts_at)}
@@ -159,7 +164,7 @@ export function WorkshopSessionBooking({
                         {session.location_name ??
                           `${session.city ?? ""}, ${session.province ?? ""}`}
                       </span>
-                    </div>
+                    </label>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge>{formatRupiah(session.price)}</Badge>
@@ -179,7 +184,7 @@ export function WorkshopSessionBooking({
                     )}
                   </div>
                 </div>
-              </label>
+              </div>
             );
           })}
         </fieldset>

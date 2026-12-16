@@ -20,6 +20,21 @@ export const metadata: Metadata = {
   title: "Pembelajaran Bahasa Daerah | WARISAN",
 };
 
+function courseBadgeClassName(
+  progressPercent: number,
+  enrolled: boolean,
+): string {
+  if (progressPercent === 100) return "bg-primary text-primary-foreground";
+  if (enrolled) return "bg-secondary text-primary";
+  return "";
+}
+
+function courseBadgeLabel(progressPercent: number, enrolled: boolean): string {
+  if (progressPercent === 100) return "Selesai";
+  if (enrolled) return `Progres ${progressPercent}%`;
+  return "Tersedia";
+}
+
 export default async function LearningCatalogPage() {
   const { profile } = await requirePageAccount("user");
   let overview: Awaited<ReturnType<typeof readUserLearningOverview>> | null =
@@ -197,18 +212,16 @@ export default async function LearningCatalogPage() {
                         </span>
                         <Badge
                           className={cn(
-                            course.progress_percent === 100
-                              ? "bg-primary text-primary-foreground"
-                              : course.enrolled
-                                ? "bg-secondary text-primary"
-                                : "",
+                            courseBadgeClassName(
+                              course.progress_percent,
+                              course.enrolled,
+                            ),
                           )}
                         >
-                          {course.progress_percent === 100
-                            ? "Selesai"
-                            : course.enrolled
-                              ? `Progres ${course.progress_percent}%`
-                              : "Tersedia"}
+                          {courseBadgeLabel(
+                            course.progress_percent,
+                            course.enrolled,
+                          )}
                         </Badge>
                       </div>
                       <h3 className="font-display text-xl font-extrabold text-primary">
@@ -232,19 +245,12 @@ export default async function LearningCatalogPage() {
                             tuntas
                           </span>
                         </div>
-                        <div
-                          role="progressbar"
+                        <progress
+                          value={course.progress_percent}
+                          max={100}
                           aria-label={`Progres ${course.title}`}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-valuenow={course.progress_percent}
-                          className="h-2 w-full overflow-hidden rounded-full bg-muted"
-                        >
-                          <div
-                            className="h-full rounded-full bg-primary"
-                            style={{ width: `${course.progress_percent}%` }}
-                          />
-                        </div>
+                          className="h-2 w-full overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary"
+                        />
                       </div>
                     </div>
 

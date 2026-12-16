@@ -47,12 +47,61 @@ function normalizeSources(value: unknown): WorkshopSourceRef[] {
   return results;
 }
 
+function readTrimmedString(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function readPositiveNumber(value: unknown, fallback: number): number {
+  return typeof value === "number" && value > 0 ? value : fallback;
+}
+
+function readNonNegativeInt(value: unknown, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value)
+    ? Math.max(0, Math.trunc(value))
+    : fallback;
+}
+
+function parseWorkshopMetaJson(
+  jsonSlice: string,
+  fallbackId: string,
+  fallbackPrice: number,
+  fallbackMeta: WorkshopMeta,
+): WorkshopMeta {
+  try {
+    const parsed: unknown = JSON.parse(jsonSlice);
+    if (typeof parsed !== "object" || parsed === null) {
+      return fallbackMeta;
+    }
+    const rec = parsed as Record<string, unknown>;
+    return {
+      slug: readTrimmedString(rec.slug) ?? fallbackId,
+      category: readTrimmedString(rec.category) ?? fallbackMeta.category,
+      region: readTrimmedString(rec.region) ?? fallbackMeta.region,
+      duration_hours: readPositiveNumber(rec.duration_hours, 2),
+      price: readNonNegativeInt(rec.price, fallbackPrice),
+      demo_label: readTrimmedString(rec.demo_label) ?? "Workshop Demonstrasi",
+      payment_notice: readTrimmedString(rec.payment_notice),
+      photo: readTrimmedString(rec.photo),
+      photo_alt: readTrimmedString(rec.photo_alt),
+      activities: normalizeStringArray(rec.activities),
+      requirements: normalizeStringArray(rec.requirements),
+      expected_outcome: readTrimmedString(rec.expected_outcome),
+      safety_note: readTrimmedString(rec.safety_note),
+      sources: normalizeSources(rec.sources),
+    };
+  } catch {
+    return fallbackMeta;
+  }
+}
+
 export function extractWorkshopMeta(
   rawDescription: string | null | undefined,
   fallbackId: string,
   fallbackPrice = 0,
 ): { summary: string; meta: WorkshopMeta } {
-  const source = rawDescription ?? "";
+  const source = typeof rawDescription === "string" ? rawDescription : "";
   const startIdx = source.indexOf(WORKSHOP_META_PREFIX);
   const endIdx =
     startIdx >= 0
@@ -92,71 +141,15 @@ export function extractWorkshopMeta(
     ? rawPayload.slice(1).trim()
     : rawPayload;
 
-  try {
-    const parsed: unknown = JSON.parse(jsonSlice);
-    if (typeof parsed !== "object" || parsed === null) {
-      return { summary, meta: fallbackMeta };
-    }
-    const rec = parsed as Record<string, unknown>;
-    const price =
-      typeof rec.price === "number" && Number.isFinite(rec.price)
-        ? Math.max(0, Math.trunc(rec.price))
-        : fallbackPrice;
-    return {
-      summary,
-      meta: {
-        slug:
-          typeof rec.slug === "string" && rec.slug.trim().length > 0
-            ? rec.slug.trim()
-            : fallbackId,
-        category:
-          typeof rec.category === "string" && rec.category.trim().length > 0
-            ? rec.category.trim()
-            : fallbackMeta.category,
-        region:
-          typeof rec.region === "string" && rec.region.trim().length > 0
-            ? rec.region.trim()
-            : fallbackMeta.region,
-        duration_hours:
-          typeof rec.duration_hours === "number" && rec.duration_hours > 0
-            ? rec.duration_hours
-            : 2,
-        price,
-        demo_label:
-          typeof rec.demo_label === "string" && rec.demo_label.trim().length > 0
-            ? rec.demo_label.trim()
-            : "Workshop Demonstrasi",
-        payment_notice:
-          typeof rec.payment_notice === "string" &&
-          rec.payment_notice.trim().length > 0
-            ? rec.payment_notice.trim()
-            : null,
-        photo:
-          typeof rec.photo === "string" && rec.photo.trim().length > 0
-            ? rec.photo.trim()
-            : null,
-        photo_alt:
-          typeof rec.photo_alt === "string" && rec.photo_alt.trim().length > 0
-            ? rec.photo_alt.trim()
-            : null,
-        activities: normalizeStringArray(rec.activities),
-        requirements: normalizeStringArray(rec.requirements),
-        expected_outcome:
-          typeof rec.expected_outcome === "string" &&
-          rec.expected_outcome.trim().length > 0
-            ? rec.expected_outcome.trim()
-            : null,
-        safety_note:
-          typeof rec.safety_note === "string" &&
-          rec.safety_note.trim().length > 0
-            ? rec.safety_note.trim()
-            : null,
-        sources: normalizeSources(rec.sources),
-      },
-    };
-  } catch {
-    return { summary, meta: fallbackMeta };
-  }
+  return {
+    summary,
+    meta: parseWorkshopMetaJson(
+      jsonSlice,
+      fallbackId,
+      fallbackPrice,
+      fallbackMeta,
+    ),
+  };
 }
 
 export function formatRupiah(amount: number): string {

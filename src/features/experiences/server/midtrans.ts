@@ -254,7 +254,8 @@ export interface MidtransHttpTransport {
 }
 
 function basicAuthHeader(serverKey: string): string {
-  return `Basic ${Buffer.from(`${serverKey}:`, "utf8").toString("base64")}`;
+  const credentials = `${serverKey}:`;
+  return `Basic ${Buffer.from(credentials, "utf8").toString("base64")}`;
 }
 
 function sanitizeItemTitle(title: string): string {

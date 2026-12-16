@@ -481,24 +481,57 @@ export const loadAllPublishedWorkshops = cache(
   loadAllPublishedWorkshopsUncached,
 );
 
+function matchesSearchQuery(
+  item: HydratedWorkshop,
+  queryText: string | undefined,
+): boolean {
+  if (!queryText) return true;
+  const needle = queryText.toLowerCase();
+  const haystack = [
+    item.title,
+    item.summary,
+    item.category,
+    item.region,
+    item.culture.name,
+    item.organizer.organization_name,
+  ]
+    .join(" ")
+    .toLowerCase();
+  return haystack.includes(needle);
+}
+
+function matchesDateRange(
+  item: HydratedWorkshop,
+  dateFrom: string | undefined,
+  dateTo: string | undefined,
+): boolean {
+  if (!dateFrom && !dateTo) return true;
+  const fromMs = dateFrom
+    ? Date.parse(`${dateFrom}T00:00:00Z`)
+    : Number.NEGATIVE_INFINITY;
+  const toMs = dateTo
+    ? Date.parse(`${dateTo}T23:59:59Z`)
+    : Number.POSITIVE_INFINITY;
+  return item.sessions.some((s) => {
+    const startMs = Date.parse(s.starts_at);
+    return startMs >= fromMs && startMs <= toMs;
+  });
+}
+
+function matchesPriceType(
+  item: HydratedWorkshop,
+  priceType: WorkshopListQuery["price_type"],
+): boolean {
+  if (priceType === "free") return item.is_free;
+  if (priceType === "paid") return !item.is_free;
+  return true;
+}
+
 function matchesWorkshopFilters(
   item: HydratedWorkshop,
   query: WorkshopListQuery,
 ): boolean {
-  if (query.q) {
-    const needle = query.q.toLowerCase();
-    const haystack = [
-      item.title,
-      item.summary,
-      item.category,
-      item.region,
-      item.culture.name,
-      item.organizer.organization_name,
-    ]
-      .join(" ")
-      .toLowerCase();
-    if (!haystack.includes(needle)) return false;
-  }
+  if (!matchesSearchQuery(item, query.q)) return false;
   if (
     query.category &&
     item.category.toLowerCase() !== query.category.toLowerCase()
@@ -511,28 +544,12 @@ function matchesWorkshopFilters(
   ) {
     return false;
   }
-  if (query.culture && item.culture.slug !== query.culture) {
-    return false;
-  }
-  if (query.price_type === "free" && !item.is_free) return false;
-  if (query.price_type === "paid" && item.is_free) return false;
+  if (query.culture && item.culture.slug !== query.culture) return false;
+  if (!matchesPriceType(item, query.price_type)) return false;
   if (query.availability === "available" && item.available_sessions === 0) {
     return false;
   }
-  if (query.date_from || query.date_to) {
-    const fromMs = query.date_from
-      ? Date.parse(`${query.date_from}T00:00:00Z`)
-      : Number.NEGATIVE_INFINITY;
-    const toMs = query.date_to
-      ? Date.parse(`${query.date_to}T23:59:59Z`)
-      : Number.POSITIVE_INFINITY;
-    const hasSessionInRange = item.sessions.some((s) => {
-      const startMs = Date.parse(s.starts_at);
-      return startMs >= fromMs && startMs <= toMs;
-    });
-    if (!hasSessionInRange) return false;
-  }
-  return true;
+  return matchesDateRange(item, query.date_from, query.date_to);
 }
 
 function sortWorkshops(
@@ -675,6 +692,94 @@ function mapReserveBookingRpcError(message: string): WorkshopServiceError {
   };
 }
 
+function buildFirstRowLookup<T, K>(
+  rows: readonly T[] | null | undefined,
+  getKey: (row: T) => K,
+): Map<K, T> {
+  const map = new Map<K, T>();
+  for (const row of rows ?? []) {
+    const key = getKey(row);
+    if (!map.has(key)) {
+      map.set(key, row);
+    }
+  }
+  return map;
+}
+
+function buildSessionLookup(
+  allWorkshops: readonly HydratedWorkshop[],
+): Map<
+  string,
+  { workshop: HydratedWorkshop; session: WorkshopSessionSummary }
+> {
+  const sessionLookup = new Map<
+    string,
+    { workshop: HydratedWorkshop; session: WorkshopSessionSummary }
+  >();
+  for (const w of allWorkshops) {
+    for (const s of w.sessions) {
+      sessionLookup.set(s.id, { workshop: w, session: s });
+    }
+  }
+  return sessionLookup;
+}
+
+function buildBookingTransactionView(
+  tx: {
+    id: string;
+    status: string;
+    payment_method: string;
+    amount: number;
+    paid_at: string | null;
+  } | null,
+  mp: {
+    provider_order_id: string;
+    provider_status: string;
+    fraud_status: string | null;
+    payment_type: string | null;
+    snap_token: string | null;
+    snap_redirect_url: string | null;
+    exception_code: string | null;
+    last_synced_at: string | null;
+  } | null,
+): UserWorkshopBookingView["transaction"] {
+  if (!tx) return null;
+  return {
+    id: tx.id,
+    status: tx.status as TransactionStatus,
+    payment_method: tx.payment_method,
+    amount: Number(tx.amount),
+    paid_at: tx.paid_at,
+    provider_order_id: mp?.provider_order_id ?? null,
+    provider_status: mp?.provider_status ?? null,
+    fraud_status: mp?.fraud_status ?? null,
+    payment_type: mp?.payment_type ?? null,
+    snap_token: mp?.snap_token ?? null,
+    snap_redirect_url: mp?.snap_redirect_url ?? null,
+    exception_code: mp?.exception_code ?? null,
+    last_synced_at: mp?.last_synced_at ?? null,
+  };
+}
+
+function buildBookingTicketView(
+  ticket: {
+    id: string;
+    ticket_code: string;
+    status: string;
+    issued_at: string;
+    checked_in_at: string | null;
+  } | null,
+): UserWorkshopBookingView["ticket"] {
+  if (!ticket) return null;
+  return {
+    id: ticket.id,
+    ticket_code: ticket.ticket_code,
+    status: ticket.status as TicketStatus,
+    issued_at: ticket.issued_at,
+    checked_in_at: ticket.checked_in_at,
+  };
+}
+
 async function hydrateBookingsFromRows(
   bookingRows: Array<{
     id: string;
@@ -693,15 +798,7 @@ async function hydrateBookingsFromRows(
   const admin = createPrivilegedSupabaseClient();
   const bookingIds = bookingRows.map((b) => b.id);
   const allWorkshops = await loadAllPublishedWorkshopsUncached(admin);
-  const sessionLookup = new Map<
-    string,
-    { workshop: HydratedWorkshop; session: WorkshopSessionSummary }
-  >();
-  for (const w of allWorkshops) {
-    for (const s of w.sessions) {
-      sessionLookup.set(s.id, { workshop: w, session: s });
-    }
-  }
+  const sessionLookup = buildSessionLookup(allWorkshops);
 
   const [txRes, mpRes, ticketRes] = await Promise.all([
     admin
@@ -724,20 +821,8 @@ async function hydrateBookingsFromRows(
       .in("booking_id", bookingIds),
   ]);
 
-  const txByBooking = new Map<string, NonNullable<typeof txRes.data>[number]>();
-  for (const tx of txRes.data ?? []) {
-    if (!txByBooking.has(tx.booking_id)) {
-      txByBooking.set(tx.booking_id, tx);
-    }
-  }
-
-  const mpByTx = new Map<string, NonNullable<typeof mpRes.data>[number]>();
-  for (const mp of mpRes.data ?? []) {
-    if (!mpByTx.has(mp.transaction_id)) {
-      mpByTx.set(mp.transaction_id, mp);
-    }
-  }
-
+  const txByBooking = buildFirstRowLookup(txRes.data, (tx) => tx.booking_id);
+  const mpByTx = buildFirstRowLookup(mpRes.data, (mp) => mp.transaction_id);
   const ticketByBooking = new Map(
     (ticketRes.data ?? []).map((t) => [t.booking_id, t]),
   );
@@ -775,32 +860,8 @@ async function hydrateBookingsFromRows(
       status: row.status as BookingStatus,
       expires_at: row.expires_at,
       created_at: row.created_at,
-      transaction: tx
-        ? {
-            id: tx.id,
-            status: tx.status as TransactionStatus,
-            payment_method: tx.payment_method,
-            amount: Number(tx.amount),
-            paid_at: tx.paid_at,
-            provider_order_id: mp?.provider_order_id ?? null,
-            provider_status: mp?.provider_status ?? null,
-            fraud_status: mp?.fraud_status ?? null,
-            payment_type: mp?.payment_type ?? null,
-            snap_token: mp?.snap_token ?? null,
-            snap_redirect_url: mp?.snap_redirect_url ?? null,
-            exception_code: mp?.exception_code ?? null,
-            last_synced_at: mp?.last_synced_at ?? null,
-          }
-        : null,
-      ticket: ticket
-        ? {
-            id: ticket.id,
-            ticket_code: ticket.ticket_code,
-            status: ticket.status as TicketStatus,
-            issued_at: ticket.issued_at,
-            checked_in_at: ticket.checked_in_at,
-          }
-        : null,
+      transaction: buildBookingTransactionView(tx, mp),
+      ticket: buildBookingTicketView(ticket),
     });
   }
 
@@ -909,6 +970,68 @@ export async function createWorkshopBookingForUser(
   return { ok: true, data: bookingView };
 }
 
+function validateBookingPayableState(
+  booking: UserWorkshopBookingView,
+): WorkshopServiceError | null {
+  if (booking.is_free) {
+    return {
+      ok: false,
+      code: "CONFLICT",
+      message:
+        "Workshop gratis terkonfirmasi otomatis tanpa memerlukan pembayaran Midtrans.",
+      status: 409,
+    };
+  }
+  if (booking.status === "confirmed" || booking.status === "completed") {
+    return {
+      ok: false,
+      code: "CONFLICT",
+      message: "Reservasi ini sudah terkonfirmasi lunas.",
+      status: 409,
+    };
+  }
+  if (booking.status === "expired" || booking.status === "cancelled") {
+    return {
+      ok: false,
+      code: "BOOKING_EXPIRED",
+      message:
+        "Batas waktu reservasi telah berakhir atau dibatalkan. Buat reservasi baru pada sesi yang tersedia.",
+      status: 409,
+    };
+  }
+  if (booking.expires_at && Date.parse(booking.expires_at) <= Date.now()) {
+    return {
+      ok: false,
+      code: "BOOKING_EXPIRED",
+      message:
+        "Batas waktu penahanan kursi (15 menit) telah berakhir. Periksa status pembayaran atau buat reservasi baru.",
+      status: 409,
+    };
+  }
+  return null;
+}
+
+function getReusablePendingSnap(booking: UserWorkshopBookingView): {
+  snap_token: string;
+  snap_redirect_url: string;
+  provider_order_id: string;
+} | null {
+  const tx = booking.transaction;
+  if (
+    tx?.status !== "pending" ||
+    !tx.provider_order_id ||
+    !tx.snap_token ||
+    !tx.snap_redirect_url
+  ) {
+    return null;
+  }
+  return {
+    snap_token: tx.snap_token,
+    snap_redirect_url: tx.snap_redirect_url,
+    provider_order_id: tx.provider_order_id,
+  };
+}
+
 export async function initializeWorkshopPaymentForUser(params: {
   userClient: SupabaseClient<Database>;
   userId: string;
@@ -940,44 +1063,8 @@ export async function initializeWorkshopPaymentForUser(params: {
     };
   }
 
-  if (booking.is_free) {
-    return {
-      ok: false,
-      code: "CONFLICT",
-      message:
-        "Workshop gratis terkonfirmasi otomatis tanpa memerlukan pembayaran Midtrans.",
-      status: 409,
-    };
-  }
-
-  if (booking.status === "confirmed" || booking.status === "completed") {
-    return {
-      ok: false,
-      code: "CONFLICT",
-      message: "Reservasi ini sudah terkonfirmasi lunas.",
-      status: 409,
-    };
-  }
-
-  if (booking.status === "expired" || booking.status === "cancelled") {
-    return {
-      ok: false,
-      code: "BOOKING_EXPIRED",
-      message:
-        "Batas waktu reservasi telah berakhir atau dibatalkan. Buat reservasi baru pada sesi yang tersedia.",
-      status: 409,
-    };
-  }
-
-  if (booking.expires_at && Date.parse(booking.expires_at) <= Date.now()) {
-    return {
-      ok: false,
-      code: "BOOKING_EXPIRED",
-      message:
-        "Batas waktu penahanan kursi (15 menit) telah berakhir. Periksa status pembayaran atau buat reservasi baru.",
-      status: 409,
-    };
-  }
+  const invalidState = validateBookingPayableState(booking);
+  if (invalidState) return invalidState;
 
   const configResult = parseMidtransServerConfig();
   if (!configResult.ready) {
@@ -1006,20 +1093,13 @@ export async function initializeWorkshopPaymentForUser(params: {
     };
   }
 
-  if (
-    booking.transaction &&
-    booking.transaction.status === "pending" &&
-    booking.transaction.provider_order_id &&
-    booking.transaction.snap_token &&
-    booking.transaction.snap_redirect_url
-  ) {
+  const reusable = getReusablePendingSnap(booking);
+  if (reusable) {
     return {
       ok: true,
       data: {
         booking,
-        snap_token: booking.transaction.snap_token,
-        snap_redirect_url: booking.transaction.snap_redirect_url,
-        provider_order_id: booking.transaction.provider_order_id,
+        ...reusable,
         reused: true,
       },
     };
@@ -1302,7 +1382,7 @@ export async function handleMidtransWebhookNotification(
     };
   }
 
-  if (!authoritative || authoritative.order_id !== payload.order_id) {
+  if (authoritative?.order_id !== payload.order_id) {
     return {
       ok: true,
       data: {
@@ -1382,6 +1462,40 @@ export async function syncBookingPaymentStatusForUser(
   return { ok: true, data: refreshed ?? booking };
 }
 
+async function cancelOrBlockProviderOrder(
+  providerOrderId: string,
+): Promise<WorkshopServiceError | null> {
+  const configResult = parseMidtransServerConfig();
+  if (!configResult.ready) return null;
+
+  const transport = getMidtransTransport();
+  const liveStatus = await transport
+    .fetchTransactionStatus(providerOrderId, configResult.config)
+    .catch(() => null);
+  if (!liveStatus) return null;
+
+  const mapped = mapMidtransProviderStatus(
+    liveStatus.transaction_status,
+    liveStatus.fraud_status,
+  );
+  if (mapped.outcome === "paid" || mapped.outcome === "review_required") {
+    await reconcileOrderWithMidtransStatus(providerOrderId, liveStatus);
+    return {
+      ok: false,
+      code: "CANCELLATION_NOT_ALLOWED",
+      message:
+        "Pembayaran Anda telah tercatat pada Midtrans Sandbox sehingga reservasi tidak dapat dibatalkan. Memuat status terbaru.",
+      status: 409,
+    };
+  }
+  if (mapped.outcome === "pending") {
+    await transport
+      .cancelOrExpireTransaction(providerOrderId, configResult.config)
+      .catch(() => null);
+  }
+  return null;
+}
+
 export async function cancelUnpaidBookingForUser(
   userClient: SupabaseClient<Database>,
   userId: string,
@@ -1418,44 +1532,10 @@ export async function cancelUnpaidBookingForUser(
 
   // Reconcile and cancel/expire any pending Midtrans provider order before releasing seat
   if (booking.transaction?.provider_order_id) {
-    const configResult = parseMidtransServerConfig();
-    if (configResult.ready) {
-      const transport = getMidtransTransport();
-      const liveStatus = await transport
-        .fetchTransactionStatus(
-          booking.transaction.provider_order_id,
-          configResult.config,
-        )
-        .catch(() => null);
-
-      if (liveStatus) {
-        const mapped = mapMidtransProviderStatus(
-          liveStatus.transaction_status,
-          liveStatus.fraud_status,
-        );
-        if (mapped.outcome === "paid" || mapped.outcome === "review_required") {
-          await reconcileOrderWithMidtransStatus(
-            booking.transaction.provider_order_id,
-            liveStatus,
-          );
-          return {
-            ok: false,
-            code: "CANCELLATION_NOT_ALLOWED",
-            message:
-              "Pembayaran Anda telah tercatat pada Midtrans Sandbox sehingga reservasi tidak dapat dibatalkan. Memuat status terbaru.",
-            status: 409,
-          };
-        }
-        if (mapped.outcome === "pending") {
-          await transport
-            .cancelOrExpireTransaction(
-              booking.transaction.provider_order_id,
-              configResult.config,
-            )
-            .catch(() => null);
-        }
-      }
-    }
+    const providerBlock = await cancelOrBlockProviderOrder(
+      booking.transaction.provider_order_id,
+    );
+    if (providerBlock) return providerBlock;
   }
 
   const admin = createPrivilegedSupabaseClient();
@@ -1786,7 +1866,7 @@ export async function checkinPartnerWorkshopTicket(
   }
 
   const row = Array.isArray(data) ? data[0] : data;
-  if (!row || row.outcome !== "checked_in") {
+  if (row?.outcome !== "checked_in") {
     return mapCheckinOutcomeToError(row?.outcome ?? "invalid_ticket");
   }
 

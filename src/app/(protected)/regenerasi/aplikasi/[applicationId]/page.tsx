@@ -24,7 +24,7 @@ export default async function ParticipantWorkspacePage({
     profile,
     applicationId,
   );
-  if (!detail || detail.user_id !== profile.id) notFound();
+  if (detail?.user_id !== profile.id) notFound();
 
   return (
     <main

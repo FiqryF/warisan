@@ -78,22 +78,20 @@ export const cancelBookingInputSchema = z.strictObject({
 
 export type CancelBookingInput = z.infer<typeof cancelBookingInputSchema>;
 
-export const midtransWebhookPayloadSchema = z
-  .object({
-    order_id: z.string().trim().min(1).max(80),
-    status_code: z.string().trim().min(1).max(16),
-    gross_amount: z.string().trim().min(1).max(32),
-    signature_key: z
-      .string()
-      .trim()
-      .regex(/^[a-fA-F0-9]{128}$/),
-    transaction_id: z.string().trim().min(1).max(120).optional(),
-    transaction_status: z.string().trim().min(1).max(40).optional(),
-    fraud_status: z.string().trim().max(40).nullable().optional(),
-    payment_type: z.string().trim().max(60).nullable().optional(),
-    currency: z.string().trim().max(12).optional(),
-  })
-  .passthrough();
+export const midtransWebhookPayloadSchema = z.looseObject({
+  order_id: z.string().trim().min(1).max(80),
+  status_code: z.string().trim().min(1).max(16),
+  gross_amount: z.string().trim().min(1).max(32),
+  signature_key: z
+    .string()
+    .trim()
+    .regex(/^[a-fA-F0-9]{128}$/),
+  transaction_id: z.string().trim().min(1).max(120).optional(),
+  transaction_status: z.string().trim().min(1).max(40).optional(),
+  fraud_status: z.string().trim().max(40).nullable().optional(),
+  payment_type: z.string().trim().max(60).nullable().optional(),
+  currency: z.string().trim().max(12).optional(),
+});
 
 export type MidtransWebhookPayload = z.infer<
   typeof midtransWebhookPayloadSchema

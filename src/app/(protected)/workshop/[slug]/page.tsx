@@ -134,7 +134,7 @@ export default async function WorkshopDetailPage({
               fill
               sizes="(min-width: 1024px) 40vw, 100vw"
               className="object-cover"
-              priority
+              preload
             />
           </div>
         )}

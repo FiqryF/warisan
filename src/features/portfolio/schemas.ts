@@ -21,7 +21,7 @@ export const safeStoragePathSchema = z
   .string()
   .trim()
   .regex(
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp|pdf)$/i,
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[a-z0-9_-]+\.(jpg|jpeg|png|webp|pdf)$/i,
     "Jalur media portofolio tidak valid.",
   );
 

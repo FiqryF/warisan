@@ -335,26 +335,29 @@ export function BookingCheckoutPanel({
           >
             <p className="font-semibold">Transaksi Memerlukan Rekonsiliasi</p>
             <p className="mt-1 text-xs">
-              Pembayaran Anda tetap dicatat aman oleh sistem (kode:{" "}
+              <span>
+                Pembayaran Anda tetap dicatat aman oleh sistem (kode:{" "}
+              </span>
               <code>
                 {booking.transaction.exception_code ?? "review_required"}
               </code>
-              ), namun tiket tidak diterbitkan otomatis agar tidak terjadi
-              overbooking. Hubungi pengelola untuk tindak lanjut.
+              <span>
+                ), namun tiket tidak diterbitkan otomatis agar tidak terjadi
+                overbooking. Hubungi pengelola untuk tindak lanjut.
+              </span>
             </p>
           </div>
         )}
 
         {needsMidtransPayment && !webhookOverrideConfigured && (
-          <div
-            role="status"
-            className="rounded-xl border border-amber-500/40 bg-amber-50 p-4 text-xs text-amber-950"
-          >
-            Mode Development lokal: URL webhook HTTPS publik (
-            <code>MIDTRANS_NOTIFICATION_URL</code>) belum aktif di server
-            sehingga inisialisasi live Midtrans Sandbox ditahan demi isolasi
-            merchant shared.
-          </div>
+          <output className="block rounded-xl border border-amber-500/40 bg-amber-50 p-4 text-xs text-amber-950">
+            <span>Mode Development lokal: URL webhook HTTPS publik (</span>
+            <code>MIDTRANS_NOTIFICATION_URL</code>
+            <span>
+              ) belum aktif di server sehingga inisialisasi live Midtrans
+              Sandbox ditahan demi isolasi merchant shared.
+            </span>
+          </output>
         )}
 
         {statusMessage && (

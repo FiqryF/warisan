@@ -69,11 +69,13 @@ export default async function WorkshopTicketPage({ params }: TicketPageProps) {
 
       <Card className="grid min-w-0 gap-5 bg-surface-sage p-4 sm:p-6">
         <div className="flex min-w-0 flex-col items-center gap-3 rounded-2xl border border-border bg-white p-4 text-center sm:p-6">
-          <div
-            role="img"
-            aria-label={`QR Code e-tiket ${ticket.ticket_code}`}
-            className="mx-auto w-full max-w-[200px] sm:max-w-[240px] [&_svg]:h-auto [&_svg]:w-full"
-            dangerouslySetInnerHTML={{ __html: ticket.qr_svg }}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(ticket.qr_svg)}`}
+            alt={`QR Code e-tiket ${ticket.ticket_code}`}
+            width={240}
+            height={240}
+            className="mx-auto h-auto w-full max-w-[200px] sm:max-w-[240px]"
           />
           <div className="grid min-w-0 gap-1">
             <span className="stitch-mono text-xs text-muted-foreground">

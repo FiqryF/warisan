@@ -942,33 +942,41 @@ export function PortfolioWorkspace({
                 <legend className="text-xs font-semibold text-foreground">
                   Status Visibilitas Portofolio
                 </legend>
-                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-background p-3">
+                <div className="flex items-start gap-3 rounded-xl border border-border bg-background p-3">
                   <input
+                    id="portfolio-visibility-private"
                     type="radio"
                     name="portfolio_visibility"
                     value="private"
                     checked={visibilityInput === "private"}
                     onChange={() => setVisibilityInput("private")}
-                    className="mt-1 size-4 accent-primary"
+                    className="mt-1 size-4 cursor-pointer accent-primary"
                   />
-                  <span className="grid gap-0.5 text-sm">
+                  <label
+                    htmlFor="portfolio-visibility-private"
+                    className="grid cursor-pointer gap-0.5 text-sm"
+                  >
                     <strong className="text-primary">Privat (Default)</strong>
                     <span className="text-xs text-muted-foreground">
                       Hanya dapat dilihat oleh Anda. Tautan publik dan API
                       publik mengembalikan 404.
                     </span>
-                  </span>
-                </label>
-                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-background p-3">
+                  </label>
+                </div>
+                <div className="flex items-start gap-3 rounded-xl border border-border bg-background p-3">
                   <input
+                    id="portfolio-visibility-public"
                     type="radio"
                     name="portfolio_visibility"
                     value="public"
                     checked={visibilityInput === "public"}
                     onChange={() => setVisibilityInput("public")}
-                    className="mt-1 size-4 accent-primary"
+                    className="mt-1 size-4 cursor-pointer accent-primary"
                   />
-                  <span className="grid gap-0.5 text-sm">
+                  <label
+                    htmlFor="portfolio-visibility-public"
+                    className="grid cursor-pointer gap-0.5 text-sm"
+                  >
                     <strong className="text-primary">
                       Publik (Opt-In — Dapat Dibagikan)
                     </strong>
@@ -977,8 +985,8 @@ export function PortfolioWorkspace({
                       <code>{portfolio.owner.public_url}</code> tanpa hak
                       sunting dan dapat dicabut kapan saja.
                     </span>
-                  </span>
-                </label>
+                  </label>
+                </div>
               </fieldset>
 
               <label className="grid gap-1">

@@ -53,7 +53,9 @@ export function encodePortfolioDescription(
   return `${cleanSummary}\n\n${PORTFOLIO_META_PREFIX}${JSON.stringify(meta)} ${PORTFOLIO_META_END}`;
 }
 
-export function extractPortfolioDescription(raw: string | null | undefined): {
+export function extractPortfolioDescription(
+  raw: string | null | undefined = "",
+): {
   summary: string;
   meta: PortfolioWorkMeta;
 } {
@@ -63,7 +65,7 @@ export function extractPortfolioDescription(raw: string | null | undefined): {
     learning_context: null,
     attribution: null,
   };
-  const source = raw ?? "";
+  const source = typeof raw === "string" ? raw : "";
   const startIdx = source.indexOf(PORTFOLIO_META_PREFIX);
   const endIdx =
     startIdx >= 0
@@ -151,7 +153,7 @@ export function isOwnedPortfolioMediaPath(
   const trimmed = mediaPath.trim();
   if (trimmed.includes("..") || trimmed.includes("\\")) return false;
   const pattern =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp|pdf)$/i;
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[a-z0-9_-]+\.(jpg|jpeg|png|webp|pdf)$/i;
   if (!pattern.test(trimmed)) return false;
   return trimmed.startsWith(`${userId}/`);
 }

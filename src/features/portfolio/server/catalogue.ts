@@ -486,8 +486,7 @@ export async function readPublicPortfolioByUserId(
     .maybeSingle();
 
   if (
-    !profile ||
-    profile.account_status !== "active" ||
+    profile?.account_status !== "active" ||
     profile.role !== "user" ||
     profile.portfolio_visibility !== "public" ||
     !resolveShowPortfolioFlag(profile.privacy_settings)
@@ -708,6 +707,53 @@ export async function readOwnedPortfolioItemById(
   };
 }
 
+function resolveUpdatedMediaPath(
+  userId: string,
+  existingMediaPath: string | null,
+  input: UpdatePortfolioItemInput,
+): PortfolioServiceResult<string | null> {
+  if (input.remove_media) return { ok: true, data: null };
+  if (input.media_path === undefined) {
+    return { ok: true, data: existingMediaPath };
+  }
+  if (
+    input.media_path &&
+    !isOwnedPortfolioMediaPath(userId, input.media_path)
+  ) {
+    return {
+      ok: false,
+      code: "INVALID_MEDIA_PATH",
+      message: "Jalur media karya tidak valid atau bukan milik akun Anda.",
+      status: 403,
+    };
+  }
+  return { ok: true, data: input.media_path };
+}
+
+function mergeUpdatedWorkMeta(
+  existing: PortfolioWorkItemView,
+  input: UpdatePortfolioItemInput,
+) {
+  return {
+    category_label:
+      input.category_label === undefined
+        ? existing.category_label
+        : input.category_label?.trim() || null,
+    created_date:
+      input.created_date === undefined
+        ? existing.created_date
+        : input.created_date,
+    learning_context:
+      input.learning_context === undefined
+        ? existing.learning_context
+        : input.learning_context?.trim() || null,
+    attribution:
+      input.attribution === undefined
+        ? existing.attribution
+        : input.attribution?.trim() || null,
+  };
+}
+
 export async function updatePortfolioItemForUser(
   userClient: SupabaseClient<Database>,
   userId: string,
@@ -738,43 +784,12 @@ export async function updatePortfolioItemForUser(
     targetCultureId = culture.id;
   }
 
-  let nextMediaPath = existing.media_path;
-  if (input.remove_media) {
-    nextMediaPath = null;
-  } else if (input.media_path !== undefined) {
-    if (
-      input.media_path &&
-      !isOwnedPortfolioMediaPath(userId, input.media_path)
-    ) {
-      return {
-        ok: false,
-        code: "INVALID_MEDIA_PATH",
-        message: "Jalur media karya tidak valid atau bukan milik akun Anda.",
-        status: 403,
-      };
-    }
-    nextMediaPath = input.media_path;
-  }
+  const mediaRes = resolveUpdatedMediaPath(userId, existing.media_path, input);
+  if (!mediaRes.ok) return mediaRes;
+  const nextMediaPath = mediaRes.data;
 
   const nextSummary = input.description ?? existing.description;
-  const nextMeta = {
-    category_label:
-      input.category_label !== undefined
-        ? input.category_label?.trim() || null
-        : existing.category_label,
-    created_date:
-      input.created_date !== undefined
-        ? input.created_date
-        : existing.created_date,
-    learning_context:
-      input.learning_context !== undefined
-        ? input.learning_context?.trim() || null
-        : existing.learning_context,
-    attribution:
-      input.attribution !== undefined
-        ? input.attribution?.trim() || null
-        : existing.attribution,
-  };
+  const nextMeta = mergeUpdatedWorkMeta(existing, input);
 
   const { error } = await userClient
     .from("portfolio_items")
