@@ -76,7 +76,14 @@ paths:
                         allOf:
                           - $ref: "#/components/schemas/Culture"
                           - type: object
-                            required: [history, philosophy, sources, related]
+                            required:
+                              [
+                                history,
+                                philosophy,
+                                sources,
+                                related,
+                                regeneration_summaries,
+                              ]
                             properties:
                               history: { type: [string, "null"] }
                               philosophy: { type: [string, "null"] }
@@ -86,6 +93,12 @@ paths:
                               related:
                                 type: array
                                 items: { $ref: "#/components/schemas/Category" }
+                              regeneration_summaries:
+                                type: array
+                                items:
+                                  {
+                                    $ref: "#/components/schemas/RegenerationSummary",
+                                  }
         "404":
           description: Slug tidak valid atau catatan tidak tersedia untuk publik
           content:
@@ -185,6 +198,9 @@ paths:
                             location_type: { type: string }
                             coordinate_precision: { type: string }
                             priority: { $ref: "#/components/schemas/Priority" }
+                            priority_scope: { type: [string, "null"] }
+                            assessment_id:
+                              { type: [string, "null"], format: uuid }
                             reviewed_at:
                               { type: [string, "null"], format: date-time }
                             media:
@@ -268,6 +284,36 @@ components:
         location_id: { type: [string, "null"], format: uuid }
         priority_level: { $ref: "#/components/schemas/Priority" }
         reviewed_at: { type: [string, "null"], format: date-time }
+    RegenerationSummary:
+      type: object
+      required:
+        [
+          assessment_id,
+          scope,
+          reason,
+          period_start,
+          period_end,
+          source_date,
+          source_reference,
+          method_version,
+          source,
+        ]
+      properties:
+        assessment_id: { type: string, format: uuid }
+        scope: { type: string, maxLength: 300 }
+        reason: { type: string, maxLength: 1000 }
+        period_start: { type: string, format: date }
+        period_end: { type: string, format: date }
+        source_date: { type: [string, "null"], format: date }
+        source_reference: { type: string, maxLength: 300 }
+        method_version: { const: "1.0" }
+        source:
+          type: object
+          required: [title, publisher, source_url]
+          properties:
+            title: { type: string }
+            publisher: { type: string }
+            source_url: { type: string, format: uri }
     Location:
       type: object
       required:

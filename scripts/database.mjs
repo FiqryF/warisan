@@ -102,6 +102,7 @@ function verifySchema() {
         sqlType,
         flags.includes("not null"),
         defaultValue,
+        flags.includes("generated stored"),
       ]);
     }
   }
@@ -123,12 +124,14 @@ function verifySchema() {
       `${column.table_name}.${column.column_name}`,
     );
     const actualDefault =
-      column.default_value?.replace(/::character varying$/, "") ?? null;
+      column.default_value?.replace(/::(?:character varying|text)$/, "") ??
+      null;
     return (
       !expected ||
       expected[0] !== column.type ||
       expected[1] !== column.required ||
-      expected[2] !== actualDefault
+      expected[2] !== actualDefault ||
+      expected[3] !== column.generated
     );
   });
   if (
@@ -136,9 +139,9 @@ function verifySchema() {
     sorted(relationNames) !== sorted(expectedRelations) ||
     actualColumns.length !== expectedColumns.size ||
     mismatches.length ||
-    Number(counts.application_tables) !== 34 ||
-    Number(counts.primary_keys) !== 34 ||
-    Number(counts.internal_relationships) !== 51 ||
+    Number(counts.application_tables) !== definitions.length ||
+    Number(counts.primary_keys) !== definitions.length ||
+    Number(counts.internal_relationships) !== expectedRelations.length ||
     Number(counts.auth_relationships) !== 1 ||
     !counts.all_rls ||
     !counts.vector_768 ||
@@ -174,6 +177,53 @@ switch (action) {
     break;
   case "dry-run":
     run(["db", "push", target, "--dry-run", "--skip-vault"]);
+    break;
+  case "apply-regeneration-summary": {
+    if (
+      options.length !== 1 ||
+      options[0] !== "--approved-regeneration-development"
+    ) {
+      process.stderr.write(
+        "Explicit approval is required for the regeneration migration.\n",
+      );
+      process.exit(1);
+    }
+    const preview = JSON.parse(
+      run(["db", "push", target, "--dry-run", "--skip-vault"], true),
+    );
+    if (
+      preview.target?.project_ref !== project ||
+      JSON.stringify(preview.migrations) !==
+        JSON.stringify(["20261216010100_regeneration_public_summaries.sql"]) ||
+      preview.seeds?.length !== 0 ||
+      preview.roles?.length !== 0
+    ) {
+      throw new Error(
+        "The approved regeneration migration must be the only pending change.",
+      );
+    }
+    run(["db", "push", target, "--skip-vault", "--yes"]);
+    break;
+  }
+  case "verify-regeneration-public":
+    if (
+      options.length !== 1 ||
+      options[0] !== "--approved-regeneration-rollback"
+    ) {
+      process.stderr.write(
+        "Explicit approval is required for the regeneration rollback fixture.\n",
+      );
+      process.exit(1);
+    }
+    run([
+      "db",
+      "query",
+      target,
+      "--file",
+      "supabase/tests/verify-regeneration-public.sql",
+      "--agent=no",
+      "--yes",
+    ]);
     break;
   case "verify":
     verifySchema();

@@ -13,7 +13,9 @@ const foreignKeys = read(
 
 describe("Phase 7.2 migration baseline", () => {
   it("preserves DBML table and column definitions and enables RLS before grants", () => {
-    const expected = [...dbml.matchAll(/^Table (\w+) \{\r?\n([\s\S]*?)^}/gm)];
+    const expected = [
+      ...dbml.matchAll(/^Table (\w+) \{\r?\n([\s\S]*?)^}/gm),
+    ].filter(([, name]) => name !== "regeneration_public_summaries");
     const actual = [
       ...ddl.matchAll(/^CREATE TABLE public\.(\w+) \(\r?\n([\s\S]*?)^\);/gm),
     ];
@@ -60,7 +62,9 @@ describe("Phase 7.2 migration baseline", () => {
   it("preserves the 51 internal relationships and the managed Auth link", () => {
     const expected = [
       ...dbml.matchAll(/^Ref: (\w+)\.(\w+) [<-] (\w+)\.(\w+)/gm),
-    ].map(([, parent, pk, child, fk]) => `${child}.${fk} -> ${parent}.${pk}`);
+    ]
+      .filter(([, , , child]) => child !== "regeneration_public_summaries")
+      .map(([, parent, pk, child, fk]) => `${child}.${fk} -> ${parent}.${pk}`);
     const actual = [
       ...foreignKeys.matchAll(
         /ALTER TABLE public\.(\w+) ADD CONSTRAINT \w+\s+FOREIGN KEY \((\w+)\) REFERENCES public\.(\w+) \((\w+)\)/g,

@@ -147,6 +147,30 @@ Table regeneration_needs {
   Note: 'Source and optional location must belong to same culture; published assessment requires reviewer and verified source.'
 }
 
+Table regeneration_public_summaries {
+  assessment_id uuid [pk, not null]
+  source_id uuid [not null]
+  scope text [not null]
+  reason text [not null]
+  period_start date [not null]
+  period_end date [not null]
+  source_date date
+  source_reference text [not null]
+  transmission smallint [not null]
+  successors smallint [not null]
+  barriers smallint [not null]
+  transmission_evidence text [not null]
+  successors_evidence text [not null]
+  barriers_evidence text [not null]
+  community_input text [not null]
+  method_version text [not null, default: '1.0']
+  priority_level text [note: 'generated stored']
+  indexes {
+    source_id
+  }
+  Note: 'DD-014. RLS and column grants expose the approved summary and citation fields. Revisions require a new assessment.'
+}
+
 Table courses {
   id uuid [pk, not null, default: `gen_random_uuid()`]
   culture_id uuid [not null]
@@ -554,6 +578,8 @@ Ref: cultures.id < culture_media.culture_id
 Ref: cultures.id < culture_sources.culture_id
 Ref: cultures.id < regeneration_needs.culture_id
 Ref: culture_sources.id < regeneration_needs.source_id
+Ref: regeneration_needs.id < regeneration_public_summaries.assessment_id
+Ref: culture_sources.id < regeneration_public_summaries.source_id
 Ref: culture_locations.id < regeneration_needs.location_id
 Ref: profiles.id < regeneration_needs.reviewed_by
 Ref: cultures.id < courses.culture_id
@@ -608,6 +634,7 @@ TableGroup group_02 {
   culture_locations
   culture_media
   culture_sources
+  regeneration_public_summaries
   regeneration_needs
 }
 

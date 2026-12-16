@@ -1,8 +1,12 @@
 import "server-only";
-import { publicAssessment } from "../assessment";
+import type { Database } from "@/types/database.generated";
+import { publicAssessment, selectPublicAssessment } from "../assessment";
 import { createClient } from "@supabase/supabase-js";
 import { parseSupabasePublicEnv } from "@/config/public-env";
-import type { Database } from "@/types/database.generated";
+import {
+  readRegenerationScopes,
+  readRegenerationSummaries,
+} from "./regeneration-projection";
 import {
   priorities,
   type CultureListQuery,
@@ -136,7 +140,8 @@ export async function listCultures(params: CultureListQuery) {
 }
 
 export async function cultureDetail(slug: string) {
-  const { data, error } = await catalogueClient()
+  const client = catalogueClient();
+  const { data, error } = await client
     .from("cultures")
     .select(detailFields)
     .eq("status", "published")
@@ -157,18 +162,36 @@ export async function cultureDetail(slug: string) {
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  const { data: related, error: relatedError } = await catalogueClient()
-    .from("cultures")
-    .select("slug,name,culture_categories!inner(slug)")
-    .eq("status", "published")
-    .eq("culture_categories.slug", data.category.slug)
-    .neq("slug", slug)
-    .order("name")
-    .order("id")
-    .limit(4);
+  const currentAssessments = [
+    selectPublicAssessment(data.assessments),
+    ...data.locations.map(({ id }) =>
+      selectPublicAssessment(data.assessments, id),
+    ),
+  ];
+  const [summaryRows, { data: related, error: relatedError }] =
+    await Promise.all([
+      readRegenerationSummaries(
+        client,
+        currentAssessments.flatMap((assessment) =>
+          assessment && assessment.priority_level !== "unassessed"
+            ? [assessment.id]
+            : [],
+        ),
+      ),
+      client
+        .from("cultures")
+        .select("slug,name,culture_categories!inner(slug)")
+        .eq("status", "published")
+        .eq("culture_categories.slug", data.category.slug)
+        .neq("slug", slug)
+        .order("name")
+        .order("id")
+        .limit(4),
+    ]);
   if (relatedError) throw relatedError;
   return {
     ...data,
+    regeneration_summaries: summaryRows,
     related: related.map(({ slug: relatedSlug, name }) => ({
       slug: relatedSlug,
       name,
@@ -214,7 +237,8 @@ export async function cultureFeatures(
   limit = 500,
   featuredSlugs?: readonly string[],
 ) {
-  const query = catalogueClient()
+  const client = catalogueClient();
+  const query = client
     .from("culture_locations")
     .select(
       `${locationFields},culture:cultures!inner(slug,name,description,${categoryFields},media:culture_media(${mediaFields}),assessments:regeneration_needs(${assessmentFields}))`,
@@ -260,35 +284,67 @@ export async function cultureFeatures(
     .order("id")
     .limit(limit + 1);
   if (error) throw error;
-  const features = data
+  const candidates = data
     .slice(0, limit)
     .flatMap(({ latitude, longitude, culture, ...location }) => {
       const assessment = publicAssessment(culture.assessments, location.id);
       if (params.priority && assessment.priority !== params.priority) return [];
+      const assessmentId =
+        assessment.priority === "unassessed"
+          ? undefined
+          : selectPublicAssessment(culture.assessments, location.id)?.id;
       const { slug, name, description, category, media } = culture;
       return [
         {
-          type: "Feature" as const,
-          id: location.id,
-          geometry: {
-            type: "Point" as const,
-            coordinates: [longitude, latitude] as [number, number],
-          },
-          properties: {
-            ...location,
-            slug,
-            name,
-            description: description.slice(0, 320),
-            category,
-            media,
-            ...assessment,
+          assessmentId,
+          feature: {
+            type: "Feature" as const,
+            id: location.id,
+            geometry: {
+              type: "Point" as const,
+              coordinates: [longitude, latitude] as [number, number],
+            },
+            properties: {
+              ...location,
+              slug,
+              name,
+              description: description.slice(0, 320),
+              category,
+              media,
+              ...assessment,
+            },
           },
         },
       ];
     });
+  const scopes = await readRegenerationScopes(
+    client,
+    candidates.flatMap(({ assessmentId }) =>
+      assessmentId ? [assessmentId] : [],
+    ),
+  );
   return {
     type: "FeatureCollection" as const,
-    features,
+    features: candidates.map(({ assessmentId, feature }) => {
+      const publicScope = assessmentId && scopes.get(assessmentId);
+      return publicScope
+        ? {
+            ...feature,
+            properties: {
+              ...feature.properties,
+              priority_scope: publicScope,
+              assessment_id: assessmentId,
+            },
+          }
+        : {
+            ...feature,
+            properties: {
+              ...feature.properties,
+              priority_scope: null,
+              assessment_id: null,
+            },
+          };
+    }),
     meta: { truncated: data.length > limit },
   };
 }

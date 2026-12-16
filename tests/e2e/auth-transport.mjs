@@ -91,7 +91,11 @@ if (process.env.NEXT_PUBLIC_SUPABASE_URL === fixtureHost) {
       globalThis.Response.json(body, { status });
 
     if (pathname === "/rest/v1/rpc/reserve_auth_attempt") return json(true);
-    if (url.origin === fixtureHost && pathname.startsWith("/rest/v1/culture")) {
+    if (
+      url.origin === fixtureHost &&
+      (pathname.startsWith("/rest/v1/culture") ||
+        pathname === "/rest/v1/regeneration_public_summaries")
+    ) {
       const data = cultureFixture(url);
       if (data) return data;
     }

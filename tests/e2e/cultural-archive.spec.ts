@@ -1,6 +1,45 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+test("publishes the approved regeneration summary fields and citation", async ({
+  page,
+  request,
+}) => {
+  const result = await request.get("/api/v1/cultures/wayang");
+  expect(result.ok()).toBe(true);
+  const { data } = await result.json();
+  expect(data.regeneration_summaries).toHaveLength(1);
+  expect(data.regeneration_summaries[0]).toMatchObject({
+    reason: "Contoh alasan dari fixture pengujian.",
+    source: { publisher: "Fixture WARISAN" },
+    method_version: "1.0",
+  });
+  expect(data.regeneration_summaries[0]).not.toHaveProperty("community_input");
+  expect(data.regeneration_summaries[0]).not.toHaveProperty("transmission");
+  await page.goto("/budaya/wayang");
+  await expect(
+    page.getByText("Contoh alasan dari fixture pengujian.", { exact: false }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Sumber uji sintetis" }),
+  ).toHaveAttribute("href", "https://example.invalid/assessment");
+  await page.goto(
+    "/budaya/peta?province=Papua&priority=medium&layer=regeneration",
+  );
+  await page
+    .getByRole("region", { name: "Peta interaktif lokasi budaya" })
+    .scrollIntoViewIfNeeded();
+  await expect(
+    page.getByText("Komunitas uji sintetis", { exact: true }),
+  ).toBeVisible();
+  const summary = page.getByRole("link", { name: "Lihat alasan dan sumber" });
+  await expect(summary).toHaveAttribute("href", /\/budaya\/noken#penilaian-/);
+  await summary.click();
+  await expect(
+    page.getByRole("link", { name: "Sumber uji sintetis" }),
+  ).toBeVisible();
+});
+
 async function picture(page: Page, info: TestInfo, name: string) {
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({

@@ -18,6 +18,8 @@ export type CulturalLocation = Readonly<{
   source: string;
   detailHref?: string;
   priorityLabel?: string;
+  priorityScope?: string;
+  priorityHref?: string;
   priority?: "unassessed" | "low" | "medium" | "high";
 }>;
 

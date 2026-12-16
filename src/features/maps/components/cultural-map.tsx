@@ -301,9 +301,18 @@ export function CulturalMap({
                 </>
               )}
               {displayPriority && active.priorityLabel && (
-                <p className="my-2 text-sm">
-                  Prioritas regenerasi · {active.priorityLabel}
-                </p>
+                <div className="my-2 grid gap-1 text-sm">
+                  <p>Prioritas regenerasi · {active.priorityLabel}</p>
+                  {active.priorityScope && <p>{active.priorityScope}</p>}
+                  {active.priorityHref && (
+                    <a
+                      className="ui-focus underline"
+                      href={active.priorityHref}
+                    >
+                      Lihat alasan dan sumber
+                    </a>
+                  )}
+                </div>
               )}
               {selectedLocationContent ?? (
                 <a

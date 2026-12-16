@@ -44,6 +44,10 @@ export function mapLocations(
     source: "",
     detailHref: base + "/" + properties.slug,
     priorityLabel: priorityLabels[properties.priority],
+    priorityScope: properties.priority_scope ?? undefined,
+    priorityHref: properties.assessment_id
+      ? base + "/" + properties.slug + "#penilaian-" + properties.assessment_id
+      : undefined,
     priority: properties.priority,
   }));
 }

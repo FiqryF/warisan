@@ -27,6 +27,9 @@ export async function CultureDetailContent({
   }
   if (!record) notFound();
   const assessment = publicAssessment(record.assessments);
+  const assessments = new Map(
+    record.assessments.map((item) => [item.id, item]),
+  );
   const images = record.media.flatMap((media) => {
     const src = archivePhoto(media.storage_path);
     return src ? [{ ...media, src }] : [];
@@ -105,6 +108,54 @@ export async function CultureDetailContent({
         {assessment.priority === "unassessed" && (
           <p>Belum tersedia penilaian terbit untuk keseluruhan catatan ini.</p>
         )}
+        {record.regeneration_summaries.map((summary) => {
+          const review = assessments.get(summary.assessment_id);
+          if (!review) return null;
+          const link = safeSource(summary.source.source_url);
+          return (
+            <article
+              key={summary.assessment_id}
+              id={"penilaian-" + summary.assessment_id}
+              className="grid scroll-mt-24 gap-2 rounded-xl border border-border p-4"
+            >
+              <h3>
+                {
+                  priorityLabels[
+                    publicAssessment([review], review.location_id ?? undefined)
+                      .priority
+                  ]
+                }{" "}
+                · {summary.scope}
+              </h3>
+              <p>
+                <strong>Periode bukti</strong> · {summary.period_start} hingga{" "}
+                {summary.period_end}
+              </p>
+              <p>
+                <strong>Alasan</strong> · {summary.reason}
+              </p>
+              <p>
+                <strong>Sumber penilaian</strong> ·{" "}
+                {link ? (
+                  <a className="ui-focus underline" href={link}>
+                    {summary.source.title}
+                  </a>
+                ) : (
+                  summary.source.title
+                )}
+                {" · "}
+                {summary.source.publisher}
+                {summary.source_date && " · " + summary.source_date}
+                {" · "}
+                {summary.source_reference}
+              </p>
+              <p>
+                Ditinjau {review.reviewed_at?.slice(0, 10)} · Metode WARISAN v
+                {summary.method_version}
+              </p>
+            </article>
+          );
+        })}
       </section>
       {mapLocations.length > 0 && (
         <section className="grid gap-3" aria-label="Lokasi budaya">

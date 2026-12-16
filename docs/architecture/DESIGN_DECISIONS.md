@@ -114,3 +114,12 @@ Dokumen ini mencatat keputusan baseline Phase 7.1 dan keputusan desain yang dise
 - **Status** — APPROVED melalui brief Phase 7.6.
 - **Keputusan** — Prioritaskan kelengkapan fungsi, integritas dan akurasi data, keamanan, kegunaan responsif, dan verifikasi.
 - **Implikasi implementasi** — Gunakan sistem desain dan layout WARISAN yang sudah tersedia. Sertakan umpan balik memuat, kosong, gagal, dan berhasil pada fitur yang relevan. Penyempurnaan estetika akhir dijadwalkan pada Phase 7.16.
+
+<a id="dd-014"></a>
+
+## DD-014 — Rubrik dan ringkasan publik prioritas regenerasi
+
+- **Status** — Metode, format publik, dan migrasi Development disetujui pemilik. Penerapan dan tes rollback Development berhasil.
+- **Metode WARISAN 1.0** — Skor setiap indikator berupa bilangan bulat 0–3. Bobot pewarisan 40%, pengajar dan penerus 35%, serta hambatan 25%. Nilai akhir adalah jumlah skor berbobot dibagi 3. Rendah di bawah 35, sedang mulai 35 hingga sebelum 65, dan tinggi mulai 65, berdasarkan nilai sebelum pembulatan.
+- **Bukti dan cakupan** — Nilai tiap indikator didukung sumber yang dapat ditelusuri dan masukan komunitas atau praktisi. Bukti kurang, konflik yang belum dijelaskan, dan penilaian dalam proses ditampilkan sebagai Belum dinilai. Peninjauan diusulkan tiap 12 bulan atau setelah perubahan penting dikonfirmasi komunitas.
+- **Publikasi** — Penilaian terbit menampilkan tingkat, cakupan, periode bukti, alasan, sitasi yang sudah publik, tanggal tinjauan, dan versi metode. Rincian indikator, masukan komunitas, bukti internal, dan catatan peninjau hanya diakses sesuai kewenangan internal.

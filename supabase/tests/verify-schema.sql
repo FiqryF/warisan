@@ -3,7 +3,9 @@ WITH app AS (
   FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r','p')
 ), col AS (
   SELECT c.relname AS table_name, a.attname AS column_name, pg_catalog.format_type(a.atttypid,a.atttypmod) AS type,
-    a.attnotnull AS required, pg_get_expr(d.adbin,d.adrelid) AS default_value
+    a.attnotnull AS required,
+    CASE WHEN a.attgenerated = '' THEN pg_get_expr(d.adbin,d.adrelid) END AS default_value,
+    a.attgenerated <> '' AS generated
   FROM app c JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
   LEFT JOIN pg_attrdef d ON d.adrelid = c.oid AND d.adnum = a.attnum
 ), fks AS (

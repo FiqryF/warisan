@@ -31,12 +31,12 @@ const fixtureRows = records.map((item, index) => {
         },
       ]
     : [];
-  const assessments = ["wayang", "keris", "gamelan"].includes(slug)
+  const assessments = ["wayang", "keris", "noken"].includes(slug)
     ? [
         {
           id: previewId("test-assessment", slug),
           location_id: null,
-          priority_level: { wayang: "high", keris: "low", gamelan: "medium" }[
+          priority_level: { wayang: "high", keris: "low", noken: "medium" }[
             slug
           ],
           reviewed_at: "2026-01-01T00:00:00Z",
@@ -85,6 +85,30 @@ function hasTerms(fields, terms) {
 export function cultureFixture(url) {
   const params = url.searchParams;
   const relation = url.pathname.split("/").at(-1);
+  if (relation === "regeneration_public_summaries") {
+    const ids = value(params, "assessment_id", "in.").slice(1, -1).split(",");
+    return globalThis.Response.json(
+      fixtureRows.flatMap((row) =>
+        row.assessments
+          .filter(({ id }) => ids.includes(id))
+          .map(({ id }) => ({
+            assessment_id: id,
+            scope: "Komunitas uji sintetis",
+            reason: "Contoh alasan dari fixture pengujian.",
+            period_start: "2025-01-01",
+            period_end: "2025-12-01",
+            source_date: null,
+            source_reference: "Bagian uji sintetis",
+            method_version: "1.0",
+            source: {
+              title: "Sumber uji sintetis",
+              publisher: "Fixture WARISAN",
+              source_url: "https://example.invalid/assessment",
+            },
+          })),
+      ),
+    );
+  }
   if (relation === "culture_categories") {
     const data = Object.entries(categories).map(([slug, name]) => ({
       slug,

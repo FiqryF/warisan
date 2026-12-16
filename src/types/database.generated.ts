@@ -1446,6 +1446,82 @@ export type Database = {
           },
         ];
       };
+      regeneration_public_summaries: {
+        Row: {
+          assessment_id: string;
+          barriers: number;
+          barriers_evidence: string;
+          community_input: string;
+          method_version: string;
+          period_end: string;
+          period_start: string;
+          priority_level: string | null;
+          reason: string;
+          scope: string;
+          source_date: string | null;
+          source_id: string;
+          source_reference: string;
+          successors: number;
+          successors_evidence: string;
+          transmission: number;
+          transmission_evidence: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assessment_id: string;
+          barriers: number;
+          barriers_evidence: string;
+          community_input: string;
+          method_version?: string;
+          period_end: string;
+          period_start: string;
+          priority_level?: never;
+          reason: string;
+          scope: string;
+          source_date?: string | null;
+          source_id: string;
+          source_reference: string;
+          successors: number;
+          successors_evidence: string;
+          transmission: number;
+          transmission_evidence: string;
+        };
+        Update: {
+          assessment_id?: string;
+          barriers?: number;
+          barriers_evidence?: string;
+          community_input?: string;
+          method_version?: string;
+          period_end?: string;
+          period_start?: string;
+          priority_level?: never;
+          reason?: string;
+          scope?: string;
+          source_date?: string | null;
+          source_id?: string;
+          source_reference?: string;
+          successors?: number;
+          successors_evidence?: string;
+          transmission?: number;
+          transmission_evidence?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "regeneration_public_summaries_assessment_id_fkey";
+            columns: ["assessment_id"];
+            isOneToOne: true;
+            referencedRelation: "regeneration_needs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "regeneration_public_summaries_source_id_fkey";
+            columns: ["source_id"];
+            isOneToOne: false;
+            referencedRelation: "culture_sources";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       reviews: {
         Row: {
           booking_id: string;

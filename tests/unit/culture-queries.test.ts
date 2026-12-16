@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   assessmentPriority,
   publicAssessment,
+  scoreRegeneration,
 } from "@/features/exploration/assessment";
 import {
   listQuery,
@@ -57,6 +58,26 @@ describe("public culture request boundaries", () => {
 });
 
 describe("published assessment presentation", () => {
+  it("scores the approved example, exact upper threshold, and adjacent attainable outcomes", () => {
+    expect(
+      scoreRegeneration({ transmission: 2, successors: 2, barriers: 1 }),
+    ).toEqual({ score: 175 / 3, priority: "medium" });
+    expect(
+      scoreRegeneration({ transmission: 2, successors: 1, barriers: 3 }),
+    ).toMatchObject({ priority: "medium" });
+    expect(
+      scoreRegeneration({ transmission: 3, successors: 0, barriers: 3 }),
+    ).toEqual({ score: 65, priority: "high" });
+    expect(
+      scoreRegeneration({ transmission: 2, successors: 0, barriers: 1 }),
+    ).toEqual({ score: 35, priority: "medium" });
+    expect(
+      scoreRegeneration({ transmission: 0, successors: 0, barriers: 0 }),
+    ).toEqual({ score: 0, priority: "low" });
+    expect(() =>
+      scoreRegeneration({ transmission: 2, successors: 0, barriers: 4 }),
+    ).toThrow(RangeError);
+  });
   it("distinguishes missing evidence from every approved priority state", () => {
     expect(publicAssessment([])).toEqual({
       priority: "unassessed",
