@@ -93,9 +93,13 @@ function readJsonBody(init) {
   const body = init?.body;
   if (body == null) return {};
   if (typeof body !== "string" && !(body instanceof Uint8Array)) {
-    throw new TypeError("Expected a JSON string or UTF-8 bytes in fixture request");
+    throw new TypeError(
+      "Expected a JSON string or UTF-8 bytes in fixture request",
+    );
   }
-  return JSON.parse(typeof body === "string" ? body : Buffer.from(body).toString("utf8"));
+  return JSON.parse(
+    typeof body === "string" ? body : Buffer.from(body).toString("utf8"),
+  );
 }
 
 function tokenResponse(url, init) {
@@ -122,7 +126,11 @@ function tokenResponse(url, init) {
 
 function registrationResponse(init) {
   const consent = readJsonBody(init);
-  if (!consent.age_18_confirmed || !consent.accept_terms || !consent.accept_privacy) {
+  if (
+    !consent.age_18_confirmed ||
+    !consent.accept_terms ||
+    !consent.accept_privacy
+  ) {
     return json({ message: "Consent required" }, 400);
   }
   completed.add("google-consent");

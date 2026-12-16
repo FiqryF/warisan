@@ -37,5 +37,7 @@ export async function readRegenerationScopes(
       return data;
     }),
   );
-  return new Map(rows.flat().map(({ assessment_id, scope }) => [assessment_id, scope]));
+  return new Map(
+    rows.flat().map(({ assessment_id, scope }) => [assessment_id, scope]),
+  );
 }

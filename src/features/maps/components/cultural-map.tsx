@@ -45,7 +45,9 @@ function getCategoryLabels(locations: readonly CulturalLocation[]) {
   return labels;
 }
 
-function LocationPriority({ location }: Readonly<{ location: CulturalLocation }>) {
+function LocationPriority({
+  location,
+}: Readonly<{ location: CulturalLocation }>) {
   if (!location.priorityLabel) return null;
 
   return (
