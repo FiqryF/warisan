@@ -10,10 +10,14 @@ import { CulturalUrgency } from "@/components/landing/cultural-urgency";
 import { CulturalChat } from "@/features/cultural-ai/components/cultural-chat";
 import { connection } from "next/server";
 import { readCulturePreview } from "@/features/exploration/server/preview";
+import { readPublicLandingLanguages } from "@/features/learning/server/catalogue";
 
 export default async function HomePage() {
   await connection();
-  const { locations, unavailable } = await readCulturePreview("/budaya");
+  const [{ locations, unavailable }, learning] = await Promise.all([
+    readCulturePreview("/budaya"),
+    readPublicLandingLanguages(),
+  ]);
   return (
     <main id="main-content" tabIndex={-1} className="discovery-public">
       <DiscoveryHero />
@@ -22,7 +26,10 @@ export default async function HomePage() {
       <RegenerationSection />
       <WorkshopSection />
       <div className="stitch-learning-landing stitch-frame">
-        <LearningSection />
+        <LearningSection
+          items={learning.items}
+          unavailable={learning.unavailable}
+        />
       </div>
       <PartnerInvitation />
       <CulturalChat />

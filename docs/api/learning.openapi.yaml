@@ -1,0 +1,415 @@
+openapi: 3.1.0
+info:
+  title: WARISAN Cultural Learning API
+  version: 1.0.0
+  description: >-
+    Kontrak REST Phase 7.7 untuk Pembelajaran Bahasa Daerah. Katalog kursus dan materi
+    terbit dapat dibaca publik sesuai RLS. Soal latihan tanpa kunci jawaban, pemeriksaan
+    jawaban, pengiriman percobaan, progres, dan statistik gamifikasi hanya tersedia
+    bagi akun terautentikasi aktif.
+servers:
+  - url: /api/v1
+paths:
+  /courses:
+    get:
+      operationId: listLearningCourses
+      summary: Daftar kursus bahasa daerah yang telah terbit
+      parameters:
+        - name: difficulty
+          in: query
+          schema:
+            type: string
+            enum: [beginner, intermediate, advanced]
+        - name: search
+          in: query
+          schema:
+            type: string
+            maxLength: 120
+      responses:
+        "200":
+          description: Daftar kursus terbit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/Error400"
+        "503":
+          $ref: "#/components/responses/Error503"
+  /courses/{id}:
+    get:
+      operationId: getLearningCourse
+      summary: Rincian kursus, unit, pelajaran, dan progres jika terautentikasi
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID kursus atau slug bahasa (sunda, jawa, minang, bali).
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Rincian kursus dan unit pembelajaran
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "503":
+          $ref: "#/components/responses/Error503"
+  /lessons/{id}:
+    get:
+      operationId: getLearningLesson
+      summary: Ambil materi pelajaran terbit (memeriksa status kunci bagi akun masuk)
+      parameters:
+        - $ref: "#/components/parameters/UuidId"
+      responses:
+        "200":
+          description: Materi pelajaran lengkap beserta kosakata, dialog, dan sumber
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "503":
+          $ref: "#/components/responses/Error503"
+  /lessons/{id}/progress:
+    patch:
+      operationId: updateLessonProgress
+      summary: Perbarui status mulai belajar pada pelajaran yang sudah terbuka
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/UuidId"
+        - $ref: "#/components/parameters/Origin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [not_started, in_progress, completed]
+      responses:
+        "200":
+          description: Status progres tersimpan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "503":
+          $ref: "#/components/responses/Error503"
+  /quizzes/{id}:
+    get:
+      operationId: getLearningQuiz
+      summary: Ambil daftar soal latihan terbit tanpa kunci jawaban
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/UuidId"
+      responses:
+        "200":
+          description: Daftar latihan yang telah disanitasi tanpa kunci jawaban
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "503":
+          $ref: "#/components/responses/Error503"
+  /quizzes/{id}/check:
+    post:
+      operationId: checkLearningExercise
+      summary: Validasi satu soal latihan di server untuk umpan balik langsung
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/UuidId"
+        - $ref: "#/components/parameters/Origin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [exercise_id, quiz_version, answer]
+              properties:
+                exercise_id:
+                  type: string
+                  format: uuid
+                quiz_version:
+                  type: integer
+                  minimum: 1
+                answer:
+                  $ref: "#/components/schemas/SubmittedAnswer"
+      responses:
+        "200":
+          description: Hasil validasi dan penjelasan soal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "503":
+          $ref: "#/components/responses/Error503"
+  /quizzes/{id}/attempts:
+    post:
+      operationId: submitQuizAttempt
+      summary: Kirim jawaban sesi latihan, nilai di server, dan perbarui progres serta XP
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/UuidId"
+        - $ref: "#/components/parameters/Origin"
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+            minLength: 8
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [quiz_version, answers]
+              properties:
+                quiz_version:
+                  type: integer
+                  minimum: 1
+                idempotency_key:
+                  type: string
+                  minLength: 8
+                  maxLength: 128
+                answers:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [exercise_id, answer]
+                    properties:
+                      exercise_id:
+                        type: string
+                        format: uuid
+                      answer:
+                        $ref: "#/components/schemas/SubmittedAnswer"
+      responses:
+        "201":
+          description: Percobaan tersimpan, progres dan gamifikasi diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "200":
+          description: Pengulangan idempoten dari pengiriman yang identik
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "400":
+          $ref: "#/components/responses/Error400"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "404":
+          $ref: "#/components/responses/Error404"
+        "409":
+          $ref: "#/components/responses/Error409"
+        "422":
+          $ref: "#/components/responses/Error422"
+        "503":
+          $ref: "#/components/responses/Error503"
+  /learning/progress:
+    get:
+      operationId: getLearningProgress
+      summary: Ambil ringkasan progres, XP, streak WIB, pencapaian, dan riwayat belajar akun
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Ringkasan progres dan riwayat pembelajaran
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessEnvelope"
+        "401":
+          $ref: "#/components/responses/Error401"
+        "403":
+          $ref: "#/components/responses/Error403"
+        "503":
+          $ref: "#/components/responses/Error503"
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: sb-<project-ref>-auth-token
+  parameters:
+    UuidId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uri
+  schemas:
+    SubmittedAnswer:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [type, selected_index]
+          properties:
+            type: { const: multiple_choice }
+            selected_index: { type: integer, minimum: 0, maximum: 10 }
+        - type: object
+          additionalProperties: false
+          required: [type, pairs]
+          properties:
+            type: { const: matching }
+            pairs:
+              type: array
+              minItems: 1
+              items:
+                type: object
+                additionalProperties: false
+                required: [left_id, right_id]
+                properties:
+                  left_id: { type: string }
+                  right_id: { type: string }
+        - type: object
+          additionalProperties: false
+          required: [type, tokens]
+          properties:
+            type: { const: sentence_arrangement }
+            tokens:
+              type: array
+              minItems: 1
+              items: { type: string }
+        - type: object
+          additionalProperties: false
+          required: [type, text]
+          properties:
+            type: { const: fill_blank }
+            text: { type: string, minLength: 1, maxLength: 160 }
+        - type: object
+          additionalProperties: false
+          required: [type, text]
+          properties:
+            type: { const: translation }
+            text: { type: string, minLength: 1, maxLength: 240 }
+    SuccessEnvelope:
+      type: object
+      required: [success, data, request_id]
+      properties:
+        success: { const: true }
+        data: {}
+        request_id: { type: string, format: uuid }
+    ErrorEnvelope:
+      type: object
+      required: [success, error, request_id]
+      properties:
+        success: { const: false }
+        request_id: { type: string, format: uuid }
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum:
+                - VALIDATION_ERROR
+                - UNAUTHENTICATED
+                - FORBIDDEN
+                - LESSON_LOCKED
+                - QUIZ_REQUIRED
+                - NOT_FOUND
+                - CONFLICT
+                - IDEMPOTENCY_CONFLICT
+                - UNSUPPORTED_MEDIA_TYPE
+                - PAYLOAD_TOO_LARGE
+                - SERVICE_UNAVAILABLE
+            message: { type: string }
+  responses:
+    Error400:
+      description: Permintaan tidak valid
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Error401:
+      description: Belum terautentikasi
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Error403:
+      description: Ditolak oleh otorisasi atau pelajaran masih terkunci
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Error404:
+      description: Sumber daya tidak ditemukan
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Error409:
+      description: Konflik versi latihan atau kunci idempotensi
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Error422:
+      description: Payload tidak lolos validasi
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Error503:
+      description: Layanan sementara tidak tersedia
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }

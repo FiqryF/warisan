@@ -4,12 +4,20 @@ import { useId, useState, type ReactNode } from "react";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
-import { languageLessons, type Language } from "../language-lessons";
+import type { PublicLandingLanguageItem } from "../schemas";
 
-export function LanguagePreview() {
+export function LanguagePreview({
+  items,
+}: Readonly<{ items: readonly PublicLandingLanguageItem[] }>) {
   const [open, setOpen] = useState(false);
   const quizId = useId();
-  const [language, setLanguage] = useState<Language>("sunda");
+  const [selectedSlug, setSelectedSlug] = useState<string>(
+    items[0]?.slug ?? "",
+  );
+  const current =
+    items.find((item) => item.slug === selectedSlug) ?? items[0] ?? null;
+
+  if (!current) return null;
 
   return (
     <div className="stitch-language-demo" data-open={open}>
@@ -23,18 +31,19 @@ export function LanguagePreview() {
         {open ? "Tutup latihan" : "Mulai Belajar"}
       </button>
       <div className="language-demo" id={quizId}>
-        <LanguageQuiz key={language} language={language}>
+        <LanguageQuiz key={current.slug} item={current}>
           <label className="flex flex-wrap items-center gap-2 text-xs font-bold text-primary">
             <span>Bahasa</span>
             <select
-              value={language}
-              onChange={(event) =>
-                setLanguage(event.target.value === "jawa" ? "jawa" : "sunda")
-              }
+              value={current.slug}
+              onChange={(event) => setSelectedSlug(event.target.value)}
               className="ui-focus min-h-11 rounded-lg border border-border-strong bg-background px-3 text-sm text-primary"
             >
-              <option value="sunda">Sunda</option>
-              <option value="jawa">Jawa</option>
+              {items.map((item) => (
+                <option key={item.slug} value={item.slug}>
+                  {item.label}
+                </option>
+              ))}
             </select>
           </label>
         </LanguageQuiz>
@@ -44,13 +53,15 @@ export function LanguagePreview() {
 }
 
 export function LanguageQuiz({
-  language,
+  item,
   children,
-}: Readonly<{ language: Language; children?: ReactNode }>) {
+}: Readonly<{ item: PublicLandingLanguageItem; children?: ReactNode }>) {
   const [step, setStep] = useState(0);
   const [answer, setAnswer] = useState<number>();
-  const { exercises, lang } = languageLessons[language];
+  const { exercises, lang } = item;
   const lesson = exercises[step];
+  if (!lesson) return null;
+
   const correct = answer === lesson.correct;
   const last = step + 1 === exercises.length;
   let feedback = children ? "" : "Pilih salah satu arti yang tepat.";

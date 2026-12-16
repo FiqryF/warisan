@@ -57,5 +57,9 @@ export const config = {
     "/lengkapi-pendaftaran",
     "/akses-ditolak",
     "/api/v1/profiles/:path*",
+    "/api/v1/learning/:path*",
+    "/api/v1/quizzes/:path*",
+    "/api/v1/lessons/:path*",
+    "/api/v1/courses/:path*",
   ],
 };

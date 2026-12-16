@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { readCulturePreview } from "@/features/exploration/server/preview";
 import { requirePageAccount } from "@/features/auth/server/account";
+import { readUserLearningOverview } from "@/features/learning/server/catalogue";
 import {
   DiscoveryIcon,
   DiscoveryLink,
@@ -16,11 +18,28 @@ import {
 
 export const metadata: Metadata = { title: "Beranda | WARISAN" };
 
+type LearningOverviewResult = Awaited<
+  ReturnType<typeof readUserLearningOverview>
+>;
+
 export default async function UserHomepage() {
   const { profile } = await requirePageAccount("user");
   const name = profile.full_name.trim();
-  const { locations, unavailable } = await readCulturePreview("/arsip-budaya");
+  const client = await createRequestSupabaseClient();
+  const [{ locations, unavailable }, learningOverview] = await Promise.all([
+    readCulturePreview("/arsip-budaya"),
+    readUserLearningOverview(client, profile.id).catch(
+      (): LearningOverviewResult | null => null,
+    ),
+  ]);
   const featured = locations[0];
+  const activeCourse = learningOverview?.active_course ?? null;
+  const availableCourses = learningOverview?.courses ?? [];
+  const continueHref = activeCourse
+    ? activeCourse.next_lesson_id
+      ? `${userRoutes.belajar.href}/${activeCourse.language.slug}/pelajaran/${activeCourse.next_lesson_id}`
+      : `${userRoutes.belajar.href}/${activeCourse.language.slug}`
+    : userRoutes.belajar.href;
   return (
     <main id="main-content" tabIndex={-1} className="user-content user-home">
       <header className="user-welcome">
@@ -101,13 +120,73 @@ export default async function UserHomepage() {
           aria-labelledby="user-learning-title"
         >
           <h2 id="user-learning-title">Pembelajaran Bahasa Daerah</h2>
-          <p className="user-word-example" lang="su">
-            Hatur nuhun.
-          </p>
-          <p className="stitch-intro">Terima kasih dalam bahasa Sunda.</p>
-          <DiscoveryLink href={userRoutes.belajar.href}>
-            Mulai Belajar
-          </DiscoveryLink>
+          {learningOverview === null ? (
+            <>
+              <p className="stitch-intro" role="status">
+                Ringkasan pembelajaran bahasa daerah sementara tidak tersedia.
+              </p>
+              <DiscoveryLink href={userRoutes.belajar.href}>
+                Buka Pembelajaran Bahasa
+              </DiscoveryLink>
+            </>
+          ) : activeCourse ? (
+            <>
+              <p className="stitch-mono">
+                {activeCourse.language.name} · {activeCourse.language.region}
+              </p>
+              <p className="user-word-example">
+                {activeCourse.progress_percent}% selesai
+              </p>
+              <p className="stitch-intro">
+                {activeCourse.completed_lessons} dari{" "}
+                {activeCourse.total_lessons} pelajaran selesai ·{" "}
+                {learningOverview.gamification.total_xp} XP ·{" "}
+                {learningOverview.gamification.streak.current_streak} hari
+                beruntun.
+              </p>
+              <div
+                role="progressbar"
+                aria-label={`Progres ${activeCourse.language.name}`}
+                aria-valuenow={activeCourse.progress_percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="h-2 w-full overflow-hidden rounded-full bg-background/80"
+              >
+                <div
+                  className="h-full rounded-full bg-primary transition-all"
+                  style={{ width: `${activeCourse.progress_percent}%` }}
+                />
+              </div>
+              <DiscoveryLink href={continueHref}>
+                Lanjutkan Belajar
+              </DiscoveryLink>
+            </>
+          ) : availableCourses.length > 0 ? (
+            <>
+              <p className="stitch-mono">
+                {availableCourses.length} bahasa daerah tersedia
+              </p>
+              <p className="stitch-intro">
+                Pilih dari{" "}
+                {availableCourses
+                  .map((course) => course.language.name)
+                  .join(", ")}{" "}
+                untuk mulai belajar kosakata dan percakapan sehari-hari.
+              </p>
+              <DiscoveryLink href={userRoutes.belajar.href}>
+                Mulai Belajar
+              </DiscoveryLink>
+            </>
+          ) : (
+            <>
+              <p className="stitch-intro">
+                Katalog pembelajaran bahasa daerah belum tersedia saat ini.
+              </p>
+              <DiscoveryLink href={userRoutes.belajar.href}>
+                Lihat Pembelajaran Bahasa
+              </DiscoveryLink>
+            </>
+          )}
         </section>
         <section
           className="user-assistant-preview"

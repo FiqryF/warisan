@@ -2,11 +2,14 @@ import { Buffer } from "node:buffer";
 import process from "node:process";
 import { URL } from "node:url";
 import { cultureFixture } from "./culture-transport.mjs";
+import { learningFixture } from "./learning-transport.mjs";
 
 // Transport fixtures run only in the Playwright server with a synthetic project URL.
 const fixtureHost = "https://oauthfixture.supabase.co";
 const originalFetch = globalThis.fetch;
 const uid = "2bd7b990-89d3-42db-8aad-fe2a3b8129c1";
+const learnerUid = "3ce8ca01-9ae4-43ec-9bbe-0f3b4c9230d2";
+const learner2Uid = "4df9db12-0bf5-44fd-accf-104c5da341e3";
 const sid = "1387b577-9db4-4534-98bc-d62017a09d12";
 const encode = (value) =>
   Buffer.from(
@@ -16,6 +19,8 @@ const previousSignature = encode("synthetic-auth-ui-fixture");
 const completed = new Set();
 const variants = new Set([
   "user",
+  "learner",
+  "learner2",
   "partner",
   "admin",
   "suspended",
@@ -24,25 +29,39 @@ const variants = new Set([
   "google-consent",
   "google-admin",
 ]);
-const fixtureUser = {
-  id: uid,
-  aud: "authenticated",
-  email: "auth-ui-fixture@example.invalid",
-  email_confirmed_at: "2026-01-01T00:00:00Z",
-  app_metadata: {},
-  user_metadata: {},
-  created_at: "2026-01-01T00:00:00Z",
-};
+function userIdForVariant(variant) {
+  if (variant === "learner") return learnerUid;
+  if (variant === "learner2") return learner2Uid;
+  return uid;
+}
+function fixtureUserForVariant(variant) {
+  const id = userIdForVariant(variant);
+  return {
+    id,
+    aud: "authenticated",
+    email:
+      variant === "learner"
+        ? "fixture-learner@example.invalid"
+        : variant === "learner2"
+          ? "fixture-learner2@example.invalid"
+          : "auth-ui-fixture@example.invalid",
+    email_confirmed_at: "2026-01-01T00:00:00Z",
+    app_metadata: {},
+    user_metadata: {},
+    created_at: "2026-01-01T00:00:00Z",
+  };
+}
 function fixtureSession(variant) {
   const expires = Math.floor(Date.now() / 1000) + 1800;
   const method = variant.startsWith("google-") ? "oauth" : "password";
+  const user = fixtureUserForVariant(variant);
   return {
-    user: fixtureUser,
+    user,
     access_token: [
       encode({ alg: "HS256", typ: "JWT" }),
       encode({
         exp: expires,
-        sub: uid,
+        sub: user.id,
         session_id: sid,
         amr: [{ method, timestamp: expires - 1800 }],
       }),
@@ -67,9 +86,14 @@ function profile(variant) {
     variant === "suspended" || variant === "deactivated" ? variant : "active";
   return {
     oauth_policy_version: 1,
-    id: uid,
+    id: userIdForVariant(variant),
     role: variant === "partner" || variant === "admin" ? variant : "user",
-    full_name: "Rani Uji",
+    full_name:
+      variant === "learner"
+        ? "Ayu Pembelajar"
+        : variant === "learner2"
+          ? "Bima Pembelajar"
+          : "Rani Uji",
     avatar_path: null,
     bio: null,
     portfolio_visibility: "private",
@@ -153,7 +177,7 @@ function sessionResponse(pathname, input, init) {
 
   switch (pathname) {
     case "/auth/v1/user":
-      return json(fixtureUser);
+      return json(fixtureUserForVariant(variant));
     case "/auth/v1/logout":
       return new globalThis.Response(null, { status: 204 });
     case "/rest/v1/rpc/current_auth_context":
@@ -175,13 +199,14 @@ if (process.env.NEXT_PUBLIC_SUPABASE_URL === fixtureHost) {
     const { pathname } = url;
     if (pathname === "/rest/v1/rpc/reserve_auth_attempt") return json(true);
     if (
-      url.origin === fixtureHost &&
-      (pathname.startsWith("/rest/v1/culture") ||
-        pathname === "/rest/v1/regeneration_public_summaries")
+      pathname.startsWith("/rest/v1/culture") ||
+      pathname === "/rest/v1/regeneration_public_summaries"
     ) {
       const data = cultureFixture(url);
       if (data) return data;
     }
+    const learningData = learningFixture(url, input, init);
+    if (learningData) return learningData;
     if (pathname === "/auth/v1/token") return tokenResponse(url, init);
     return sessionResponse(pathname, input, init);
   };

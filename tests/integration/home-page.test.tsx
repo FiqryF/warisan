@@ -9,6 +9,11 @@ vi.mock("@/features/exploration/server/preview", () => ({
     .fn()
     .mockResolvedValue({ locations: [], unavailable: false }),
 }));
+vi.mock("@/features/learning/server/catalogue", () => ({
+  readPublicLandingLanguages: vi
+    .fn()
+    .mockResolvedValue({ items: [], unavailable: false }),
+}));
 
 afterEach(cleanup);
 vi.stubGlobal(

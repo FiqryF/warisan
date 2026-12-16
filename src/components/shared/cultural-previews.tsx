@@ -2,6 +2,7 @@ import { CulturalMap } from "@/features/maps/components/cultural-map";
 import type { CulturalLocation } from "@/features/maps/preview-locations";
 import { LanguagePreview } from "@/features/learning/components/language-preview";
 import { LandingLanguagePreview } from "@/features/learning/components/landing-language-preview";
+import type { PublicLandingLanguageItem } from "@/features/learning/schemas";
 import { instrumentExample } from "@/features/cultural-ai/chat-examples";
 import { WorkshopShowcase } from "@/components/shared/workshop-showcase";
 import { RegenerationPrograms } from "@/components/landing/regeneration-programs";
@@ -324,7 +325,13 @@ export function WorkshopSection({
 
 export function LearningSection({
   user = false,
-}: Readonly<{ user?: boolean }>) {
+  items = [],
+  unavailable = false,
+}: Readonly<{
+  user?: boolean;
+  items?: readonly PublicLandingLanguageItem[];
+  unavailable?: boolean;
+}>) {
   if (!user) {
     return (
       <section
@@ -333,6 +340,8 @@ export function LearningSection({
         className="stitch-learning"
       >
         <LandingLanguagePreview
+          items={items}
+          unavailable={unavailable}
           heading={
             <DiscoveryHeading
               title={
@@ -351,6 +360,7 @@ export function LearningSection({
       </section>
     );
   }
+  const featured = items[0];
   return (
     <section
       id="belajar"
@@ -363,15 +373,27 @@ export function LearningSection({
           title="Beda Bahasa, Satu Nusantara"
         />
       </div>
-      <div className="stitch-language-frame" id="latihan-bahasa">
-        <div className="stitch-language-word">
-          <p className="stitch-eyebrow">Bahasa Sunda · Pratinjau</p>
-          <h3 lang="su">Hatur Nuhun</h3>
-          <p className="stitch-mono">/ha·tur nu·hun/</p>
-          <p>Artinya: Terima kasih dalam sapaan sehari-hari.</p>
+      {featured ? (
+        <div className="stitch-language-frame" id="latihan-bahasa">
+          <div className="stitch-language-word">
+            <p className="stitch-eyebrow">
+              Bahasa {featured.label} · Pratinjau
+            </p>
+            <h3 lang={featured.lang}>{featured.exercises[0]?.word}</h3>
+            <p className="stitch-mono">{featured.syllables}</p>
+            <p>
+              Artinya:{" "}
+              {featured.exercises[0]?.options[featured.exercises[0].correct]}{" "}
+              dalam sapaan sehari-hari.
+            </p>
+          </div>
+          <LanguagePreview items={items} />
         </div>
-        <LanguagePreview />
-      </div>
+      ) : (
+        <p role="status" className="stitch-intro">
+          Pratinjau pembelajaran bahasa daerah sementara tidak tersedia.
+        </p>
+      )}
       <nav
         aria-label="Pilihan belajar"
         className="stitch-group-links lg:hidden"

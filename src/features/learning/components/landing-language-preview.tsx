@@ -2,23 +2,48 @@
 
 import { ArrowRight } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
+import type { PublicLandingLanguageItem } from "../schemas";
 import { LanguageQuiz } from "./language-preview";
-import { languages, languageLessons, type Language } from "../language-lessons";
 
 export function LandingLanguagePreview({
   heading,
-}: Readonly<{ heading: ReactNode }>) {
-  const [language, setLanguage] = useState<Language>("sunda");
+  items,
+  unavailable = false,
+}: Readonly<{
+  heading: ReactNode;
+  items: readonly PublicLandingLanguageItem[];
+  unavailable?: boolean;
+}>) {
+  const [selectedSlug, setSelectedSlug] = useState<string>(
+    items[0]?.slug ?? "",
+  );
   const [mode, setMode] = useState<"card" | "quiz">("card");
   const panel = useRef<HTMLDivElement>(null);
   const quizSwitch = useRef<HTMLButtonElement>(null);
-  const lesson = languageLessons[language];
-  const word = lesson.exercises[0];
+
+  const lesson =
+    items.find((item) => item.slug === selectedSlug) ?? items[0] ?? null;
+  const word = lesson?.exercises[0] ?? null;
 
   function startQuiz() {
     setMode("quiz");
     panel.current?.scrollIntoView({ block: "start" });
     quizSwitch.current?.focus({ preventScroll: true });
+  }
+
+  if (!lesson || !word) {
+    return (
+      <>
+        <div className="stitch-language-intro">{heading}</div>
+        <div id="latihan-bahasa" className="stitch-language-panel">
+          <p role="status" className="stitch-intro">
+            {unavailable
+              ? "Pratinjau kosakata bahasa daerah sementara tidak tersedia."
+              : "Belum ada pratinjau bahasa daerah yang dipublikasikan."}
+          </p>
+        </div>
+      </>
+    );
   }
 
   return (
@@ -27,18 +52,18 @@ export function LandingLanguagePreview({
         {heading}
         <fieldset className="stitch-language-choices">
           <legend className="sr-only">Pilihan bahasa daerah</legend>
-          {languages.map((key, index) => (
+          {items.map((item, index) => (
             <button
               className="ui-focus"
               type="button"
-              key={key}
-              aria-pressed={language === key}
-              onClick={() => setLanguage(key)}
+              key={item.slug}
+              aria-pressed={lesson.slug === item.slug}
+              onClick={() => setSelectedSlug(item.slug)}
             >
               <span className="stitch-mono" aria-hidden="true">
                 0{index + 1}
               </span>
-              {languageLessons[key].label}
+              {item.label}
             </button>
           ))}
         </fieldset>
@@ -79,17 +104,12 @@ export function LandingLanguagePreview({
             <span>Bahasa</span>
             <select
               className="ui-focus"
-              value={language}
-              onChange={(event) => {
-                const selected = languages.find(
-                  (key) => key === event.target.value,
-                );
-                if (selected) setLanguage(selected);
-              }}
+              value={lesson.slug}
+              onChange={(event) => setSelectedSlug(event.target.value)}
             >
-              {languages.map((key) => (
-                <option key={key} value={key}>
-                  {languageLessons[key].label}
+              {items.map((item) => (
+                <option key={item.slug} value={item.slug}>
+                  {item.label}
                 </option>
               ))}
             </select>
@@ -124,7 +144,7 @@ export function LandingLanguagePreview({
           </div>
         </div>
         <div className="stitch-landing-quiz" hidden={mode !== "quiz"}>
-          <LanguageQuiz key={language} language={language} />
+          <LanguageQuiz key={lesson.slug} item={lesson} />
         </div>
       </div>
     </>

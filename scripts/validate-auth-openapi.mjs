@@ -28,3 +28,12 @@ for (const route of Object.values(culture.paths))
 process.stdout.write(
   "OpenAPI 3.1: 4 validated Cultural Archive/GIS operations.\n",
 );
+
+const learning = await SwaggerParser.validate("docs/api/learning.openapi.yaml");
+const learningOps = Object.values(learning.paths).flatMap((path) =>
+  Object.keys(path),
+);
+assert.equal(learningOps.length, 8);
+process.stdout.write(
+  "OpenAPI 3.1: 8 validated Cultural Learning operations.\n",
+);

@@ -9,7 +9,7 @@
 | 7.4     | Frontend Foundation                    | COMPLETED   |
 | 7.5     | Landing Page & User Homepage           | COMPLETED   |
 | 7.6     | Cultural Exploration & GIS             | COMPLETED   |
-| 7.7     | Cultural Learning                      | NOT STARTED |
+| 7.7     | Cultural Learning                      | COMPLETED   |
 | 7.8     | Cultural Regeneration                  | NOT STARTED |
 | 7.9     | Tourism & Workshop                     | NOT STARTED |
 | 7.10    | Skill Portfolio                        | NOT STARTED |
@@ -23,6 +23,8 @@
 Status yang digunakan ialah NOT STARTED, IN PROGRESS, COMPLETED, dan BLOCKED. Status COMPLETED diberikan setelah kriteria penerimaan dan quality gate fase lulus.
 
 Mulai Phase 7.6, pemilik menyetujui pengembangan dengan prioritas fungsi, ketepatan data, keamanan, dan pengujian. Implementasi memakai sistem desain WARISAN serta tetap menyediakan keadaan memuat, kosong, gagal, dan berhasil. Polesan visual akhir dijadwalkan pada Phase 7.16.
+
+Phase 7.7 (**Cultural Learning — Pembelajaran Bahasa Daerah**) ditutup dengan quality gate development **PASS** pada **16 Desember 2026 WIB**. Fitur memakai ulang lima tabel Group 03 tanpa migrasi skema tambahan dan menggunakan dataset terkurasi 4 bahasa daerah (Bahasa Sunda, Jawa, Minang, Bali: 12 unit, 36 pelajaran, 36 kuis, 198 kosakata, 180 soal lintas 5 tipe latihan) yang diterapkan secara idempoten (76 baris; ulang 0 baris) di Supabase Cloud Development. Seluruh penilaian jawaban, penguncian pelajaran, XP anti-duplikasi, streak WIB (`Asia/Jakarta`), dan 8 operasi REST OpenAPI 3.1 (total 19 operasi tervalidasi) ditegakkan di server. Beranda User dan pratinjau bahasa Landing Page kini bersumber dari database dengan mempertahankan baseline visual Phase 7.5. Verifikasi mencakup 55 tes Vitest, 48 tes Playwright Chromium (termasuk Axe WCAG 2.2 AA dan 14 tangkapan layar fungsional), uji SQL rollback, serta uji live PostgREST/RLS lintas pengguna dengan pembersihan fixture sintetis penuh (20 budaya dan 76 baris belajar tetap utuh). Phase 7.8 (**Cultural Regeneration**) berstatus **NOT STARTED**. [DD-015](architecture/DESIGN_DECISIONS.md#dd-015) · [Implementasi](architecture/CULTURAL_LEARNING_IMPLEMENTATION.md) · [Laporan pengujian](architecture/CULTURAL_LEARNING_TEST_REPORT.md) · [Dataset](data/LANGUAGE_LEARNING_DATASET.md) · [Sumber](data/LANGUAGE_LEARNING_SOURCES.md)
 
 Phase 7.6 ditutup dengan quality gate **PASS** pada **16 Desember 2026 WIB**. Arsip Budaya, empat operasi REST, dan GIS memakai 20 budaya terbit di Supabase Development. Rubrik, ringkasan publik, dan migrasi yang disetujui pemilik lulus verifikasi. Fixture Development di-rollback dan seed budaya tetap tersedia dengan status **Belum dinilai**. Phase 7.7 **READY** dan tetap **NOT STARTED**. [DD-014](architecture/DESIGN_DECISIONS.md#dd-014) · [Laporan verifikasi](architecture/CULTURAL_ARCHIVE_TEST_REPORT.md) · [Manifest dataset](data/CULTURAL_DATASET.md)
 
