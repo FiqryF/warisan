@@ -126,15 +126,18 @@ export function PartnerReviewBoard({
           body.error?.message ?? "Gagal menyimpan keputusan seleksi.",
         );
       }
+      const decisionMessages: Record<
+        "under_review" | "accepted" | "rejected",
+        string
+      > = {
+        accepted: "Peserta diterima dan kuota program diperbarui.",
+        rejected: "Pendaftaran ditandai belum diterima.",
+        under_review: "Pendaftaran ditandai sedang ditinjau.",
+      };
       setBanner({
         tone: "success",
         title: "Keputusan seleksi tersimpan",
-        message:
-          decision === "accepted"
-            ? "Peserta diterima dan kuota program diperbarui."
-            : decision === "rejected"
-              ? "Pendaftaran ditandai belum diterima."
-              : "Pendaftaran ditandai sedang ditinjau.",
+        message: decisionMessages[decision],
       });
       router.refresh();
     } catch (err) {
@@ -229,7 +232,7 @@ export function PartnerReviewBoard({
   }
 
   async function submitEvaluation(
-    event: React.FormEvent,
+    event: React.SyntheticEvent<HTMLFormElement>,
     app: PartnerApplicationRow,
   ) {
     event.preventDefault();

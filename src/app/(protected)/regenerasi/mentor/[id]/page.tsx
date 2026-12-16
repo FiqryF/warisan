@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 
 export default async function MentorProfilePage({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ id: string }>;
-}) {
+}>) {
   await requirePageAccount("user");
   const { id } = await params;
   const mentor = await readPublicMentor(id);

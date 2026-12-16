@@ -39,9 +39,9 @@ const ENROLLMENT_LABELS = {
 
 export default async function RegenerationCatalogPage({
   searchParams,
-}: {
+}: Readonly<{
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+}>) {
   const { profile } = await requirePageAccount("user");
   const rawParams = await searchParams;
   const parsedQuery = programListQuerySchema.safeParse({

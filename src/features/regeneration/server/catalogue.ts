@@ -727,6 +727,13 @@ export async function readApplicationDetailForActor(
     validations: validationsByEval.get(e.id) ?? [],
   }));
 
+  let viewerRole: "applicant" | "mentor" | "other" = "other";
+  if (isApplicant) {
+    viewerRole = "applicant";
+  } else if (isPartnerReviewer) {
+    viewerRole = "mentor";
+  }
+
   return {
     id: app.id,
     program_id: app.program_id,
@@ -736,11 +743,7 @@ export async function readApplicationDetailForActor(
     status: app.status as ApplicationStatus,
     created_at: app.created_at,
     updated_at: app.updated_at,
-    viewer_role: isApplicant
-      ? ("applicant" as const)
-      : isPartnerReviewer
-        ? ("mentor" as const)
-        : ("other" as const),
+    viewer_role: viewerRole,
     program,
     progress: {
       approved_count: progression.approved_count,
@@ -845,7 +848,7 @@ export async function withdrawApplicationForUser(
     .eq("id", applicationId)
     .maybeSingle();
   if (readErr) throw readErr;
-  if (!existing || existing.user_id !== userId) {
+  if (existing?.user_id !== userId) {
     return {
       kind: "not_found" as const,
       message: "Pendaftaran tidak ditemukan.",
@@ -888,7 +891,7 @@ export async function createEvidenceUploadUrlForUser(
     .eq("id", applicationId)
     .maybeSingle();
   if (error) throw error;
-  if (!app || app.user_id !== userId) {
+  if (app?.user_id !== userId) {
     return {
       kind: "not_found" as const,
       message: "Pendaftaran peserta tidak ditemukan.",
@@ -926,6 +929,57 @@ export async function createEvidenceUploadUrlForUser(
   };
 }
 
+async function persistMilestoneEvidenceRow(params: {
+  applicationId: string;
+  milestoneId: string;
+  applicationStatus: ApplicationStatus;
+  priorProgressId: string | null;
+  encodedEvidence: string;
+}): Promise<{ savedId: string; nextApplicationStatus: ApplicationStatus }> {
+  const admin = createPrivilegedSupabaseClient();
+  let savedId: string;
+  if (params.priorProgressId) {
+    const { data: updated, error: updErr } = await admin
+      .from("milestone_progress")
+      .update({
+        evidence_path: params.encodedEvidence,
+        status: "submitted",
+        reviewed_at: null,
+      })
+      .eq("id", params.priorProgressId)
+      .select("id")
+      .single();
+    if (updErr) throw updErr;
+    savedId = updated.id;
+  } else {
+    const { data: inserted, error: insErr } = await admin
+      .from("milestone_progress")
+      .insert({
+        milestone_id: params.milestoneId,
+        application_id: params.applicationId,
+        evidence_path: params.encodedEvidence,
+        status: "submitted",
+        reviewed_at: null,
+      })
+      .select("id")
+      .single();
+    if (insErr) throw insErr;
+    savedId = inserted.id;
+  }
+
+  let nextApplicationStatus = params.applicationStatus;
+  if (params.applicationStatus === "accepted") {
+    const { error: statusErr } = await admin
+      .from("program_applications")
+      .update({ status: "in_progress" })
+      .eq("id", params.applicationId);
+    if (!statusErr) {
+      nextApplicationStatus = "in_progress";
+    }
+  }
+  return { savedId, nextApplicationStatus };
+}
+
 export async function submitMilestoneEvidenceForUser(
   userClient: SupabaseClient<Database>,
   userId: string,
@@ -933,14 +987,13 @@ export async function submitMilestoneEvidenceForUser(
   milestoneId: string,
   input: SubmitMilestoneEvidenceInput,
 ) {
-  // 1. Verify application ownership & active participant status via RLS userClient
   const { data: app, error: appErr } = await userClient
     .from("program_applications")
     .select("id,program_id,user_id,status")
     .eq("id", applicationId)
     .maybeSingle();
   if (appErr) throw appErr;
-  if (!app || app.user_id !== userId) {
+  if (app?.user_id !== userId) {
     return {
       kind: "not_found" as const,
       message: "Pendaftaran peserta tidak ditemukan.",
@@ -953,8 +1006,6 @@ export async function submitMilestoneEvidenceForUser(
         "Pengiriman bukti milestone hanya diizinkan bagi peserta aktif yang telah diterima.",
     };
   }
-
-  // 2. Validate storage_path belongs to authenticated user if supplied
   if (input.storage_path && !isOwnedEvidencePath(userId, input.storage_path)) {
     return {
       kind: "validation_error" as const,
@@ -962,30 +1013,31 @@ export async function submitMilestoneEvidenceForUser(
     };
   }
 
-  // 3. Verify milestone belongs to same program and sequential prerequisite is met
-  const { data: programMilestones, error: msErr } = await userClient
-    .from("program_milestones")
-    .select("id,sort_order")
-    .eq("program_id", app.program_id)
-    .order("sort_order", { ascending: true });
-  if (msErr) throw msErr;
-  if (!programMilestones.some((m) => m.id === milestoneId)) {
+  const [msRes, prRes] = await Promise.all([
+    userClient
+      .from("program_milestones")
+      .select("id,sort_order")
+      .eq("program_id", app.program_id)
+      .order("sort_order", { ascending: true }),
+    userClient
+      .from("milestone_progress")
+      .select("id,milestone_id,status,reviewed_at")
+      .eq("application_id", app.id),
+  ]);
+  if (msRes.error) throw msRes.error;
+  if (prRes.error) throw prRes.error;
+
+  if (!msRes.data.some((m) => m.id === milestoneId)) {
     return {
       kind: "not_found" as const,
       message: "Milestone tidak ditemukan pada program ini.",
     };
   }
 
-  const { data: existingProgressRows, error: prErr } = await userClient
-    .from("milestone_progress")
-    .select("id,milestone_id,status,reviewed_at")
-    .eq("application_id", app.id);
-  if (prErr) throw prErr;
-
   const progression = computeMilestoneProgression(
-    programMilestones,
+    msRes.data,
     new Map(
-      existingProgressRows.map((row) => [
+      prRes.data.map((row) => [
         row.milestone_id,
         {
           status: row.status as MilestoneStatus,
@@ -1009,8 +1061,6 @@ export async function submitMilestoneEvidenceForUser(
     };
   }
 
-  // 4. Write evidence via narrow server path (since milestone_progress direct write is mentor-only by RLS)
-  const admin = createPrivilegedSupabaseClient();
   const payload: StoredEvidencePayload = {
     schema_version: 1,
     summary: input.summary,
@@ -1022,52 +1072,14 @@ export async function submitMilestoneEvidenceForUser(
     mentor_feedback: null,
     reviewed_by_name: null,
   };
-  const encoded = serializeEvidencePayload(payload);
-  const priorRow = existingProgressRows.find(
-    (row) => row.milestone_id === milestoneId,
-  );
-
-  let savedId: string;
-  if (priorRow) {
-    const { data: updated, error: updErr } = await admin
-      .from("milestone_progress")
-      .update({
-        evidence_path: encoded,
-        status: "submitted",
-        reviewed_at: null,
-      })
-      .eq("id", priorRow.id)
-      .select("id")
-      .single();
-    if (updErr) throw updErr;
-    savedId = updated.id;
-  } else {
-    const { data: inserted, error: insErr } = await admin
-      .from("milestone_progress")
-      .insert({
-        milestone_id: milestoneId,
-        application_id: app.id,
-        evidence_path: encoded,
-        status: "submitted",
-        reviewed_at: null,
-      })
-      .select("id")
-      .single();
-    if (insErr) throw insErr;
-    savedId = inserted.id;
-  }
-
-  // Auto-transition accepted -> in_progress when participant begins active milestone submissions
-  let nextApplicationStatus = app.status as ApplicationStatus;
-  if (app.status === "accepted") {
-    const { error: statusErr } = await admin
-      .from("program_applications")
-      .update({ status: "in_progress" })
-      .eq("id", app.id);
-    if (!statusErr) {
-      nextApplicationStatus = "in_progress";
-    }
-  }
+  const priorRow = prRes.data.find((row) => row.milestone_id === milestoneId);
+  const { savedId, nextApplicationStatus } = await persistMilestoneEvidenceRow({
+    applicationId: app.id,
+    milestoneId,
+    applicationStatus: app.status as ApplicationStatus,
+    priorProgressId: priorRow?.id ?? null,
+    encodedEvidence: serializeEvidencePayload(payload),
+  });
 
   return {
     kind: "ok" as const,
@@ -1082,11 +1094,149 @@ export async function submitMilestoneEvidenceForUser(
   };
 }
 
+type PartnerSubmissionItem = {
+  id: string;
+  milestone_id: string;
+  milestone_title: string;
+  sort_order: number;
+  status: MilestoneStatus;
+  reviewed_at: string | null;
+  evidence: {
+    summary: string;
+    reflection: string;
+    reference_url: string | null;
+    file_name: string | null;
+    file_signed_url: string | null;
+    mentor_feedback: string | null;
+  } | null;
+};
+
+async function buildPartnerProgressMap(
+  rows: ReadonlyArray<{
+    id: string;
+    milestone_id: string;
+    application_id: string;
+    evidence_path: string | null;
+    status: string;
+    reviewed_at: string | null;
+  }>,
+  milestoneTitleById: ReadonlyMap<
+    string,
+    { id: string; title: string; sort_order: number }
+  >,
+) {
+  const hydrated = await Promise.all(
+    rows.map(async (row) => {
+      const parsed = parseEvidencePayload(row.evidence_path);
+      const signedUrl = parsed?.storage_path
+        ? await signEvidenceUrl(parsed.storage_path)
+        : null;
+      const ms = milestoneTitleById.get(row.milestone_id);
+      return {
+        application_id: row.application_id,
+        item: {
+          id: row.id,
+          milestone_id: row.milestone_id,
+          milestone_title: ms?.title ?? "Milestone",
+          sort_order: ms?.sort_order ?? 0,
+          status: row.status as MilestoneStatus,
+          reviewed_at: row.reviewed_at,
+          evidence: parsed
+            ? {
+                summary: parsed.summary,
+                reflection: parsed.reflection,
+                reference_url: parsed.reference_url,
+                file_name: parsed.file_name,
+                file_signed_url: signedUrl,
+                mentor_feedback: parsed.mentor_feedback,
+              }
+            : null,
+        } satisfies PartnerSubmissionItem,
+      };
+    }),
+  );
+
+  const progressByApp = new Map<string, PartnerSubmissionItem[]>();
+  for (const entry of hydrated) {
+    const list = progressByApp.get(entry.application_id) ?? [];
+    list.push(entry.item);
+    progressByApp.set(entry.application_id, list);
+  }
+  return progressByApp;
+}
+
+function groupByKey<T, K>(items: ReadonlyArray<T>, getKey: (item: T) => K) {
+  const grouped = new Map<K, T[]>();
+  for (const item of items) {
+    const key = getKey(item);
+    const list = grouped.get(key) ?? [];
+    list.push(item);
+    grouped.set(key, list);
+  }
+  return grouped;
+}
+
+async function fetchPartnerWorkspaceDetails(
+  partnerClient: SupabaseClient<Database>,
+  programIds: string[],
+  appIds: string[],
+  applicantIds: string[],
+  cultureIds: string[],
+) {
+  const admin = createPrivilegedSupabaseClient();
+  const [milestonesRes, progressRes, evalRes, applicantProfilesRes, skillsRes] =
+    await Promise.all([
+      programIds.length > 0
+        ? partnerClient
+            .from("program_milestones")
+            .select("id,program_id,title,sort_order")
+            .in("program_id", programIds)
+            .order("sort_order", { ascending: true })
+        : Promise.resolve({ data: [], error: null }),
+      appIds.length > 0
+        ? admin
+            .from("milestone_progress")
+            .select(
+              "id,milestone_id,application_id,evidence_path,status,reviewed_at,updated_at",
+            )
+            .in("application_id", appIds)
+        : Promise.resolve({ data: [], error: null }),
+      appIds.length > 0
+        ? partnerClient
+            .from("skill_evaluations")
+            .select("id,application_id,score,feedback,result,created_at")
+            .in("application_id", appIds)
+            .order("created_at", { ascending: false })
+        : Promise.resolve({ data: [], error: null }),
+      applicantIds.length > 0
+        ? admin.from("profiles").select("id,full_name").in("id", applicantIds)
+        : Promise.resolve({ data: [], error: null }),
+      cultureIds.length > 0
+        ? partnerClient
+            .from("skills")
+            .select("id,culture_id,name,description")
+            .in("culture_id", cultureIds)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+
+  if (milestonesRes.error) throw milestonesRes.error;
+  if (progressRes.error) throw progressRes.error;
+  if (evalRes.error) throw evalRes.error;
+  if (skillsRes.error) throw skillsRes.error;
+
+  return {
+    milestones: milestonesRes.data ?? [],
+    progress: progressRes.data ?? [],
+    evaluations: evalRes.data ?? [],
+    applicantProfiles: applicantProfilesRes.data ?? [],
+    skills: skillsRes.data ?? [],
+  };
+}
+
 export async function listPartnerApplications(
   partnerClient: SupabaseClient<Database>,
   partnerProfileId: string,
 ) {
-  // Query partner ownership & mentor assignments first so published programs owned by other partners are excluded.
   const [partnerRowRes, mentorAssignRes, programsRes, appsRes] =
     await Promise.all([
       partnerClient
@@ -1131,147 +1281,46 @@ export async function listPartnerApplications(
   const relevantApps = appsRes.data.filter((a) =>
     ownedProgramIds.has(a.program_id),
   );
-  const programIds = [...ownedProgramIds];
-  const appIds = relevantApps.map((a) => a.id);
-  const applicantIds = [...new Set(relevantApps.map((a) => a.user_id))];
-  const cultureIds = [...new Set(ownedPrograms.map((p) => p.culture_id))];
 
-  const admin = createPrivilegedSupabaseClient();
-  const [milestonesRes, progressRes, evalRes, applicantProfilesRes, skillsRes] =
-    await Promise.all([
-      programIds.length > 0
-        ? partnerClient
-            .from("program_milestones")
-            .select("id,program_id,title,sort_order")
-            .in("program_id", programIds)
-            .order("sort_order", { ascending: true })
-        : Promise.resolve({ data: [], error: null }),
-      appIds.length > 0
-        ? admin
-            .from("milestone_progress")
-            .select(
-              "id,milestone_id,application_id,evidence_path,status,reviewed_at,updated_at",
-            )
-            .in("application_id", appIds)
-        : Promise.resolve({ data: [], error: null }),
-      appIds.length > 0
-        ? partnerClient
-            .from("skill_evaluations")
-            .select("id,application_id,score,feedback,result,created_at")
-            .in("application_id", appIds)
-            .order("created_at", { ascending: false })
-        : Promise.resolve({ data: [], error: null }),
-      applicantIds.length > 0
-        ? admin.from("profiles").select("id,full_name").in("id", applicantIds)
-        : Promise.resolve({ data: [], error: null }),
-      cultureIds.length > 0
-        ? partnerClient
-            .from("skills")
-            .select("id,culture_id,name,description")
-            .in("culture_id", cultureIds)
-        : Promise.resolve({ data: [], error: null }),
-    ]);
-
-  if (milestonesRes.error) throw milestonesRes.error;
-  if (progressRes.error) throw progressRes.error;
-  if (evalRes.error) throw evalRes.error;
-  if (skillsRes.error) throw skillsRes.error;
+  const details = await fetchPartnerWorkspaceDetails(
+    partnerClient,
+    [...ownedProgramIds],
+    relevantApps.map((a) => a.id),
+    [...new Set(relevantApps.map((a) => a.user_id))],
+    [...new Set(ownedPrograms.map((p) => p.culture_id))],
+  );
 
   const nameByUser = new Map(
-    (applicantProfilesRes.data ?? []).map((u) => [u.id, u.full_name]),
+    details.applicantProfiles.map((u) => [u.id, u.full_name]),
   );
-  const milestonesByProgram = new Map<
-    string,
-    Array<{ id: string; title: string; sort_order: number }>
-  >();
-  for (const m of milestonesRes.data ?? []) {
-    const list = milestonesByProgram.get(m.program_id) ?? [];
-    list.push({ id: m.id, title: m.title, sort_order: m.sort_order });
-    milestonesByProgram.set(m.program_id, list);
-  }
-  const milestoneTitleById = new Map(
-    (milestonesRes.data ?? []).map((m) => [m.id, m]),
+  const milestonesByProgram = groupByKey(
+    details.milestones,
+    (m) => m.program_id,
   );
-
-  const progressByApp = new Map<
-    string,
-    Array<{
-      id: string;
-      milestone_id: string;
-      milestone_title: string;
-      sort_order: number;
-      status: MilestoneStatus;
-      reviewed_at: string | null;
-      evidence: {
-        summary: string;
-        reflection: string;
-        reference_url: string | null;
-        file_name: string | null;
-        file_signed_url: string | null;
-        mentor_feedback: string | null;
-      } | null;
-    }>
-  >();
-
-  for (const row of progressRes.data ?? []) {
-    const parsed = parseEvidencePayload(row.evidence_path);
-    const signedUrl = parsed?.storage_path
-      ? await signEvidenceUrl(parsed.storage_path)
-      : null;
-    const ms = milestoneTitleById.get(row.milestone_id);
-    const list = progressByApp.get(row.application_id) ?? [];
-    list.push({
-      id: row.id,
-      milestone_id: row.milestone_id,
-      milestone_title: ms?.title ?? "Milestone",
-      sort_order: ms?.sort_order ?? 0,
-      status: row.status as MilestoneStatus,
-      reviewed_at: row.reviewed_at,
-      evidence: parsed
-        ? {
-            summary: parsed.summary,
-            reflection: parsed.reflection,
-            reference_url: parsed.reference_url,
-            file_name: parsed.file_name,
-            file_signed_url: signedUrl,
-            mentor_feedback: parsed.mentor_feedback,
-          }
-        : null,
-    });
-    progressByApp.set(row.application_id, list);
-  }
-
-  const evalsByApp = new Map<
-    string,
-    Array<{
-      id: string;
-      score: number;
-      feedback: string | null;
-      result: string;
-      created_at: string;
-    }>
-  >();
-  for (const e of evalRes.data ?? []) {
-    const list = evalsByApp.get(e.application_id) ?? [];
-    list.push({
+  const milestoneTitleById = new Map(details.milestones.map((m) => [m.id, m]));
+  const progressByApp = await buildPartnerProgressMap(
+    details.progress,
+    milestoneTitleById,
+  );
+  const evalsByApp = groupByKey(
+    details.evaluations.map((e) => ({
       id: e.id,
+      application_id: e.application_id,
       score: Number(e.score),
       feedback: e.feedback,
       result: e.result,
       created_at: e.created_at,
-    });
-    evalsByApp.set(e.application_id, list);
-  }
-
-  const skillsByCulture = new Map<
-    string,
-    Array<{ id: string; name: string }>
-  >();
-  for (const s of skillsRes.data ?? []) {
-    const list = skillsByCulture.get(s.culture_id) ?? [];
-    list.push({ id: s.id, name: s.name });
-    skillsByCulture.set(s.culture_id, list);
-  }
+    })),
+    (e) => e.application_id,
+  );
+  const skillsByCulture = groupByKey(
+    details.skills.map((s) => ({
+      id: s.id,
+      culture_id: s.culture_id,
+      name: s.name,
+    })),
+    (s) => s.culture_id,
+  );
 
   const programs = ownedPrograms.map((p) => {
     const { meta } = extractProgramMeta(p.id, p.title, p.description);
@@ -1291,23 +1340,27 @@ export async function listPartnerApplications(
       status: p.status,
       milestone_count: (milestonesByProgram.get(p.id) ?? []).length,
       is_assigned_mentor: assignedPrograms.has(p.id),
-      skills: skillsByCulture.get(p.culture_id) ?? [],
+      skills: (skillsByCulture.get(p.culture_id) ?? []).map(({ id, name }) => ({
+        id,
+        name,
+      })),
     };
   });
 
   const programById = new Map(programs.map((p) => [p.id, p]));
   const applications = relevantApps.map((app) => {
     const msList = milestonesByProgram.get(app.program_id) ?? [];
-    const subRows = (progressByApp.get(app.id) ?? []).sort(
+    const subRows = [...(progressByApp.get(app.id) ?? [])].sort(
       (a, b) => a.sort_order - b.sort_order,
     );
     const approvedCount = subRows.filter((r) => r.status === "approved").length;
     const totalCount = msList.length;
+    const progSummary = programById.get(app.program_id);
     return {
       id: app.id,
       program_id: app.program_id,
-      program_title: programById.get(app.program_id)?.title ?? "Program",
-      program_slug: programById.get(app.program_id)?.slug ?? app.program_id,
+      program_title: progSummary?.title ?? "Program",
+      program_slug: progSummary?.slug ?? app.program_id,
       user_id: app.user_id,
       applicant_name: nameByUser.get(app.user_id) ?? "Peserta WARISAN",
       motivation: app.motivation,
@@ -1318,12 +1371,57 @@ export async function listPartnerApplications(
       total_milestones: totalCount,
       all_milestones_approved: totalCount > 0 && approvedCount === totalCount,
       milestone_submissions: subRows,
-      evaluations: evalsByApp.get(app.id) ?? [],
-      skills: programById.get(app.program_id)?.skills ?? [],
+      evaluations: (evalsByApp.get(app.id) ?? []).map(
+        ({ id, score, feedback, result, created_at }) => ({
+          id,
+          score,
+          feedback,
+          result,
+          created_at,
+        }),
+      ),
+      skills: progSummary?.skills ?? [],
     };
   });
 
   return { programs, applications };
+}
+
+async function advanceApplicationStatusForPartner(
+  partnerClient: SupabaseClient<Database>,
+  applicationId: string,
+  targetStatus: ApplicationStatus,
+) {
+  const res = await partnerClient
+    .from("program_applications")
+    .update({ status: targetStatus })
+    .eq("id", applicationId)
+    .select("id,status,updated_at")
+    .maybeSingle();
+
+  if (res.error) {
+    if (res.error.message?.includes("Program capacity exceeded")) {
+      return {
+        kind: "capacity_exceeded" as const,
+        message:
+          "Kuota peserta program sudah penuh. Tidak dapat menerima peserta tambahan.",
+      };
+    }
+    if (res.error.code === "42501") {
+      return {
+        kind: "forbidden" as const,
+        message: "Anda tidak berwenang meninjau pendaftaran ini.",
+      };
+    }
+    throw res.error;
+  }
+  if (!res.data) {
+    return {
+      kind: "forbidden" as const,
+      message: "Anda tidak berwenang meninjau pendaftaran ini.",
+    };
+  }
+  return { kind: "ok" as const, data: res.data };
 }
 
 export async function decideApplicationForPartner(
@@ -1331,7 +1429,6 @@ export async function decideApplicationForPartner(
   applicationId: string,
   input: PartnerDecisionInput,
 ) {
-  // RLS `application_read` & `application_review` ensure ONLY the owning verified partner can update!
   const { data: existing, error: readErr } = await partnerClient
     .from("program_applications")
     .select("id,program_id,status")
@@ -1346,7 +1443,6 @@ export async function decideApplicationForPartner(
   }
 
   const current = existing.status as ApplicationStatus;
-  // Idempotent repeat of exact same target status
   if (current === input.decision) {
     return {
       kind: "ok" as const,
@@ -1358,32 +1454,17 @@ export async function decideApplicationForPartner(
     };
   }
 
-  // `guard_application` requires submitted -> under_review -> accepted|rejected.
-  if (
+  const needsIntermediateReview =
     current === "submitted" &&
-    (input.decision === "accepted" || input.decision === "rejected")
-  ) {
-    const step1 = await partnerClient
-      .from("program_applications")
-      .update({ status: "under_review" })
-      .eq("id", applicationId)
-      .select("id,status")
-      .maybeSingle();
-    if (step1.error) {
-      if (step1.error.code === "42501") {
-        return {
-          kind: "forbidden" as const,
-          message: "Anda tidak berwenang meninjau pendaftaran ini.",
-        };
-      }
-      throw step1.error;
-    }
-    if (!step1.data) {
-      return {
-        kind: "forbidden" as const,
-        message: "Anda tidak berwenang meninjau pendaftaran ini.",
-      };
-    }
+    (input.decision === "accepted" || input.decision === "rejected");
+
+  if (needsIntermediateReview) {
+    const step1 = await advanceApplicationStatusForPartner(
+      partnerClient,
+      applicationId,
+      "under_review",
+    );
+    if (step1.kind !== "ok") return step1;
   } else if (!canTransitionApplication(current, input.decision)) {
     return {
       kind: "conflict" as const,
@@ -1391,35 +1472,12 @@ export async function decideApplicationForPartner(
     };
   }
 
-  const step2 = await partnerClient
-    .from("program_applications")
-    .update({ status: input.decision })
-    .eq("id", applicationId)
-    .select("id,status,updated_at")
-    .maybeSingle();
-
-  if (step2.error) {
-    if (step2.error.message?.includes("Program capacity exceeded")) {
-      return {
-        kind: "capacity_exceeded" as const,
-        message:
-          "Kuota peserta program sudah penuh. Tidak dapat menerima peserta tambahan.",
-      };
-    }
-    if (step2.error.code === "42501") {
-      return {
-        kind: "forbidden" as const,
-        message: "Anda tidak berwenang meninjau pendaftaran ini.",
-      };
-    }
-    throw step2.error;
-  }
-  if (!step2.data) {
-    return {
-      kind: "forbidden" as const,
-      message: "Anda tidak berwenang meninjau pendaftaran ini.",
-    };
-  }
+  const step2 = await advanceApplicationStatusForPartner(
+    partnerClient,
+    applicationId,
+    input.decision,
+  );
+  if (step2.kind !== "ok") return step2;
 
   return {
     kind: "ok" as const,
@@ -1526,6 +1584,48 @@ export async function reviewMilestoneForMentor(
   };
 }
 
+async function maybeRecordSkillValidation(
+  partnerClient: SupabaseClient<Database>,
+  evaluationId: string,
+  input: SubmitEvaluationInput,
+) {
+  if (input.result !== "competent" || !input.skill_id) return null;
+  const valInsert = await partnerClient
+    .from("skill_validations")
+    .insert({
+      evaluation_id: evaluationId,
+      skill_id: input.skill_id,
+      level: input.skill_level ?? "dasar",
+    })
+    .select("id,skill_id,level,status")
+    .single();
+  return !valInsert.error && valInsert.data ? valInsert.data : null;
+}
+
+async function maybeMarkApplicationCompleted(
+  partnerClient: SupabaseClient<Database>,
+  applicationId: string,
+  currentStatus: ApplicationStatus,
+  eligible: boolean,
+): Promise<ApplicationStatus> {
+  if (!eligible || currentStatus === "completed") return currentStatus;
+  if (currentStatus === "accepted") {
+    await partnerClient
+      .from("program_applications")
+      .update({ status: "in_progress" })
+      .eq("id", applicationId);
+  }
+  const compRes = await partnerClient
+    .from("program_applications")
+    .update({ status: "completed" })
+    .eq("id", applicationId)
+    .select("status")
+    .maybeSingle();
+  return !compRes.error && compRes.data
+    ? (compRes.data.status as ApplicationStatus)
+    : currentStatus;
+}
+
 export async function recordEvaluationForMentor(
   partnerClient: SupabaseClient<Database>,
   mentorProfileId: string,
@@ -1558,7 +1658,6 @@ export async function recordEvaluationForMentor(
     };
   }
 
-  // Check completion requirements upfront if mark_completed requested
   const [msRes, prRes] = await Promise.all([
     partnerClient
       .from("program_milestones")
@@ -1582,10 +1681,11 @@ export async function recordEvaluationForMentor(
     ),
   );
 
-  if (
-    input.mark_completed &&
-    !canCompleteProgram(progression.all_approved, input.result === "competent")
-  ) {
+  const canComplete = canCompleteProgram(
+    progression.all_approved,
+    input.result === "competent",
+  );
+  if (input.mark_completed && !canComplete) {
     return {
       kind: "completion_unmet" as const,
       message:
@@ -1593,7 +1693,6 @@ export async function recordEvaluationForMentor(
     };
   }
 
-  // Insert skill_evaluations via partnerClient (enforces `assigned_evaluation` RLS & `guard_mentoring`!)
   const evalInsert = await partnerClient
     .from("skill_evaluations")
     .insert({
@@ -1619,53 +1718,17 @@ export async function recordEvaluationForMentor(
     throw evalInsert.error;
   }
 
-  // Optional skill_validations when competent + skill_id provided (preserves outcomes for Phase 7.10 Portfolio!)
-  let validationRecord: {
-    id: string;
-    skill_id: string;
-    level: string;
-    status: string;
-  } | null = null;
-  if (input.result === "competent" && input.skill_id) {
-    const valInsert = await partnerClient
-      .from("skill_validations")
-      .insert({
-        evaluation_id: evalInsert.data.id,
-        skill_id: input.skill_id,
-        level: input.skill_level ?? "dasar",
-      })
-      .select("id,skill_id,level,status")
-      .single();
-    if (!valInsert.error && valInsert.data) {
-      validationRecord = valInsert.data;
-    }
-  }
-
-  let finalApplicationStatus = app.status as ApplicationStatus;
-  if (
-    input.mark_completed &&
-    canCompleteProgram(
-      progression.all_approved,
-      input.result === "competent",
-    ) &&
-    app.status !== "completed"
-  ) {
-    if (app.status === "accepted") {
-      await partnerClient
-        .from("program_applications")
-        .update({ status: "in_progress" })
-        .eq("id", app.id);
-    }
-    const compRes = await partnerClient
-      .from("program_applications")
-      .update({ status: "completed" })
-      .eq("id", app.id)
-      .select("status")
-      .maybeSingle();
-    if (!compRes.error && compRes.data) {
-      finalApplicationStatus = compRes.data.status as ApplicationStatus;
-    }
-  }
+  const validationRecord = await maybeRecordSkillValidation(
+    partnerClient,
+    evalInsert.data.id,
+    input,
+  );
+  const finalApplicationStatus = await maybeMarkApplicationCompleted(
+    partnerClient,
+    app.id,
+    app.status as ApplicationStatus,
+    Boolean(input.mark_completed && canComplete),
+  );
 
   return {
     kind: "ok" as const,

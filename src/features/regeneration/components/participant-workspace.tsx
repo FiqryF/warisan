@@ -75,6 +75,98 @@ const ACCESS_LABELS: Record<MilestoneAccessState, string> = {
   locked: "Terkunci",
 };
 
+function getWorkspaceBadgeClass(
+  applicationStatus: ApplicationStatus,
+  isParticipantActive: boolean,
+): string {
+  if (applicationStatus === "completed") {
+    return "bg-primary text-primary-foreground";
+  }
+  return isParticipantActive ? "bg-secondary text-primary" : "";
+}
+
+function getMilestoneBadgeClass(accessState: MilestoneAccessState): string {
+  if (accessState === "approved") return "bg-primary text-primary-foreground";
+  if (accessState === "revision_required") {
+    return "bg-accent-container text-foreground";
+  }
+  return "bg-secondary text-primary";
+}
+
+function getEvidenceFormHeading(accessState: MilestoneAccessState): string {
+  if (accessState === "revision_required") return "Kirim Revisi Bukti Praktik";
+  if (accessState === "submitted") {
+    return "Perbarui Bukti Praktik (Menunggu Tinjauan)";
+  }
+  return "Kirim Bukti Praktik Milestone";
+}
+
+function MilestoneStateIcon({
+  accessState,
+}: Readonly<{ accessState: MilestoneAccessState }>) {
+  if (accessState === "approved") {
+    return <CheckCircle2 size={14} aria-hidden="true" />;
+  }
+  if (accessState === "submitted") {
+    return <Clock size={14} aria-hidden="true" />;
+  }
+  if (accessState === "revision_required") {
+    return <XCircle size={14} aria-hidden="true" />;
+  }
+  if (accessState === "locked") {
+    return <Lock size={14} aria-hidden="true" />;
+  }
+  return null;
+}
+
+function ApprovedEvidenceBox({
+  evidence,
+}: Readonly<{ evidence: WorkspaceMilestoneItem["evidence"] }>) {
+  return (
+    <div className="grid gap-3 rounded-xl border border-primary/25 bg-surface-sage/50 p-4 text-sm">
+      <p className="font-bold text-primary">
+        Bukti Praktik Tersimpan &amp; Disetujui
+      </p>
+      {evidence && (
+        <>
+          <p>
+            <strong>Ringkasan:</strong> {evidence.summary}
+          </p>
+          <p>
+            <strong>Refleksi:</strong> {evidence.reflection}
+          </p>
+          {evidence.reference_url && (
+            <p>
+              <a
+                href={evidence.reference_url}
+                target="_blank"
+                rel="noreferrer"
+                className="ui-focus inline-flex items-center gap-1 font-semibold text-primary underline"
+              >
+                Buka tautan rujukan{" "}
+                <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            </p>
+          )}
+          {evidence.file_signed_url && (
+            <p>
+              <a
+                href={evidence.file_signed_url}
+                target="_blank"
+                rel="noreferrer"
+                className="ui-focus inline-flex items-center gap-1 font-semibold text-primary underline"
+              >
+                Unduh berkas bukti privat ({evidence.file_name ?? "Lampiran"})
+                <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 export function ParticipantWorkspace({
   applicationId,
   applicationStatus,
@@ -204,7 +296,9 @@ export function ParticipantWorkspace({
     }
   }
 
-  async function handleSubmitEvidence(event: React.FormEvent) {
+  async function handleSubmitEvidence(
+    event: React.SyntheticEvent<HTMLFormElement>,
+  ) {
     event.preventDefault();
     if (!selected || submitting) return;
     setError(null);
@@ -272,13 +366,10 @@ export function ParticipantWorkspace({
             </h1>
           </div>
           <Badge
-            className={
-              applicationStatus === "completed"
-                ? "bg-primary text-primary-foreground"
-                : isParticipantActive
-                  ? "bg-secondary text-primary"
-                  : ""
-            }
+            className={getWorkspaceBadgeClass(
+              applicationStatus,
+              isParticipantActive,
+            )}
           >
             {APPLICATION_STATUS_LABELS[applicationStatus]}
           </Badge>
@@ -293,19 +384,12 @@ export function ParticipantWorkspace({
               </span>
               <span>{progress.progress_percent}%</span>
             </div>
-            <div
-              role="progressbar"
+            <progress
               aria-label={`Progres milestone ${programTitle}`}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={progress.progress_percent}
-              className="h-2.5 w-full overflow-hidden rounded-full bg-background"
-            >
-              <div
-                className="h-full rounded-full bg-primary"
-                style={{ width: `${progress.progress_percent}%` }}
-              />
-            </div>
+              value={progress.progress_percent}
+              max={100}
+              className="h-2.5 w-full overflow-hidden rounded-full accent-primary"
+            />
           </div>
         ) : (
           <Alert tone="info">
@@ -378,18 +462,7 @@ export function ParticipantWorkspace({
                           {ms.week_label ? ` · ${ms.week_label}` : ""}
                         </span>
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-primary">
-                          {ms.access_state === "approved" && (
-                            <CheckCircle2 size={14} aria-hidden="true" />
-                          )}
-                          {ms.access_state === "submitted" && (
-                            <Clock size={14} aria-hidden="true" />
-                          )}
-                          {ms.access_state === "revision_required" && (
-                            <XCircle size={14} aria-hidden="true" />
-                          )}
-                          {ms.access_state === "locked" && (
-                            <Lock size={14} aria-hidden="true" />
-                          )}
+                          <MilestoneStateIcon accessState={ms.access_state} />
                           {ACCESS_LABELS[ms.access_state]}
                         </span>
                       </div>
@@ -415,13 +488,7 @@ export function ParticipantWorkspace({
                     {selected.week_label ? ` · ${selected.week_label}` : ""}
                   </span>
                   <Badge
-                    className={
-                      selected.access_state === "approved"
-                        ? "bg-primary text-primary-foreground"
-                        : selected.access_state === "revision_required"
-                          ? "bg-accent-container text-foreground"
-                          : "bg-secondary text-primary"
-                    }
+                    className={getMilestoneBadgeClass(selected.access_state)}
                   >
                     {ACCESS_LABELS[selected.access_state]}
                   </Badge>
@@ -496,7 +563,7 @@ export function ParticipantWorkspace({
                   </Alert>
                 )}
 
-                {selected.access_state === "locked" ? (
+                {selected.access_state === "locked" && (
                   <Alert tone="info">
                     <p className="font-bold">Milestone masih terkunci</p>
                     <p>
@@ -504,146 +571,105 @@ export function ParticipantWorkspace({
                       sebelum mengirim bukti praktik untuk tahap ini.
                     </p>
                   </Alert>
-                ) : selected.access_state === "approved" ? (
-                  <div className="grid gap-3 rounded-xl border border-primary/25 bg-surface-sage/50 p-4 text-sm">
-                    <p className="font-bold text-primary">
-                      Bukti Praktik Tersimpan &amp; Disetujui
-                    </p>
-                    {selected.evidence && (
-                      <>
-                        <p>
-                          <strong>Ringkasan:</strong>{" "}
-                          {selected.evidence.summary}
-                        </p>
-                        <p>
-                          <strong>Refleksi:</strong>{" "}
-                          {selected.evidence.reflection}
-                        </p>
-                        {selected.evidence.reference_url && (
-                          <p>
-                            <a
-                              href={selected.evidence.reference_url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="ui-focus inline-flex items-center gap-1 font-semibold text-primary underline"
-                            >
-                              Buka tautan rujukan{" "}
-                              <ExternalLink size={14} aria-hidden="true" />
-                            </a>
-                          </p>
-                        )}
-                        {selected.evidence.file_signed_url && (
-                          <p>
-                            <a
-                              href={selected.evidence.file_signed_url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="ui-focus inline-flex items-center gap-1 font-semibold text-primary underline"
-                            >
-                              Unduh berkas bukti privat (
-                              {selected.evidence.file_name ?? "Lampiran"})
-                              <ExternalLink size={14} aria-hidden="true" />
-                            </a>
-                          </p>
-                        )}
-                      </>
-                    )}
-                  </div>
-                ) : (
-                  <form
-                    className="grid gap-4 border-t border-border pt-4"
-                    onSubmit={(e) => void handleSubmitEvidence(e)}
-                  >
-                    <h3 className="font-display text-base font-bold text-primary">
-                      {selected.access_state === "revision_required"
-                        ? "Kirim Revisi Bukti Praktik"
-                        : selected.access_state === "submitted"
-                          ? "Perbarui Bukti Praktik (Menunggu Tinjauan)"
-                          : "Kirim Bukti Praktik Milestone"}
-                    </h3>
+                )}
+                {selected.access_state === "approved" && (
+                  <ApprovedEvidenceBox evidence={selected.evidence} />
+                )}
+                {selected.access_state !== "locked" &&
+                  selected.access_state !== "approved" && (
+                    <form
+                      className="grid gap-4 border-t border-border pt-4"
+                      onSubmit={(e) => void handleSubmitEvidence(e)}
+                    >
+                      <h3 className="font-display text-base font-bold text-primary">
+                        {getEvidenceFormHeading(selected.access_state)}
+                      </h3>
 
-                    {error && (
-                      <Alert tone="error">
-                        <p className="font-bold">Gagal mengirim bukti</p>
-                        <p>{error}</p>
-                      </Alert>
-                    )}
-                    {success && (
-                      <Alert tone="success">
-                        <p className="font-bold">Bukti praktik tersimpan</p>
-                        <p>{success}</p>
-                      </Alert>
-                    )}
+                      {error && (
+                        <Alert tone="error">
+                          <p className="font-bold">Gagal mengirim bukti</p>
+                          <p>{error}</p>
+                        </Alert>
+                      )}
+                      {success && (
+                        <Alert tone="success">
+                          <p className="font-bold">Bukti praktik tersimpan</p>
+                          <p>{success}</p>
+                        </Alert>
+                      )}
 
-                    <label className="grid gap-1.5 text-sm font-semibold text-primary">
-                      <span>Ringkasan hasil praktik *</span>
-                      <Input
-                        required
-                        minLength={10}
-                        maxLength={500}
-                        value={summary}
-                        onChange={(e) => setSummary(e.target.value)}
-                        placeholder="Contoh: Ringkasan latihan teknik dasar getar angklung selama 30 menit"
-                      />
-                    </label>
-
-                    <label className="grid gap-1.5 text-sm font-semibold text-primary">
-                      <span>Laporan &amp; refleksi pembelajaran *</span>
-                      <textarea
-                        required
-                        minLength={20}
-                        maxLength={3000}
-                        rows={4}
-                        value={reflection}
-                        onChange={(e) => setReflection(e.target.value)}
-                        placeholder="Jelaskan proses latihan, pemahaman konteks budaya, kendala yang dihadapi, serta bagian yang ingin mendapat masukan mentor..."
-                        className="ui-focus w-full rounded-lg border border-border-strong bg-background px-3.5 py-2.5 text-sm font-normal text-foreground"
-                      />
-                    </label>
-
-                    <label className="grid gap-1.5 text-sm font-semibold text-primary">
-                      <span>Tautan dokumentasi eksternal HTTPS (opsional)</span>
-                      <Input
-                        type="url"
-                        value={referenceUrl}
-                        onChange={(e) => setReferenceUrl(e.target.value)}
-                        placeholder="https://..."
-                      />
-                    </label>
-
-                    <div className="grid gap-2 rounded-lg border border-dashed border-border-strong p-3.5">
-                      <label className="flex cursor-pointer flex-wrap items-center gap-2 text-sm font-semibold text-primary">
-                        <FileUp size={16} aria-hidden="true" />
-                        <span>
-                          Lampiran berkas bukti privat (JPG, PNG, WebP, PDF ·
-                          maks. 10 MB, opsional)
-                        </span>
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp,application/pdf"
-                          disabled={uploading}
-                          onChange={(e) => void handleFileSelect(e)}
-                          className="sr-only"
+                      <label className="grid gap-1.5 text-sm font-semibold text-primary">
+                        <span>Ringkasan hasil praktik *</span>
+                        <Input
+                          required
+                          minLength={10}
+                          maxLength={500}
+                          value={summary}
+                          onChange={(e) => setSummary(e.target.value)}
+                          placeholder="Contoh: Ringkasan latihan teknik dasar getar angklung selama 30 menit"
                         />
                       </label>
-                      {uploadedFileName && (
-                        <p className="text-xs text-muted-foreground">
-                          Berkas terlampir: <strong>{uploadedFileName}</strong>{" "}
-                          (tersimpan privat di bucket portfolio-media)
-                        </p>
-                      )}
-                    </div>
 
-                    <div>
-                      <Button type="submit" pending={submitting || uploading}>
-                        <Send size={15} aria-hidden="true" />
-                        {selected.access_state === "revision_required"
-                          ? "Kirim Revisi ke Mentor"
-                          : "Kirim Bukti Praktik"}
-                      </Button>
-                    </div>
-                  </form>
-                )}
+                      <label className="grid gap-1.5 text-sm font-semibold text-primary">
+                        <span>Laporan &amp; refleksi pembelajaran *</span>
+                        <textarea
+                          required
+                          minLength={20}
+                          maxLength={3000}
+                          rows={4}
+                          value={reflection}
+                          onChange={(e) => setReflection(e.target.value)}
+                          placeholder="Jelaskan proses latihan, pemahaman konteks budaya, kendala yang dihadapi, serta bagian yang ingin mendapat masukan mentor..."
+                          className="ui-focus w-full rounded-lg border border-border-strong bg-background px-3.5 py-2.5 text-sm font-normal text-foreground"
+                        />
+                      </label>
+
+                      <label className="grid gap-1.5 text-sm font-semibold text-primary">
+                        <span>
+                          Tautan dokumentasi eksternal HTTPS (opsional)
+                        </span>
+                        <Input
+                          type="url"
+                          value={referenceUrl}
+                          onChange={(e) => setReferenceUrl(e.target.value)}
+                          placeholder="https://..."
+                        />
+                      </label>
+
+                      <div className="grid gap-2 rounded-lg border border-dashed border-border-strong p-3.5">
+                        <label className="flex cursor-pointer flex-wrap items-center gap-2 text-sm font-semibold text-primary">
+                          <FileUp size={16} aria-hidden="true" />
+                          <span>
+                            Lampiran berkas bukti privat (JPG, PNG, WebP, PDF ·
+                            maks. 10 MB, opsional)
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,application/pdf"
+                            disabled={uploading}
+                            onChange={(e) => void handleFileSelect(e)}
+                            className="sr-only"
+                          />
+                        </label>
+                        {uploadedFileName && (
+                          <p className="text-xs text-muted-foreground">
+                            Berkas terlampir:{" "}
+                            <strong>{uploadedFileName}</strong> (tersimpan
+                            privat di bucket portfolio-media)
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <Button type="submit" pending={submitting || uploading}>
+                          <Send size={15} aria-hidden="true" />
+                          {selected.access_state === "revision_required"
+                            ? "Kirim Revisi ke Mentor"
+                            : "Kirim Bukti Praktik"}
+                        </Button>
+                      </div>
+                    </form>
+                  )}
               </Card>
             </section>
           )}

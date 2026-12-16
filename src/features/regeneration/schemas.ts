@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const uuidSchema = z.string().uuid();
+export const uuidSchema = z.uuid();
 
 export const programFormatSchema = z.enum(["hybrid", "in_person", "online"]);
 export const programAvailabilitySchema = z.enum([
@@ -90,7 +90,7 @@ export const submitMilestoneEvidenceInputSchema = z
     reference_url: z
       .string()
       .trim()
-      .url()
+      .pipe(z.url())
       .refine((url) => url.startsWith("https://"), {
         message: "Tautan rujukan harus menggunakan HTTPS.",
       })

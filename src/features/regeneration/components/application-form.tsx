@@ -10,6 +10,113 @@ import { Badge, Card } from "@/components/ui/surfaces";
 import { APPLICATION_STATUS_LABELS, canTransitionApplication } from "../engine";
 import type { ApplicationStatus } from "../schemas";
 
+function getApplicationBadgeClass(
+  status: ApplicationStatus,
+  isActiveParticipant: boolean,
+): string {
+  if (isActiveParticipant) return "bg-primary text-primary-foreground";
+  if (status === "rejected" || status === "withdrawn") {
+    return "bg-muted text-foreground";
+  }
+  return "bg-secondary text-primary";
+}
+
+function ExistingApplicationSummary({
+  app,
+  isActiveParticipant,
+  withdrawing,
+  onWithdraw,
+}: Readonly<{
+  app: { id: string; status: ApplicationStatus; created_at: string };
+  isActiveParticipant: boolean;
+  withdrawing: boolean;
+  onWithdraw: () => void;
+}>) {
+  return (
+    <div className="grid gap-4">
+      {isActiveParticipant ? (
+        <Alert tone="success">
+          <p className="flex items-center gap-1.5 font-bold">
+            <CheckCircle2 size={16} aria-hidden="true" />
+            {app.status === "completed"
+              ? "Selamat! Kamu telah menuntaskan program ini."
+              : "Kamu diterima sebagai peserta aktif program ini."}
+          </p>
+          <p className="mt-1">
+            Buka Ruang Belajar Peserta untuk mengakses milestone, mengirim bukti
+            praktik, dan membaca umpan balik mentor.
+          </p>
+        </Alert>
+      ) : (
+        <Alert tone="info">
+          <p className="flex items-center gap-1.5 font-bold">
+            <Clock size={16} aria-hidden="true" />
+            Pendaftaran sedang dalam proses seleksi (
+            {APPLICATION_STATUS_LABELS[app.status]})
+          </p>
+          <p className="mt-1">
+            Mentor pemilik program akan meninjau motivasi dan ketersediaanmu
+            sebelum membuka akses milestone peserta.
+          </p>
+        </Alert>
+      )}
+
+      <div className="flex flex-wrap gap-3">
+        <Link
+          href={`/regenerasi/aplikasi/${app.id}`}
+          className="ui-focus inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+        >
+          {isActiveParticipant
+            ? "Buka Ruang Belajar Peserta"
+            : "Lihat Status Pendaftaran"}
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+        {canTransitionApplication(app.status, "withdrawn") &&
+          app.status !== "completed" && (
+            <Button
+              type="button"
+              variant="outline"
+              pending={withdrawing}
+              onClick={onWithdraw}
+            >
+              Batalkan Pendaftaran
+            </Button>
+          )}
+      </div>
+    </div>
+  );
+}
+
+function UnavailableEnrollmentAlert({
+  enrollmentState,
+  programTitle,
+}: Readonly<{
+  enrollmentState: "full" | "closed" | "upcoming";
+  programTitle: string;
+}>) {
+  if (enrollmentState === "full") {
+    return (
+      <Alert tone="warning">
+        <p className="font-bold">Kuota peserta sudah penuh</p>
+        <p>
+          Seluruh kursi peserta pada program {programTitle} telah terisi.
+          Silakan jelajahi program regenerasi lainnya yang masih terbuka.
+        </p>
+      </Alert>
+    );
+  }
+  return (
+    <Alert tone="warning">
+      <p className="font-bold">Pendaftaran sedang tidak dibuka</p>
+      <p>
+        {enrollmentState === "upcoming"
+          ? "Periode pendaftaran program ini belum dimulai."
+          : "Periode pendaftaran program ini telah ditutup."}
+      </p>
+    </Alert>
+  );
+}
+
 export function ApplicationForm({
   programId,
   programTitle,
@@ -39,7 +146,7 @@ export function ApplicationForm({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  async function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
     setError(null);
@@ -131,10 +238,12 @@ export function ApplicationForm({
     }
   }
 
-  const isActiveParticipant =
-    app && ["accepted", "in_progress", "completed"].includes(app.status);
+  const isActiveParticipant = Boolean(
+    app && ["accepted", "in_progress", "completed"].includes(app.status),
+  );
   const canApplyAgain =
     !app || app.status === "withdrawn" || app.status === "rejected";
+  const showExistingSummary = Boolean(app && !canApplyAgain);
 
   return (
     <Card className="grid gap-4 border-primary/25 bg-background p-5 sm:p-6">
@@ -144,13 +253,10 @@ export function ApplicationForm({
         </h2>
         {app && (
           <Badge
-            className={
-              isActiveParticipant
-                ? "bg-primary text-primary-foreground"
-                : app.status === "rejected" || app.status === "withdrawn"
-                  ? "bg-muted text-foreground"
-                  : "bg-secondary text-primary"
-            }
+            className={getApplicationBadgeClass(
+              app.status,
+              isActiveParticipant,
+            )}
           >
             {APPLICATION_STATUS_LABELS[app.status]}
           </Badge>
@@ -170,76 +276,23 @@ export function ApplicationForm({
         </Alert>
       )}
 
-      {app && !canApplyAgain ? (
-        <div className="grid gap-4">
-          {isActiveParticipant ? (
-            <Alert tone="success">
-              <p className="flex items-center gap-1.5 font-bold">
-                <CheckCircle2 size={16} aria-hidden="true" />
-                {app.status === "completed"
-                  ? "Selamat! Kamu telah menuntaskan program ini."
-                  : "Kamu diterima sebagai peserta aktif program ini."}
-              </p>
-              <p className="mt-1">
-                Buka Ruang Belajar Peserta untuk mengakses milestone, mengirim
-                bukti praktik, dan membaca umpan balik mentor.
-              </p>
-            </Alert>
-          ) : (
-            <Alert tone="info">
-              <p className="flex items-center gap-1.5 font-bold">
-                <Clock size={16} aria-hidden="true" />
-                Pendaftaran sedang dalam proses seleksi (
-                {APPLICATION_STATUS_LABELS[app.status]})
-              </p>
-              <p className="mt-1">
-                Mentor pemilik program akan meninjau motivasi dan ketersediaanmu
-                sebelum membuka akses milestone peserta.
-              </p>
-            </Alert>
-          )}
+      {showExistingSummary && app && (
+        <ExistingApplicationSummary
+          app={app}
+          isActiveParticipant={isActiveParticipant}
+          withdrawing={withdrawing}
+          onWithdraw={() => void handleWithdraw()}
+        />
+      )}
 
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href={`/regenerasi/aplikasi/${app.id}`}
-              className="ui-focus inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
-            >
-              {isActiveParticipant
-                ? "Buka Ruang Belajar Peserta"
-                : "Lihat Status Pendaftaran"}
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-            {canTransitionApplication(app.status, "withdrawn") &&
-              app.status !== "completed" && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  pending={withdrawing}
-                  onClick={() => void handleWithdraw()}
-                >
-                  Batalkan Pendaftaran
-                </Button>
-              )}
-          </div>
-        </div>
-      ) : enrollmentState === "full" ? (
-        <Alert tone="warning">
-          <p className="font-bold">Kuota peserta sudah penuh</p>
-          <p>
-            Seluruh kursi peserta pada program {programTitle} telah terisi.
-            Silakan jelajahi program regenerasi lainnya yang masih terbuka.
-          </p>
-        </Alert>
-      ) : enrollmentState !== "open" ? (
-        <Alert tone="warning">
-          <p className="font-bold">Pendaftaran sedang tidak dibuka</p>
-          <p>
-            {enrollmentState === "upcoming"
-              ? "Periode pendaftaran program ini belum dimulai."
-              : "Periode pendaftaran program ini telah ditutup."}
-          </p>
-        </Alert>
-      ) : (
+      {!showExistingSummary && enrollmentState !== "open" && (
+        <UnavailableEnrollmentAlert
+          enrollmentState={enrollmentState}
+          programTitle={programTitle}
+        />
+      )}
+
+      {!showExistingSummary && enrollmentState === "open" && (
         <form className="grid gap-4" onSubmit={(e) => void handleSubmit(e)}>
           {app?.status === "rejected" && (
             <Alert tone="warning">

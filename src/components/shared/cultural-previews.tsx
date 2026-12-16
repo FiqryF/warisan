@@ -62,7 +62,9 @@ export function MapSection({
           heading={user ? undefined : heading}
         />
         {unavailable && (
-          <p role="status">Pratinjau peta sementara tidak tersedia.</p>
+          <output className="block">
+            Pratinjau peta sementara tidak tersedia.
+          </output>
         )}
         {user && (
           <nav
@@ -198,13 +200,14 @@ function mapLandingRegenerationCards(
           : "/images/discovery/batik.webp",
       alt: `Ilustrasi program budaya ${item.title}`,
     };
+    const demoPrefix = item.demo_label ? `${item.demo_label} · ` : "";
     return {
       title: item.title,
       short: item.title,
       discipline: item.category,
       region: item.region,
       duration: `${item.duration_weeks} minggu`,
-      text: `${item.demo_label ? `${item.demo_label} · ` : ""}${item.summary}`,
+      text: `${demoPrefix}${item.summary}`,
       photo: media.photo,
       alt: media.alt,
     };
@@ -430,9 +433,9 @@ export function LearningSection({
           <LanguagePreview items={items} />
         </div>
       ) : (
-        <p role="status" className="stitch-intro">
+        <output className="stitch-intro block">
           Pratinjau pembelajaran bahasa daerah sementara tidak tersedia.
-        </p>
+        </output>
       )}
       <nav
         aria-label="Pilihan belajar"

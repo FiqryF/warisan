@@ -35,9 +35,9 @@ function formatDateId(iso: string | null) {
 
 export default async function RegenerationDetailPage({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ slug: string }>;
-}) {
+}>) {
   const { profile } = await requirePageAccount("user");
   const { slug } = await params;
   const client = await createRequestSupabaseClient();

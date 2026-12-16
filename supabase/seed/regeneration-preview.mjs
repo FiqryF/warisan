@@ -9,16 +9,9 @@ const src = (title, publisher, url) => ({
   accessed_at: ACCESS_DATE,
 });
 
-function buildMilestone(
-  slug,
-  order,
-  title,
-  weekLabel,
-  objective,
-  requiredActivity,
-  expectedOutcome,
-  requiredSubmission,
-) {
+function buildMilestone(slug, order, title, weekLabel, ...details) {
+  const [objective, requiredActivity, expectedOutcome, requiredSubmission] =
+    details;
   return {
     id: regenerationId("milestone", `${slug}/m${order}`),
     sort_order: order,

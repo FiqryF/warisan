@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 
 export default async function ParticipantWorkspacePage({
   params,
-}: {
+}: Readonly<{
   params: Promise<{ applicationId: string }>;
-}) {
+}>) {
   const { profile } = await requirePageAccount("user");
   const { applicationId } = await params;
   const client = await createRequestSupabaseClient();

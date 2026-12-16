@@ -37,6 +37,29 @@ export function parseStructuredDescription<T extends Record<string, unknown>>(
   return { summary, meta: {} };
 }
 
+function nonEmptyString(value: unknown, fallback: string): string {
+  return typeof value === "string" && value ? value : fallback;
+}
+
+function optionalString(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+function stringList(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((x): x is string => typeof x === "string")
+    : [];
+}
+
+function toFallbackSlug(title: string, fallbackId: string): string {
+  const dashed = title.toLowerCase().replace(/[^a-z0-9]+/gu, "-");
+  let start = 0;
+  let end = dashed.length;
+  while (start < end && dashed[start] === "-") start += 1;
+  while (end > start && dashed[end - 1] === "-") end -= 1;
+  return dashed.slice(start, end) || fallbackId;
+}
+
 export function extractProgramMeta(
   programId: string,
   title: string,
@@ -44,56 +67,30 @@ export function extractProgramMeta(
 ): { summary: string; meta: ProgramMeta } {
   const { summary, meta } =
     parseStructuredDescription<ProgramMeta>(rawDescription);
-  const fallbackSlug =
-    title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/gu, "-")
-      .replace(/^-+|-+$/gu, "") || programId;
+  const format =
+    meta.format === "in_person" || meta.format === "online"
+      ? meta.format
+      : "hybrid";
+  const durationWeeks =
+    typeof meta.duration_weeks === "number" && meta.duration_weeks > 0
+      ? meta.duration_weeks
+      : 8;
+
   return {
     summary,
     meta: {
-      slug:
-        typeof meta.slug === "string" && meta.slug ? meta.slug : fallbackSlug,
-      category:
-        typeof meta.category === "string" && meta.category
-          ? meta.category
-          : "Budaya Nusantara",
-      region:
-        typeof meta.region === "string" && meta.region
-          ? meta.region
-          : "Indonesia",
-      format:
-        meta.format === "in_person" || meta.format === "online"
-          ? meta.format
-          : "hybrid",
-      duration_weeks:
-        typeof meta.duration_weeks === "number" && meta.duration_weeks > 0
-          ? meta.duration_weeks
-          : 8,
-      demo_label:
-        typeof meta.demo_label === "string" && meta.demo_label
-          ? meta.demo_label
-          : null,
-      enrollment_opens_at:
-        typeof meta.enrollment_opens_at === "string"
-          ? meta.enrollment_opens_at
-          : null,
-      enrollment_closes_at:
-        typeof meta.enrollment_closes_at === "string"
-          ? meta.enrollment_closes_at
-          : null,
-      objectives: Array.isArray(meta.objectives)
-        ? meta.objectives.filter((x): x is string => typeof x === "string")
-        : [],
-      requirements: Array.isArray(meta.requirements)
-        ? meta.requirements.filter((x): x is string => typeof x === "string")
-        : [],
-      expected_outcome:
-        typeof meta.expected_outcome === "string"
-          ? meta.expected_outcome
-          : null,
-      safety_note:
-        typeof meta.safety_note === "string" ? meta.safety_note : null,
+      slug: nonEmptyString(meta.slug, toFallbackSlug(title, programId)),
+      category: nonEmptyString(meta.category, "Budaya Nusantara"),
+      region: nonEmptyString(meta.region, "Indonesia"),
+      format,
+      duration_weeks: durationWeeks,
+      demo_label: nonEmptyString(meta.demo_label, "") || null,
+      enrollment_opens_at: optionalString(meta.enrollment_opens_at),
+      enrollment_closes_at: optionalString(meta.enrollment_closes_at),
+      objectives: stringList(meta.objectives),
+      requirements: stringList(meta.requirements),
+      expected_outcome: optionalString(meta.expected_outcome),
+      safety_note: optionalString(meta.safety_note),
       sources: Array.isArray(meta.sources) ? meta.sources : [],
     },
   };
@@ -173,8 +170,7 @@ export function parseEvidencePayload(
   try {
     const parsed = JSON.parse(raw) as Partial<StoredEvidencePayload>;
     if (
-      parsed &&
-      parsed.schema_version === 1 &&
+      parsed?.schema_version === 1 &&
       typeof parsed.summary === "string" &&
       typeof parsed.reflection === "string"
     ) {
@@ -182,26 +178,13 @@ export function parseEvidencePayload(
         schema_version: 1,
         summary: parsed.summary,
         reflection: parsed.reflection,
-        reference_url:
-          typeof parsed.reference_url === "string"
-            ? parsed.reference_url
-            : null,
-        storage_path:
-          typeof parsed.storage_path === "string" ? parsed.storage_path : null,
-        file_name:
-          typeof parsed.file_name === "string" ? parsed.file_name : null,
+        reference_url: optionalString(parsed.reference_url),
+        storage_path: optionalString(parsed.storage_path),
+        file_name: optionalString(parsed.file_name),
         submitted_at:
-          typeof parsed.submitted_at === "string"
-            ? parsed.submitted_at
-            : new Date().toISOString(),
-        mentor_feedback:
-          typeof parsed.mentor_feedback === "string"
-            ? parsed.mentor_feedback
-            : null,
-        reviewed_by_name:
-          typeof parsed.reviewed_by_name === "string"
-            ? parsed.reviewed_by_name
-            : null,
+          optionalString(parsed.submitted_at) ?? new Date().toISOString(),
+        mentor_feedback: optionalString(parsed.mentor_feedback),
+        reviewed_by_name: optionalString(parsed.reviewed_by_name),
       };
     }
   } catch {

@@ -24,6 +24,314 @@ if (mode === "--validate") {
   process.exit(0);
 }
 
+async function ensureParentCulture(client, program) {
+  const cultureCheck = await client.query(
+    "SELECT id, slug, status FROM public.cultures WHERE id = $1",
+    [program.culture_id],
+  );
+  assert.equal(
+    cultureCheck.rowCount,
+    1,
+    `Missing parent culture ${program.culture_id} for ${program.slug}`,
+  );
+  assert.equal(
+    cultureCheck.rows[0].status,
+    "published",
+    `Parent culture ${program.culture_id} must be published`,
+  );
+}
+
+async function ensureDemoAuthAndProfile(client, mentor, stats) {
+  const authUser = await client.query(
+    "SELECT id, email FROM auth.users WHERE id = $1",
+    [mentor.user_id],
+  );
+  if (!authUser.rowCount) {
+    await client.query(
+      `INSERT INTO auth.users (
+        id, instance_id, aud, role, email, encrypted_password,
+        email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+        created_at, updated_at
+      ) VALUES (
+        $1, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+        $2, '', now(), '{"provider":"demo_fixture","is_demo":true}'::jsonb,
+        $3::jsonb, now(), now()
+      )`,
+      [
+        mentor.user_id,
+        mentor.email,
+        JSON.stringify({ full_name: mentor.display_name, is_demo: true }),
+      ],
+    );
+    stats.inserted.push({ table: "auth.users", id: mentor.user_id });
+  } else {
+    assert.equal(authUser.rows[0].email, mentor.email);
+    stats.unchanged.push({ table: "auth.users", id: mentor.user_id });
+  }
+
+  const existingProfile = await client.query(
+    "SELECT id, role, full_name, bio, account_status FROM public.profiles WHERE id = $1",
+    [mentor.user_id],
+  );
+  if (!existingProfile.rowCount) {
+    await client.query(
+      `INSERT INTO public.profiles (id, full_name, role, account_status, bio)
+       VALUES ($1, $2, 'partner', 'active', $3)`,
+      [mentor.user_id, mentor.display_name, mentor.bio],
+    );
+    stats.inserted.push({ table: "profiles", id: mentor.user_id });
+  } else if (
+    existingProfile.rows[0].role !== "partner" ||
+    existingProfile.rows[0].full_name !== mentor.display_name ||
+    existingProfile.rows[0].bio !== mentor.bio
+  ) {
+    await client.query(
+      `UPDATE public.profiles
+       SET full_name = $2, role = 'partner', account_status = 'active', bio = $3
+       WHERE id = $1`,
+      [mentor.user_id, mentor.display_name, mentor.bio],
+    );
+    stats.inserted.push({ table: "profiles", id: mentor.user_id });
+  } else {
+    stats.unchanged.push({ table: "profiles", id: mentor.user_id });
+  }
+}
+
+async function ensureDemoPartner(client, mentor, adminId, stats) {
+  const partnerDesc = encodeStructuredDescription(mentor.bio, {
+    is_demo: true,
+    display_name: mentor.display_name,
+    expertise: mentor.expertise,
+    region: mentor.region,
+  });
+  const existingPartner = await client.query(
+    "SELECT id, owner_id, name, type, description, status FROM public.partners WHERE id = $1",
+    [mentor.partner_id],
+  );
+  if (!existingPartner.rowCount) {
+    await client.query(
+      `INSERT INTO public.partners (id, owner_id, name, type, description, contact_info, status)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb, 'verified')`,
+      [
+        mentor.partner_id,
+        mentor.user_id,
+        mentor.partner_name,
+        mentor.partner_type,
+        partnerDesc,
+        JSON.stringify({ demo_only: true, region: mentor.region }),
+      ],
+    );
+    stats.inserted.push({ table: "partners", id: mentor.partner_id });
+  } else {
+    assert.equal(existingPartner.rows[0].owner_id, mentor.user_id);
+    assert.equal(existingPartner.rows[0].status, "verified");
+    stats.unchanged.push({ table: "partners", id: mentor.partner_id });
+  }
+
+  const existingVer = await client.query(
+    "SELECT id, status FROM public.partner_verifications WHERE id = $1",
+    [mentor.verification_id],
+  );
+  if (!existingVer.rowCount) {
+    await client.query(
+      `INSERT INTO public.partner_verifications (id, partner_id, reviewer_id, status, notes, reviewed_at)
+       VALUES ($1, $2, $3, 'approved', $4, now())`,
+      [
+        mentor.verification_id,
+        mentor.partner_id,
+        adminId,
+        "Fixture demonstrasi pengembangan Phase 7.8 (bukan verifikasi mitra operasional).",
+      ],
+    );
+    stats.inserted.push({
+      table: "partner_verifications",
+      id: mentor.verification_id,
+    });
+  } else {
+    assert.equal(existingVer.rows[0].status, "approved");
+    stats.unchanged.push({
+      table: "partner_verifications",
+      id: mentor.verification_id,
+    });
+  }
+}
+
+async function ensurePublishedProgram(client, program, stats) {
+  const { mentor, schedule } = program;
+  const programDesc = encodeStructuredDescription(program.summary, {
+    slug: program.slug,
+    category: program.category,
+    region: program.region,
+    format: program.format,
+    duration_weeks: program.duration_weeks,
+    demo_label: program.demo_label,
+    enrollment_opens_at: schedule.enrollment_opens_at,
+    enrollment_closes_at: schedule.enrollment_closes_at,
+    objectives: program.objectives,
+    requirements: program.requirements,
+    expected_outcome: program.expected_outcome,
+    safety_note: program.safety_note,
+    sources: program.sources,
+  });
+  const existingProgram = await client.query(
+    "SELECT id, culture_id, partner_id, type, title, description, capacity, status FROM public.programs WHERE id = $1",
+    [program.id],
+  );
+  if (!existingProgram.rowCount) {
+    await client.query(
+      `INSERT INTO public.programs (id, culture_id, partner_id, type, title, description, capacity, status)
+       VALUES ($1, $2, $3, 'regeneration', $4, $5, $6, 'draft')`,
+      [
+        program.id,
+        program.culture_id,
+        mentor.partner_id,
+        program.title,
+        programDesc,
+        program.capacity,
+      ],
+    );
+    await client.query(
+      "UPDATE public.programs SET status = 'pending_review' WHERE id = $1",
+      [program.id],
+    );
+    await client.query(
+      "UPDATE public.programs SET status = 'published' WHERE id = $1",
+      [program.id],
+    );
+    stats.inserted.push({ table: "programs", id: program.id });
+  } else {
+    const prior = existingProgram.rows[0];
+    assert.equal(prior.status, "published");
+    assert.equal(prior.type, "regeneration");
+    assert.equal(prior.culture_id, program.culture_id);
+    assert.equal(prior.partner_id, mentor.partner_id);
+    assert.equal(prior.title, program.title);
+    assert.equal(prior.description, programDesc);
+    assert.equal(prior.capacity, program.capacity);
+    stats.unchanged.push({ table: "programs", id: program.id });
+  }
+}
+
+async function ensureProgramSupportRows(client, program, stats) {
+  const { mentor, schedule, skill } = program;
+
+  const existingAssignment = await client.query(
+    "SELECT program_id, mentor_id FROM public.program_mentors WHERE program_id = $1 AND mentor_id = $2",
+    [program.id, mentor.user_id],
+  );
+  if (!existingAssignment.rowCount) {
+    await client.query(
+      "INSERT INTO public.program_mentors (program_id, mentor_id) VALUES ($1, $2)",
+      [program.id, mentor.user_id],
+    );
+    stats.inserted.push({
+      table: "program_mentors",
+      id: `${program.id}:${mentor.user_id}`,
+    });
+  } else {
+    stats.unchanged.push({
+      table: "program_mentors",
+      id: `${program.id}:${mentor.user_id}`,
+    });
+  }
+
+  const existingSession = await client.query(
+    "SELECT id, program_id, capacity, price FROM public.program_sessions WHERE id = $1",
+    [schedule.session_id],
+  );
+  if (!existingSession.rowCount) {
+    await client.query(
+      `INSERT INTO public.program_sessions (
+        id, program_id, starts_at, ends_at, capacity, price,
+        location_name, province, city, latitude, longitude, location_visibility
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NULL, NULL, $10)`,
+      [
+        schedule.session_id,
+        program.id,
+        schedule.starts_at,
+        schedule.ends_at,
+        program.capacity,
+        schedule.price,
+        schedule.location_name,
+        schedule.province,
+        schedule.city,
+        schedule.location_visibility,
+      ],
+    );
+    stats.inserted.push({ table: "program_sessions", id: schedule.session_id });
+  } else {
+    assert.equal(existingSession.rows[0].program_id, program.id);
+    stats.unchanged.push({
+      table: "program_sessions",
+      id: schedule.session_id,
+    });
+  }
+
+  const existingSkill = await client.query(
+    "SELECT id, culture_id, name FROM public.skills WHERE id = $1",
+    [skill.id],
+  );
+  if (!existingSkill.rowCount) {
+    await client.query(
+      "INSERT INTO public.skills (id, culture_id, name, description) VALUES ($1, $2, $3, $4)",
+      [skill.id, program.culture_id, skill.name, skill.description],
+    );
+    stats.inserted.push({ table: "skills", id: skill.id });
+  } else {
+    assert.equal(existingSkill.rows[0].culture_id, program.culture_id);
+    assert.equal(existingSkill.rows[0].name, skill.name);
+    stats.unchanged.push({ table: "skills", id: skill.id });
+  }
+}
+
+async function ensureMilestoneRow(client, programId, milestone, stats) {
+  const milestoneDesc = encodeStructuredDescription(milestone.objective, {
+    week_label: milestone.week_label,
+    objective: milestone.objective,
+    required_activity: milestone.required_activity,
+    expected_outcome: milestone.expected_outcome,
+    required_submission: milestone.required_submission,
+  });
+  const existingMilestone = await client.query(
+    "SELECT id, program_id, title, description, sort_order FROM public.program_milestones WHERE id = $1",
+    [milestone.id],
+  );
+  if (!existingMilestone.rowCount) {
+    await client.query(
+      `INSERT INTO public.program_milestones (id, program_id, title, description, sort_order)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [
+        milestone.id,
+        programId,
+        milestone.title,
+        milestoneDesc,
+        milestone.sort_order,
+      ],
+    );
+    stats.inserted.push({ table: "program_milestones", id: milestone.id });
+  } else {
+    const prior = existingMilestone.rows[0];
+    assert.equal(prior.program_id, programId);
+    assert.equal(prior.title, milestone.title);
+    assert.equal(prior.description, milestoneDesc);
+    assert.equal(prior.sort_order, milestone.sort_order);
+    stats.unchanged.push({ table: "program_milestones", id: milestone.id });
+  }
+}
+
+async function seedProgramTree(client, program, adminId, stats) {
+  await ensureParentCulture(client, program);
+  await ensureDemoAuthAndProfile(client, program.mentor, stats);
+  await ensureDemoPartner(client, program.mentor, adminId, stats);
+  await ensurePublishedProgram(client, program, stats);
+  await ensureProgramSupportRows(client, program, stats);
+  await Promise.all(
+    program.milestones.map((milestone) =>
+      ensureMilestoneRow(client, program.id, milestone, stats),
+    ),
+  );
+}
+
 const project = "dodcgsuvunvkeihxmtmi";
 const env = parseEnv(readFileSync(".env.local", "utf8"));
 assert.equal(env.SUPABASE_PROJECT_REF, project);
@@ -90,298 +398,11 @@ try {
   );
   const adminId = adminRow.rows[0].id;
 
-  for (const program of regenerationPrograms) {
-    // 1. Validate parent published culture exists
-    const cultureCheck = await client.query(
-      "SELECT id, slug, status FROM public.cultures WHERE id = $1",
-      [program.culture_id],
-    );
-    assert.equal(
-      cultureCheck.rowCount,
-      1,
-      `Missing parent culture ${program.culture_id} for ${program.slug}`,
-    );
-    assert.equal(
-      cultureCheck.rows[0].status,
-      "published",
-      `Parent culture ${program.culture_id} must be published`,
-    );
-
-    const { mentor, schedule, skill } = program;
-
-    // 2. Ensure isolated demonstration Auth user + partner profile (approved by owner A1)
-    const authUser = await client.query(
-      "SELECT id, email FROM auth.users WHERE id = $1",
-      [mentor.user_id],
-    );
-    if (!authUser.rowCount) {
-      await client.query(
-        `INSERT INTO auth.users (
-          id, instance_id, aud, role, email, encrypted_password,
-          email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
-          created_at, updated_at
-        ) VALUES (
-          $1, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-          $2, '', now(), '{"provider":"demo_fixture","is_demo":true}'::jsonb,
-          $3::jsonb, now(), now()
-        )`,
-        [
-          mentor.user_id,
-          mentor.email,
-          JSON.stringify({ full_name: mentor.display_name, is_demo: true }),
-        ],
-      );
-      inserted.push({ table: "auth.users", id: mentor.user_id });
-    } else {
-      assert.equal(authUser.rows[0].email, mentor.email);
-      unchanged.push({ table: "auth.users", id: mentor.user_id });
-    }
-
-    // Ensure profile has partner role + demo bio (provision_profile trigger creates row on auth.users insert)
-    const existingProfile = await client.query(
-      "SELECT id, role, full_name, bio, account_status FROM public.profiles WHERE id = $1",
-      [mentor.user_id],
-    );
-    if (!existingProfile.rowCount) {
-      await client.query(
-        `INSERT INTO public.profiles (id, full_name, role, account_status, bio)
-         VALUES ($1, $2, 'partner', 'active', $3)`,
-        [mentor.user_id, mentor.display_name, mentor.bio],
-      );
-      inserted.push({ table: "profiles", id: mentor.user_id });
-    } else if (
-      existingProfile.rows[0].role !== "partner" ||
-      existingProfile.rows[0].full_name !== mentor.display_name ||
-      existingProfile.rows[0].bio !== mentor.bio
-    ) {
-      await client.query(
-        `UPDATE public.profiles
-         SET full_name = $2, role = 'partner', account_status = 'active', bio = $3
-         WHERE id = $1`,
-        [mentor.user_id, mentor.display_name, mentor.bio],
-      );
-      inserted.push({ table: "profiles", id: mentor.user_id });
-    } else {
-      unchanged.push({ table: "profiles", id: mentor.user_id });
-    }
-
-    // 3. Ensure verified demonstration partner row
-    const partnerDesc = encodeStructuredDescription(mentor.bio, {
-      is_demo: true,
-      display_name: mentor.display_name,
-      expertise: mentor.expertise,
-      region: mentor.region,
-    });
-    const existingPartner = await client.query(
-      "SELECT id, owner_id, name, type, description, status FROM public.partners WHERE id = $1",
-      [mentor.partner_id],
-    );
-    if (!existingPartner.rowCount) {
-      await client.query(
-        `INSERT INTO public.partners (id, owner_id, name, type, description, contact_info, status)
-         VALUES ($1, $2, $3, $4, $5, $6::jsonb, 'verified')`,
-        [
-          mentor.partner_id,
-          mentor.user_id,
-          mentor.partner_name,
-          mentor.partner_type,
-          partnerDesc,
-          JSON.stringify({ demo_only: true, region: mentor.region }),
-        ],
-      );
-      inserted.push({ table: "partners", id: mentor.partner_id });
-    } else {
-      assert.equal(existingPartner.rows[0].owner_id, mentor.user_id);
-      assert.equal(existingPartner.rows[0].status, "verified");
-      unchanged.push({ table: "partners", id: mentor.partner_id });
-    }
-
-    // 4. Ensure approved partner_verifications row (required by requireAccount("partner"))
-    const existingVer = await client.query(
-      "SELECT id, status FROM public.partner_verifications WHERE id = $1",
-      [mentor.verification_id],
-    );
-    if (!existingVer.rowCount) {
-      await client.query(
-        `INSERT INTO public.partner_verifications (id, partner_id, reviewer_id, status, notes, reviewed_at)
-         VALUES ($1, $2, $3, 'approved', $4, now())`,
-        [
-          mentor.verification_id,
-          mentor.partner_id,
-          adminId,
-          "Fixture demonstrasi pengembangan Phase 7.8 (bukan verifikasi mitra operasional).",
-        ],
-      );
-      inserted.push({
-        table: "partner_verifications",
-        id: mentor.verification_id,
-      });
-    } else {
-      assert.equal(existingVer.rows[0].status, "approved");
-      unchanged.push({
-        table: "partner_verifications",
-        id: mentor.verification_id,
-      });
-    }
-
-    // 5. Ensure published regeneration program (draft -> pending_review -> published)
-    const programDesc = encodeStructuredDescription(program.summary, {
-      slug: program.slug,
-      category: program.category,
-      region: program.region,
-      format: program.format,
-      duration_weeks: program.duration_weeks,
-      demo_label: program.demo_label,
-      enrollment_opens_at: schedule.enrollment_opens_at,
-      enrollment_closes_at: schedule.enrollment_closes_at,
-      objectives: program.objectives,
-      requirements: program.requirements,
-      expected_outcome: program.expected_outcome,
-      safety_note: program.safety_note,
-      sources: program.sources,
-    });
-    const existingProgram = await client.query(
-      "SELECT id, culture_id, partner_id, type, title, description, capacity, status FROM public.programs WHERE id = $1",
-      [program.id],
-    );
-    if (!existingProgram.rowCount) {
-      await client.query(
-        `INSERT INTO public.programs (id, culture_id, partner_id, type, title, description, capacity, status)
-         VALUES ($1, $2, $3, 'regeneration', $4, $5, $6, 'draft')`,
-        [
-          program.id,
-          program.culture_id,
-          mentor.partner_id,
-          program.title,
-          programDesc,
-          program.capacity,
-        ],
-      );
-      await client.query(
-        "UPDATE public.programs SET status = 'pending_review' WHERE id = $1",
-        [program.id],
-      );
-      await client.query(
-        "UPDATE public.programs SET status = 'published' WHERE id = $1",
-        [program.id],
-      );
-      inserted.push({ table: "programs", id: program.id });
-    } else {
-      const prior = existingProgram.rows[0];
-      assert.equal(prior.status, "published");
-      assert.equal(prior.type, "regeneration");
-      assert.equal(prior.culture_id, program.culture_id);
-      assert.equal(prior.partner_id, mentor.partner_id);
-      assert.equal(prior.title, program.title);
-      assert.equal(prior.description, programDesc);
-      assert.equal(prior.capacity, program.capacity);
-      unchanged.push({ table: "programs", id: program.id });
-    }
-
-    // 6. Ensure program_mentors assignment
-    const existingAssignment = await client.query(
-      "SELECT program_id, mentor_id FROM public.program_mentors WHERE program_id = $1 AND mentor_id = $2",
-      [program.id, mentor.user_id],
-    );
-    if (!existingAssignment.rowCount) {
-      await client.query(
-        "INSERT INTO public.program_mentors (program_id, mentor_id) VALUES ($1, $2)",
-        [program.id, mentor.user_id],
-      );
-      inserted.push({
-        table: "program_mentors",
-        id: `${program.id}:${mentor.user_id}`,
-      });
-    } else {
-      unchanged.push({
-        table: "program_mentors",
-        id: `${program.id}:${mentor.user_id}`,
-      });
-    }
-
-    // 7. Ensure program_sessions schedule row (no fabricated GPS coordinates)
-    const existingSession = await client.query(
-      "SELECT id, program_id, capacity, price FROM public.program_sessions WHERE id = $1",
-      [schedule.session_id],
-    );
-    if (!existingSession.rowCount) {
-      await client.query(
-        `INSERT INTO public.program_sessions (
-          id, program_id, starts_at, ends_at, capacity, price,
-          location_name, province, city, latitude, longitude, location_visibility
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NULL, NULL, $10)`,
-        [
-          schedule.session_id,
-          program.id,
-          schedule.starts_at,
-          schedule.ends_at,
-          program.capacity,
-          schedule.price,
-          schedule.location_name,
-          schedule.province,
-          schedule.city,
-          schedule.location_visibility,
-        ],
-      );
-      inserted.push({ table: "program_sessions", id: schedule.session_id });
-    } else {
-      assert.equal(existingSession.rows[0].program_id, program.id);
-      unchanged.push({ table: "program_sessions", id: schedule.session_id });
-    }
-
-    // 8. Ensure ordered program_milestones (56 total)
-    for (const milestone of program.milestones) {
-      const milestoneDesc = encodeStructuredDescription(milestone.objective, {
-        week_label: milestone.week_label,
-        objective: milestone.objective,
-        required_activity: milestone.required_activity,
-        expected_outcome: milestone.expected_outcome,
-        required_submission: milestone.required_submission,
-      });
-      const existingMilestone = await client.query(
-        "SELECT id, program_id, title, description, sort_order FROM public.program_milestones WHERE id = $1",
-        [milestone.id],
-      );
-      if (!existingMilestone.rowCount) {
-        await client.query(
-          `INSERT INTO public.program_milestones (id, program_id, title, description, sort_order)
-           VALUES ($1, $2, $3, $4, $5)`,
-          [
-            milestone.id,
-            program.id,
-            milestone.title,
-            milestoneDesc,
-            milestone.sort_order,
-          ],
-        );
-        inserted.push({ table: "program_milestones", id: milestone.id });
-      } else {
-        const prior = existingMilestone.rows[0];
-        assert.equal(prior.program_id, program.id);
-        assert.equal(prior.title, milestone.title);
-        assert.equal(prior.description, milestoneDesc);
-        assert.equal(prior.sort_order, milestone.sort_order);
-        unchanged.push({ table: "program_milestones", id: milestone.id });
-      }
-    }
-
-    // 9. Ensure skill row for Phase 7.10 portfolio readiness
-    const existingSkill = await client.query(
-      "SELECT id, culture_id, name FROM public.skills WHERE id = $1",
-      [skill.id],
-    );
-    if (!existingSkill.rowCount) {
-      await client.query(
-        "INSERT INTO public.skills (id, culture_id, name, description) VALUES ($1, $2, $3, $4)",
-        [skill.id, program.culture_id, skill.name, skill.description],
-      );
-      inserted.push({ table: "skills", id: skill.id });
-    } else {
-      assert.equal(existingSkill.rows[0].culture_id, program.culture_id);
-      assert.equal(existingSkill.rows[0].name, skill.name);
-      unchanged.push({ table: "skills", id: skill.id });
-    }
-  }
+  await Promise.all(
+    regenerationPrograms.map((program) =>
+      seedProgramTree(client, program, adminId, { inserted, unchanged }),
+    ),
+  );
 
   const after = await client.query(`
     SELECT

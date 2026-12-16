@@ -17,12 +17,10 @@ process.stdout.write(
 const culture = await SwaggerParser.validate(
   "docs/api/cultural-archive.openapi.yaml",
 );
-assert.deepEqual(Object.keys(culture.paths).sort(), [
-  "/culture-categories",
-  "/cultures",
-  "/cultures/{slug}",
-  "/maps/cultures",
-]);
+assert.deepEqual(
+  Object.keys(culture.paths).sort((a, b) => a.localeCompare(b)),
+  ["/culture-categories", "/cultures", "/cultures/{slug}", "/maps/cultures"],
+);
 for (const route of Object.values(culture.paths))
   assert.deepEqual(Object.keys(route), ["get"]);
 process.stdout.write(

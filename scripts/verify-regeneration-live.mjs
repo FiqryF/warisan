@@ -124,20 +124,23 @@ try {
   );
 
   // 2b. Create temporary User A, User B, and unrelated Partner P
-  for (const [email, name] of [
-    [emailA, "Temp User P78 A"],
-    [emailB, "Temp User P78 B"],
-    [emailP, "Temp Partner P78"],
-  ]) {
-    const { data, error } = await admin.auth.admin.createUser({
-      email,
-      password,
-      email_confirm: true,
-      user_metadata: { full_name: name },
-    });
-    assert.ifError(error);
-    createdUserIds.push(data.user.id);
-  }
+  const created = await Promise.all(
+    [
+      [emailA, "Temp User P78 A"],
+      [emailB, "Temp User P78 B"],
+      [emailP, "Temp Partner P78"],
+    ].map(async ([email, name]) => {
+      const { data, error } = await admin.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: { full_name: name },
+      });
+      assert.ifError(error);
+      return data.user.id;
+    }),
+  );
+  createdUserIds.push(...created);
   const [userAId, userBId, partnerPUserId] = createdUserIds;
 
   // Ensure active profile rows and make Partner P a verified unrelated partner
@@ -193,10 +196,7 @@ try {
     user_id: userAId,
     motivation: "Duplikat live harus ditolak.",
   });
-  assert.ok(
-    dupErr && dupErr.code === "23505",
-    "Duplicate active apply must fail 23505",
-  );
+  assert.ok(dupErr?.code === "23505", "Duplicate active apply must fail 23505");
 
   // 2e. User B MUST NOT see User A's application via PostgREST RLS
   const { data: bApps, error: bErr } = await clientB

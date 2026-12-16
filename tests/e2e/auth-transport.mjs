@@ -113,10 +113,16 @@ function profile(variant) {
     "mentor-angklung": "Mentor Angklung — Demo",
     "mentor-batik": "Mentor Batik — Demo",
   };
+  let role = "user";
+  if (isPartnerVariant) {
+    role = "partner";
+  } else if (variant === "admin") {
+    role = "admin";
+  }
   return {
     oauth_policy_version: 1,
     id: userIdForVariant(variant),
-    role: isPartnerVariant ? "partner" : variant === "admin" ? "admin" : "user",
+    role,
     full_name: nameByVariant[variant] ?? "Rani Uji",
     avatar_path: null,
     bio: null,
