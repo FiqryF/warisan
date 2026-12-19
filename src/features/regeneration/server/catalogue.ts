@@ -1488,12 +1488,10 @@ export async function decideApplicationForPartner(
   );
   if (step2.kind !== "ok") return step2;
 
-  const decisionLabel =
-    input.decision === "accepted"
-      ? "diterima"
-      : input.decision === "rejected"
-        ? "belum dapat diterima"
-        : "sedang ditinjau";
+  let decisionLabel = "sedang ditinjau";
+  if (input.decision === "accepted") decisionLabel = "diterima";
+  else if (input.decision === "rejected")
+    decisionLabel = "belum dapat diterima";
   void createSystemNotification({
     userId: existing.user_id,
     type: "regeneration_decision",
@@ -1649,6 +1647,24 @@ async function maybeMarkApplicationCompleted(
     : currentStatus;
 }
 
+function notifyEvaluationOutcome(
+  userId: string,
+  applicationId: string,
+  completed: boolean,
+) {
+  void createSystemNotification({
+    userId,
+    type: completed ? "regeneration_completed" : "regeneration_evaluated",
+    title: completed
+      ? "Program Regenerasi Selesai & Kompetensi Tercatat"
+      : "Evaluasi Mentor Program Regenerasi Tersedia",
+    message: completed
+      ? "Selamat! Program regenerasi Anda telah selesai dan hasil validasi kompetensi dapat dilihat di Portofolio."
+      : "Mentor telah mencatat hasil evaluasi untuk pendaftaran program regenerasi Anda.",
+    href: completed ? "/portofolio" : `/regenerasi/aplikasi/${applicationId}`,
+  });
+}
+
 export async function recordEvaluationForMentor(
   partnerClient: SupabaseClient<Database>,
   mentorProfileId: string,
@@ -1753,18 +1769,11 @@ export async function recordEvaluationForMentor(
     Boolean(input.mark_completed && canComplete),
   );
 
-  const completed = finalApplicationStatus === "completed";
-  void createSystemNotification({
-    userId: app.user_id,
-    type: completed ? "regeneration_completed" : "regeneration_evaluated",
-    title: completed
-      ? "Program Regenerasi Selesai & Kompetensi Tercatat"
-      : "Evaluasi Mentor Program Regenerasi Tersedia",
-    message: completed
-      ? "Selamat! Program regenerasi Anda telah selesai dan hasil validasi kompetensi dapat dilihat di Portofolio."
-      : "Mentor telah mencatat hasil evaluasi untuk pendaftaran program regenerasi Anda.",
-    href: completed ? "/portofolio" : `/regenerasi/aplikasi/${app.id}`,
-  });
+  notifyEvaluationOutcome(
+    app.user_id,
+    app.id,
+    finalApplicationStatus === "completed",
+  );
 
   return {
     kind: "ok" as const,

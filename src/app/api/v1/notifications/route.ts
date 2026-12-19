@@ -15,12 +15,9 @@ export async function GET(request: Request) {
   const client = await createRequestSupabaseClient();
   const account = await readAccount(client);
   if (account.state !== "allowed") {
-    const status =
-      account.state === "guest"
-        ? 401
-        : account.state === "unavailable"
-          ? 503
-          : 403;
+    let status = 403;
+    if (account.state === "guest") status = 401;
+    else if (account.state === "unavailable") status = 503;
     return NextResponse.json(
       {
         success: false,

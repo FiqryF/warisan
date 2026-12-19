@@ -469,6 +469,97 @@ export function AssistantWorkspace({
     setUsage((prev) => ({ ...prev, quota: nextQuota }));
   }
 
+  function handleSseEvent(
+    ev: ReturnType<typeof parseSseFrames>["events"][number],
+    assistantMsgId: string,
+    question: string,
+  ): boolean {
+    if (ev.type === "meta") {
+      updateAssistantMessage(assistantMsgId, (prev) => ({
+        ...prev,
+        requestId: ev.request_id,
+        routeMode: ev.route_mode,
+      }));
+      return false;
+    }
+    if (ev.type === "stage") {
+      updateAssistantMessage(assistantMsgId, (prev) => ({
+        ...prev,
+        stageLabel: ev.label,
+      }));
+      return false;
+    }
+    if (ev.type === "delta") {
+      updateAssistantMessage(assistantMsgId, (prev) => ({
+        ...prev,
+        content: prev.content + ev.text,
+      }));
+      return false;
+    }
+    if (ev.type === "done") {
+      applyQuota(ev.quota);
+      updateAssistantMessage(assistantMsgId, (prev) => ({
+        ...prev,
+        requestId: ev.request_id,
+        content: ev.answer,
+        status: ev.status,
+        stageLabel: undefined,
+        routeMode: ev.route_mode,
+        webSearchUsed: ev.web_search_used,
+        webSearchQueries: ev.web_search_queries,
+        webFallbackNotice: ev.web_fallback_notice,
+        citations: ev.citations,
+        recommendations: ev.recommendations,
+      }));
+      return true;
+    }
+    if (ev.type === "error") {
+      setErrorBanner(ev.message);
+      setLastFailedPrompt(question);
+      updateAssistantMessage(assistantMsgId, (prev) => ({
+        ...prev,
+        requestId: ev.request_id,
+        content: prev.content || ev.message,
+        status: "failed",
+        stageLabel: undefined,
+        errorCode: ev.code,
+      }));
+      return true;
+    }
+    return false;
+  }
+
+  async function consumeSseStream(
+    body: ReadableStream<Uint8Array>,
+    assistantMsgId: string,
+    question: string,
+  ) {
+    const reader = body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let receivedDone = false;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parsed = parseSseFrames(buffer);
+      buffer = parsed.remainder;
+      for (const ev of parsed.events) {
+        if (handleSseEvent(ev, assistantMsgId, question)) {
+          receivedDone = true;
+        }
+      }
+    }
+
+    if (!receivedDone) {
+      updateAssistantMessage(assistantMsgId, (prev) => ({
+        ...prev,
+        status: prev.content ? "partial" : "failed",
+      }));
+    }
+  }
+
   async function handleSendQuestion(rawQuestion?: string) {
     const question = (rawQuestion ?? draft).trim();
     if (!question || streaming) return;
@@ -557,73 +648,7 @@ export function AssistantWorkspace({
         return;
       }
 
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let receivedDone = false;
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const parsed = parseSseFrames(buffer);
-        buffer = parsed.remainder;
-
-        for (const ev of parsed.events) {
-          if (ev.type === "meta") {
-            updateAssistantMessage(assistantMsgId, (prev) => ({
-              ...prev,
-              requestId: ev.request_id,
-              routeMode: ev.route_mode,
-            }));
-          } else if (ev.type === "stage") {
-            updateAssistantMessage(assistantMsgId, (prev) => ({
-              ...prev,
-              stageLabel: ev.label,
-            }));
-          } else if (ev.type === "delta") {
-            updateAssistantMessage(assistantMsgId, (prev) => ({
-              ...prev,
-              content: prev.content + ev.text,
-            }));
-          } else if (ev.type === "done") {
-            receivedDone = true;
-            applyQuota(ev.quota);
-            updateAssistantMessage(assistantMsgId, (prev) => ({
-              ...prev,
-              requestId: ev.request_id,
-              content: ev.answer,
-              status: ev.status,
-              stageLabel: undefined,
-              routeMode: ev.route_mode,
-              webSearchUsed: ev.web_search_used,
-              webSearchQueries: ev.web_search_queries,
-              webFallbackNotice: ev.web_fallback_notice,
-              citations: ev.citations,
-              recommendations: ev.recommendations,
-            }));
-          } else if (ev.type === "error") {
-            receivedDone = true;
-            setErrorBanner(ev.message);
-            setLastFailedPrompt(question);
-            updateAssistantMessage(assistantMsgId, (prev) => ({
-              ...prev,
-              requestId: ev.request_id,
-              content: prev.content || ev.message,
-              status: "failed",
-              stageLabel: undefined,
-              errorCode: ev.code,
-            }));
-          }
-        }
-      }
-
-      if (!receivedDone) {
-        updateAssistantMessage(assistantMsgId, (prev) => ({
-          ...prev,
-          status: prev.content ? "partial" : "failed",
-        }));
-      }
+      await consumeSseStream(response.body, assistantMsgId, question);
     } catch (err) {
       const isAbort = err instanceof DOMException && err.name === "AbortError";
       if (isAbort) {

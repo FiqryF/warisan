@@ -20,6 +20,58 @@ function jsonResp(body: unknown, status: number, requestId: string) {
   });
 }
 
+function resolveAccountErrorStatus(state: string): number {
+  if (state === "guest") return 401;
+  if (state === "unavailable") return 503;
+  return 403;
+}
+
+async function extractAvatarFile(
+  request: Request,
+): Promise<
+  | { ok: true; file: File }
+  | { ok: false; status: number; code: string; message: string }
+> {
+  const contentType = request.headers.get("content-type") ?? "";
+  if (!contentType.toLowerCase().includes("multipart/form-data")) {
+    return {
+      ok: false,
+      status: 415,
+      code: "UNSUPPORTED_MEDIA_TYPE",
+      message: "Unggahan foto profil harus menggunakan multipart/form-data.",
+    };
+  }
+  let formData: FormData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return {
+      ok: false,
+      status: 400,
+      code: "VALIDATION_ERROR",
+      message: "Berkas unggahan tidak dapat dibaca.",
+    };
+  }
+  const file = formData.get("file");
+  if (!(file instanceof File)) {
+    return {
+      ok: false,
+      status: 422,
+      code: "VALIDATION_ERROR",
+      message: "Pilih berkas gambar pada kolom file.",
+    };
+  }
+  if (file.size > AVATAR_MAX_BYTES) {
+    return {
+      ok: false,
+      status: 413,
+      code: "PAYLOAD_TOO_LARGE",
+      message: "Ukuran foto profil maksimal 2 MB.",
+    };
+  }
+  return { ok: true, file };
+}
+
 export async function POST(request: Request) {
   const requestId = randomUUID();
   if (!allowedOrigin(request.headers.get("origin"), appOrigin())) {
@@ -40,12 +92,7 @@ export async function POST(request: Request) {
   const client = await createRequestSupabaseClient();
   const account = await readAccount(client);
   if (account.state !== "allowed") {
-    const status =
-      account.state === "guest"
-        ? 401
-        : account.state === "unavailable"
-          ? 503
-          : 403;
+    const status = resolveAccountErrorStatus(account.state);
     return jsonResp(
       {
         success: false,
@@ -63,79 +110,26 @@ export async function POST(request: Request) {
     );
   }
 
-  const contentType = request.headers.get("content-type") ?? "";
-  if (!contentType.toLowerCase().includes("multipart/form-data")) {
+  const extracted = await extractAvatarFile(request);
+  if (!extracted.ok) {
     return jsonResp(
       {
         success: false,
-        error: {
-          code: "UNSUPPORTED_MEDIA_TYPE",
-          message:
-            "Unggahan foto profil harus menggunakan multipart/form-data.",
-        },
+        error: { code: extracted.code, message: extracted.message },
         request_id: requestId,
       },
-      415,
+      extracted.status,
       requestId,
     );
   }
 
-  let formData: FormData;
-  try {
-    formData = await request.formData();
-  } catch {
-    return jsonResp(
-      {
-        success: false,
-        error: {
-          code: "VALIDATION_ERROR",
-          message: "Berkas unggahan tidak dapat dibaca.",
-        },
-        request_id: requestId,
-      },
-      400,
-      requestId,
-    );
-  }
-
-  const file = formData.get("file");
-  if (!(file instanceof File)) {
-    return jsonResp(
-      {
-        success: false,
-        error: {
-          code: "VALIDATION_ERROR",
-          message: "Pilih berkas gambar pada kolom file.",
-        },
-        request_id: requestId,
-      },
-      422,
-      requestId,
-    );
-  }
-
-  if (file.size > AVATAR_MAX_BYTES) {
-    return jsonResp(
-      {
-        success: false,
-        error: {
-          code: "PAYLOAD_TOO_LARGE",
-          message: "Ukuran foto profil maksimal 2 MB.",
-        },
-        request_id: requestId,
-      },
-      413,
-      requestId,
-    );
-  }
-
-  const bytes = new Uint8Array(await file.arrayBuffer());
+  const bytes = new Uint8Array(await extracted.file.arrayBuffer());
   const result = await uploadUserAvatar({
     client,
     userId: account.profile.id,
     previousAvatarPath: account.profile.avatar_path,
     bytes,
-    declaredMime: file.type,
+    declaredMime: extracted.file.type,
   });
 
   if (!result.ok) {
@@ -184,12 +178,7 @@ export async function DELETE(request: Request) {
   const client = await createRequestSupabaseClient();
   const account = await readAccount(client);
   if (account.state !== "allowed") {
-    const status =
-      account.state === "guest"
-        ? 401
-        : account.state === "unavailable"
-          ? 503
-          : 403;
+    const status = resolveAccountErrorStatus(account.state);
     return jsonResp(
       {
         success: false,

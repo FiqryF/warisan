@@ -223,65 +223,68 @@ function sessionResponse(pathname, input, init) {
   return json({ message: "Fixture endpoint not implemented" }, 404);
 }
 
+const emptyAdminTables = new Set([
+  "/rest/v1/audit_logs",
+  "/rest/v1/partner_verifications",
+  "/rest/v1/skill_evaluations",
+  "/rest/v1/skill_validations",
+  "/rest/v1/ai_request_logs",
+]);
+
+function resolveSupabaseFixture(url, input, init) {
+  const { pathname } = url;
+  if (pathname === "/rest/v1/rpc/reserve_auth_attempt") return json(true);
+  const handlers = [
+    () => aiFixture(url, input, init),
+    () => workshopFixture(url, input, init),
+    () => portfolioFixture(url, input, init),
+    () => supportingFixture(url, input, init),
+    () =>
+      pathname.startsWith("/rest/v1/culture") ||
+      pathname === "/rest/v1/regeneration_public_summaries"
+        ? cultureFixture(url)
+        : null,
+    () => learningFixture(url, input, init),
+    () => regenerationFixture(url, input, init),
+  ];
+  for (const fn of handlers) {
+    const res = fn();
+    if (res) return res;
+  }
+  if (pathname === "/auth/v1/admin/users") {
+    return json({
+      users: [
+        fixtureUserForVariant("admin"),
+        fixtureUserForVariant("applicant"),
+        fixtureUserForVariant("mentor-angklung"),
+      ],
+    });
+  }
+  if (emptyAdminTables.has(pathname)) {
+    return new globalThis.Response(JSON.stringify([]), {
+      status: 200,
+      headers: {
+        "content-type": "application/json",
+        "content-range": "*/0",
+      },
+    });
+  }
+  if (pathname === "/auth/v1/token") return tokenResponse(url, init);
+  return sessionResponse(pathname, input, init);
+}
+
 if (process.env.NEXT_PUBLIC_SUPABASE_URL === fixtureHost) {
   globalThis.fetch = async (input, init) => {
     const url = new URL(
       input instanceof globalThis.Request ? input.url : input,
     );
-    const midtransData = midtransFixture(url, init);
-    if (midtransData) return midtransData;
-    const geminiData = geminiFixture(url, init);
-    if (geminiData) return geminiData;
-    const openWebData = openWebFixture(url);
-    if (openWebData) return openWebData;
+    const external =
+      midtransFixture(url, init) ??
+      geminiFixture(url, init) ??
+      openWebFixture(url);
+    if (external) return external;
     if (!url.hostname.endsWith(".supabase.co"))
       return originalFetch(input, init);
-    const { pathname } = url;
-    if (pathname === "/rest/v1/rpc/reserve_auth_attempt") return json(true);
-    const aiData = aiFixture(url, input, init);
-    if (aiData) return aiData;
-    const workshopData = workshopFixture(url, input, init);
-    if (workshopData) return workshopData;
-    const portfolioData = portfolioFixture(url, input, init);
-    if (portfolioData) return portfolioData;
-    const supportingData = supportingFixture(url, input, init);
-    if (supportingData) return supportingData;
-    if (
-      pathname.startsWith("/rest/v1/culture") ||
-      pathname === "/rest/v1/regeneration_public_summaries"
-    ) {
-      const data = cultureFixture(url);
-      if (data) return data;
-    }
-    const learningData = learningFixture(url, input, init);
-    if (learningData) return learningData;
-    const regenerationData = regenerationFixture(url, input, init);
-    if (regenerationData) return regenerationData;
-    if (pathname === "/auth/v1/admin/users") {
-      return json({
-        users: [
-          fixtureUserForVariant("admin"),
-          fixtureUserForVariant("applicant"),
-          fixtureUserForVariant("mentor-angklung"),
-        ],
-      });
-    }
-    if (
-      pathname === "/rest/v1/audit_logs" ||
-      pathname === "/rest/v1/partner_verifications" ||
-      pathname === "/rest/v1/skill_evaluations" ||
-      pathname === "/rest/v1/skill_validations" ||
-      pathname === "/rest/v1/ai_request_logs"
-    ) {
-      return new globalThis.Response(JSON.stringify([]), {
-        status: 200,
-        headers: {
-          "content-type": "application/json",
-          "content-range": "*/0",
-        },
-      });
-    }
-    if (pathname === "/auth/v1/token") return tokenResponse(url, init);
-    return sessionResponse(pathname, input, init);
+    return resolveSupabaseFixture(url, input, init);
   };
 }

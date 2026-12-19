@@ -162,6 +162,15 @@ const groups = {
 } as const;
 type MobileGroup = keyof typeof groups;
 
+function resolveMobileAriaCurrent(
+  active: ReturnType<typeof currentUserRoute>,
+  groupName: "Aktivitas" | "Profil",
+  targetHref: string,
+): "page" | "location" | undefined {
+  if (active?.mobile !== groupName) return undefined;
+  return active.href === targetHref ? "page" : "location";
+}
+
 function UserMobileNavigation({ pathname }: Readonly<{ pathname: string }>) {
   const active = currentUserRoute(pathname);
   const [group, setGroup] = useState<MobileGroup>("Jelajahi");
@@ -209,13 +218,11 @@ function UserMobileNavigation({ pathname }: Readonly<{ pathname: string }>) {
         <Link
           href={userRoutes.aktivitas.href}
           className="ui-focus"
-          aria-current={
-            active?.mobile === "Aktivitas"
-              ? active.href === userRoutes.aktivitas.href
-                ? "page"
-                : "location"
-              : undefined
-          }
+          aria-current={resolveMobileAriaCurrent(
+            active,
+            "Aktivitas",
+            userRoutes.aktivitas.href,
+          )}
         >
           <DiscoveryIcon name="calendar_today" />
           <span>Aktivitas</span>
@@ -223,13 +230,11 @@ function UserMobileNavigation({ pathname }: Readonly<{ pathname: string }>) {
         <Link
           href={userRoutes.profil.href}
           className="ui-focus"
-          aria-current={
-            active?.mobile === "Profil"
-              ? active.href === userRoutes.profil.href
-                ? "page"
-                : "location"
-              : undefined
-          }
+          aria-current={resolveMobileAriaCurrent(
+            active,
+            "Profil",
+            userRoutes.profil.href,
+          )}
         >
           <DiscoveryIcon name="person" />
           <span>Profil</span>

@@ -102,7 +102,7 @@
     }
 
     .user-discovery .user-sidebar button[aria-controls]:hover {
-      background: rgb(255 255 255 / 0.12);
+      background: #1a4232;
       color: #ffffff;
     }
 
@@ -110,7 +110,8 @@
     .user-discovery .user-sidebar .user-side-group > span,
     .user-discovery .user-sidebar p,
     .user-discovery .user-sidebar .stitch-mono {
-      color: #a8c7b6;
+      background: #113024;
+      color: #cfe4d8;
     }
 
     .user-discovery .user-sidebar .user-side-group {
@@ -122,7 +123,7 @@
       position: relative;
       border-radius: 12px;
       padding: 10px 12px;
-      color: #dcebe2;
+      color: #e3f0e8;
       font-weight: 500;
       transition:
         background-color 150ms var(--ue-ease),
@@ -130,13 +131,13 @@
     }
 
     .user-discovery .user-sidebar .stitch-side-link:hover {
-      background: rgb(255 255 255 / 0.1);
+      background: #1a4232;
       color: #ffffff;
     }
 
     .user-discovery .user-sidebar .stitch-side-link[aria-current] {
       box-shadow: none;
-      background: rgb(255 255 255 / 0.16);
+      background: #23523f;
       color: #ffffff;
       font-weight: 700;
     }

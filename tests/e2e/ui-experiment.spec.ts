@@ -29,50 +29,48 @@ const ROUTES: Array<{ key: string; href: string }> = [
   { key: "10-profil", href: "/profil" },
 ];
 
-test.describe("Pre-Phase 7.15 UI Experiment Visual Capture", () => {
-  test.skip(
-    phase !== "before" && phase !== "after",
-    "Set UI_EXPERIMENT_CAPTURE=before|after to capture visual comparison screenshots.",
-  );
-
-  test("capture 10 representative User pages at desktop (1440px) and mobile (390px)", async ({
-    page,
-  }) => {
-    test.setTimeout(180_000);
-    const outDir = path.resolve(
-      process.cwd(),
-      `test-results/ui-experiment/${phase}`,
-    );
-    mkdirSync(outDir, { recursive: true });
-
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await loginAsUser(page);
-
-    for (const route of ROUTES) {
-      await page.goto(route.href, { waitUntil: "networkidle" });
-      await page.waitForTimeout(350);
-      await page.screenshot({
-        path: path.join(outDir, `${route.key}-desktop.png`),
-        fullPage: false,
-      });
-    }
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    for (const route of ROUTES) {
-      await page.goto(route.href, { waitUntil: "networkidle" });
-      await page.waitForTimeout(350);
-      const overflow = await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
+if (phase === "before" || phase === "after") {
+  test.describe("Pre-Phase 7.15 UI Experiment Visual Capture", () => {
+    test("capture 10 representative User pages at desktop (1440px) and mobile (390px)", async ({
+      page,
+    }) => {
+      test.setTimeout(180_000);
+      const outDir = path.resolve(
+        process.cwd(),
+        `test-results/ui-experiment/${phase}`,
       );
-      expect(overflow, `Overflow on mobile ${route.href}`).toBeLessThanOrEqual(
-        1,
-      );
-      await page.screenshot({
-        path: path.join(outDir, `${route.key}-mobile.png`),
-        fullPage: false,
-      });
-    }
+      mkdirSync(outDir, { recursive: true });
+
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await loginAsUser(page);
+
+      for (const route of ROUTES) {
+        await page.goto(route.href, { waitUntil: "networkidle" });
+        await page.locator("main").waitFor({ state: "visible" });
+        await page.screenshot({
+          path: path.join(outDir, `${route.key}-desktop.png`),
+          fullPage: false,
+        });
+      }
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      for (const route of ROUTES) {
+        await page.goto(route.href, { waitUntil: "networkidle" });
+        await page.locator("main").waitFor({ state: "visible" });
+        const overflow = await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        );
+        expect(
+          overflow,
+          `Overflow on mobile ${route.href}`,
+        ).toBeLessThanOrEqual(1);
+        await page.screenshot({
+          path: path.join(outDir, `${route.key}-mobile.png`),
+          fullPage: false,
+        });
+      }
+    });
   });
-});
+}

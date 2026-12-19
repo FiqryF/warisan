@@ -53,7 +53,7 @@ function ArchiveFilters({
     >
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <label className="grid gap-1 text-sm font-semibold">
-          Cari budaya
+          <span>Cari budaya</span>
           <input
             className={control}
             type="search"
@@ -64,7 +64,7 @@ function ArchiveFilters({
           />
         </label>
         <label className="grid gap-1 text-sm font-semibold">
-          Kategori
+          <span>Kategori</span>
           <select
             className={control}
             name="category"
@@ -79,7 +79,7 @@ function ArchiveFilters({
           </select>
         </label>
         <label className="grid gap-1 text-sm font-semibold">
-          Provinsi
+          <span>Provinsi</span>
           <input
             className={control}
             name="province"
@@ -95,7 +95,7 @@ function ArchiveFilters({
           </datalist>
         </label>
         <label className="grid gap-1 text-sm font-semibold">
-          Kabupaten atau kota
+          <span>Kabupaten atau kota</span>
           <input
             className={control}
             name="city"
@@ -120,7 +120,7 @@ function ArchiveFilters({
           </datalist>
         </label>
         <label className="grid gap-1 text-sm font-semibold">
-          Prioritas regenerasi
+          <span>Prioritas regenerasi</span>
           <select
             className={control}
             name="priority"
@@ -136,7 +136,7 @@ function ArchiveFilters({
         </label>
         {map ? (
           <label className="grid gap-1 text-sm font-semibold">
-            Lapisan peta
+            <span>Lapisan peta</span>
             <select
               className={control}
               name="layer"
@@ -148,7 +148,7 @@ function ArchiveFilters({
           </label>
         ) : (
           <label className="grid gap-1 text-sm font-semibold">
-            Urutkan
+            <span>Urutkan</span>
             <select
               className={control}
               name="sort"
@@ -228,6 +228,54 @@ function CultureCard({
   );
 }
 
+async function ArchiveMapSection({
+  mapParams,
+  base,
+  action,
+  categories,
+  regions,
+  failure,
+}: Readonly<{
+  mapParams: CultureMapQuery;
+  base: string;
+  action: string;
+  categories: readonly { slug: string; name: string }[];
+  regions: Awaited<ReturnType<typeof cultureRegions>>;
+  failure: React.ReactNode;
+}>) {
+  const data = await cultureFeatures(mapParams).catch(() => null);
+  if (!data) return failure;
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(mapParams))
+    if (value !== undefined) query.set(key, String(value));
+  return (
+    <>
+      <DiscoveryLink href={base} variant="text">
+        Kembali ke Arsip Budaya
+      </DiscoveryLink>
+      <ArchiveFilters
+        params={mapParams}
+        action={action}
+        categories={categories}
+        regions={regions}
+        map
+      />
+      <section
+        id="arsip"
+        aria-label="Peta Budaya Nusantara"
+        className="grid gap-3"
+      >
+        <ArchiveMap
+          key={query.toString()}
+          initial={data}
+          query={query.toString()}
+          base={base}
+        />
+      </section>
+    </>
+  );
+}
+
 export async function ArchiveContent({
   raw,
   base,
@@ -265,36 +313,15 @@ export async function ArchiveContent({
   ]);
   if (!categories) return failure;
   if (map?.success) {
-    const data = await cultureFeatures(map.data).catch(() => null);
-    if (!data) return failure;
-    const query = new URLSearchParams();
-    for (const [key, value] of Object.entries(map.data))
-      if (value !== undefined) query.set(key, String(value));
     return (
-      <>
-        <DiscoveryLink href={base} variant="text">
-          Kembali ke Arsip Budaya
-        </DiscoveryLink>
-        <ArchiveFilters
-          params={map.data}
-          action={action}
-          categories={categories}
-          regions={regions}
-          map
-        />
-        <section
-          id="arsip"
-          aria-label="Peta Budaya Nusantara"
-          className="grid gap-3"
-        >
-          <ArchiveMap
-            key={query.toString()}
-            initial={data}
-            query={query.toString()}
-            base={base}
-          />
-        </section>
-      </>
+      <ArchiveMapSection
+        mapParams={map.data}
+        base={base}
+        action={action}
+        categories={categories}
+        regions={regions}
+        failure={failure}
+      />
     );
   }
   if (!list?.success) return null;

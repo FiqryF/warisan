@@ -402,18 +402,22 @@ try {
   process.stdout.write(
     "[Phase 7.13 Live Verification] Cleaning up temporary fixtures...\n",
   );
-  for (const pid of createdProgramIds) {
-    await admin.from("program_sessions").delete().eq("program_id", pid);
-    await admin.from("program_milestones").delete().eq("program_id", pid);
-    await admin.from("program_mentors").delete().eq("program_id", pid);
-    await admin.from("programs").delete().eq("id", pid);
-  }
-  for (const partId of createdPartnerIds) {
-    await admin.from("partners").delete().eq("id", partId);
-  }
-  for (const uid of createdUserIds) {
-    await admin.auth.admin.deleteUser(uid);
-  }
+  await Promise.all(
+    createdProgramIds.map(async (pid) => {
+      await admin.from("program_sessions").delete().eq("program_id", pid);
+      await admin.from("program_milestones").delete().eq("program_id", pid);
+      await admin.from("program_mentors").delete().eq("program_id", pid);
+      await admin.from("programs").delete().eq("id", pid);
+    }),
+  );
+  await Promise.all(
+    createdPartnerIds.map((partId) =>
+      admin.from("partners").delete().eq("id", partId),
+    ),
+  );
+  await Promise.all(
+    createdUserIds.map((uid) => admin.auth.admin.deleteUser(uid)),
+  );
   process.stdout.write(
     "[Phase 7.13 Live Verification] Cleanup complete (0 leftover records).\n",
   );

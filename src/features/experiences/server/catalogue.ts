@@ -1211,6 +1211,43 @@ export async function initializeWorkshopPaymentForUser(params: {
   }
 }
 
+function notifyPaymentReconciliation(
+  userId: string,
+  bookingId: string,
+  orderId: string,
+  internalTxStatus: TransactionStatus,
+) {
+  if (internalTxStatus === "confirmed") {
+    void createSystemNotification({
+      userId,
+      type: "payment_paid",
+      title: "Pembayaran Workshop Berhasil & E-Tiket Terbit",
+      message: `Pembayaran pesanan ${orderId} telah terkonfirmasi. E-Tiket QR Anda siap dibuka di halaman reservasi atau riwayat transaksi.`,
+      href: `/workshop/reservasi/${bookingId}`,
+    });
+    return;
+  }
+  if (internalTxStatus === "expired") {
+    void createSystemNotification({
+      userId,
+      type: "payment_expired",
+      title: "Batas Waktu Pembayaran Workshop Berakhir",
+      message: `Pesanan ${orderId} kedaluwarsa sebelum pembayaran selesai. Anda dapat membuat reservasi baru bila kursi masih tersedia.`,
+      href: `/workshop/reservasi/${bookingId}`,
+    });
+    return;
+  }
+  if (internalTxStatus === "failed" || internalTxStatus === "cancelled") {
+    void createSystemNotification({
+      userId,
+      type: "payment_failed",
+      title: "Pembayaran Workshop Tidak Berhasil",
+      message: `Status pembayaran pesanan ${orderId} tercatat gagal atau dibatalkan.`,
+      href: `/workshop/reservasi/${bookingId}`,
+    });
+  }
+}
+
 async function reconcileOrderWithMidtransStatus(
   orderId: string,
   statusResponse: {
@@ -1301,34 +1338,12 @@ async function reconcileOrderWithMidtransStatus(
       ? (firstRow as Record<string, unknown>)
       : {};
 
-  if (internalTxStatus === "confirmed") {
-    void createSystemNotification({
-      userId: bookingRow.user_id,
-      type: "payment_paid",
-      title: "Pembayaran Workshop Berhasil & E-Tiket Terbit",
-      message: `Pembayaran pesanan ${orderId} telah terkonfirmasi. E-Tiket QR Anda siap dibuka di halaman reservasi atau riwayat transaksi.`,
-      href: `/workshop/reservasi/${bookingRow.id}`,
-    });
-  } else if (internalTxStatus === "expired") {
-    void createSystemNotification({
-      userId: bookingRow.user_id,
-      type: "payment_expired",
-      title: "Batas Waktu Pembayaran Workshop Berakhir",
-      message: `Pesanan ${orderId} kedaluwarsa sebelum pembayaran selesai. Anda dapat membuat reservasi baru bila kursi masih tersedia.`,
-      href: `/workshop/reservasi/${bookingRow.id}`,
-    });
-  } else if (
-    internalTxStatus === "failed" ||
-    internalTxStatus === "cancelled"
-  ) {
-    void createSystemNotification({
-      userId: bookingRow.user_id,
-      type: "payment_failed",
-      title: "Pembayaran Workshop Tidak Berhasil",
-      message: `Status pembayaran pesanan ${orderId} tercatat gagal atau dibatalkan.`,
-      href: `/workshop/reservasi/${bookingRow.id}`,
-    });
-  }
+  notifyPaymentReconciliation(
+    bookingRow.user_id,
+    bookingRow.id,
+    orderId,
+    internalTxStatus,
+  );
 
   return {
     handled: true,
