@@ -74,7 +74,15 @@ export const profileInput = z
       .optional(),
     portfolio_visibility: z.enum(["private", "public"]).optional(),
     privacy_settings: z
-      .strictObject({ show_portfolio: z.boolean().optional() })
+      .strictObject({
+        show_portfolio: z.boolean().optional(),
+        domicile: z.string().trim().max(120).nullable().optional(),
+        cultural_interests: z
+          .array(z.string().trim().min(1).max(60))
+          .max(10)
+          .optional(),
+        email_notifications: z.boolean().optional(),
+      })
       .optional(),
   })
   .refine(

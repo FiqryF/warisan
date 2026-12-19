@@ -11,6 +11,10 @@ import {
   listUserWorkshopBookings,
   readPublishedWorkshopByIdOrSlug,
 } from "@/features/experiences/server/catalogue";
+import { BookmarkButton } from "@/features/bookmarks/components/bookmark-button";
+import { isTargetBookmarked } from "@/features/bookmarks/server/service";
+import { ProgramReviewsSection } from "@/features/reviews/components/program-reviews-section";
+import { readProgramReviews } from "@/features/reviews/server/service";
 
 interface WorkshopDetailPageProps {
   readonly params: Promise<{ slug: string }>;
@@ -39,9 +43,23 @@ export default async function WorkshopDetailPage({
   const workshop = await readPublishedWorkshopByIdOrSlug(slug, client);
   if (!workshop) notFound();
 
-  const userBookings = await listUserWorkshopBookings(client, profile.id).catch(
-    () => [],
-  );
+  const [userBookings, bookmarkState, reviewsSummary] = await Promise.all([
+    listUserWorkshopBookings(client, profile.id).catch(() => []),
+    isTargetBookmarked(client, profile.id, "workshop", workshop.id).catch(
+      () => ({ saved: false, bookmarkId: null }),
+    ),
+    readProgramReviews({
+      programId: workshop.id,
+      viewerUserId: profile.id,
+    }).catch(() => ({
+      program_id: workshop.id,
+      average_rating: null,
+      review_count: 0,
+      items: [],
+      eligible_booking_ids: [],
+      own_reviews: [],
+    })),
+  ]);
   const existingBookingBySession: Record<string, string> = {};
   for (const booking of userBookings) {
     if (
@@ -106,11 +124,22 @@ export default async function WorkshopDetailPage({
                 Penyelenggara
               </dt>
               <dd className="text-sm font-semibold text-foreground">
-                {workshop.organizer.organization_name}
+                <Link
+                  href={`/pelaku-budaya/${workshop.organizer.id}`}
+                  className="ui-focus text-primary underline underline-offset-4"
+                >
+                  {workshop.organizer.organization_name}
+                </Link>
               </dd>
             </div>
           </dl>
           <div className="flex flex-wrap items-center gap-3 text-xs">
+            <BookmarkButton
+              targetType="workshop"
+              targetId={workshop.id}
+              initialSaved={bookmarkState.saved}
+              initialBookmarkId={bookmarkState.bookmarkId}
+            />
             <Link
               href={`/arsip-budaya/${workshop.culture.slug}`}
               className="ui-focus inline-flex min-h-10 items-center rounded-full border border-primary px-4 font-semibold text-primary hover:bg-primary/5"
@@ -217,6 +246,8 @@ export default async function WorkshopDetailPage({
           </ul>
         </Card>
       )}
+
+      <ProgramReviewsSection initialSummary={reviewsSummary} />
     </main>
   );
 }

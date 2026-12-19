@@ -18,6 +18,8 @@ import { Disclosure } from "@/components/ui/disclosure";
 import { PROGRAM_FORMAT_LABELS } from "@/features/regeneration/engine";
 import { readPublishedRegenerationProgram } from "@/features/regeneration/server/catalogue";
 import { ApplicationForm } from "@/features/regeneration/components/application-form";
+import { BookmarkButton } from "@/features/bookmarks/components/bookmark-button";
+import { isTargetBookmarked } from "@/features/bookmarks/server/service";
 
 export const metadata: Metadata = {
   title: "Detail Program Regenerasi | WARISAN",
@@ -47,6 +49,13 @@ export default async function RegenerationDetailPage({
     profile.id,
   );
   if (!program) notFound();
+
+  const bookmarkState = await isTargetBookmarked(
+    client,
+    profile.id,
+    "regeneration",
+    program.id,
+  ).catch(() => ({ saved: false, bookmarkId: null }));
 
   const priorityText =
     priorityLabels[
@@ -85,9 +94,17 @@ export default async function RegenerationDetailPage({
             </span>
           </div>
 
-          <h1 className="font-display text-2xl font-extrabold text-primary sm:text-3xl">
-            {program.title}
-          </h1>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <h1 className="font-display text-2xl font-extrabold text-primary sm:text-3xl">
+              {program.title}
+            </h1>
+            <BookmarkButton
+              targetType="regeneration"
+              targetId={program.id}
+              initialSaved={bookmarkState.saved}
+              initialBookmarkId={bookmarkState.bookmarkId}
+            />
+          </div>
 
           <p className="max-w-3xl text-sm leading-6 text-foreground">
             {program.summary}
@@ -300,12 +317,12 @@ export default async function RegenerationDetailPage({
               <p className="text-sm text-muted-foreground">
                 {program.mentor_bio}
               </p>
-              <div>
+              <div className="flex flex-wrap items-center gap-3">
                 <Link
-                  href={`/regenerasi/mentor/${program.mentor.partner_id}`}
+                  href={`/pelaku-budaya/${program.mentor.partner_id}`}
                   className="ui-focus inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary underline underline-offset-4"
                 >
-                  Lihat Profil Publik Mentor
+                  Lihat Profil Pelaku Budaya
                   <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </div>

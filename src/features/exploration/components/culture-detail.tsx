@@ -10,11 +10,15 @@ import { listPublishedProgramsForCulture } from "@/features/regeneration/server/
 import { formatRupiah } from "@/features/experiences/engine";
 import { listWorkshopsByCultureId } from "@/features/experiences/server/catalogue";
 import { Badge } from "@/components/ui/surfaces";
+import { BookmarkButton } from "@/features/bookmarks/components/bookmark-button";
+import { isTargetBookmarked } from "@/features/bookmarks/server/service";
+import { createRequestSupabaseClient } from "@/lib/supabase/server";
 
 export async function CultureDetailContent({
   slug,
   base,
-}: Readonly<{ slug: string; base: string }>) {
+  bookmarkUserId,
+}: Readonly<{ slug: string; base: string; bookmarkUserId?: string }>) {
   if (!cultureSlug.safeParse(slug).success) notFound();
   let record;
   try {
@@ -30,9 +34,16 @@ export async function CultureDetailContent({
     );
   }
   if (!record) notFound();
-  const [relatedPrograms, relatedWorkshops] = await Promise.all([
+  const [relatedPrograms, relatedWorkshops, bookmarkState] = await Promise.all([
     listPublishedProgramsForCulture(record.id),
     listWorkshopsByCultureId(record.id).catch(() => []),
+    bookmarkUserId
+      ? createRequestSupabaseClient()
+          .then((client) =>
+            isTargetBookmarked(client, bookmarkUserId, "culture", record.id),
+          )
+          .catch(() => ({ saved: false, bookmarkId: null }))
+      : Promise.resolve(null),
   ]);
   const assessment = publicAssessment(record.assessments);
   const assessments = new Map(
@@ -68,7 +79,17 @@ export async function CultureDetailContent({
         <p>
           {record.category.name} · {regionName(record.locations[0])}
         </p>
-        <h1 className="stitch-display">{record.name}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="stitch-display">{record.name}</h1>
+          {bookmarkState && (
+            <BookmarkButton
+              targetType="culture"
+              targetId={record.id}
+              initialSaved={bookmarkState.saved}
+              initialBookmarkId={bookmarkState.bookmarkId}
+            />
+          )}
+        </div>
       </header>
       {images.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2">

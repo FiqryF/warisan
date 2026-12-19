@@ -4,14 +4,18 @@ import { CultureDetailContent } from "@/features/exploration/components/culture-
 export default async function Page({
   params,
 }: PageProps<"/arsip-budaya/[slug]">) {
-  await requirePageAccount("user");
+  const { profile } = await requirePageAccount("user");
   return (
     <main
       id="main-content"
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <CultureDetailContent slug={(await params).slug} base="/arsip-budaya" />
+      <CultureDetailContent
+        slug={(await params).slug}
+        base="/arsip-budaya"
+        bookmarkUserId={profile.id}
+      />
     </main>
   );
 }

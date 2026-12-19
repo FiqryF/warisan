@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { parseSupabasePublicEnv } from "@/config/public-env";
 import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
+import { createSystemNotification } from "@/features/notifications/server/service";
 import type { Database } from "@/types/database.generated";
 import {
   buildSafeEvidenceObjectPath,
@@ -825,6 +826,14 @@ export async function submitProgramApplicationForUser(
     .single();
   if (fetchErr) throw fetchErr;
 
+  void createSystemNotification({
+    userId,
+    type: "regeneration_applied",
+    title: "Pendaftaran Program Regenerasi Diterima",
+    message: `Pendaftaran Anda untuk program "${program.title}" telah tercatat dan menunggu peninjauan mentor.`,
+    href: `/regenerasi/aplikasi/${data.id}`,
+  });
+
   return {
     kind: "ok" as const,
     data: {
@@ -1431,7 +1440,7 @@ export async function decideApplicationForPartner(
 ) {
   const { data: existing, error: readErr } = await partnerClient
     .from("program_applications")
-    .select("id,program_id,status")
+    .select("id,program_id,user_id,status")
     .eq("id", applicationId)
     .maybeSingle();
   if (readErr) throw readErr;
@@ -1478,6 +1487,20 @@ export async function decideApplicationForPartner(
     input.decision,
   );
   if (step2.kind !== "ok") return step2;
+
+  const decisionLabel =
+    input.decision === "accepted"
+      ? "diterima"
+      : input.decision === "rejected"
+        ? "belum dapat diterima"
+        : "sedang ditinjau";
+  void createSystemNotification({
+    userId: existing.user_id,
+    type: "regeneration_decision",
+    title: `Pembaruan Pendaftaran Program Regenerasi`,
+    message: `Status pendaftaran program regenerasi Anda kini ${decisionLabel}.`,
+    href: `/regenerasi/aplikasi/${step2.data.id}`,
+  });
 
   return {
     kind: "ok" as const,
@@ -1729,6 +1752,19 @@ export async function recordEvaluationForMentor(
     app.status as ApplicationStatus,
     Boolean(input.mark_completed && canComplete),
   );
+
+  const completed = finalApplicationStatus === "completed";
+  void createSystemNotification({
+    userId: app.user_id,
+    type: completed ? "regeneration_completed" : "regeneration_evaluated",
+    title: completed
+      ? "Program Regenerasi Selesai & Kompetensi Tercatat"
+      : "Evaluasi Mentor Program Regenerasi Tersedia",
+    message: completed
+      ? "Selamat! Program regenerasi Anda telah selesai dan hasil validasi kompetensi dapat dilihat di Portofolio."
+      : "Mentor telah mencatat hasil evaluasi untuk pendaftaran program regenerasi Anda.",
+    href: completed ? "/portofolio" : `/regenerasi/aplikasi/${app.id}`,
+  });
 
   return {
     kind: "ok" as const,

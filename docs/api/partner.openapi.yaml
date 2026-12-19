@@ -1,0 +1,379 @@
+openapi: 3.1.0
+info:
+  title: WARISAN Partner Dashboard API
+  version: 1.0.0
+  description: >-
+    REST API kontrak resmi Phase 7.13 — Partner Dashboard untuk Mitra Budaya
+    terverifikasi (Ringkasan, Profil & Verifikasi, Konten Budaya, Materi
+    Pembelajaran, Program Regenerasi & Milestone, Workshop & Sesi, Transaksi
+    Sandbox, dan Statistik Dampak Pelestarian).
+servers:
+  - url: /api/v1
+paths:
+  /partner/overview:
+    get:
+      summary: Ringkasan metrik aktual dan aktivitas terbaru milik Mitra login
+      operationId: getPartnerOverview
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Metrik dan ringkasan aktivitas Mitra
+        "401":
+          description: Belum terautentikasi
+        "403":
+          description: Bukan Mitra terverifikasi
+
+  /partner/profile:
+    get:
+      summary: Baca profil mitra dan riwayat status verifikasi milik sendiri
+      operationId: getPartnerProfile
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Profil mitra dan status verifikasi
+        "401":
+          description: Belum terautentikasi
+        "403":
+          description: Bukan Mitra terverifikasi
+    patch:
+      summary: Perbarui profil publik mitra (tidak dapat mengubah status verifikasi atau peran)
+      operationId: updatePartnerProfile
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, type, description, region, expertise]
+              properties:
+                name:
+                  type: string
+                type:
+                  type: string
+                description:
+                  type: string
+                region:
+                  type: string
+                expertise:
+                  type: string
+      responses:
+        "200":
+          description: Profil mitra berhasil diperbarui
+        "400":
+          description: Validasi gagal
+        "403":
+          description: Tidak berwenang atau pelanggaran origin
+
+  /partner/cultures:
+    get:
+      summary: Daftar draf dan ajuan konten budaya milik Mitra login
+      operationId: listPartnerCultures
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Daftar konten budaya milik Mitra
+    post:
+      summary: Buat draf konten budaya baru (status awal draft, lokasi & referensi tervalidasi)
+      operationId: createPartnerCultureDraft
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                [
+                  name,
+                  category_id,
+                  description,
+                  location_name,
+                  province,
+                  latitude,
+                  longitude,
+                  source_title,
+                  source_publisher,
+                  source_url,
+                ]
+      responses:
+        "201":
+          description: Draf konten budaya tersimpan
+        "400":
+          description: Validasi koordinat/referensi/input gagal
+
+  /partner/cultures/{id}:
+    patch:
+      summary: Perbarui draf, ajukan moderasi (pending_review), atau arsipkan konten budaya milik sendiri
+      operationId: updatePartnerCultureDraft
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  enum: [save_draft, submit_review, archive]
+      responses:
+        "200":
+          description: Konten budaya diperbarui
+        "403":
+          description: Bukan pemilik konten
+        "409":
+          description: Transisi status tidak diizinkan
+
+  /partner/learning:
+    get:
+      summary: Daftar draf materi pembelajaran bahasa daerah milik Mitra login
+      operationId: listPartnerLearningCourses
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Daftar materi pembelajaran milik Mitra
+    post:
+      summary: Buat draf kursus, pelajaran, dan kuis tervalidasi (status draft)
+      operationId: createPartnerLearningDraft
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                [
+                  culture_id,
+                  title,
+                  description,
+                  lesson_title,
+                  lesson_content,
+                  questions,
+                ]
+      responses:
+        "201":
+          description: Draf materi pembelajaran tersimpan
+        "400":
+          description: Validasi soal/jawaban gagal
+
+  /partner/learning/{id}:
+    patch:
+      summary: Perbarui draf, ajukan moderasi, atau arsipkan materi pembelajaran milik sendiri
+      operationId: updatePartnerLearningCourse
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  enum: [save_draft, submit_review, archive]
+      responses:
+        "200":
+          description: Materi diperbarui
+        "403":
+          description: Bukan pemilik materi
+
+  /partner/programs:
+    get:
+      summary: Daftar Program Regenerasi (regeneration) atau Workshop (experience) milik Mitra
+      operationId: listPartnerPrograms
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [regeneration, experience]
+      responses:
+        "200":
+          description: Daftar kegiatan milik Mitra
+    post:
+      summary: Buat draf Program Regenerasi atau Workshop baru (status draft)
+      operationId: createPartnerProgram
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, culture_id, title, summary, region, capacity]
+      responses:
+        "201":
+          description: Draf kegiatan tersimpan
+
+  /partner/programs/{id}:
+    patch:
+      summary: Perbarui detail, kapasitas, atau ajukan moderasi kegiatan milik sendiri
+      operationId: updatePartnerProgram
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  enum: [save_draft, submit_review, archive]
+      responses:
+        "200":
+          description: Kegiatan diperbarui
+        "403":
+          description: Bukan pemilik kegiatan
+
+  /partner/programs/{id}/milestones:
+    post:
+      summary: Tambah milestone terurut pada Program Regenerasi milik sendiri
+      operationId: createPartnerMilestone
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, description, sort_order]
+      responses:
+        "201":
+          description: Milestone tersimpan
+
+  /partner/programs/{id}/sessions:
+    post:
+      summary: Tambah sesi jadwal baru pada Workshop (experience) milik sendiri
+      operationId: createPartnerWorkshopSession
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                [starts_at, ends_at, capacity, price, location_name, province]
+      responses:
+        "201":
+          description: Sesi workshop tersimpan
+    patch:
+      summary: Perbarui jadwal atau kapasitas sesi workshop (mencegah kapasitas di bawah kursi terisi)
+      operationId: updatePartnerWorkshopSession
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [session_id]
+      responses:
+        "200":
+          description: Sesi diperbarui
+        "409":
+          description: Kapasitas baru di bawah kursi terisi
+
+  /partner/transactions:
+    get:
+      summary: Daftar transaksi dan ringkasan penghasilan tercatat (Midtrans Sandbox) milik Mitra
+      operationId: listPartnerTransactions
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [all, 30d, 90d]
+      responses:
+        "200":
+          description: Daftar transaksi dan ringkasan Sandbox milik Mitra
+
+  /partner/statistics:
+    get:
+      summary: Statistik operasional dan metrik dampak pelestarian milik Mitra
+      operationId: getPartnerStatistics
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [all, 30d, 90d]
+      responses:
+        "200":
+          description: Statistik operasional dan dampak regenerasi milik Mitra
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sb-access-token

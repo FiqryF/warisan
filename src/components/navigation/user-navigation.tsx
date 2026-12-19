@@ -13,6 +13,7 @@ import Image from "next/image";
 import Form from "next/form";
 import { usePathname } from "next/navigation";
 import { AuthForm } from "@/features/auth/components/form";
+import { NotificationBellMenu } from "@/features/notifications/components/notification-bell";
 import {
   DiscoveryBrand,
   DiscoveryIcon,
@@ -79,12 +80,25 @@ export function PreviewSearch() {
               className="ui-focus min-h-11 w-full rounded-lg border border-input bg-background px-3 font-normal text-foreground"
             />
           </label>
-          <button
-            type="submit"
-            className="ui-focus mt-2 min-h-11 text-sm font-semibold text-primary underline"
-          >
-            Cari di Arsip Budaya
-          </button>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              className="ui-focus min-h-11 text-sm font-semibold text-primary underline"
+            >
+              Cari di Arsip Budaya
+            </button>
+            <Link
+              href={
+                query.trim()
+                  ? `/pencarian?q=${encodeURIComponent(query.trim())}`
+                  : "/pencarian"
+              }
+              onClick={closeDetails}
+              className="ui-focus inline-flex min-h-11 items-center text-sm font-semibold text-primary underline"
+            >
+              Pencarian Global
+            </Link>
+          </div>
         </Form>
         <output className="mt-2 block text-xs text-muted-foreground">
           {term
@@ -339,15 +353,7 @@ export function UserDiscoveryLayout({
             <PreviewSearch />
           </div>
           <div className="stitch-user-controls">
-            <details className="user-menu user-notifications">
-              <summary className="ui-focus" aria-label="Notifikasi">
-                <DiscoveryIcon name="notifications" />
-              </summary>
-              <p className="user-dropdown text-sm leading-6 text-muted-foreground">
-                Notifikasi aktivitas akan tersedia saat fitur program dan
-                workshop aktif.
-              </p>
-            </details>
+            <NotificationBellMenu />
             <details className="user-menu user-account">
               <summary className="ui-focus" aria-label="Menu akun">
                 <AccountAvatar avatarUrl={avatarUrl} initials={initials} />
@@ -372,7 +378,23 @@ export function UserDiscoveryLayout({
                   <span>Profil Saya</span>
                 </Link>
                 <Link
-                  href="/#mitra-budaya"
+                  href="/pelaku-budaya"
+                  className="ui-focus stitch-side-link"
+                  onClick={closeDetails}
+                >
+                  <DiscoveryIcon name="explore" />
+                  <span>Pelaku Budaya</span>
+                </Link>
+                <Link
+                  href="/transaksi"
+                  className="ui-focus stitch-side-link"
+                  onClick={closeDetails}
+                >
+                  <DiscoveryIcon name="calendar_today" />
+                  <span>Riwayat Transaksi</span>
+                </Link>
+                <Link
+                  href="/profil#pengajuan-mitra"
                   className="ui-focus stitch-side-link"
                   onClick={closeDetails}
                 >

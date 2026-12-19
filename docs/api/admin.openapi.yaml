@@ -1,0 +1,299 @@
+openapi: 3.1.0
+info:
+  title: WARISAN Admin Dashboard API
+  version: 1.0.0
+  description: >-
+    REST API kontrak resmi Phase 7.14 — Admin Dashboard untuk Administrator
+    WARISAN (Ringkasan Platform, Pengelolaan Pengguna, Verifikasi Mitra,
+    Moderasi Budaya/Pembelajaran/Kegiatan/Ulasan, Pengawasan Kompetensi,
+    Transaksi Sandbox, AI Knowledge Base & Monitoring, Statistik, dan Audit Logs).
+servers:
+  - url: /api/v1
+paths:
+  /admin/overview:
+    get:
+      summary: Metrik platform aktual dan antrean operasional Administrator
+      operationId: getAdminOverview
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Ringkasan metrik dan antrean operasional
+        "401":
+          description: Belum terautentikasi
+        "403":
+          description: Bukan Administrator aktif
+
+  /admin/users:
+    get:
+      summary: Direktori akun pengguna dengan pencarian, filter peran/status, dan paginasi
+      operationId: listAdminUsers
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Daftar akun pengguna
+
+  /admin/users/{id}/status:
+    patch:
+      summary: Ubah status akun pengguna (wajib reauthentication kata sandi Admin & proteksi Admin terakhir/resmi)
+      operationId: updateAdminUserStatus
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [account_status, reason, reauth_password]
+      responses:
+        "200":
+          description: Status akun diperbarui dan tercatat di audit log
+        "403":
+          description: Reauthentication gagal atau target Admin dilindungi
+
+  /admin/partners:
+    get:
+      summary: Daftar mitra dan antrean verifikasi Mitra Budaya
+      operationId: listAdminPartners
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Daftar mitra dan status verifikasi
+
+  /admin/verifications/{id}/decision:
+    get:
+      summary: Hasilkan tautan bertanda tangan privat (60 detik) untuk meninjau dokumen verifikasi mitra
+      operationId: getPartnerVerificationDocumentSignedUrl
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Tautan sementara dokumen privat
+    post:
+      summary: Keputusan atomik verifikasi mitra (approve/reject/suspend, wajib reauthentication Admin)
+      operationId: decidePartnerVerification
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision, reason, reauth_password]
+      responses:
+        "200":
+          description: Keputusan verifikasi tersimpan secara atomik
+        "409":
+          description: Verifikasi sudah diputuskan sebelumnya
+
+  /admin/cultures:
+    get:
+      summary: Daftar catatan Arsip Budaya untuk moderasi Admin
+      operationId: listAdminCultures
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Daftar catatan budaya
+    patch:
+      summary: Moderasi publikasi catatan budaya (publish/reject/archive/restore_draft)
+      operationId: moderateAdminCulture
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Status budaya diperbarui
+
+  /admin/courses:
+    get:
+      summary: Daftar kursus pembelajaran bahasa daerah untuk moderasi Admin
+      operationId: listAdminCourses
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Daftar kursus pembelajaran
+    patch:
+      summary: Moderasi publikasi kursus pembelajaran beserta pelajaran & kuis turunannya
+      operationId: moderateAdminCourse
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Status kursus diperbarui
+
+  /admin/programs:
+    get:
+      summary: Daftar Program Regenerasi dan Workshop untuk moderasi Admin
+      operationId: listAdminPrograms
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Daftar program dan workshop
+    patch:
+      summary: Moderasi publikasi Program Regenerasi atau Workshop
+      operationId: moderateAdminProgram
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Status kegiatan diperbarui
+
+  /admin/reviews/{id}/status:
+    patch:
+      summary: Moderasi status ulasan (published/rejected/archived) tanpa mengubah isi ulasan
+      operationId: moderateAdminReview
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Status ulasan diperbarui
+
+  /admin/competencies/{id}:
+    patch:
+      summary: Pencabutan administratif validasi kompetensi (wajib reauthentication Admin & audit log)
+      operationId: revokeAdminCompetency
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Validasi kompetensi dicabut
+
+  /admin/transactions:
+    get:
+      summary: Pengawasan seluruh transaksi Midtrans Snap Sandbox lintas mitra
+      operationId: listAdminTransactions
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Daftar transaksi dan ringkasan Sandbox
+
+  /admin/knowledge-sources:
+    get:
+      summary: Daftar sumber pengetahuan AI Knowledge Base
+      operationId: listAdminKnowledgeSources
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Daftar sumber pengetahuan
+    post:
+      summary: Tambah kandidat sumber pengetahuan AI (validasi SSRF HTTPS)
+      operationId: createAdminKnowledgeSource
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Kandidat sumber pengetahuan tersimpan
+
+  /admin/knowledge-sources/{id}:
+    patch:
+      summary: Setujui, nonaktifkan (`ai_allowed=false`), atau arsipkan sumber pengetahuan AI
+      operationId: updateAdminKnowledgeSource
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Sumber pengetahuan diperbarui
+
+  /admin/knowledge-sources/{id}/ingest:
+    post:
+      summary: Jalankan ingestion idempoten satu sumber pengetahuan yang disetujui ke pgvector
+      operationId: ingestAdminKnowledgeSource
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Chunks & embeddings terindeks
+
+  /admin/ai-monitoring:
+    get:
+      summary: Metrik operasional dan metadata umpan balik Asisten Budaya AI
+      operationId: getAdminAiMonitoring
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Metrik monitoring AI
+
+  /admin/statistics:
+    get:
+      summary: Statistik agregat dan dampak seluruh platform WARISAN
+      operationId: getAdminStatistics
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Statistik platform
+
+  /admin/audit-logs:
+    get:
+      summary: Viewer append-only audit logs dengan filter dan paginasi
+      operationId: listAdminAuditLogs
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Daftar audit logs
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sb-access-token

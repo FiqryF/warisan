@@ -1,0 +1,483 @@
+openapi: 3.1.0
+info:
+  title: WARISAN Supporting Features API
+  version: 1.0.0
+  description: >-
+    REST API kontrak resmi Phase 7.12 — Supporting Features untuk WARISAN
+    (Profil & Avatar, Profil Pelaku Budaya & Pengajuan Mitra, Pencarian Global,
+    Koleksi Saya / Bookmarks, Ulasan & Penilaian, Notifikasi, dan Riwayat Transaksi).
+servers:
+  - url: /api/v1
+paths:
+  /profiles/me/avatar:
+    post:
+      summary: Unggah foto profil pengguna ke bucket avatars-public
+      operationId: uploadMyAvatar
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Foto profil berhasil diperbarui
+        "400":
+          description: File tidak valid atau melebihi batas ukuran 2 MB
+        "401":
+          description: Belum terautentikasi
+        "403":
+          description: Pelanggaran origin/CSRF
+    delete:
+      summary: Hapus foto profil milik sendiri
+      operationId: deleteMyAvatar
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Foto profil berhasil dihapus
+        "401":
+          description: Belum terautentikasi
+        "403":
+          description: Pelanggaran origin/CSRF
+
+  /partners:
+    get:
+      summary: Daftar direktori publik pelaku budaya terverifikasi
+      operationId: listVerifiedPartners
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+            maxLength: 120
+        - name: province
+          in: query
+          schema:
+            type: string
+            maxLength: 100
+        - name: expertise
+          in: query
+          schema:
+            type: string
+            maxLength: 100
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 24
+            default: 12
+      responses:
+        "200":
+          description: Daftar pelaku budaya terverifikasi
+
+  /partners/{id}:
+    get:
+      summary: Detail profil publik pelaku budaya terverifikasi
+      operationId: getVerifiedPartnerDetail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Detail profil publik pelaku budaya beserta program dan ulasan terbit
+        "404":
+          description: Pelaku budaya tidak ditemukan atau belum terverifikasi
+
+  /partners/applications:
+    get:
+      summary: Lihat status pengajuan mitra milik pengguna login
+      operationId: getMyPartnerApplication
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Status pengajuan mitra saat ini
+        "401":
+          description: Belum terautentikasi
+    post:
+      summary: Ajukan permohonan menjadi Mitra Budaya (status awal pending)
+      operationId: submitPartnerApplication
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [organization_name, description]
+              properties:
+                organization_name:
+                  type: string
+                  minLength: 3
+                  maxLength: 160
+                description:
+                  type: string
+                  minLength: 20
+                  maxLength: 2000
+                region:
+                  type: string
+                  maxLength: 120
+                expertise:
+                  type: string
+                  maxLength: 120
+                document:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Pengajuan mitra tersimpan dengan status pending
+        "400":
+          description: Validasi input atau dokumen gagal
+        "401":
+          description: Belum terautentikasi
+        "409":
+          description: Sudah memiliki pengajuan aktif atau sudah menjadi mitra
+
+  /search:
+    get:
+      summary: Pencarian global lintas fitur WARISAN (konten publik terbit)
+      operationId: globalSearch
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+            maxLength: 120
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [all, culture, regeneration, workshop, partner, course]
+            default: all
+        - name: region
+          in: query
+          schema:
+            type: string
+            maxLength: 100
+        - name: culture_category
+          in: query
+          schema:
+            type: string
+            maxLength: 100
+        - name: price_type
+          in: query
+          schema:
+            type: string
+            enum: [all, free, paid]
+            default: all
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [relevance, newest, title_asc]
+            default: relevance
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 24
+            default: 12
+      responses:
+        "200":
+          description: Hasil pencarian global dan ringkasan hitungan per kategori
+
+  /bookmarks:
+    get:
+      summary: Daftar koleksi tersimpan milik pengguna login
+      operationId: listMyBookmarks
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [all, culture, course, regeneration, workshop]
+            default: all
+      responses:
+        "200":
+          description: Daftar koleksi tersimpan
+        "401":
+          description: Belum terautentikasi
+    post:
+      summary: Simpan entitas terbit ke Koleksi Saya secara idempoten
+      operationId: createBookmark
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_type, target_id]
+              properties:
+                target_type:
+                  type: string
+                  enum: [culture, course, regeneration, workshop]
+                target_id:
+                  type: string
+                  format: uuid
+      responses:
+        "200":
+          description: Entitas sudah tersimpan sebelumnya (idempoten)
+        "201":
+          description: Entitas berhasil disimpan ke koleksi
+        "400":
+          description: Payload tidak valid
+        "401":
+          description: Belum terautentikasi
+        "404":
+          description: Target tidak ditemukan atau belum dipublikasikan
+    delete:
+      summary: Hapus koleksi berdasarkan target_type dan target_id
+      operationId: deleteBookmarkByTarget
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: target_type
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [culture, course, regeneration, workshop]
+        - name: target_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Koleksi dihapus
+        "401":
+          description: Belum terautentikasi
+
+  /bookmarks/{id}:
+    delete:
+      summary: Hapus satu entri koleksi milik sendiri berdasarkan ID
+      operationId: deleteBookmarkById
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Koleksi dihapus
+        "401":
+          description: Belum terautentikasi
+
+  /reviews:
+    get:
+      summary: Daftar ulasan terbit dan agregasi rating suatu program/workshop
+      operationId: listProgramReviews
+      parameters:
+        - name: program_id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Ringkasan rating terbit, ulasan terbit, serta daftar booking layak ulas bagi pengguna login
+        "400":
+          description: Parameter program_id tidak valid
+    post:
+      summary: Kirim ulasan atas booking workshop berstatus completed (masuk moderasi pending)
+      operationId: submitReview
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [booking_id, rating, comment]
+              properties:
+                booking_id:
+                  type: string
+                  format: uuid
+                rating:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                comment:
+                  type: string
+                  minLength: 10
+                  maxLength: 1200
+      responses:
+        "201":
+          description: Ulasan tersimpan dengan status pending moderasi
+        "400":
+          description: Validasi rating/komentar gagal
+        "401":
+          description: Belum terautentikasi
+        "403":
+          description: Booking bukan milik pengguna, belum berstatus completed, atau self-review
+        "409":
+          description: Booking sudah pernah diulas sebelumnya
+
+  /notifications:
+    get:
+      summary: Daftar notifikasi dan jumlah belum dibaca milik pengguna login
+      operationId: listMyNotifications
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: filter
+          in: query
+          schema:
+            type: string
+            enum: [all, unread]
+            default: all
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Daftar notifikasi pengguna
+        "401":
+          description: Belum terautentikasi
+
+  /notifications/{id}/read:
+    patch:
+      summary: Tandai satu notifikasi milik sendiri sebagai sudah dibaca
+      operationId: markNotificationRead
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Notifikasi diperbarui menjadi terbaca
+        "401":
+          description: Belum terautentikasi
+        "404":
+          description: Notifikasi tidak ditemukan
+
+  /notifications/read-all:
+    post:
+      summary: Tandai seluruh notifikasi belum dibaca milik sendiri sebagai terbaca
+      operationId: markAllNotificationsRead
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Seluruh notifikasi ditandai terbaca
+        "401":
+          description: Belum terautentikasi
+
+  /transactions:
+    get:
+      summary: Daftar riwayat transaksi dan reservasi milik pengguna login
+      operationId: listMyTransactions
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [all, pending, paid, failed, expired, cancelled]
+            default: all
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [all, free, paid]
+            default: all
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Daftar riwayat transaksi pengguna beserta ringkasan status
+        "401":
+          description: Belum terautentikasi
+
+  /transactions/{id}:
+    get:
+      summary: Detail satu transaksi milik sendiri beserta tautan E-Tiket QR jika tersedia
+      operationId: getMyTransactionDetail
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Detail transaksi milik sendiri
+        "401":
+          description: Belum terautentikasi
+        "404":
+          description: Transaksi tidak ditemukan atau bukan milik pengguna
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sb-access-token

@@ -7,6 +7,7 @@ import { regenerationFixture } from "./regeneration-transport.mjs";
 import { midtransFixture, workshopFixture } from "./workshop-transport.mjs";
 import { portfolioFixture } from "./portfolio-transport.mjs";
 import { aiFixture, geminiFixture, openWebFixture } from "./ai-transport.mjs";
+import { supportingFixture } from "./supporting-transport.mjs";
 import { regenerationPrograms } from "../../supabase/seed/regeneration-preview.mjs";
 
 // Transport fixtures run only in the Playwright server with a synthetic project URL.
@@ -243,6 +244,8 @@ if (process.env.NEXT_PUBLIC_SUPABASE_URL === fixtureHost) {
     if (workshopData) return workshopData;
     const portfolioData = portfolioFixture(url, input, init);
     if (portfolioData) return portfolioData;
+    const supportingData = supportingFixture(url, input, init);
+    if (supportingData) return supportingData;
     if (
       pathname.startsWith("/rest/v1/culture") ||
       pathname === "/rest/v1/regeneration_public_summaries"
@@ -254,6 +257,30 @@ if (process.env.NEXT_PUBLIC_SUPABASE_URL === fixtureHost) {
     if (learningData) return learningData;
     const regenerationData = regenerationFixture(url, input, init);
     if (regenerationData) return regenerationData;
+    if (pathname === "/auth/v1/admin/users") {
+      return json({
+        users: [
+          fixtureUserForVariant("admin"),
+          fixtureUserForVariant("applicant"),
+          fixtureUserForVariant("mentor-angklung"),
+        ],
+      });
+    }
+    if (
+      pathname === "/rest/v1/audit_logs" ||
+      pathname === "/rest/v1/partner_verifications" ||
+      pathname === "/rest/v1/skill_evaluations" ||
+      pathname === "/rest/v1/skill_validations" ||
+      pathname === "/rest/v1/ai_request_logs"
+    ) {
+      return new globalThis.Response(JSON.stringify([]), {
+        status: 200,
+        headers: {
+          "content-type": "application/json",
+          "content-range": "*/0",
+        },
+      });
+    }
     if (pathname === "/auth/v1/token") return tokenResponse(url, init);
     return sessionResponse(pathname, input, init);
   };

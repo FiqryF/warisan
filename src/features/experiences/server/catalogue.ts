@@ -5,6 +5,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import QRCode from "qrcode";
 import { parseSupabasePublicEnv } from "@/config/public-env";
 import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
+import { createSystemNotification } from "@/features/notifications/server/service";
 import type { Database, Json } from "@/types/database.generated";
 import {
   buildMidtransOrderId,
@@ -963,9 +964,31 @@ export async function createWorkshopBookingForUser(
       bookingId,
     );
     if (refreshed) {
+      void createSystemNotification({
+        userId,
+        type: refreshed.ticket ? "ticket_issued" : "booking_created",
+        title: `Reservasi & E-Tiket "${refreshed.workshop_title}" Terbit`,
+        message:
+          "Reservasi workshop gratis Anda telah dikonfirmasi dan E-Tiket QR siap digunakan.",
+        href: refreshed.ticket
+          ? `/workshop/tiket/${refreshed.ticket.id}`
+          : `/workshop/reservasi/${refreshed.id}`,
+      });
       return { ok: true, data: refreshed };
     }
   }
+
+  void createSystemNotification({
+    userId,
+    type: bookingView.is_free ? "booking_created" : "payment_pending",
+    title: bookingView.is_free
+      ? `Reservasi "${bookingView.workshop_title}" Berhasil`
+      : `Menunggu Pembayaran "${bookingView.workshop_title}"`,
+    message: bookingView.is_free
+      ? "Reservasi workshop Anda telah tercatat."
+      : "Kursi ditahan sementara. Selesaikan pembayaran melalui Midtrans Sandbox sebelum batas waktu berakhir.",
+    href: `/workshop/reservasi/${bookingView.id}`,
+  });
 
   return { ok: true, data: bookingView };
 }
@@ -1218,7 +1241,7 @@ async function reconcileOrderWithMidtransStatus(
 
   const { data: bookingRow } = await admin
     .from("bookings")
-    .select("id, total_price")
+    .select("id, user_id, total_price")
     .eq("id", paymentRow.booking_id)
     .maybeSingle();
 
@@ -1277,6 +1300,35 @@ async function reconcileOrderWithMidtransStatus(
     typeof firstRow === "object" && firstRow !== null
       ? (firstRow as Record<string, unknown>)
       : {};
+
+  if (internalTxStatus === "confirmed") {
+    void createSystemNotification({
+      userId: bookingRow.user_id,
+      type: "payment_paid",
+      title: "Pembayaran Workshop Berhasil & E-Tiket Terbit",
+      message: `Pembayaran pesanan ${orderId} telah terkonfirmasi. E-Tiket QR Anda siap dibuka di halaman reservasi atau riwayat transaksi.`,
+      href: `/workshop/reservasi/${bookingRow.id}`,
+    });
+  } else if (internalTxStatus === "expired") {
+    void createSystemNotification({
+      userId: bookingRow.user_id,
+      type: "payment_expired",
+      title: "Batas Waktu Pembayaran Workshop Berakhir",
+      message: `Pesanan ${orderId} kedaluwarsa sebelum pembayaran selesai. Anda dapat membuat reservasi baru bila kursi masih tersedia.`,
+      href: `/workshop/reservasi/${bookingRow.id}`,
+    });
+  } else if (
+    internalTxStatus === "failed" ||
+    internalTxStatus === "cancelled"
+  ) {
+    void createSystemNotification({
+      userId: bookingRow.user_id,
+      type: "payment_failed",
+      title: "Pembayaran Workshop Tidak Berhasil",
+      message: `Status pembayaran pesanan ${orderId} tercatat gagal atau dibatalkan.`,
+      href: `/workshop/reservasi/${bookingRow.id}`,
+    });
+  }
 
   return {
     handled: true,

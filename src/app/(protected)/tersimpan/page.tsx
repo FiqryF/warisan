@@ -1,19 +1,31 @@
 import type { Metadata } from "next";
-import { UserFeaturePage } from "@/features/discovery/components/user-feature-page";
-import { DiscoveryLink } from "@/components/shared/discovery-ui";
-import { userRoutes } from "@/config/user-navigation";
+import { createRequestSupabaseClient } from "@/lib/supabase/server";
+import { requirePageAccount } from "@/features/auth/server/account";
+import { listUserBookmarks } from "@/features/bookmarks/server/service";
+import { BookmarksWorkspace } from "@/features/bookmarks/components/bookmarks-workspace";
 
-export const metadata: Metadata = { title: "Tersimpan | WARISAN" };
+export const metadata: Metadata = { title: "Koleksi Saya | WARISAN" };
 
-export default function Page() {
+export default async function TersimpanPage() {
+  const { profile } = await requirePageAccount("user");
+  const client = await createRequestSupabaseClient();
+  const data = await listUserBookmarks(client, profile.id, "all");
+
   return (
-    <UserFeaturePage
-      title="Tersimpan"
-      description="Koleksi budaya dan kegiatan yang kamu simpan akan tersedia ketika fitur penyimpanan terhubung."
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="user-content user-feature-page"
     >
-      <DiscoveryLink href={userRoutes.arsip.href}>
-        Jelajahi Arsip Budaya
-      </DiscoveryLink>
-    </UserFeaturePage>
+      <header className="user-feature-heading">
+        <h1 className="stitch-display">Tersimpan</h1>
+        <p className="stitch-intro">
+          Koleksi pribadi Arsip Budaya, Program Regenerasi, Workshop, dan Bahasa
+          Daerah yang Anda simpan di akun WARISAN.
+        </p>
+      </header>
+
+      <BookmarksWorkspace initialItems={data.items} />
+    </main>
   );
 }

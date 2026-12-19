@@ -86,3 +86,34 @@ assert.equal(aiOps.length, 3);
 process.stdout.write(
   "OpenAPI 3.1: 3 validated Cultural AI Assistant operations.\n",
 );
+
+const supporting = await SwaggerParser.validate(
+  "docs/api/supporting-features.openapi.yaml",
+);
+const supportingOps = Object.values(supporting.paths).flatMap((path) =>
+  Object.keys(path),
+);
+assert.equal(supportingOps.length, 18);
+process.stdout.write(
+  "OpenAPI 3.1: 18 validated Supporting Features operations.\n",
+);
+
+const partnerDashboard = await SwaggerParser.validate(
+  "docs/api/partner.openapi.yaml",
+);
+const partnerOps = Object.values(partnerDashboard.paths).flatMap((path) =>
+  Object.keys(path),
+);
+assert.equal(partnerOps.length, 17);
+process.stdout.write(
+  "OpenAPI 3.1: 17 validated Partner Dashboard operations.\n",
+);
+
+const adminDashboard = await SwaggerParser.validate(
+  "docs/api/admin.openapi.yaml",
+);
+const adminOps = Object.values(adminDashboard.paths).flatMap((path) =>
+  Object.keys(path),
+);
+assert.equal(adminOps.length, 22);
+process.stdout.write("OpenAPI 3.1: 22 validated Admin Dashboard operations.\n");

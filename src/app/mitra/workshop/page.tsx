@@ -1,42 +1,62 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { createRequestSupabaseClient } from "@/lib/supabase/server";
+import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { PartnerWorkshopCheckinBoard } from "@/features/experiences/components/partner-workshop-checkin";
 import { listPartnerWorkshopSessions } from "@/features/experiences/server/catalogue";
+import { listPartnerProgramsByType } from "@/features/partner-dashboard/server/programs";
+import { PartnerProgramsManager } from "@/features/partner-dashboard/components/partner-programs-manager";
 
 export const metadata: Metadata = {
-  title: "Check-in Workshop Mitra | WARISAN",
+  title: "Kelola Workshop & Check-in Mitra | WARISAN",
 };
 
 export default async function PartnerWorkshopCheckinPage() {
   const { profile } = await requirePageAccount("partner");
-  const sessions = await listPartnerWorkshopSessions(profile.id);
+  const client = await createRequestSupabaseClient();
+  const admin = createPrivilegedSupabaseClient();
+
+  const [sessions, partnerRes] = await Promise.all([
+    listPartnerWorkshopSessions(profile.id).catch(() => []),
+    admin
+      .from("partners")
+      .select("id, owner_id, name, type, description, contact_info, status")
+      .eq("owner_id", profile.id)
+      .maybeSingle(),
+  ]);
+
+  const managed = partnerRes.data
+    ? await listPartnerProgramsByType(
+        { client, admin, profile, partner: partnerRes.data },
+        "experience",
+      ).catch(() => ({ items: [], cultures: [] }))
+    : { items: [], cultures: [] };
 
   return (
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto grid w-full max-w-5xl gap-6 px-4 py-8"
+      className="user-content user-feature-page"
     >
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="grid gap-1">
-          <h1 className="stitch-display text-2xl font-extrabold text-primary">
+      <div className="grid gap-6">
+        <header className="grid gap-1">
+          <h1 className="stitch-display text-2xl font-extrabold text-primary sm:text-3xl">
             Check-in Kehadiran Workshop Budaya
           </h1>
           <p className="text-sm text-muted-foreground">
-            Validasi QR e-tiket atau kode tiket manual peserta untuk sesi
-            workshop milik Mitra Budaya terverifikasi.
+            Kelola workshop, jadwal sesi, kapasitas anti-overselling, serta
+            validasi QR e-tiket dan kode tiket peserta milik Mitra Budaya Anda.
           </p>
-        </div>
-        <Link
-          href="/mitra"
-          className="ui-focus text-sm font-semibold text-primary underline"
-        >
-          Kembali ke Halaman Mitra
-        </Link>
-      </header>
+        </header>
 
-      <PartnerWorkshopCheckinBoard initialSessions={sessions} />
+        <PartnerWorkshopCheckinBoard initialSessions={sessions} />
+
+        <PartnerProgramsManager
+          mode="experience"
+          initialItems={managed.items}
+          cultures={managed.cultures}
+        />
+      </div>
     </main>
   );
 }
