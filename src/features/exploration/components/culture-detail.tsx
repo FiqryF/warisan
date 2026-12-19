@@ -69,14 +69,17 @@ export async function CultureDetailContent({
       ],
   }));
   return (
-    <>
+    <div className="culture-detail-editorial grid gap-6">
       <nav aria-label="Jejak navigasi">
-        <Link className="ui-focus underline" href={base}>
+        <Link
+          className="ui-focus text-sm font-semibold text-primary underline underline-offset-4"
+          href={base}
+        >
           Arsip Budaya
         </Link>
       </nav>
       <header className="user-feature-heading grid gap-2">
-        <p>
+        <p className="stitch-mono text-xs uppercase tracking-wider text-primary">
           {record.category.name} · {regionName(record.locations[0])}
         </p>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -92,18 +95,26 @@ export async function CultureDetailContent({
         </div>
       </header>
       {images.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div
+          className={
+            images.length === 1 ? "grid gap-4" : "grid gap-4 sm:grid-cols-2"
+          }
+        >
           {images.map((image) => (
-            <figure key={image.id}>
-              <div className="relative aspect-video overflow-hidden rounded-xl">
+            <figure key={image.id} className="culture-hero-figure">
+              <div className="relative aspect-video overflow-hidden">
                 <DiscoveryPhoto
                   src={image.src}
                   alt={image.caption ?? record.name}
-                  sizes="(min-width: 768px) 45vw, 90vw"
+                  sizes={
+                    images.length === 1
+                      ? "(min-width: 1024px) 70vw, 100vw"
+                      : "(min-width: 768px) 45vw, 90vw"
+                  }
                 />
               </div>
               {image.attribution && (
-                <figcaption className="mt-2 text-sm text-muted-foreground">
+                <figcaption className="border-t border-border bg-background px-4 py-2.5 text-xs text-muted-foreground">
                   {image.attribution}
                 </figcaption>
               )}
@@ -377,6 +388,6 @@ export async function CultureDetailContent({
           </ul>
         </section>
       )}
-    </>
+    </div>
   );
 }

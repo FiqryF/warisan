@@ -95,13 +95,16 @@ export default async function RegenerationCatalogPage({
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <header className="user-feature-heading">
-        <h1 className="stitch-display">Program Regenerasi</h1>
-        <p className="stitch-intro">
+      <header className="ue-hero-dark grid gap-2.5 p-6 sm:p-8">
+        <p className="user-editorial-eyebrow">
+          Mentorship &amp; Pewarisan Budaya Berkelanjutan
+        </p>
+        <h1 className="stitch-display text-white">Program Regenerasi</h1>
+        <p className="max-w-3xl text-sm leading-6 text-emerald-100/90">
           Pendampingan budaya terstruktur bersama mentor lintas tahapan
           milestone, bukti praktik, dan evaluasi kompetensi. Program bertanda{" "}
-          <strong>Program Demonstrasi</strong> adalah skenario pratinjau
-          pengembangan WARISAN.
+          <strong className="text-white">Program Demonstrasi</strong> adalah
+          skenario pratinjau pengembangan WARISAN.
         </p>
       </header>
 
@@ -191,7 +194,7 @@ export default async function RegenerationCatalogPage({
             aria-label="Pencarian dan filter program"
             className="min-w-0"
           >
-            <Card className="min-w-0 bg-surface-sage p-4 sm:p-5">
+            <Card className="editorial-filter-bar min-w-0 p-4 sm:p-5">
               <form
                 method="get"
                 action="/regenerasi"
@@ -329,7 +332,7 @@ export default async function RegenerationCatalogPage({
                 {catalog.items.map((program) => (
                   <Card
                     key={program.id}
-                    className="flex flex-col justify-between gap-4 bg-background p-5"
+                    className="editorial-card flex flex-col justify-between gap-4 p-5 sm:p-6"
                   >
                     <div className="grid gap-2.5">
                       <div className="flex flex-wrap items-center gap-2">

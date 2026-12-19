@@ -378,42 +378,97 @@ export default async function UserHomepage() {
   ]);
   const featured = locations[0];
 
+  const totalXp = learningOverview?.gamification.total_xp ?? 0;
+  const streakDays = learningOverview?.gamification.streak.current_streak ?? 0;
+  const verifiedSkills = portfolioPreview?.stats.verified_skills_count ?? 0;
+  const culturalWorks = portfolioPreview?.stats.cultural_works_count ?? 0;
+
   return (
     <main id="main-content" tabIndex={-1} className="user-content user-home">
-      <header className="user-welcome">
-        <h1 className="stitch-display">
-          {name ? "Halo, " + name + "!" : "Halo, Pelestari!"}
-        </h1>
-        <p>Budaya apa yang ingin kamu kenali hari ini?</p>
-      </header>
-      {featured && (
-        <section
-          className="user-featured"
-          aria-labelledby="user-featured-title"
+      <div className="ue-bento-hero">
+        {featured && (
+          <section
+            className="user-featured"
+            aria-labelledby="user-featured-title"
+          >
+            {featured.photo && (
+              <DiscoveryPhoto
+                src={featured.photo}
+                alt=""
+                sizes="(min-width: 1024px) 52vw, 100vw"
+              />
+            )}
+            <div className="user-featured-copy">
+              <p className="stitch-mono inline-flex w-fit items-center gap-1.5 rounded-full border border-white/25 bg-black/30 px-3 py-1 text-xs text-white backdrop-blur-sm">
+                <DiscoveryIcon name="location_on" /> {featured.region}
+              </p>
+              <h2 id="user-featured-title">
+                Mengenal <em>{featured.name}.</em>
+              </h2>
+              <DiscoveryLink
+                variant="light"
+                href={featured.detailHref ?? userRoutes.arsip.href}
+              >
+                Jelajahi Budaya
+              </DiscoveryLink>
+            </div>
+          </section>
+        )}
+        <aside
+          className="ue-pulse-panel"
+          aria-label="Ringkasan perjalanan budaya"
         >
-          {featured.photo && (
-            <DiscoveryPhoto
-              src={featured.photo}
-              alt=""
-              sizes="(min-width: 1024px) 72vw, 100vw"
-            />
-          )}
-          <div className="user-featured-copy">
-            <p className="stitch-mono">
-              <DiscoveryIcon name="location_on" /> {featured.region}
-            </p>
-            <h2 id="user-featured-title">
-              Mengenal <em>{featured.name}.</em>
-            </h2>
-            <DiscoveryLink
-              variant="light"
-              href={featured.detailHref ?? userRoutes.arsip.href}
-            >
-              Jelajahi Budaya
+          <header className="user-welcome grid gap-1.5">
+            <p className="user-editorial-eyebrow">Ekosistem Budaya Nusantara</p>
+            <h1 className="stitch-display">
+              {name ? "Halo, " + name + "!" : "Halo, Pelestari!"}
+            </h1>
+            <p>Budaya apa yang ingin kamu kenali hari ini?</p>
+          </header>
+          <dl className="grid grid-cols-2 gap-2.5">
+            <div className="rounded-2xl border border-border bg-surface-sage/70 p-3.5">
+              <dt className="stitch-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                Total XP
+              </dt>
+              <dd className="mt-1 font-display text-xl font-extrabold text-primary">
+                {totalXp} XP
+              </dd>
+            </div>
+            <div className="rounded-2xl border border-border bg-surface-sage/70 p-3.5">
+              <dt className="stitch-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                Streak (WIB)
+              </dt>
+              <dd className="mt-1 font-display text-xl font-extrabold text-primary">
+                {streakDays} hari
+              </dd>
+            </div>
+            <div className="rounded-2xl border border-border bg-surface-sage/70 p-3.5">
+              <dt className="stitch-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                Kompetensi
+              </dt>
+              <dd className="mt-1 font-display text-xl font-extrabold text-primary">
+                {verifiedSkills}
+              </dd>
+            </div>
+            <div className="rounded-2xl border border-border bg-surface-sage/70 p-3.5">
+              <dt className="stitch-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                Karya Budaya
+              </dt>
+              <dd className="mt-1 font-display text-xl font-extrabold text-primary">
+                {culturalWorks}
+              </dd>
+            </div>
+          </dl>
+          <div className="flex flex-wrap gap-2">
+            <DiscoveryLink href={userRoutes.arsip.href}>
+              Buka Arsip Budaya
+            </DiscoveryLink>
+            <DiscoveryLink href={userRoutes.asisten.href} variant="outline">
+              Tanya Asisten AI
             </DiscoveryLink>
           </div>
-        </section>
-      )}
+        </aside>
+      </div>
       <UserCultureMap
         overview
         locations={locations}
@@ -431,7 +486,10 @@ export default async function UserHomepage() {
             Lihat Semua Program
           </DiscoveryLink>
         </section>
-        <section aria-labelledby="user-workshops-title">
+        <section
+          className="user-workshops-panel"
+          aria-labelledby="user-workshops-title"
+        >
           <div className="user-section-heading">
             <h2 id="user-workshops-title">Katalog Workshop</h2>
           </div>
@@ -461,14 +519,20 @@ export default async function UserHomepage() {
         </section>
       </div>
       <div className="user-discovery-grid user-personal-preview">
-        <section aria-labelledby="user-activity-title">
+        <section
+          className="user-personal-card"
+          aria-labelledby="user-activity-title"
+        >
           <h2 id="user-activity-title">Aktivitas Saya</h2>
           <p>Mulai dari budaya atau bahasa yang ingin kamu pelajari.</p>
           <DiscoveryLink href={userRoutes.aktivitas.href} variant="text">
             Buka Aktivitas Saya
           </DiscoveryLink>
         </section>
-        <section aria-labelledby="user-portfolio-title">
+        <section
+          className="user-personal-card"
+          aria-labelledby="user-portfolio-title"
+        >
           <h2 id="user-portfolio-title">Portofolio</h2>
           <PortfolioPreviewBody preview={portfolioPreview} />
           <DiscoveryLink href={userRoutes.portofolio.href} variant="text">

@@ -306,21 +306,17 @@ export function PortfolioWorkspace({
 
   return (
     <div className="grid gap-6">
-      <header className="grid gap-4 rounded-2xl border border-border bg-surface-sage p-6">
+      <header className="ue-hero-dark grid gap-5 p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge
-              className={
-                portfolio.owner.portfolio_visibility === "public"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-foreground"
-              }
-            >
+          <div className="flex flex-wrap items-center gap-2.5">
+            <p className="user-editorial-eyebrow">
+              Portofolio Keterampilan Budaya
+            </p>
+            <Badge className="border border-white/25 bg-white/12 text-white">
               {portfolio.owner.portfolio_visibility === "public"
                 ? "Portofolio Publik (Opt-In)"
                 : "Portofolio Privat (Default)"}
             </Badge>
-            <Badge>Portofolio Keterampilan Budaya</Badge>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
@@ -330,71 +326,71 @@ export function PortfolioWorkspace({
                 setEditingItem(null);
                 setShowCreateForm(true);
               }}
-              className="ui-focus inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+              className="ui-focus inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-semibold text-primary hover:bg-emerald-50"
             >
               + Tambah Karya Budaya
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("privacy")}
-              className="ui-focus inline-flex min-h-11 items-center rounded-full border border-primary px-4 text-sm font-semibold text-primary hover:bg-primary/5"
+              className="ui-focus inline-flex min-h-11 items-center rounded-full border border-white/35 bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/20"
             >
               Privasi & Publikasi
             </button>
           </div>
         </div>
 
-        <div className="grid gap-1">
-          <h1 className="stitch-display text-3xl font-extrabold text-primary">
+        <div className="grid gap-1.5">
+          <h1 className="stitch-display text-3xl font-extrabold text-white">
             Portofolio {portfolio.owner.full_name}
           </h1>
-          <p className="max-w-3xl text-sm text-muted-foreground">
+          <p className="max-w-3xl text-sm leading-6 text-emerald-100/90">
             {portfolio.owner.bio ??
               "Dokumentasikan karya praktik budaya mandiri, pantau keterampilan yang divalidasi mentor Program Regenerasi, pencapaian belajar bahasa daerah, serta partisipasi workshop terverifikasi."}
           </p>
         </div>
 
         <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <div className="rounded-xl border border-border bg-background/80 p-3">
-            <dt className="stitch-mono text-xs text-muted-foreground">
+          <div className="ue-glass-tile p-3.5">
+            <dt className="stitch-mono text-[11px] uppercase tracking-wider text-emerald-100/80">
               Keterampilan Tervalidasi
             </dt>
-            <dd className="font-display text-2xl font-extrabold text-primary">
+            <dd className="mt-1 font-display text-2xl font-extrabold text-white">
               {portfolio.stats.verified_skills_count}
             </dd>
           </div>
-          <div className="rounded-xl border border-border bg-background/80 p-3">
-            <dt className="stitch-mono text-xs text-muted-foreground">
+          <div className="ue-glass-tile p-3.5">
+            <dt className="stitch-mono text-[11px] uppercase tracking-wider text-emerald-100/80">
               Karya Budaya
             </dt>
-            <dd className="font-display text-2xl font-extrabold text-primary">
+            <dd className="mt-1 font-display text-2xl font-extrabold text-white">
               {portfolio.stats.cultural_works_count}
             </dd>
           </div>
-          <div className="rounded-xl border border-border bg-background/80 p-3">
-            <dt className="stitch-mono text-xs text-muted-foreground">
+          <div className="ue-glass-tile p-3.5">
+            <dt className="stitch-mono text-[11px] uppercase tracking-wider text-emerald-100/80">
               Regenerasi Selesai
             </dt>
-            <dd className="font-display text-2xl font-extrabold text-primary">
+            <dd className="mt-1 font-display text-2xl font-extrabold text-white">
               {portfolio.stats.completed_regeneration_count}
             </dd>
           </div>
-          <div className="rounded-xl border border-border bg-background/80 p-3">
-            <dt className="stitch-mono text-xs text-muted-foreground">
+          <div className="ue-glass-tile p-3.5">
+            <dt className="stitch-mono text-[11px] uppercase tracking-wider text-emerald-100/80">
               Pelajaran Bahasa & XP
             </dt>
-            <dd className="font-display text-2xl font-extrabold text-primary">
+            <dd className="mt-1 font-display text-2xl font-extrabold text-white">
               {portfolio.stats.completed_lessons_count}{" "}
-              <span className="text-xs font-semibold text-muted-foreground">
+              <span className="text-xs font-semibold text-amber-300">
                 ({portfolio.stats.total_xp} XP)
               </span>
             </dd>
           </div>
-          <div className="rounded-xl border border-border bg-background/80 p-3">
-            <dt className="stitch-mono text-xs text-muted-foreground">
+          <div className="ue-glass-tile p-3.5">
+            <dt className="stitch-mono text-[11px] uppercase tracking-wider text-emerald-100/80">
               Workshop Dihadiri
             </dt>
-            <dd className="font-display text-2xl font-extrabold text-primary">
+            <dd className="mt-1 font-display text-2xl font-extrabold text-white">
               {portfolio.stats.attended_workshops_count}
             </dd>
           </div>

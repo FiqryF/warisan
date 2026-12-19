@@ -707,17 +707,17 @@ export function AssistantWorkspace({
 
   return (
     <div className="grid min-w-0 gap-5">
-      <Card className="grid min-w-0 gap-3 bg-surface-sage p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <Card className="editorial-surface grid min-w-0 gap-2.5 px-4 py-3 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <Badge className="bg-primary text-primary-foreground">
               Budaya &amp; Pariwisata Indonesia
             </Badge>
-            <Badge>
+            <Badge className="border border-border bg-surface-sage text-foreground">
               Sisa Kuota Hari Ini: {remainingDaily}/{usage.quota.day_limit}
             </Badge>
             {turnCount > 0 && (
-              <Badge>
+              <Badge className="border border-border bg-surface-sage text-foreground">
                 Konteks Sesi: {Math.min(turnCount, MAX_HISTORY_TURNS)}/
                 {MAX_HISTORY_TURNS} putaran
               </Badge>
@@ -728,7 +728,7 @@ export function AssistantWorkspace({
             type="button"
             onClick={handleNewConversation}
             disabled={messages.length === 0 && !streaming}
-            className="ui-focus inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-50"
+            className="ui-focus inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-50"
           >
             <RotateCcw size={14} aria-hidden="true" />
             <span>Percakapan Baru</span>
@@ -736,11 +736,9 @@ export function AssistantWorkspace({
         </div>
 
         <p className="text-xs leading-5 text-muted-foreground">
-          Khusus topik Budaya &amp; Pariwisata Indonesia serta fitur WARISAN.
-          Jawaban memadukan arsip publik WARISAN dengan sumber web terpercaya
-          saat dibutuhkan tanpa menyimpan riwayat percakapan permanen. Batas:{" "}
-          {usage.quota.minute_limit} pertanyaan/menit, {usage.quota.day_limit}{" "}
-          pertanyaan/hari, maksimal {MAX_HISTORY_TURNS} putaran konteks aktif.
+          Memadukan arsip WARISAN &amp; sumber web terpercaya tanpa menyimpan
+          riwayat percakapan permanen ({usage.quota.minute_limit}/menit ·{" "}
+          {usage.quota.day_limit}/hari · maks {MAX_HISTORY_TURNS} putaran).
         </p>
 
         {activeContext &&
@@ -779,8 +777,9 @@ export function AssistantWorkspace({
       </Card>
 
       {messages.length === 0 ? (
-        <Card className="grid min-w-0 gap-4 bg-background p-5 sm:p-6">
+        <Card className="ai-workspace-shell grid min-w-0 gap-4 bg-background p-5 sm:p-6">
           <div className="grid gap-1">
+            <p className="user-editorial-eyebrow">Eksplorasi Interaktif</p>
             <h2 className="font-display text-lg font-extrabold text-primary">
               Mulai Eksplorasi Budaya Bersama Asisten WARISAN
             </h2>
@@ -797,7 +796,7 @@ export function AssistantWorkspace({
                 type="button"
                 disabled={streaming || !usage.provider_ready}
                 onClick={() => void handleSendQuestion(q)}
-                className="ui-focus flex min-h-11 items-center justify-between gap-3 rounded-xl border border-border bg-surface-sage px-4 py-3 text-left text-sm font-medium text-foreground transition-colors hover:border-primary hover:bg-background disabled:opacity-50"
+                className="ui-focus editorial-card flex min-h-12 items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium text-foreground disabled:opacity-50"
               >
                 <span>{q}</span>
                 <Send
@@ -872,7 +871,7 @@ export function AssistantWorkspace({
         </div>
       )}
 
-      <Card className="sticky bottom-2 z-10 grid min-w-0 gap-3 border-primary/25 bg-background p-4 shadow-sm">
+      <Card className="ai-workspace-shell sticky bottom-[76px] z-10 grid min-w-0 gap-3 border-primary/20 bg-background/95 p-4 backdrop-blur lg:bottom-3">
         <form
           onSubmit={(e) => {
             e.preventDefault();

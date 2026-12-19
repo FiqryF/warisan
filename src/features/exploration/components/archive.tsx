@@ -49,7 +49,7 @@ function ArchiveFilters({
   return (
     <form
       action={action}
-      className="grid gap-4 rounded-xl border border-border bg-background p-4"
+      className="editorial-filter-bar grid gap-4 rounded-2xl border border-border bg-surface-sage p-5"
     >
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <label className="grid gap-1 text-sm font-semibold">
@@ -186,21 +186,30 @@ function CultureCard({
   const region = regionName(item.locations[0]);
   const assessment = publicAssessment(item.assessments);
   return (
-    <article className="grid gap-3 rounded-xl border border-border p-4">
-      {photo && (
-        <div className="relative aspect-video overflow-hidden rounded-lg">
+    <article className="editorial-card flex flex-col overflow-hidden">
+      {photo ? (
+        <div className="relative aspect-video overflow-hidden bg-muted">
           <DiscoveryPhoto
             src={photo}
             alt=""
             sizes="(min-width: 768px) 32vw, 90vw"
           />
         </div>
+      ) : (
+        <div className="flex aspect-video flex-col justify-between bg-gradient-to-br from-[#0c261c] to-[#1b4332] p-4 text-white">
+          <span className="stitch-mono text-[11px] uppercase tracking-wider text-emerald-100">
+            {region}
+          </span>
+          <span className="font-display text-base font-bold text-white">
+            {item.category.name}
+          </span>
+        </div>
       )}
-      <div className="grid content-start gap-2">
-        <p className="text-sm text-muted-foreground">
+      <div className="grid content-start gap-2 p-4 sm:p-5">
+        <p className="stitch-mono text-xs text-muted-foreground">
           {item.category.name} · {region}
         </p>
-        <h2 className="font-display text-xl font-bold">
+        <h2 className="font-display text-lg font-bold text-primary">
           <Link
             href={base + "/" + item.slug}
             className="ui-focus underline-offset-4 hover:underline"
@@ -208,8 +217,10 @@ function CultureCard({
             {item.name}
           </Link>
         </h2>
-        <p className="line-clamp-3 text-sm leading-6">{item.description}</p>
-        <p className="text-sm text-muted-foreground">
+        <p className="line-clamp-3 text-sm leading-6 text-muted-foreground">
+          {item.description}
+        </p>
+        <p className="pt-1 text-xs font-medium text-muted-foreground">
           Prioritas regenerasi · {priorityLabels[assessment.priority]}
         </p>
       </div>

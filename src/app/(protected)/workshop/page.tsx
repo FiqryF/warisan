@@ -67,18 +67,19 @@ export default async function WorkshopCatalogPage({
 
   return (
     <main id="main-content" tabIndex={-1} className="user-content grid gap-6">
-      <header className="grid gap-3 rounded-2xl border border-border bg-surface-sage p-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge className="bg-primary text-primary-foreground">
-            Katalog Workshop Budaya
+      <header className="ue-hero-dark grid gap-3 p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="user-editorial-eyebrow">
+            Katalog Workshop Budaya · Workshop Demonstrasi
+          </p>
+          <Badge className="border border-amber-300/40 bg-amber-400/15 text-amber-100">
+            Pembayaran Simulasi — Midtrans Sandbox
           </Badge>
-          <Badge>Workshop Demonstrasi</Badge>
-          <Badge>Pembayaran Simulasi — Midtrans Sandbox</Badge>
         </div>
-        <h1 className="stitch-display text-3xl font-extrabold text-primary">
+        <h1 className="stitch-display text-3xl font-extrabold text-white">
           Katalog Workshop Nusantara
         </h1>
-        <p className="max-w-3xl text-sm text-muted-foreground">
+        <p className="max-w-3xl text-sm leading-6 text-emerald-100/90">
           Ikuti pengalaman praktik budaya berdurasi singkat bersama Mitra Budaya
           demonstrasi. Pilih sesi tersedia untuk reservasi gratis maupun
           berbayar (Midtrans Sandbox) dan dapatkan e-tiket QR untuk check-in di
@@ -287,17 +288,26 @@ export default async function WorkshopCatalogPage({
           {catalog.items.map((workshop) => (
             <article
               key={workshop.id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface-sage"
+              className="editorial-card flex flex-col overflow-hidden"
             >
-              {workshop.photo && (
+              {workshop.photo ? (
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
                   <Image
                     src={workshop.photo}
                     alt={workshop.photo_alt ?? workshop.title}
                     fill
                     sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                    className="object-cover"
+                    className="object-cover transition-transform duration-500 hover:scale-105"
                   />
+                </div>
+              ) : (
+                <div className="flex aspect-[16/10] w-full flex-col justify-between bg-gradient-to-br from-[#1b4332] to-[#2c5e48] p-5 text-white">
+                  <span className="stitch-mono text-[11px] uppercase tracking-wider text-emerald-100">
+                    {workshop.region}
+                  </span>
+                  <p className="font-display text-lg font-bold leading-snug text-white">
+                    {workshop.category}
+                  </p>
                 </div>
               )}
               <div className="flex flex-1 flex-col gap-3 p-5">

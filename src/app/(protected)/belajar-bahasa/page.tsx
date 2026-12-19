@@ -54,18 +54,96 @@ export default async function LearningCatalogPage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <header className="user-feature-heading">
-        <h1 className="stitch-display">Pembelajaran Bahasa Daerah</h1>
-        <p className="stitch-intro">
-          Pelajari bahasa daerah Nusantara secara bertahap dengan materi
-          kosakata, tingkat tutur, latihan interaktif, dan progres tersimpan.{" "}
-          <Link
-            href="/profil/portofolio"
-            className="ui-focus font-semibold text-primary underline"
+      <header className="ue-hero-dark grid gap-5 p-6 sm:p-8">
+        <div className="grid gap-2">
+          <p className="user-editorial-eyebrow">Bahasa Daerah Nusantara</p>
+          <h1 className="stitch-display text-white">
+            Pembelajaran Bahasa Daerah
+          </h1>
+          <p className="max-w-3xl text-sm leading-6 text-emerald-100/90">
+            Pelajari bahasa daerah Nusantara secara bertahap dengan materi
+            kosakata, tingkat tutur, latihan interaktif, dan progres tersimpan.{" "}
+            <Link
+              href="/profil/portofolio"
+              className="ui-focus font-semibold text-white underline underline-offset-4 hover:text-amber-200"
+            >
+              Lihat Pencapaian di Portofolio
+            </Link>
+          </p>
+        </div>
+
+        {!unavailable && overview && (
+          <section
+            aria-label="Ringkasan progres belajar"
+            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
           >
-            Lihat Pencapaian di Portofolio
-          </Link>
-        </p>
+            <div className="ue-glass-tile grid gap-1 p-4">
+              <span className="stitch-mono text-[11px] uppercase tracking-wider text-emerald-100/80">
+                Total XP
+              </span>
+              <p className="flex items-center gap-2 font-display text-2xl font-extrabold text-white">
+                <Sparkles
+                  size={20}
+                  className="text-amber-400"
+                  aria-hidden="true"
+                />
+                {overview.gamification.total_xp} XP
+              </p>
+            </div>
+            <div className="ue-glass-tile grid gap-1 p-4">
+              <span className="stitch-mono text-[11px] uppercase tracking-wider text-emerald-100/80">
+                Streak Aktif (WIB)
+              </span>
+              <p className="flex items-center gap-2 font-display text-2xl font-extrabold text-white">
+                <Flame
+                  size={20}
+                  className="text-amber-400"
+                  aria-hidden="true"
+                />
+                {overview.gamification.streak.current_streak} hari
+              </p>
+              <span className="text-xs text-emerald-100/80">
+                {overview.gamification.streak.learned_today
+                  ? "Aktif belajar hari ini"
+                  : "Selesaikan 1 latihan hari ini"}
+              </span>
+            </div>
+            <div className="ue-glass-tile grid gap-1 p-4">
+              <span className="stitch-mono text-[11px] uppercase tracking-wider text-emerald-100/80">
+                Pelajaran Tuntas
+              </span>
+              <p className="flex items-center gap-2 font-display text-2xl font-extrabold text-white">
+                <CheckCircle2
+                  size={20}
+                  className="text-emerald-200"
+                  aria-hidden="true"
+                />
+                {overview.gamification.completed_lessons} /{" "}
+                {overview.courses.reduce(
+                  (sum, course) => sum + course.total_lessons,
+                  0,
+                )}
+              </p>
+            </div>
+            <div className="ue-glass-tile grid gap-1 p-4">
+              <span className="stitch-mono text-[11px] uppercase tracking-wider text-emerald-100/80">
+                Unit Tuntas
+              </span>
+              <p className="flex items-center gap-2 font-display text-2xl font-extrabold text-white">
+                <Award
+                  size={20}
+                  className="text-emerald-200"
+                  aria-hidden="true"
+                />
+                {overview.gamification.completed_units} /{" "}
+                {overview.courses.reduce(
+                  (sum, course) => sum + course.total_units,
+                  0,
+                )}
+              </p>
+            </div>
+          </section>
+        )}
       </header>
 
       {unavailable || !overview ? (
@@ -85,61 +163,6 @@ export default async function LearningCatalogPage() {
         </ErrorState>
       ) : (
         <div className="grid gap-8">
-          <section
-            aria-label="Ringkasan progres belajar"
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            <Card className="grid gap-1 bg-surface-sage p-4">
-              <span className="stitch-mono text-xs text-muted-foreground">
-                Total XP
-              </span>
-              <p className="flex items-center gap-2 font-display text-2xl font-extrabold text-primary">
-                <Sparkles size={20} aria-hidden="true" />
-                {overview.gamification.total_xp} XP
-              </p>
-            </Card>
-            <Card className="grid gap-1 bg-surface-sage p-4">
-              <span className="stitch-mono text-xs text-muted-foreground">
-                Streak Aktif (WIB)
-              </span>
-              <p className="flex items-center gap-2 font-display text-2xl font-extrabold text-primary">
-                <Flame size={20} aria-hidden="true" />
-                {overview.gamification.streak.current_streak} hari
-              </p>
-              <span className="text-xs text-muted-foreground">
-                {overview.gamification.streak.learned_today
-                  ? "Aktif belajar hari ini"
-                  : "Selesaikan 1 latihan hari ini"}
-              </span>
-            </Card>
-            <Card className="grid gap-1 bg-surface-sage p-4">
-              <span className="stitch-mono text-xs text-muted-foreground">
-                Pelajaran Tuntas
-              </span>
-              <p className="flex items-center gap-2 font-display text-2xl font-extrabold text-primary">
-                <CheckCircle2 size={20} aria-hidden="true" />
-                {overview.gamification.completed_lessons} /{" "}
-                {overview.courses.reduce(
-                  (sum, course) => sum + course.total_lessons,
-                  0,
-                )}
-              </p>
-            </Card>
-            <Card className="grid gap-1 bg-surface-sage p-4">
-              <span className="stitch-mono text-xs text-muted-foreground">
-                Unit Tuntas
-              </span>
-              <p className="flex items-center gap-2 font-display text-2xl font-extrabold text-primary">
-                <Award size={20} aria-hidden="true" />
-                {overview.gamification.completed_units} /{" "}
-                {overview.courses.reduce(
-                  (sum, course) => sum + course.total_units,
-                  0,
-                )}
-              </p>
-            </Card>
-          </section>
-
           {overview.active_course && (
             <section aria-labelledby="lanjutkan-belajar-heading">
               <Card className="grid gap-4 border-primary/25 bg-secondary/60 p-5 sm:flex sm:items-center sm:justify-between">
@@ -203,7 +226,7 @@ export default async function LearningCatalogPage() {
                 {overview.courses.map((course) => (
                   <Card
                     key={course.id}
-                    className="flex flex-col justify-between gap-4 bg-background p-5"
+                    className="editorial-card flex flex-col justify-between gap-4 p-5 sm:p-6"
                   >
                     <div className="grid gap-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">

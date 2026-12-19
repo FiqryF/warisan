@@ -4,6 +4,7 @@ import { UserDiscoveryLayout } from "@/components/navigation/user-navigation";
 import { readSupabaseUrl } from "@/config/public-env";
 import { PhotoCredits } from "@/components/shared/cultural-previews";
 import "@/styles/user-discovery.css";
+import "@/styles/user-editorial-experiment.css";
 
 export default async function ProtectedLayout({
   children,
