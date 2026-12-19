@@ -68,6 +68,10 @@ Buka `/masuk` untuk ketiga peran. Server mengarahkan User ke `/beranda`, Partner
 
 Jalankan `npm run auth:openapi` untuk validasi kontrak. Setelah menyelesaikan build produksi lokal dan menyiapkan Chromium, jalankan `npm run auth:test:live -- --approved-temporary-development-fixtures` hanya setelah ada persetujuan khusus untuk akun sementara pada proyek development.
 
+## Asisten Budaya AI (Web-Augmented RAG — Phase 7.11 & 7.11.1)
+
+Halaman terautentikasi `/asisten-budaya` menyediakan tanya jawab khusus **Budaya & Pariwisata Indonesia serta fitur WARISAN** berbasis Web-Augmented Retrieval-Augmented Generation (RAG) dengan Google Gemini (`gemini-3.5-flash-lite` + `gemini-embedding-001` 768 dimensi), PostgreSQL `pgvector`, Full-Text Search, Reciprocal Rank Fusion berdiversitas sumber, intelligent retrieval routing, pembatasan domain ketat, dan pencarian sumber web terkurasi (`AI_WEB_SEARCH_ENABLED`, `AI_WEB_SEARCH_PROVIDER=open_web`, `AI_WEB_SEARCH_MAX_PER_DAY=15`). Atur `GEMINI_API_KEY` pada `.env.local` (server-only, tanpa `NEXT_PUBLIC_`); build aplikasi tetap berjalan tanpa kunci AI maupun saat pencarian web dinonaktifkan. Jalankan `node scripts/ingest-knowledge-base.mjs --dry-run` untuk pratinjau basis pengetahuan sebelum ingestion. [Implementasi AI](docs/architecture/AI_ASSISTANT_IMPLEMENTATION.md) · [Web-Augmented RAG](docs/architecture/WEB_AUGMENTED_RAG.md) · [Pembatasan Domain](docs/architecture/AI_DOMAIN_RESTRICTION.md) · [Konfigurasi Provider](docs/architecture/AI_PROVIDER_CONFIGURATION.md) · [Kontrak OpenAPI](docs/api/ai-assistant.openapi.yaml)
+
 ## Struktur proyek
 
 | Direktori               | Isi                                           |

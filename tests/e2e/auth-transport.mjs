@@ -6,6 +6,7 @@ import { learningFixture } from "./learning-transport.mjs";
 import { regenerationFixture } from "./regeneration-transport.mjs";
 import { midtransFixture, workshopFixture } from "./workshop-transport.mjs";
 import { portfolioFixture } from "./portfolio-transport.mjs";
+import { aiFixture, geminiFixture, openWebFixture } from "./ai-transport.mjs";
 import { regenerationPrograms } from "../../supabase/seed/regeneration-preview.mjs";
 
 // Transport fixtures run only in the Playwright server with a synthetic project URL.
@@ -228,10 +229,16 @@ if (process.env.NEXT_PUBLIC_SUPABASE_URL === fixtureHost) {
     );
     const midtransData = midtransFixture(url, init);
     if (midtransData) return midtransData;
+    const geminiData = geminiFixture(url, init);
+    if (geminiData) return geminiData;
+    const openWebData = openWebFixture(url);
+    if (openWebData) return openWebData;
     if (!url.hostname.endsWith(".supabase.co"))
       return originalFetch(input, init);
     const { pathname } = url;
     if (pathname === "/rest/v1/rpc/reserve_auth_attempt") return json(true);
+    const aiData = aiFixture(url, input, init);
+    if (aiData) return aiData;
     const workshopData = workshopFixture(url, input, init);
     if (workshopData) return workshopData;
     const portfolioData = portfolioFixture(url, input, init);

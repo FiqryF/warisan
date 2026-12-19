@@ -319,6 +319,26 @@ export async function CultureDetailContent({
           </div>
         </section>
       )}
+      {base === "/arsip-budaya" && (
+        <section
+          aria-labelledby="asisten-budaya-terkait-heading"
+          className="grid gap-2.5 rounded-2xl border border-border bg-surface-sage p-4"
+        >
+          <h2 id="asisten-budaya-terkait-heading">Tanya Asisten Budaya AI</h2>
+          <p className="text-sm text-muted-foreground">
+            Ingin mendalami sejarah, filosofi, atau konteks pelestarian{" "}
+            {record.name} berdasarkan sumber terverifikasi WARISAN?
+          </p>
+          <div>
+            <Link
+              href={`/asisten-budaya?culture_id=${record.id}`}
+              className="ui-focus inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+            >
+              Diskusikan {record.name} dengan Asisten AI
+            </Link>
+          </div>
+        </section>
+      )}
       {record.related.length > 0 && (
         <section className="grid gap-3">
           <h2>Budaya terkait</h2>

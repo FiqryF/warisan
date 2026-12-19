@@ -30,8 +30,11 @@
     "auth:test:live": "node tests/integration/auth/live-development.mjs"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.146",
+    "@ai-sdk/mistral": "^4.0.104",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
+    "ai": "^7.1.15",
     "clsx": "^2.1.1",
     "jsqr": "^1.4.0",
     "leaflet": "1.9.4",

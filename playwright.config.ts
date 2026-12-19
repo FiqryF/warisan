@@ -25,6 +25,10 @@ export default defineConfig({
       NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: "SB-Mid-client-playwright-fixture",
       MIDTRANS_NOTIFICATION_URL:
         "https://playwright-fixture.example.invalid/api/v1/payments/midtrans/webhook",
+      AI_PROVIDER: "gemini",
+      GEMINI_API_KEY: "playwright-gemini-synthetic-fixture-key",
+      GEMINI_CHAT_MODEL: "gemini-3.5-flash-lite",
+      GEMINI_EMBEDDING_MODEL: "gemini-embedding-001",
       NODE_OPTIONS: [
         process.env.NODE_OPTIONS,
         "--import=./tests/e2e/auth-transport.mjs",

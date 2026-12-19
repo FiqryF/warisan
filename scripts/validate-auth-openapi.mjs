@@ -75,3 +75,14 @@ assert.equal(portfolioOps.length, 8);
 process.stdout.write(
   "OpenAPI 3.1: 8 validated Cultural Skill Portfolio operations.\n",
 );
+
+const aiAssistant = await SwaggerParser.validate(
+  "docs/api/ai-assistant.openapi.yaml",
+);
+const aiOps = Object.values(aiAssistant.paths).flatMap((path) =>
+  Object.keys(path),
+);
+assert.equal(aiOps.length, 3);
+process.stdout.write(
+  "OpenAPI 3.1: 3 validated Cultural AI Assistant operations.\n",
+);

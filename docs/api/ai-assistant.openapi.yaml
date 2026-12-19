@@ -1,0 +1,324 @@
+openapi: 3.1.0
+info:
+  title: WARISAN Cultural AI Assistant API
+  version: 1.1.0
+  description: >
+    Kontrak REST API v1 untuk Asisten Budaya AI WARISAN (Phase 7.11 & 7.11.1) berbasis
+    Web-Augmented Retrieval-Augmented Generation (RAG) dengan pgvector, PostgreSQL
+    Full-Text Search, Reciprocal Rank Fusion (RRF) berdiversitas sumber, intelligent
+    retrieval routing, strict domain restriction (Budaya & Pariwisata Indonesia),
+    external open-web retrieval terkurasi, streaming SSE (meta, stage, delta, done,
+    error), validasi sitasi internal [S#] dan eksternal [W#] server-side, pembatasan
+    kuota atomik (termasuk batas harian pencarian web), serta proteksi privasi data.
+servers:
+  - url: /api/v1
+paths:
+  /ai/chat:
+    post:
+      operationId: postAiChat
+      summary: Kirim pertanyaan ke Asisten Budaya AI dengan respons streaming SSE berbasis RAG
+      description: >
+        Memvalidasi sesi aktif, kuota (5/menit, 30/hari UTC, concurrency 1, serta batas
+        harian pencarian web), prompt injection, klasifikasi domain ketat (Budaya &
+        Pariwisata Indonesia + fitur WARISAN), menjalankan intelligent retrieval routing
+        (conversational_no_retrieval, internal_only, internal_plus_web, atau rejected),
+        menggabungkan hybrid retrieval internal (20 semantic + 20 keyword → RRF maks 6
+        chunks dengan diversity cap) dan external retrieval terkurasi (maks 4 sumber),
+        lalu mengalirkan respons melalui Server-Sent Events (event: meta, stage, delta,
+        done, error). Riwayat percakapan (maksimal 6 putaran) dikirim sementara oleh
+        client dan tidak disimpan permanen.
+      security:
+        - supabaseSessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiChatRequest"
+      responses:
+        "200":
+          description: Aliran Server-Sent Events (SSE) berisi event meta, delta, done, atau error.
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+                format: uuid
+            Cache-Control:
+              schema:
+                type: string
+                example: private, no-store
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+        "401":
+          $ref: "#/components/responses/ErrorResponse"
+        "403":
+          $ref: "#/components/responses/ErrorResponse"
+        "413":
+          $ref: "#/components/responses/ErrorResponse"
+        "415":
+          $ref: "#/components/responses/ErrorResponse"
+        "422":
+          $ref: "#/components/responses/ErrorResponse"
+        "429":
+          $ref: "#/components/responses/ErrorResponse"
+        "503":
+          $ref: "#/components/responses/ErrorResponse"
+  /ai/usage:
+    get:
+      operationId: getAiUsage
+      summary: Ambil status kuota penggunaan AI, konfigurasi provider aman, dan statistik knowledge base
+      security:
+        - supabaseSessionCookie: []
+      responses:
+        "200":
+          description: Ringkasan kuota dan kesiapan layanan Asisten Budaya AI.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data, request_id]
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    $ref: "#/components/schemas/AiUsageData"
+                  request_id:
+                    type: string
+                    format: uuid
+        "401":
+          $ref: "#/components/responses/ErrorResponse"
+        "403":
+          $ref: "#/components/responses/ErrorResponse"
+        "503":
+          $ref: "#/components/responses/ErrorResponse"
+  /ai/feedback:
+    post:
+      operationId: postAiFeedback
+      summary: Kirim penilaian dan umpan balik pemilik untuk satu permintaan AI yang telah selesai
+      security:
+        - supabaseSessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiFeedbackRequest"
+      responses:
+        "200":
+          description: Umpan balik berhasil disimpan pada ai_request_logs milik pengguna.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data, request_id]
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    type: object
+                    required: [request_id, rating]
+                    properties:
+                      request_id:
+                        type: string
+                        format: uuid
+                      rating:
+                        type: integer
+                        minimum: 1
+                        maximum: 5
+                  request_id:
+                    type: string
+                    format: uuid
+        "400":
+          $ref: "#/components/responses/ErrorResponse"
+        "401":
+          $ref: "#/components/responses/ErrorResponse"
+        "403":
+          $ref: "#/components/responses/ErrorResponse"
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+        "409":
+          $ref: "#/components/responses/ErrorResponse"
+        "422":
+          $ref: "#/components/responses/ErrorResponse"
+        "503":
+          $ref: "#/components/responses/ErrorResponse"
+components:
+  securitySchemes:
+    supabaseSessionCookie:
+      type: apiKey
+      in: cookie
+      name: sb-access-token
+  schemas:
+    AiHistoryItem:
+      type: object
+      additionalProperties: false
+      required: [role, content]
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+          minLength: 1
+          maxLength: 2000
+    AiChatContext:
+      type: object
+      additionalProperties: false
+      properties:
+        culture_id:
+          type: string
+          format: uuid
+        lesson_id:
+          type: string
+          format: uuid
+    AiChatRequest:
+      type: object
+      additionalProperties: false
+      required: [message]
+      properties:
+        message:
+          type: string
+          minLength: 2
+          maxLength: 2000
+        context:
+          $ref: "#/components/schemas/AiChatContext"
+        history:
+          type: array
+          maxItems: 12
+          items:
+            $ref: "#/components/schemas/AiHistoryItem"
+    AiFeedbackRequest:
+      type: object
+      additionalProperties: false
+      required: [request_id, rating]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        reason:
+          type: string
+          maxLength: 500
+    AiQuotaSnapshot:
+      type: object
+      required:
+        - minute_used
+        - minute_limit
+        - day_used
+        - day_limit
+        - in_flight
+        - concurrent_limit
+        - reset_day_at
+      properties:
+        minute_used:
+          type: integer
+        minute_limit:
+          type: integer
+        day_used:
+          type: integer
+        day_limit:
+          type: integer
+        in_flight:
+          type: integer
+        concurrent_limit:
+          type: integer
+        reset_day_at:
+          type: string
+          format: date-time
+        web_search_day_used:
+          type: integer
+        web_search_day_limit:
+          type: integer
+    AiUsageData:
+      type: object
+      required:
+        - provider
+        - chat_model
+        - embedding_model
+        - provider_ready
+        - unavailable_reason
+        - web_search_enabled
+        - web_search_provider
+        - knowledge_sources_count
+        - knowledge_chunks_count
+        - quota
+        - limits
+      properties:
+        provider:
+          type: string
+          enum: [gemini, mistral]
+        chat_model:
+          type: string
+        embedding_model:
+          type: string
+        provider_ready:
+          type: boolean
+        unavailable_reason:
+          type: [string, "null"]
+        web_search_enabled:
+          type: boolean
+        web_search_provider:
+          type: string
+          enum: [open_web, google, tavily, brave]
+        knowledge_sources_count:
+          type: integer
+        knowledge_chunks_count:
+          type: integer
+        quota:
+          $ref: "#/components/schemas/AiQuotaSnapshot"
+        limits:
+          type: object
+          required:
+            - max_question_chars
+            - max_output_tokens
+            - max_history_turns
+            - timeout_ms
+            - max_web_searches_per_day
+          properties:
+            max_question_chars:
+              type: integer
+            max_output_tokens:
+              type: integer
+            max_history_turns:
+              type: integer
+            timeout_ms:
+              type: integer
+            max_web_searches_per_day:
+              type: integer
+    ErrorPayload:
+      type: object
+      required: [success, error, request_id]
+      properties:
+        success:
+          type: boolean
+          const: false
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+              additionalProperties: true
+        request_id:
+          type: string
+          format: uuid
+  responses:
+    ErrorResponse:
+      description: Respons kesalahan standar WARISAN
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorPayload"
