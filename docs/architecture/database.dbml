@@ -732,3 +732,14 @@ TableGroup group_08 {
   audit_logs
   consent_records
 }
+
+// Phase 7.14.1. Private schema excluded from the public catalogue.
+// session_id references auth.sessions.id ON DELETE CASCADE.
+Table warisan_private.session_activity {
+  session_id uuid [pk, not null]
+  last_activity_at timestamptz [not null, default: `clock_timestamp()`]
+  revoked_at timestamptz
+  indexes {
+    last_activity_at
+  }
+}

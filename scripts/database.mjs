@@ -147,7 +147,7 @@ function verifySchema() {
     !counts.vector_768 ||
     !counts.protected_privileges ||
     !counts.private_buckets_protected ||
-    Number(counts.storage_policies) !== 8 ||
+    Number(counts.storage_policies) !== 9 ||
     !buckets.includes("upload-staging") ||
     Number(counts.storage_buckets) !== 12
   ) {

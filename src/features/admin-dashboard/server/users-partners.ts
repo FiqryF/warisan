@@ -1,4 +1,5 @@
 import "server-only";
+import { privateUrlLifetime } from "@/features/auth/server/session";
 import {
   ACCOUNT_STATUS_LABELS,
   OFFICIAL_ADMIN_EMAIL,
@@ -283,7 +284,7 @@ export async function createSignedPartnerDocumentUrl(
   ctx: VerifiedAdminContext,
   verificationId: string,
 ): Promise<
-  | { ok: true; signed_url: string; expires_in_seconds: 60 }
+  | { ok: true; signed_url: string; expires_in_seconds: number }
   | { ok: false; status: number; code: string; message: string }
 > {
   const { admin, profile } = ctx;
@@ -302,9 +303,17 @@ export async function createSignedPartnerDocumentUrl(
     };
   }
 
+  const ttl = await privateUrlLifetime(60);
+  if (!ttl)
+    return {
+      ok: false,
+      status: 503,
+      code: "SIGNED_URL_FAILED",
+      message: "Sesi hampir berakhir.",
+    };
   const { data, error } = await admin.storage
     .from("partner-documents")
-    .createSignedUrl(verif.document_path, 60);
+    .createSignedUrl(verif.document_path, ttl);
 
   if (error || !data?.signedUrl) {
     return {
@@ -323,7 +332,7 @@ export async function createSignedPartnerDocumentUrl(
     metadata: { partner_id: verif.partner_id },
   });
 
-  return { ok: true, signed_url: data.signedUrl, expires_in_seconds: 60 };
+  return { ok: true, signed_url: data.signedUrl, expires_in_seconds: ttl };
 }
 
 export async function decideAdminPartnerVerification(

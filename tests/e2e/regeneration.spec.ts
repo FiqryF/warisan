@@ -171,8 +171,18 @@ test.describe.serial("Phase 7.8 — Program Regenerasi & Mentorship E2E", () => 
 
     // 3. Open Mentor Public Profile (Screenshot 05)
     await page
-      .getByRole("link", { name: /Lihat Profil Publik Mentor/u })
+      .getByRole("link", { name: /Lihat Profil Pelaku Budaya/u })
       .click();
+    await expect(page).toHaveURL(
+      origin + "/pelaku-budaya/" + angklungProgram.mentor.partner_id,
+    );
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Sanggar Demonstrasi Angklung — Demo",
+      }),
+    ).toBeVisible();
+    await page.goto("/regenerasi/mentor/" + angklungProgram.mentor.partner_id);
     await expect(page).toHaveURL(/\/regenerasi\/mentor\//);
     await expect(
       page.getByRole("heading", { level: 1, name: "Mentor Angklung — Demo" }),
@@ -252,7 +262,9 @@ test.describe.serial("Phase 7.8 — Program Regenerasi & Mentorship E2E", () => 
     const batikSession = await openSessionAs("mentor-batik");
     await batikSession.page.goto("/mitra/regenerasi");
     await expect(
-      batikSession.page.getByText("Jejak Canting Nusantara"),
+      batikSession.page
+        .getByRole("region", { name: /Program Regenerasi Anda/ })
+        .getByRole("heading", { name: "Jejak Canting Nusantara" }),
     ).toBeVisible();
     await expect(batikSession.page.getByText("Siti Calon Pewaris")).toHaveCount(
       0,
@@ -524,7 +536,9 @@ test.describe.serial("Phase 7.8 — Program Regenerasi & Mentorship E2E", () => 
     await expect(
       page.getByRole("heading", { name: "Program Regenerasi Terkait" }),
     ).toBeVisible();
-    await expect(page.getByText("Pewaris Nada Angklung")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Pewaris Nada Angklung", exact: true }),
+    ).toBeVisible();
     await expect(page.getByText("Belum dinilai").first()).toBeVisible();
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "18-archive-related-programs.png"),

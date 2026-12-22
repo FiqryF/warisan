@@ -156,3 +156,7 @@ Skrip live menghapus delapan identitas sintetis berdasarkan ID dan email persis,
 ## Perubahan tujuan mulai Phase 7.5
 
 Bukti hosted pada bagian sebelumnya mencatat tujuan yang berlaku saat pengujian. Tujuan default User menjadi `/beranda` mulai Phase 7.5. [DD-011](DESIGN_DECISIONS.md#dd-011)
+
+## Phase 7.14.1 dan DD-022
+
+[Pengelolaan sesi](SESSION_MANAGEMENT.md) berlaku sebelum akses privat User, Partner dan Admin. Batas 120 menit diperiksa juga oleh RPC dan kebijakan restriktif. Migrasi 20261222010100_session_idle.sql menambah tabel privat dan 35 kebijakan publik serta satu kebijakan Storage. Total Development kini 104 kebijakan pada skema public dan 9 pada Storage. [Laporan uji](SESSION_SECURITY_TEST_REPORT.md).

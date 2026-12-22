@@ -28,3 +28,7 @@ Undangan administrator membuat profil awal berperan User. Hak Admin baru berlaku
 | Akun suspended atau deactivated, Partner belum terverifikasi, atau identitas Google tidak sah | Akses privat ditolak.                                                                                         |
 
 Logout tersedia dari formulir persetujuan dan halaman privat. [DD-010](DESIGN_DECISIONS.md#dd-010)
+
+## Phase 7.14.1 dan DD-022
+
+[Pengelolaan sesi](SESSION_MANAGEMENT.md) berlaku sebelum akses privat User, Partner dan Admin. Batas 120 menit diperiksa juga oleh RPC dan kebijakan restriktif. Migrasi 20261222010100_session_idle.sql menambah tabel privat dan 35 kebijakan publik serta satu kebijakan Storage. Total Development kini 104 kebijakan pada skema public dan 9 pada Storage. [Laporan uji](SESSION_SECURITY_TEST_REPORT.md).

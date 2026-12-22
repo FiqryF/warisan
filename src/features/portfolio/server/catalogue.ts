@@ -1,4 +1,5 @@
 import "server-only";
+import { privateUrlLifetime } from "@/features/auth/server/session";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
 import type { Database, Json } from "@/types/database.generated";
@@ -53,17 +54,22 @@ const SIGNED_URL_TTL_SECONDS = 300;
 
 async function createSignedReadUrlMap(
   paths: readonly string[],
+  published = false,
 ): Promise<Map<string, string>> {
   const unique = Array.from(new Set(paths.filter(Boolean)));
   const map = new Map<string, string>();
   if (unique.length === 0) return map;
+  const ttl = published
+    ? SIGNED_URL_TTL_SECONDS
+    : await privateUrlLifetime(SIGNED_URL_TTL_SECONDS);
+  if (!ttl) return map;
 
   const admin = createPrivilegedSupabaseClient();
   const entries = await Promise.all(
     unique.map(async (storagePath) => {
       const { data } = await admin.storage
         .from("portfolio-media")
-        .createSignedUrl(storagePath, SIGNED_URL_TTL_SECONDS);
+        .createSignedUrl(storagePath, ttl);
       return [storagePath, data?.signedUrl ?? null] as const;
     }),
   );
@@ -132,7 +138,7 @@ async function loadOwnedPortfolioWorks(
   const ownedPaths = Array.from(mediaPathMap.values()).filter(
     (p): p is string => Boolean(p && isOwnedPortfolioMediaPath(userId, p)),
   );
-  const signedMap = await createSignedReadUrlMap(ownedPaths);
+  const signedMap = await createSignedReadUrlMap(ownedPaths, onlyPublic);
 
   return data.map((row) => {
     const { summary, meta } = extractPortfolioDescription(row.description);

@@ -23,6 +23,13 @@ export default async function LoginPage({
       description="Selamat datang kembali di WARISAN"
       centered
     >
+      {status === "expired" && (
+        <Alert tone="warning" role="status">
+          <strong className="block">Sesi Anda telah berakhir</strong>Untuk
+          menjaga keamanan akun Anda, silakan masuk kembali untuk melanjutkan
+          aktivitas di WARISAN.
+        </Alert>
+      )}
       {status === "reset" && (
         <Alert tone="success" role="status">
           Kata sandi sudah diperbarui. Silakan masuk kembali.

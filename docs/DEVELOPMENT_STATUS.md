@@ -1,5 +1,9 @@
 # Status pengembangan WARISAN
 
+Phase 7.15 dimulai pada beranda desktop User. Rute /beranda memakai navigasi horizontal mulai 1024 px, menu samping opsional, latar gradasi hijau berbentuk lingkaran bertepi lembut, pencarian, rekomendasi arsip, ringkasan belajar, program mentor, peta, workshop dan pintasan Asisten Budaya. Header berbentuk kapsul mengikuti guliran dan menandai bagian aktif. Banner sejajar dengan lebar header dan berada di bawahnya. Ruang kosong memisahkan banner, pencarian, eksplorasi dan modul lain tanpa bingkai bersama. Beranda memakai Plus Jakarta Sans dan animasi yang mengikuti preferensi pengurangan gerakan. Kategori dan rekomendasi memakai data terbit dari katalog. Tombol Aktifkan meminta izin lokasi dan menghitung jarak di browser dari lokasi yang tersedia dalam hasil katalog. Koordinat perangkat tidak disimpan atau dikirim ke server. Navigasi mobile dan halaman fitur lain mempertahankan pola semula.
+
+Phase 7.14.1 **COMPLETED — PASS** pada 22 Desember 2026 dengan 163 tes Vitest, 60 tes Playwright, 115 operasi OpenAPI dan verifikasi sesi live. Fase ini menambahkan [batas idle](architecture/SESSION_MANAGEMENT.md) untuk ketiga peran. Migrasi Development diterapkan setelah persetujuan pemilik. [Hasil dan batas verifikasi](architecture/SESSION_SECURITY_TEST_REPORT.md).
+
 | Subfase | Lingkup                                | Status      |
 | ------- | -------------------------------------- | ----------- |
 | 7.1     | Project Initialization                 | COMPLETED   |
@@ -18,7 +22,8 @@
 | 7.12    | Supporting Features                    | COMPLETED   |
 | 7.13    | Partner Dashboard                      | COMPLETED   |
 | 7.14    | Admin Dashboard                        | COMPLETED   |
-| 7.15    | UI/UX Refinement & Visual Finalization | NOT STARTED |
+| 7.14.1  | Session Security & Automatic Logout    | COMPLETED   |
+| 7.15    | UI/UX Refinement & Visual Finalization | IN PROGRESS |
 | 7.16    | System Integration & Finalization      | NOT STARTED |
 
 Status yang digunakan ialah NOT STARTED, IN PROGRESS, COMPLETED, dan BLOCKED. Status COMPLETED diberikan setelah kriteria penerimaan dan quality gate fase lulus.

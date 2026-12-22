@@ -214,7 +214,9 @@ test("archive fits five viewports and keeps the User shell", async ({
   await page.getByRole("button", { name: "Masuk", exact: true }).click();
   await expect(page).toHaveURL(/\/beranda$/);
   await expect(
-    page.getByRole("heading", { name: "Mengenal Kampung Naga." }),
+    page
+      .locator(".home-explore")
+      .getByRole("heading", { name: "Kampung Naga", exact: true }),
   ).toBeVisible();
   await picture(page, info, "arsip-beranda");
   await page.goto("/arsip-budaya");

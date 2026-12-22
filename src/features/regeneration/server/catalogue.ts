@@ -1,4 +1,5 @@
 import "server-only";
+import { privateUrlLifetime } from "@/features/auth/server/session";
 import { cache } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { parseSupabasePublicEnv } from "@/config/public-env";
@@ -570,11 +571,13 @@ export async function readUserRegenerationSummary(
 
 async function signEvidenceUrl(storagePath: string | null) {
   if (!storagePath) return null;
+  const ttl = await privateUrlLifetime(300);
+  if (!ttl) return null;
   try {
     const admin = createPrivilegedSupabaseClient();
     const { data, error } = await admin.storage
       .from("portfolio-media")
-      .createSignedUrl(storagePath, 300);
+      .createSignedUrl(storagePath, ttl);
     if (error || !data?.signedUrl) return null;
     return data.signedUrl;
   } catch {

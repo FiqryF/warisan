@@ -95,7 +95,7 @@ try {
       (SELECT count(*)::int FROM public.program_sessions ps JOIN public.programs p ON p.id = ps.program_id WHERE p.type = 'experience' AND p.status = 'published') AS workshop_sessions
   `);
   assert.equal(inv.rows[0].public_tables, 37);
-  assert.equal(inv.rows[0].rls_policies, 69);
+  assert.equal(inv.rows[0].rls_policies, 104);
   assert.equal(inv.rows[0].skills_count, 8);
   assert.equal(inv.rows[0].published_cultures, 20);
   assert.equal(inv.rows[0].published_courses, 4);

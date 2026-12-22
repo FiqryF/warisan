@@ -100,6 +100,8 @@ export async function verifyAdminReauthPassword(
         message: "Verifikasi ulang kata sandi Administrator gagal.",
       };
     }
+    // The isolated password check must not leave a second active session.
+    await stateless.auth.signOut({ scope: "local" });
     return { ok: true };
   } catch {
     return {

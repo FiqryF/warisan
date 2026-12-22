@@ -40,3 +40,7 @@ Matriks ini mencerminkan migrasi [privilege dan RLS](../../supabase/migrations/2
 | consent_records       | —                                                   | S/I sendiri                                | Sama                                                                 | Sama                                   | S/I/U untuk proses berotorisasi                             |
 
 Role PostgreSQL `authenticated` tidak memberi hak admin. Helper memeriksa profil sendiri melalui identitas Auth dan memakai `search_path` tetap. Helper dengan akses istimewa berada dalam skema privat dengan grant fungsi terbatas. Akses operasional server harus memeriksa otorisasi sebelum menggunakan Secret Key. Kebijakan RLS tidak diverifikasi dengan Secret Key.
+
+## Phase 7.14.1 dan DD-022
+
+[Pengelolaan sesi](SESSION_MANAGEMENT.md) berlaku sebelum akses privat User, Partner dan Admin. Batas 120 menit diperiksa juga oleh RPC dan kebijakan restriktif. Migrasi 20261222010100_session_idle.sql menambah tabel privat dan 35 kebijakan publik serta satu kebijakan Storage. Total Development kini 104 kebijakan pada skema public dan 9 pada Storage. [Laporan uji](SESSION_SECURITY_TEST_REPORT.md).

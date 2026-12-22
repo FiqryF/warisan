@@ -1,4 +1,5 @@
 import "server-only";
+import { inspectSession } from "./session";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -28,7 +29,24 @@ export async function readAccount(
   if (!data.user || error) return { state: "guest" } as const;
   if (!data.user.email_confirmed_at || !data.user.email)
     return { state: "denied" } as const;
+  try {
+    if (!(await inspectSession(client)))
+      return { state: "guest", expired: true } as const;
+  } catch {
+    return { state: "unavailable" } as const;
+  }
   const result = await client.rpc("current_auth_context");
+  // A suspended account also returns a null context. Only the session RPC
+  // can distinguish a concurrent expiry from a role or status denial.
+  if (!result.error && result.data === null) {
+    try {
+      return (await inspectSession(client))
+        ? ({ state: "denied" } as const)
+        : ({ state: "guest", expired: true } as const);
+    } catch {
+      return { state: "unavailable" } as const;
+    }
+  }
   if (result.error) return { state: "unavailable" } as const;
   const oauth = oauthContext.safeParse(result.data);
   if (requireGooglePolicy && !oauth.success)
@@ -66,7 +84,8 @@ export const readPageAccount = cache(async () => {
 
 export async function requirePageAccount(role?: ApplicationRole) {
   const account = await readPageAccount();
-  if (account.state === "guest") redirect("/masuk");
+  if (account.state === "guest")
+    redirect("expired" in account ? "/masuk?status=expired" : "/masuk");
   if (account.state === "consent_required") redirect("/lengkapi-pendaftaran");
   if (account.state !== "allowed" || !canAccess(account.profile.role, role))
     redirect("/akses-ditolak");

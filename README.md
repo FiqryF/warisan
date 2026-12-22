@@ -102,3 +102,7 @@ Administrator terotorisasi (login berbasis email/kata sandi) mengakses pusat tat
 Gunakan branch `main` dan Conventional Commits. Jalankan `npm run check` dan periksa staged diff sebelum commit. Push memerlukan otorisasi eksplisit.
 
 Phase 7.1, Project Initialization, telah selesai. Lihat [status dan roadmap](docs/DEVELOPMENT_STATUS.md) serta [panduan pengembangan](AGENTS.md). Referensi proyek mencakup [PRD v1.1](docs/planning/PRD.md), [BMC](docs/planning/BMC.md), [SDD Final v1.2](docs/architecture/SDD.md), [DBML](docs/architecture/database.dbml), [ERD ringkas](docs/architecture/ERD.png), dan [prototipe landing page](docs/design/landing-page.html). [Keputusan desain](docs/architecture/DESIGN_DECISIONS.md) mencatat baseline yang disetujui. [Arsip sumber](docs/references/README.md) mencatat versi, asal berkas, dan konteks historis.
+
+## Sesi pengguna (Phase 7.14.1)
+
+Development memerlukan migrasi 20261222010100_session_idle.sql. Masuk kembali setelah pembaruan. Peringatan muncul setelah 115 menit tanpa interaksi dan akses berakhir setelah 120 menit. Lihat [mekanisme sesi](docs/architecture/SESSION_MANAGEMENT.md) dan [laporan uji](docs/architecture/SESSION_SECURITY_TEST_REPORT.md). Gunakan npm run check untuk regresi lokal. Verifikasi Cloud dengan akun sementara memerlukan persetujuan terpisah.

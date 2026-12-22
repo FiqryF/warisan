@@ -7,7 +7,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { X } from "lucide-react";
+import { Menu, MapPin, X } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import Form from "next/form";
@@ -277,6 +277,55 @@ function UserMobileNavigation({ pathname }: Readonly<{ pathname: string }>) {
   );
 }
 
+const HOME_LINKS = [
+  ["Beranda", "/beranda"],
+  ["Regenerasi", "#program-regenerasi"],
+  ["Bahasa Daerah", "#bahasa-daerah"],
+  ["Peta Budaya", "#arsip"],
+  ["Workshop", "#katalog-workshop"],
+] as const;
+
+function HomeNavigation() {
+  const [current, setCurrent] = useState("/beranda");
+
+  useEffect(() => {
+    const sections = HOME_LINKS.slice(1);
+    function syncSection() {
+      // The last section may not reach the header on tall screens.
+      const atEnd =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 1;
+      const active = sections.findLast(([, hash]) => {
+        const element = document.getElementById(hash.slice(1));
+        return element && (atEnd || element.getBoundingClientRect().top <= 140);
+      });
+      setCurrent(active?.[1] ?? "/beranda");
+    }
+    syncSection();
+    window.addEventListener("scroll", syncSection, { passive: true });
+    window.addEventListener("resize", syncSection);
+    return () => {
+      window.removeEventListener("scroll", syncSection);
+      window.removeEventListener("resize", syncSection);
+    };
+  }, []);
+
+  return (
+    <nav aria-label="Navigasi utama" className="flex items-center">
+      {HOME_LINKS.map(([title, href]) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={current === href ? "location" : undefined}
+          className="ui-focus inline-flex min-h-11 items-center rounded-full"
+        >
+          {title}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export function UserDiscoveryLayout({
   name,
   avatarUrl,
@@ -288,6 +337,8 @@ export function UserDiscoveryLayout({
 }>) {
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
+  const [showSidebar, setShowSidebar] = useState(false);
+  const home = pathname === userRoutes.beranda.href;
   const active = currentUserRoute(pathname);
   const nameParts = name.trim().split(/\s+/u);
   const shortName = nameParts[0] || "Akun";
@@ -303,6 +354,8 @@ export function UserDiscoveryLayout({
       className={cn(
         "stitch-page user-discovery",
         collapsed && "user-discovery-collapsed",
+        home && "home-shell",
+        showSidebar && "home-sidebar-open",
       )}
     >
       <a
@@ -351,6 +404,24 @@ export function UserDiscoveryLayout({
       </aside>
       <div className="user-stage">
         <header className="user-topbar" data-solid="true">
+          {home && (
+            <div className="home-nav hidden lg:flex">
+              <button
+                type="button"
+                className="ui-focus grid size-11 place-items-center rounded-full hover:bg-surface-sage"
+                aria-label={
+                  showSidebar ? "Tutup menu pengguna" : "Buka menu pengguna"
+                }
+                aria-expanded={showSidebar}
+                aria-controls="user-sidebar-links"
+                onClick={() => setShowSidebar(!showSidebar)}
+              >
+                {showSidebar ? <X size={19} /> : <Menu size={19} />}
+              </button>
+              <DiscoveryBrand href="/beranda" />
+              <HomeNavigation />
+            </div>
+          )}
           <div className="min-w-0 lg:hidden">
             <DiscoveryBrand href={userRoutes.beranda.href} />
           </div>
@@ -358,6 +429,15 @@ export function UserDiscoveryLayout({
             <PreviewSearch />
           </div>
           <div className="stitch-user-controls">
+            {home && (
+              <Link
+                className="ui-focus hidden min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold xl:inline-flex"
+                href="#lokasi-budaya"
+              >
+                <MapPin size={16} className="text-primary" />
+                Lokasi budaya
+              </Link>
+            )}
             <NotificationBellMenu />
             <details className="user-menu user-account">
               <summary className="ui-focus" aria-label="Menu akun">

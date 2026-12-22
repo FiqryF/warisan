@@ -13,6 +13,7 @@ import {
   signupInput,
 } from "../policy";
 import { readAccount } from "./account";
+import { inspectSession } from "./session";
 import { clearRecoveryGrant, confirmedRecovery } from "./flow";
 import { appOrigin, authCallbackUrl } from "./origin";
 import { reserveAttempt } from "./throttle";
@@ -290,6 +291,8 @@ export async function authApi(request: Request, operation: Operation) {
       writeCookies: true,
     });
     if (operation === "logout") {
+      const claims = await client.auth.getClaims();
+      if (claims.data) await inspectSession(client, "logout");
       const { error } = await client.auth.signOut({ scope: "local" });
       if (error && error.name !== "AuthSessionMissingError")
         return fail(503, "SERVICE_UNAVAILABLE");

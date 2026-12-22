@@ -39,3 +39,7 @@ Operasi mutasi SQL di skema `warisan_private` tidak diekspos sebagai REST/RPC pu
 Rencana perubahan hanya mencakup tabel, FK, constraint, indeks, fungsi, trigger, policy, grant, dan bucket baru untuk proyek development. Migrasi tidak berisi drop tabel, truncate, reset, seed otomatis, atau perubahan vault. Pencabutan privilege berlaku pada tabel WARISAN yang dibuat migrasi. Jika inspeksi menemukan data atau objek bentrok, hentikan penerapan untuk tinjauan.
 
 Skenario uji SQL memakai ID dan label sintetis yang spesifik serta `ROLLBACK`. Uji live menjalankan `npm run db:test:live -- --approved-temporary-development-fixtures` dengan persetujuan terpisah, TLS dengan CA resmi Supabase, dan daftar ID serta path untuk cleanup. Jangan meminta persetujuan penerapan sebelum inspeksi dan dry-run tersedia.
+
+## Phase 7.14.1 dan DD-022
+
+[Pengelolaan sesi](SESSION_MANAGEMENT.md) berlaku sebelum akses privat User, Partner dan Admin. Batas 120 menit diperiksa juga oleh RPC dan kebijakan restriktif. Migrasi 20261222010100_session_idle.sql menambah tabel privat dan 35 kebijakan publik serta satu kebijakan Storage. Total Development kini 104 kebijakan pada skema public dan 9 pada Storage. [Laporan uji](SESSION_SECURITY_TEST_REPORT.md).

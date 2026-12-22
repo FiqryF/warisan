@@ -8,10 +8,10 @@ const specification = await SwaggerParser.validate(
 assert.equal(
   Object.values(specification.paths).flatMap((path) => Object.keys(path))
     .length,
-  7,
+  9,
 );
 process.stdout.write(
-  "OpenAPI 3.1: 7 validated authentication/profile operations.\n",
+  "OpenAPI 3.1: 9 validated authentication/profile operations.\n",
 );
 
 const culture = await SwaggerParser.validate(

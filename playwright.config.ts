@@ -4,6 +4,8 @@ const baseURL = "http://127.0.0.1:3100";
 
 export default defineConfig({
   testDir: "tests/e2e",
+  // Keep browser and production-server load stable during full journey tests.
+  workers: 2,
   outputDir: "test-results/playwright",
   forbidOnly: Boolean(process.env.CI),
   use: { baseURL },

@@ -28,6 +28,9 @@ async function loginAs(page: Page, variant: "learner" | "learner2") {
 }
 
 async function logout(page: Page, origin: string) {
+  // Unmount the session monitor before the API clears this context's cookies.
+  // Otherwise its redirect can interrupt the next learner's navigation.
+  await page.goto("about:blank");
   const res = await page.request.post("/api/v1/auth/logout", {
     headers: { "Content-Type": "application/json", origin },
     data: {},
@@ -429,7 +432,11 @@ test.describe.serial("Phase 7.7 — Pembelajaran Bahasa Daerah E2E", () => {
     // 9. Verify Beranda reflects actual DB progress + Lanjutkan Belajar + Screenshot 13
     await page.goto("/beranda");
     const learningCard = page.locator(".user-learning-preview");
-    await expect(learningCard.getByText(/Bahasa Sunda/)).toBeVisible();
+    await expect(
+      learningCard
+        .locator(":scope > .stitch-mono")
+        .filter({ hasText: /Bahasa Sunda/ }),
+    ).toBeVisible();
     await expect(learningCard.getByText("11% selesai")).toBeVisible();
     await expect(
       learningCard.getByText(/1 dari 9 pelajaran selesai/),

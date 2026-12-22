@@ -28,6 +28,7 @@ const encode = (value) =>
 const previousSignature = encode("synthetic-auth-ui-fixture");
 const completed = new Set();
 const variants = new Set([
+  "expired",
   "user",
   "learner",
   "learner2",
@@ -214,6 +215,9 @@ function sessionResponse(pathname, input, init) {
       return json(fixtureUserForVariant(variant));
     case "/auth/v1/logout":
       return new globalThis.Response(null, { status: 204 });
+    case "/rest/v1/rpc/session_status":
+      if (variant === "expired") return json(null);
+      return json({ remaining_ms: 7200000, generation: variant });
     case "/rest/v1/rpc/current_auth_context":
       return json(profile(variant));
     case "/rest/v1/rpc/complete_google_registration":

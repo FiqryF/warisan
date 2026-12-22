@@ -147,7 +147,16 @@ async function expectDestination(page, person, role, destination) {
   assert.equal(response.status(), 200);
   assert.equal((await response.json()).data.role, role);
   if (role !== "user")
-    await expect(page.getByText(role, { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name:
+          role === "partner"
+            ? "Ringkasan Dasbor Mitra"
+            : "Ringkasan Dasbor Administrator",
+        exact: true,
+      }),
+    ).toBeVisible();
 }
 
 async function checkLink(page, type, hash, target) {
@@ -479,7 +488,15 @@ try {
         await expect(page).toHaveURL(origin + "/akses-ditolak");
       });
       await page.goto(origin + destination);
-      await page.getByRole("button", { name: "Keluar" }).click();
+      await page.waitForLoadState("networkidle");
+      await page.locator("summary[aria-label^='Menu akun']").click();
+      const logoutResponse = page.waitForResponse(
+        (res) =>
+          res.url() === origin + "/api/v1/auth/logout" &&
+          res.request().method() === "POST",
+      );
+      await page.getByRole("button", { name: "Keluar", exact: true }).click();
+      assert.equal((await logoutResponse).status(), 204);
       await expect(page).toHaveURL(origin + "/");
       await page.goto(origin + destination);
       await expect(page).toHaveURL(origin + "/masuk");

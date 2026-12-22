@@ -1,13 +1,70 @@
 openapi: 3.1.0
 info:
   title: WARISAN Authentication and Profile API
-  version: 1.0.0
+  version: 1.1.0
   description: >-
-    Tujuh operasi Phase 7.3 pada SDD Final v1.2. Callback protokol email berada pada
+    Sembilan operasi Auth, sesi dan profil hingga Phase 7.14.1. Callback protokol email berada pada
     /auth/callback.
 servers:
   - url: http://localhost:3000
 paths:
+  /api/v1/auth/session:
+    get:
+      operationId: checkSession
+      summary: Periksa sesi tanpa memperpanjang waktu
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Sisa waktu berdasarkan jam database
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [remaining_ms, generation]
+                    properties:
+                      remaining_ms:
+                        { type: integer, minimum: 0, maximum: 7200000 }
+                      generation: { type: string }
+        "401":
+          description: SESSION_EXPIRED atau UNAUTHENTICATED
+        "403":
+          description: Origin ditolak
+        "503":
+          description: Verifikasi tidak tersedia
+    post:
+      operationId: recordActivity
+      summary: Catat interaksi pengguna dengan waktu database
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+      responses:
+        "200":
+          description: Sisa waktu berdasarkan jam database
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [remaining_ms, generation]
+                    properties:
+                      remaining_ms:
+                        { type: integer, minimum: 0, maximum: 7200000 }
+                      generation: { type: string }
+        "401":
+          description: SESSION_EXPIRED atau UNAUTHENTICATED
+        "403":
+          description: Origin ditolak
+        "503":
+          description: Verifikasi tidak tersedia
   /api/v1/auth/register:
     post:
       operationId: register

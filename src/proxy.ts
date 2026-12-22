@@ -31,7 +31,43 @@ export async function proxy(request: NextRequest) {
         },
       },
     });
-    await supabase.auth.getClaims();
+    const claims = await supabase.auth.getClaims();
+    const path = request.nextUrl.pathname;
+    const api = path.startsWith("/api/");
+    const exempt =
+      /^\/api\/v1\/(auth|culture-categories|cultures|maps|payments\/midtrans\/webhook)(\/|$)/.test(
+        path,
+      );
+    if (claims.data && !exempt) {
+      const { data, error } = await supabase.rpc("session_status", {
+        action: "check",
+      });
+      if (!error && data === null) {
+        await supabase.auth.signOut({ scope: "local" });
+        const expired = api
+          ? NextResponse.json(
+              {
+                error: {
+                  code: "SESSION_EXPIRED",
+                  message: "Sesi Anda telah berakhir",
+                },
+              },
+              { status: 401 },
+            )
+          : NextResponse.redirect(
+              new URL("/masuk?status=expired", request.url),
+              303,
+            );
+        for (const cookie of response.cookies.getAll())
+          expired.cookies.set(cookie);
+        for (const { name } of request.cookies.getAll()) {
+          if (/^sb-[a-z0-9]+-auth-token(?:\.\d+)?$/.test(name))
+            expired.cookies.delete(name);
+        }
+        expired.headers.set("Cache-Control", "private, no-store");
+        return expired;
+      }
+    }
   } catch {
     // Protected pages and services independently deny unverified requests.
   }
@@ -41,6 +77,11 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/api/v1/:path*",
+    "/notifikasi/:path*",
+    "/transaksi/:path*",
+    "/pelaku-budaya/:path*",
+    "/pencarian/:path*",
     "/beranda/:path*",
     "/profil/:path*",
     "/arsip-budaya/:path*",
@@ -56,17 +97,5 @@ export const config = {
     "/daftar",
     "/lengkapi-pendaftaran",
     "/akses-ditolak",
-    "/api/v1/profiles/:path*",
-    "/api/v1/learning/:path*",
-    "/api/v1/quizzes/:path*",
-    "/api/v1/lessons/:path*",
-    "/api/v1/courses/:path*",
-    "/api/v1/regeneration/:path*",
-    "/api/v1/mentors/:path*",
-    "/api/v1/partner/:path*",
-    "/api/v1/workshops/:path*",
-    "/api/v1/bookings/:path*",
-    "/api/v1/tickets/:path*",
-    "/api/v1/portfolio/:path*",
   ],
 };

@@ -31,3 +31,7 @@ CAPTCHA berbasis risiko dijadwalkan pada Phase 7.16 (revisi dari jadwal awal Pha
 ## Tujuan setelah login mulai Phase 7.5
 
 User yang memenuhi pemeriksaan sesi, status akun, dan persetujuan menuju `/beranda` setelah login kata sandi, login Google, atau penyelesaian consent Google. Tujuan Partner tetap `/mitra` dan Admin `/admin`. Konfirmasi email menampilkan keberhasilan lalu meminta login, karena sesi konfirmasi diisolasi. Rute `/profil` tetap memakai izin yang sudah berlaku. [DD-011](DESIGN_DECISIONS.md#dd-011)
+
+## Phase 7.14.1 dan DD-022
+
+[Pengelolaan sesi](SESSION_MANAGEMENT.md) berlaku sebelum akses privat User, Partner dan Admin. Batas 120 menit diperiksa juga oleh RPC dan kebijakan restriktif. Migrasi 20261222010100_session_idle.sql menambah tabel privat dan 35 kebijakan publik serta satu kebijakan Storage. Total Development kini 104 kebijakan pada skema public dan 9 pada Storage. [Laporan uji](SESSION_SECURITY_TEST_REPORT.md).

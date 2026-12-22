@@ -1911,6 +1911,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      session_status: { Args: { action?: string }; Returns: Json };
       current_auth_context: { Args: Record<PropertyKey, never>; Returns: Json };
       reserve_auth_attempt: {
         Args: { identity_key: string; ip_key: string; operation: string };

@@ -5,6 +5,7 @@ import { readSupabaseUrl } from "@/config/public-env";
 import { PhotoCredits } from "@/components/shared/cultural-previews";
 import "@/styles/user-discovery.css";
 import "@/styles/user-editorial-experiment.css";
+import "@/styles/user-home.css";
 
 export default async function ProtectedLayout({
   children,

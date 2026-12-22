@@ -8,7 +8,7 @@ import {
   type SubmitEvent,
   type ReactNode,
 } from "react";
-import { useRouter } from "next/navigation";
+import { notifySession } from "./session-monitor";
 import { Button } from "@/components/ui/button";
 import { StatusAlert } from "@/components/ui/feedback";
 import { CheckboxField, FormField, Input } from "@/components/ui/form-controls";
@@ -63,7 +63,6 @@ function getCompactStyle(mode: AuthMode) {
 }
 
 function useAuthSubmission(mode: AuthMode) {
-  const router = useRouter();
   const [feedback, setFeedback] = useState<{ message: string; ok: boolean }>();
   const [pending, setPending] = useState(false);
   const busy = useRef(false);
@@ -91,8 +90,9 @@ function useAuthSubmission(mode: AuthMode) {
         body: JSON.stringify(payload),
       });
       if (mode === "logout" && response.status === 204) {
-        router.replace("/");
-        router.refresh();
+        notifySession();
+        window.location.replace("/");
+
         return;
       }
       const result = await response.json();
@@ -102,8 +102,9 @@ function useAuthSubmission(mode: AuthMode) {
         typeof destination === "string" &&
         destinations.has(destination)
       ) {
-        router.replace(destination);
-        router.refresh();
+        notifySession();
+        window.location.replace(destination);
+
         return;
       }
       setFeedback({

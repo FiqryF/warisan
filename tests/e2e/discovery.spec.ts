@@ -73,7 +73,9 @@ for (const user of [false, true]) {
           page.getByRole("heading", { level: 1, name: "Halo, Rani Uji!" }),
         ).toBeVisible();
         await expect(
-          page.getByRole("heading", { name: "Mengenal Kampung Naga." }),
+          page
+            .locator(".home-explore")
+            .getByRole("heading", { name: "Kampung Naga", exact: true }),
         ).toBeVisible();
       } else {
         await page.goto("/");
@@ -150,7 +152,7 @@ for (const user of [false, true]) {
             await expect(nav).toBeHidden();
             await expect(
               page.getByRole("navigation", {
-                name: "Navigasi pengguna desktop",
+                name: "Navigasi utama",
               }),
             ).toBeVisible();
           }
@@ -177,7 +179,10 @@ for (const user of [false, true]) {
               .click();
           }
           const hero = page.locator(user ? ".user-home" : ".stitch-hero");
-          const display = hero.getByRole("heading", { level: 1 });
+          const display =
+            user && desktop
+              ? hero.locator(".user-welcome span.stitch-display")
+              : hero.getByRole("heading", { level: 1 });
           await page.evaluate(() => document.fonts.ready);
           const publicMobileMenu = page.getByRole("button", {
             name: "Menu",
@@ -187,12 +192,16 @@ for (const user of [false, true]) {
           const samples = user
             ? [
                 ".user-welcome h1",
-                ".user-section-heading h2",
-                ".user-welcome p",
-                ".user-featured-copy .stitch-button",
-                ".user-featured-copy .stitch-mono",
+                ".user-culture-map .user-section-heading h2",
+                desktop ? ".user-welcome .home-intro" : ".user-welcome p",
                 desktop
-                  ? ".user-sidebar .stitch-side-link"
+                  ? ".home-strip .home-pill"
+                  : ".user-featured-copy .stitch-button",
+                desktop
+                  ? ".user-learning-preview .stitch-mono"
+                  : ".user-featured-copy .stitch-mono",
+                desktop
+                  ? ".home-nav nav a"
                   : ".user-bottom-nav a > span:last-child",
               ]
             : [
@@ -312,10 +321,7 @@ for (const user of [false, true]) {
             ).toBe(1);
           }
           if (user && desktop)
-            await expect(page.locator(".user-sidebar")).toHaveCSS(
-              "width",
-              "240px",
-            );
+            await expect(page.locator(".user-sidebar")).toBeHidden();
           if (user && !desktop)
             await expect(page.locator(".user-bottom-nav")).toHaveCSS(
               "position",
@@ -673,6 +679,8 @@ test("sidebar, search, account, mobile navigation and logout work", async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page);
   await expect(page).toHaveURL(/\/beranda$/);
+  await page.getByRole("button", { name: "Buka menu pengguna" }).click();
+  await expect(page.locator(".user-sidebar")).toHaveCSS("width", "240px");
   const sidebar = page.getByRole("navigation", {
     name: "Navigasi pengguna desktop",
   });
@@ -1055,3 +1063,93 @@ for (const [kind, code] of [
     },
   );
 }
+
+test("desktop home connects navigation, nearby culture, courses and search", async ({
+  page,
+  context,
+}, info) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: -7.36, longitude: 108 });
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await login(page);
+  await expect(page).toHaveURL(/\/beranda$/);
+  const nav = page.getByRole("navigation", { name: "Navigasi utama" });
+  await expect(nav.getByRole("link")).toHaveCount(5);
+  await expect(page.locator(".home-categories a")).toHaveCount(5);
+  await expect(page.locator(".home-place")).toHaveCount(4);
+  await expect(page.locator(".home-courses article")).toHaveCount(3);
+  const header = page.locator(".user-topbar");
+  await expect(header).toHaveCSS("position", "sticky");
+  const hero = page.locator(".ue-bento-hero");
+  await expect(hero).toHaveCSS("border-radius", "24px");
+  await expect(hero).toHaveCSS("box-shadow", "none");
+  await expect(page.locator(".user-home")).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  const banner = await hero.boundingBox();
+  const shortcuts = await page.locator(".home-strip").boundingBox();
+  const bar = await header.boundingBox();
+  if (!banner || !bar || !shortcuts) throw new Error("Missing home layout");
+  expect(banner.x).toBe(bar.x);
+  expect(banner.width).toBe(bar.width);
+  expect(banner.y).toBeGreaterThan(bar.y + bar.height);
+  expect(shortcuts.y).toBeGreaterThan(banner.y + banner.height);
+  for (const sample of [
+    nav.getByRole("link").first(),
+    page.locator(".home-strip input"),
+    page.locator(".home-explore h2").first(),
+    page.locator(".home-courses .stitch-mono").first(),
+  ]) {
+    await expect(sample).toHaveCSS("font-family", /Plus Jakarta Sans/);
+  }
+  const stage = page.locator(".user-stage");
+  await expect(stage).toHaveCSS("background-image", /radial-gradient/);
+  await expect(stage).not.toHaveCSS(
+    "background-image",
+    /url\(|linear-gradient|ellipse/,
+  );
+  await page.waitForLoadState("networkidle");
+  await page.screenshot({ path: info.outputPath("desktop-user.png") });
+  await page.screenshot({
+    path: info.outputPath("desktop-full.png"),
+    fullPage: true,
+  });
+  for (const width of [1024, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 960 });
+    await expect(page.locator(".user-stage")).toHaveJSProperty(
+      "scrollWidth",
+      width,
+    );
+    await page.screenshot({ path: info.outputPath(`home-${width}.png`) });
+  }
+  await page.setViewportSize({ width: 1440, height: 1080 });
+  for (const [label, id] of [
+    ["Bahasa Daerah", "bahasa-daerah"],
+    ["Workshop", "katalog-workshop"],
+    ["Regenerasi", "program-regenerasi"],
+    ["Peta Budaya", "arsip"],
+  ]) {
+    await nav.getByRole("link", { name: label }).click();
+    await expect(page.locator("#" + id)).toBeInViewport();
+    await expect(nav.getByRole("link", { name: label })).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+    if (id === "katalog-workshop") {
+      await page.screenshot({
+        path: info.outputPath("desktop-workshop.png"),
+        animations: "disabled",
+      });
+    }
+  }
+  await page.getByRole("button", { name: "Aktifkan", exact: true }).click();
+  await expect(page.locator("#lokasi-budaya a")).toHaveAttribute(
+    "href",
+    /arsip-budaya\/kampung-naga/,
+  );
+  const search = page.locator(".home-strip input");
+  await search.fill("Angklung");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/pencarian\?q=Angklung/);
+});
