@@ -1,14 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Award,
-  BookOpen,
-  CheckCircle2,
-  Flame,
-  History,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, Award, BookOpen, History } from "lucide-react";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { readUserLearningOverview } from "@/features/learning/server/catalogue";
@@ -54,18 +46,18 @@ export default async function LearningCatalogPage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <header className="ue-hero-dark grid gap-5 p-6 sm:p-8">
+      <header className="studio-cover grid gap-6 p-6 sm:p-8">
         <div className="grid gap-2">
-          <p className="user-editorial-eyebrow">Bahasa Daerah Nusantara</p>
+          <p className="user-editorial-eyebrow">Studio Bahasa WARISAN</p>
           <h1 className="stitch-display text-white">
             Pembelajaran Bahasa Daerah
           </h1>
-          <p className="max-w-3xl text-sm leading-6 text-emerald-100/90">
+          <p className="max-w-3xl text-sm leading-6 text-[#f4e9de]">
             Pelajari bahasa daerah Nusantara secara bertahap dengan materi
             kosakata, tingkat tutur, latihan interaktif, dan progres tersimpan.{" "}
             <Link
               href="/profil/portofolio"
-              className="ui-focus font-semibold text-white underline underline-offset-4 hover:text-amber-200"
+              className="ui-focus font-semibold text-white underline underline-offset-4 hover:text-[#eed1bf]"
             >
               Lihat Pencapaian di Portofolio
             </Link>
@@ -73,76 +65,51 @@ export default async function LearningCatalogPage() {
         </div>
 
         {!unavailable && overview && (
-          <section
+          <dl
             aria-label="Ringkasan progres belajar"
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            className="studio-totals grid grid-cols-2 gap-x-4 sm:grid-cols-4"
           >
-            <div className="ue-glass-tile grid gap-1 p-4">
-              <span className="stitch-mono text-[11px] uppercase tracking-wider text-emerald-100/80">
-                Total XP
-              </span>
-              <p className="flex items-center gap-2 font-display text-2xl font-extrabold text-white">
-                <Sparkles
-                  size={20}
-                  className="text-amber-400"
-                  aria-hidden="true"
-                />
-                {overview.gamification.total_xp} XP
-              </p>
-            </div>
-            <div className="ue-glass-tile grid gap-1 p-4">
-              <span className="stitch-mono text-[11px] uppercase tracking-wider text-emerald-100/80">
-                Streak Aktif (WIB)
-              </span>
-              <p className="flex items-center gap-2 font-display text-2xl font-extrabold text-white">
-                <Flame
-                  size={20}
-                  className="text-amber-400"
-                  aria-hidden="true"
-                />
-                {overview.gamification.streak.current_streak} hari
-              </p>
-              <span className="text-xs text-emerald-100/80">
-                {overview.gamification.streak.learned_today
+            {[
+              ["Total XP", overview.gamification.total_xp + " XP"],
+              [
+                "Streak aktif (WIB)",
+                overview.gamification.streak.current_streak + " hari",
+                overview.gamification.streak.learned_today
                   ? "Aktif belajar hari ini"
-                  : "Selesaikan 1 latihan hari ini"}
-              </span>
-            </div>
-            <div className="ue-glass-tile grid gap-1 p-4">
-              <span className="stitch-mono text-[11px] uppercase tracking-wider text-emerald-100/80">
-                Pelajaran Tuntas
-              </span>
-              <p className="flex items-center gap-2 font-display text-2xl font-extrabold text-white">
-                <CheckCircle2
-                  size={20}
-                  className="text-emerald-200"
-                  aria-hidden="true"
-                />
-                {overview.gamification.completed_lessons} /{" "}
-                {overview.courses.reduce(
-                  (sum, course) => sum + course.total_lessons,
-                  0,
-                )}
-              </p>
-            </div>
-            <div className="ue-glass-tile grid gap-1 p-4">
-              <span className="stitch-mono text-[11px] uppercase tracking-wider text-emerald-100/80">
-                Unit Tuntas
-              </span>
-              <p className="flex items-center gap-2 font-display text-2xl font-extrabold text-white">
-                <Award
-                  size={20}
-                  className="text-emerald-200"
-                  aria-hidden="true"
-                />
-                {overview.gamification.completed_units} /{" "}
-                {overview.courses.reduce(
-                  (sum, course) => sum + course.total_units,
-                  0,
-                )}
-              </p>
-            </div>
-          </section>
+                  : "Selesaikan 1 latihan hari ini",
+              ],
+              [
+                "Pelajaran tuntas",
+                overview.gamification.completed_lessons +
+                  " / " +
+                  overview.courses.reduce(
+                    (sum, course) => sum + course.total_lessons,
+                    0,
+                  ),
+              ],
+              [
+                "Unit tuntas",
+                overview.gamification.completed_units +
+                  " / " +
+                  overview.courses.reduce(
+                    (sum, course) => sum + course.total_units,
+                    0,
+                  ),
+              ],
+            ].map(([label, value, note]) => (
+              <div className="studio-total grid gap-1" key={label}>
+                <dt className="text-xs text-[#eed1bf]">{label}</dt>
+                <dd>
+                  <strong>{value}</strong>
+                  {note && (
+                    <span className="mt-1 block text-xs text-[#eed1bf]">
+                      {note}
+                    </span>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
         )}
       </header>
 

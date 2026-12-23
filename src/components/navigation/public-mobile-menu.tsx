@@ -6,7 +6,11 @@ import { DiscoveryIcon } from "@/components/shared/discovery-ui";
 
 export function PublicMobileMenu({
   items,
-}: Readonly<{ items: readonly { id: string; label: string }[] }>) {
+  currentSection,
+}: Readonly<{
+  items: readonly { id: string; label: string }[];
+  currentSection?: string;
+}>) {
   const [open, setOpen] = useState(false);
   return (
     <div
@@ -43,6 +47,7 @@ export function PublicMobileMenu({
           <a
             className="ui-focus"
             href={"/#" + id}
+            aria-current={currentSection === id ? "location" : undefined}
             key={id}
             onClick={() => setOpen(false)}
           >

@@ -12,7 +12,13 @@ export function ArchiveMap({
   initial,
   query,
   base,
-}: Readonly<{ initial: CultureFeatures; query: string; base: string }>) {
+  atlas = false,
+}: Readonly<{
+  initial: CultureFeatures;
+  query: string;
+  base: string;
+  atlas?: boolean;
+}>) {
   const [viewport, setViewport] = useState<{ bbox: string; zoom: number }>();
   const [result, setResult] = useState<CultureFeatures>();
   const [state, setState] = useState<"ready" | "loading" | "error">("ready");
@@ -53,10 +59,12 @@ export function ArchiveMap({
     new URLSearchParams(query).get("layer") === "regeneration";
   return (
     <>
-      <p className="text-sm text-muted-foreground">
-        <strong>Prioritas regenerasi</strong> · Tinggi, sedang, rendah, atau
-        belum dinilai. Status ditampilkan saat penanda dipilih.
-      </p>
+      {!atlas && (
+        <p className="text-sm text-muted-foreground">
+          <strong>Prioritas regenerasi</strong> · Tinggi, sedang, rendah, atau
+          belum dinilai. Status ditampilkan saat penanda dipilih.
+        </p>
+      )}
       {regeneration && (
         <ul
           aria-label="Legenda prioritas regenerasi"
@@ -76,6 +84,7 @@ export function ArchiveMap({
       <CulturalMap
         locations={mapLocations(data, base)}
         mode="user"
+        atlas={atlas}
         center={center}
         zoom={singleLocation ? 7 : 5}
         filterControls={false}

@@ -51,7 +51,7 @@ export function CulturalShowcase() {
     <section
       aria-label="Sorotan budaya"
       aria-roledescription="karusel"
-      className="relative isolate flex min-h-[19rem] min-w-0 flex-col justify-end overflow-hidden px-4 pt-20 pb-8 text-white sm:min-h-[22rem] sm:px-6 lg:h-full lg:min-h-0 lg:pt-14 lg:pr-7 lg:pb-6 lg:pl-4 xl:pr-10 xl:pb-8"
+      className="auth-showcase relative isolate flex min-h-[19rem] min-w-0 flex-col justify-end overflow-hidden px-5 pt-20 pb-5 text-white sm:min-h-[22rem] sm:px-8 lg:h-full lg:min-h-0 lg:px-[clamp(2rem,5vw,5rem)] lg:pb-10"
     >
       <ShowcaseCarousel
         slides={items.map(
@@ -84,13 +84,11 @@ export function CulturalShowcase() {
             ),
             caption: (
               <>
-                <p className="flex items-center gap-1.5 text-sm font-medium text-amber-100">
+                <p className="auth-photo-location flex items-center gap-1.5 text-sm font-medium">
                   <MapPin aria-hidden="true" size={15} className="shrink-0" />
                   {location}
                 </p>
-                <p className="text-balance font-display text-[1.5rem] leading-[1.13] font-extrabold tracking-tight lg:text-[clamp(2.25rem,3.8vw,3.5rem)]">
-                  {title}
-                </p>
+                <p className="auth-photo-title text-balance">{title}</p>
                 <p className="hidden max-w-sm text-sm leading-6 text-white/90 lg:block">
                   {description}
                 </p>

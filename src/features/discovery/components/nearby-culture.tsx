@@ -52,6 +52,9 @@ export function NearbyCulture({
   }
   return (
     <div id="lokasi-budaya">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full border border-[#bdd4c2] bg-[#dfece1] text-primary">
+        <LocateFixed size={16} />
+      </span>
       <div aria-live="polite">
         <strong>Budaya di Sekitarmu</strong>
         <p>
@@ -73,7 +76,6 @@ export function NearbyCulture({
           type="button"
           onClick={locate}
         >
-          <LocateFixed size={16} />
           Aktifkan
         </button>
       )}

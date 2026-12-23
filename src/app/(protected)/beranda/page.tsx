@@ -1,12 +1,16 @@
+import { userCataloguePhoto } from "@/features/discovery/user-catalogue-photos";
+import { HomeDetail } from "@/features/discovery/components/home-detail";
+import { HomePractice } from "@/features/discovery/components/home-practice";
+import { readPublicLandingLanguages } from "@/features/learning/server/catalogue";
 import Link from "next/link";
-import { Languages, BadgeCheck, ArrowRight } from "lucide-react";
+import { BadgeCheck, ArrowRight, Compass, MapPin } from "lucide-react";
 import {
   QuickStrip,
-  Exploration,
   HomeFooter,
 } from "@/features/discovery/components/home-exploration";
 import type { Metadata } from "next";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
+import { archivePhoto, regionName } from "@/features/exploration/presentation";
 import { listCultures } from "@/features/exploration/server/catalogue";
 import { readCulturePreview } from "@/features/exploration/server/preview";
 import { requirePageAccount } from "@/features/auth/server/account";
@@ -103,7 +107,10 @@ function WorkshopPreviewBody({
     );
   }
 
-  const featured = summary.featured_workshops.slice(0, 4);
+  const featured = summary.featured_workshops.slice(0, 4).map((item) => ({
+    ...item,
+    photo: userCataloguePhoto(item.slug, item.photo ?? ""),
+  }));
   const latestBooking = summary.recent_bookings[0] ?? null;
 
   return (
@@ -144,18 +151,30 @@ function WorkshopPreviewBody({
                 <DiscoveryPhoto
                   src={item.photo}
                   alt=""
-                  sizes="(min-width:1024px) 24vw, 160px"
+                  sizes="(min-width:1024px) 45vw, 160px"
                 />
               </div>
             )}
             <div>
-              <h3>
-                <DiscoveryLink href={`/workshop/${item.slug}`} variant="text">
-                  {item.title}
-                </DiscoveryLink>
-              </h3>
+              <div className="workshop-heading">
+                <HomeDetail
+                  title={item.title}
+                  description={item.summary}
+                  meta={item.region + " · " + formatRupiah(item.price)}
+                  action="Lihat jadwal"
+                  photo={item.photo}
+                  href={"/workshop/" + item.slug}
+                  className="ui-focus"
+                >
+                  <h3>{item.title}</h3>
+                </HomeDetail>
+                <span className="hidden lg:block text-sm font-bold">
+                  {formatRupiah(item.price)}
+                </span>
+              </div>
               <p className="stitch-mono">
-                {item.region} · {formatRupiah(item.price)}
+                {item.region}
+                <span className="lg:hidden"> · {formatRupiah(item.price)}</span>
               </p>
               <p className="lg:hidden">{item.summary}</p>
               <p className="hidden lg:block">
@@ -271,8 +290,11 @@ function RegenerationPreviewBody({
       <article>
         <div className="user-preview-photo">
           <DiscoveryPhoto
-            src={regenerationPreview.photo}
-            alt="Pertunjukan angklung di Bandung"
+            src={userCataloguePhoto(
+              featuredProgram.slug,
+              regenerationPreview.photo,
+            )}
+            alt=""
             sizes="(min-width: 1024px) 35vw, 90vw"
           />
         </div>
@@ -380,6 +402,7 @@ export default async function UserHomepage() {
     regenerationSummary,
     workshopSummary,
     portfolioPreview,
+    practice,
   ] = await Promise.all([
     readCulturePreview("/arsip-budaya"),
     listCultures({ sort: "name", page: 1, page_size: 24 }).catch(() => null),
@@ -395,8 +418,10 @@ export default async function UserHomepage() {
     readUserPortfolioPreview(client, profile.id).catch(
       (): PortfolioPreviewResult | null => null,
     ),
+    readPublicLandingLanguages(),
   ]);
-  const featured = locations[0];
+  const featured =
+    locations.find((place) => place.name === "Kampung Naga") ?? locations[0];
   const nearbyPlaces =
     archive?.items.flatMap((item) =>
       item.locations.flatMap((location) =>
@@ -429,9 +454,14 @@ export default async function UserHomepage() {
           >
             {featured.photo && (
               <DiscoveryPhoto
-                src={featured.photo}
+                src={
+                  featured.name === "Kampung Naga"
+                    ? "/images/discovery/home-naga.webp"
+                    : featured.photo
+                }
                 alt=""
-                sizes="(min-width: 1280px) 1216px, 100vw"
+                sizes="100vw"
+                preload
               />
             )}
             <div className="user-featured-copy">
@@ -455,28 +485,40 @@ export default async function UserHomepage() {
           aria-label="Ringkasan perjalanan budaya"
         >
           <header className="user-welcome grid gap-1.5">
-            <div className="hidden lg:flex items-baseline justify-center gap-2">
-              <span className="stitch-display">WARISAN</span>
-              <span className="text-sm font-semibold">ID</span>
-            </div>
+            <p className="home-greeting hidden lg:flex">
+              Halo, {name || "Pelestari"} — selamat datang kembali
+            </p>
             <p className="user-editorial-eyebrow">Ekosistem Budaya Nusantara</p>
             <h1 className="stitch-display">
-              {name ? "Halo, " + name + "!" : "Halo, Pelestari!"}
+              <span className="lg:hidden">
+                {name ? "Halo, " + name + "!" : "Halo, Pelestari!"}
+              </span>
+              <span className="hidden lg:inline">
+                Merawat cerita
+                <br />
+                <em>budaya Nusantara</em>
+              </span>
             </h1>
             <p className="lg:hidden">
               Budaya apa yang ingin kamu kenali hari ini?
             </p>
             <p className="home-intro hidden lg:block">
-              Temukan destinasi budaya Nusantara, pelajari bahasa daerah, dan
-              ikuti workshop bersama pelaku budaya lokal.
+              Temukan destinasi adat, pelajari bahasa daerah dari penuturnya,
+              dan ikuti workshop langsung bersama pelaku budaya lokal.
             </p>
-            <div className="hidden lg:flex flex-wrap justify-center gap-4 pt-1">
+            <div className="home-actions hidden lg:flex items-center flex-wrap gap-4">
               <Link className="home-pill" href="#arsip">
-                Jelajahi Peta Budaya
+                <Compass size={16} /> Jelajahi Peta Budaya
               </Link>
-              <Link className="home-pill" href={continueHref}>
-                {course ? "Lanjutkan Belajar" : "Mulai Belajar"}
+              <Link className="home-pill" href="#bahasa-daerah">
+                Lanjutkan Belajar <ArrowRight size={16} />
               </Link>
+              {featured?.photo && (
+                <span className="ml-auto flex items-center gap-2 text-sm font-medium">
+                  <MapPin size={16} />
+                  {featured.name}, {featured.region}
+                </span>
+              )}
             </div>
           </header>
           <dl className="grid grid-cols-2 gap-2.5">
@@ -524,6 +566,21 @@ export default async function UserHomepage() {
         </aside>
       </div>
       <QuickStrip
+        selections={(archive?.items ?? [])
+          .map((item) => ({
+            id: item.id,
+            name: item.name,
+            category: item.category.slug,
+            categoryLabel: item.category.name,
+            description: item.description,
+            photo: userCataloguePhoto(
+              item.slug,
+              archivePhoto(item.media[0]?.storage_path),
+            ),
+            region: regionName(item.locations[0]),
+            detailHref: "/arsip-budaya/" + item.slug,
+          }))
+          .sort((a, b) => Number(Boolean(b.photo)) - Number(Boolean(a.photo)))}
         locations={nearbyPlaces}
         href={continueHref}
         active={!!course}
@@ -537,7 +594,7 @@ export default async function UserHomepage() {
             : (learningOverview?.courses.length ?? 0) + " bahasa tersedia"
         }
       />
-      <Exploration items={archive?.items ?? []} />
+
       <UserCultureMap
         overview
         locations={locations}
@@ -553,9 +610,12 @@ export default async function UserHomepage() {
           aria-labelledby="user-programs-title"
         >
           <h2 id="user-programs-title">Program Regenerasi</h2>
+          <p className="home-title hidden lg:block">
+            Belajar langsung bersama <em>mentor</em> budaya
+          </p>
           <p className="hidden lg:block">
-            Belajar langsung bersama mentor dan bangun portofolio keterampilan
-            budaya yang tervalidasi.
+            Bangun portofolio keterampilan seni tradisi bersama mentor
+            terverifikasi.
           </p>
           <div className="home-programs">
             <div className="home-program-lead">
@@ -571,6 +631,15 @@ export default async function UserHomepage() {
               .slice(1, 3)
               .map((program) => (
                 <article key={program.slug} className="home-mentor hidden">
+                  <div className="mentor-image relative">
+                    {userCataloguePhoto(program.slug, "") && (
+                      <DiscoveryPhoto
+                        src={userCataloguePhoto(program.slug, "")}
+                        alt=""
+                        sizes="30vw"
+                      />
+                    )}
+                  </div>
                   <div className="flex items-center gap-3">
                     <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#ebf3ec] font-bold text-primary">
                       {program.mentor.display_name.charAt(0)}
@@ -592,12 +661,17 @@ export default async function UserHomepage() {
                     {program.duration_weeks} minggu · {program.milestone_count}{" "}
                     tahap
                   </p>
-                  <Link
-                    className="home-pill"
+                  <HomeDetail
+                    title={program.title}
+                    description={program.summary}
+                    photo={userCataloguePhoto(program.slug, "")}
+                    meta={program.region}
                     href={"/regenerasi/" + program.slug}
+                    className="home-pill ui-focus"
+                    action="Buka program"
                   >
                     Lihat Program
-                  </Link>
+                  </HomeDetail>
                 </article>
               ))}
           </div>
@@ -613,6 +687,9 @@ export default async function UserHomepage() {
           <div className="user-section-heading">
             <h2 id="user-workshops-title">Katalog Workshop</h2>
           </div>
+          <p className="home-title hidden lg:block">
+            Sesi praktik bersama <em>pelaku seni</em>
+          </p>
           <WorkshopPreviewBody summary={workshopSummary} />
           <DiscoveryLink href={userRoutes.workshop.href} variant="text">
             Lihat Semua Workshop
@@ -626,49 +703,23 @@ export default async function UserHomepage() {
           aria-labelledby="user-learning-title"
         >
           <h2 id="user-learning-title">Pembelajaran Bahasa Daerah</h2>
+          <HomePractice
+            items={practice.items}
+            streak={streakDays}
+            xp={totalXp}
+            courses={
+              learningOverview?.courses.map((item) => ({
+                slug: item.language.slug,
+                region: item.language.region,
+                nextLesson: item.next_lesson_title,
+                progress: item.progress_percent,
+                completed: item.completed_lessons,
+                total: item.total_lessons,
+                href: resolveContinueLearningHref(item),
+              })) ?? []
+            }
+          />
           <LearningPreviewBody overview={learningOverview} />
-          <div className="home-courses hidden lg:grid grid-cols-3 gap-6">
-            {learningOverview?.courses.slice(0, 3).map((item) => (
-              <article key={item.id}>
-                <div className="flex items-center gap-4">
-                  <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#ebf3ec] text-primary">
-                    <Languages />
-                  </span>
-                  <div>
-                    <span className="text-xs font-semibold text-primary">
-                      {item.enrolled ? "Sedang berjalan" : "Bahasa daerah"}
-                    </span>
-                    <h3>{item.language.name}</h3>
-                  </div>
-                </div>
-                <p>{item.title}</p>
-                <div className="rounded-xl bg-surface-sage p-4">
-                  <strong className="text-xs text-primary">
-                    {item.next_lesson_title
-                      ? "Pelajaran berikutnya"
-                      : "Tentang kursus"}
-                  </strong>
-                  <p>{item.next_lesson_title ?? item.description}</p>
-                </div>
-                <p className="stitch-mono">
-                  {item.completed_lessons}/{item.total_lessons} pelajaran ·{" "}
-                  {item.progress_percent}%
-                </p>
-                <progress
-                  aria-label={"Progres kursus " + item.language.name}
-                  max={100}
-                  value={item.progress_percent}
-                  className="h-2 w-full accent-primary"
-                />
-                <Link
-                  className="home-pill"
-                  href={resolveContinueLearningHref(item)}
-                >
-                  {item.enrolled ? "Lanjutkan Latihan" : "Buka Kursus"}
-                </Link>
-              </article>
-            ))}
-          </div>
         </section>
         <section
           className="user-assistant-preview"

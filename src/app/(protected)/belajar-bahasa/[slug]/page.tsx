@@ -49,7 +49,7 @@ export default async function LearningPathPage({
         </Link>
       </nav>
 
-      <header className="grid gap-4 rounded-2xl border border-border bg-surface-sage p-5 sm:p-6">
+      <header className="studio-path-heading grid gap-4 bg-surface-sage p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="grid gap-1.5">
             <p className="stitch-mono text-xs text-primary uppercase">
@@ -103,7 +103,7 @@ export default async function LearningPathPage({
           <section
             key={unit.number}
             aria-labelledby={`unit-${unit.number}-heading`}
-            className="grid gap-3"
+            className="studio-unit grid gap-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -136,8 +136,9 @@ export default async function LearningPathPage({
                 return (
                   <li key={lesson.id}>
                     <Card
+                      data-state={lesson.state}
                       className={cn(
-                        "flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5",
+                        "studio-lesson-row flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5",
                         locked
                           ? "border-dashed border-border bg-background"
                           : completed

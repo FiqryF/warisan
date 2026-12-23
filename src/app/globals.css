@@ -114,10 +114,6 @@
   .auth-route-panel {
     scrollbar-gutter: stable both-edges;
   }
-
-  .auth-photo-mask {
-    border-radius: 0 40% 40% 0 / 0 50% 50% 0;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

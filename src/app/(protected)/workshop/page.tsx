@@ -1,6 +1,8 @@
+import { userCataloguePhoto } from "@/features/discovery/user-catalogue-photos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { UserCatalogCover } from "@/features/discovery/components/user-catalog-cover";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { Badge, Card } from "@/components/ui/surfaces";
@@ -66,26 +68,20 @@ export default async function WorkshopCatalogPage({
   );
 
   return (
-    <main id="main-content" tabIndex={-1} className="user-content grid gap-6">
-      <header className="ue-hero-dark grid gap-3 p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="user-editorial-eyebrow">
-            Katalog Workshop Budaya · Workshop Demonstrasi
-          </p>
-          <Badge className="border border-amber-300/40 bg-amber-400/15 text-amber-100">
-            Pembayaran Simulasi — Midtrans Sandbox
-          </Badge>
-        </div>
-        <h1 className="stitch-display text-3xl font-extrabold text-white">
-          Katalog Workshop Nusantara
-        </h1>
-        <p className="max-w-3xl text-sm leading-6 text-emerald-100/90">
-          Ikuti pengalaman praktik budaya berdurasi singkat bersama Mitra Budaya
-          demonstrasi. Pilih sesi tersedia untuk reservasi gratis maupun
-          berbayar (Midtrans Sandbox) dan dapatkan e-tiket QR untuk check-in di
-          lokasi.
-        </p>
-      </header>
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="user-content user-catalog-page"
+    >
+      <UserCatalogCover
+        title="Katalog Workshop Nusantara"
+        description="Ikuti sesi praktik bersama pelaku budaya. Pilih jadwal, reservasi tempat, dan gunakan e-tiket untuk check-in."
+        photo="/images/discovery/home-canting.webp"
+      >
+        <Badge className="border border-amber-300/40 bg-amber-400/15 text-amber-100">
+          Pembayaran Simulasi — Midtrans Sandbox
+        </Badge>
+      </UserCatalogCover>
 
       {activeBookings.length > 0 && (
         <section
@@ -147,9 +143,9 @@ export default async function WorkshopCatalogPage({
         <form
           method="get"
           action="/workshop"
-          className="grid gap-3 rounded-2xl border border-border bg-surface-sage p-4 md:grid-cols-2 lg:grid-cols-6"
+          className="user-catalog-filters grid gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]"
         >
-          <label className="grid gap-1 lg:col-span-2">
+          <label className="grid gap-1">
             <span className="text-xs font-semibold text-foreground">
               Cari Workshop
             </span>
@@ -231,7 +227,7 @@ export default async function WorkshopCatalogPage({
             </select>
           </label>
 
-          <div className="flex flex-wrap items-center gap-3 md:col-span-2 lg:col-span-6">
+          <div className="col-span-full flex flex-wrap items-center gap-3">
             <label className="inline-flex items-center gap-2 text-xs font-medium text-foreground">
               <input
                 type="checkbox"
@@ -283,103 +279,106 @@ export default async function WorkshopCatalogPage({
       ) : (
         <section
           aria-label="Daftar workshop budaya"
-          className="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+          className="user-catalog-gallery grid gap-7 md:grid-cols-2"
         >
-          {catalog.items.map((workshop) => (
-            <article
-              key={workshop.id}
-              className="editorial-card flex flex-col overflow-hidden"
-            >
-              {workshop.photo ? (
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
-                  <Image
-                    src={workshop.photo}
-                    alt={workshop.photo_alt ?? workshop.title}
-                    fill
-                    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                    className="object-cover transition-transform duration-500 hover:scale-105"
-                  />
-                </div>
-              ) : (
-                <div className="flex aspect-[16/10] w-full flex-col justify-between bg-gradient-to-br from-[#1b4332] to-[#2c5e48] p-5 text-white">
-                  <span className="stitch-mono text-[11px] uppercase tracking-wider text-emerald-100">
-                    {workshop.region}
-                  </span>
-                  <p className="font-display text-lg font-bold leading-snug text-white">
-                    {workshop.category}
-                  </p>
-                </div>
-              )}
-              <div className="flex flex-1 flex-col gap-3 p-5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge className="bg-primary text-primary-foreground">
-                    {formatRupiah(workshop.price)}
-                  </Badge>
-                  <Badge>{workshop.demo_label}</Badge>
-                </div>
+          {catalog.items.map((workshop) => {
+            const photo = workshop.photo ?? userCataloguePhoto(workshop.slug);
+            return (
+              <article
+                key={workshop.id}
+                className="editorial-card flex flex-col overflow-hidden"
+              >
+                {photo ? (
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+                    <Image
+                      src={photo}
+                      alt={workshop.photo_alt ?? ""}
+                      fill
+                      sizes="(min-width: 768px) 50vw, 100vw"
+                      className="object-cover transition-transform duration-500 hover:scale-105"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex aspect-[16/10] w-full flex-col justify-between bg-surface-warm p-5 text-primary">
+                    <span className="stitch-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                      {workshop.region}
+                    </span>
+                    <p className="font-display text-lg font-bold leading-snug text-primary">
+                      {workshop.category}
+                    </p>
+                  </div>
+                )}
+                <div className="flex flex-1 flex-col gap-3 p-5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge className="bg-primary text-primary-foreground">
+                      {formatRupiah(workshop.price)}
+                    </Badge>
+                    <Badge>{workshop.demo_label}</Badge>
+                  </div>
 
-                <div className="grid gap-1">
-                  <span className="stitch-mono text-xs text-muted-foreground">
-                    {workshop.region} · {workshop.category} ·{" "}
-                    {workshop.duration_hours} jam
-                  </span>
-                  <h2 className="font-display text-xl font-extrabold text-primary">
+                  <div className="grid gap-1">
+                    <span className="stitch-mono text-xs text-muted-foreground">
+                      {workshop.region} · {workshop.category} ·{" "}
+                      {workshop.duration_hours} jam
+                    </span>
+                    <h2 className="font-display text-xl font-extrabold text-primary">
+                      <Link
+                        href={`/workshop/${workshop.slug}`}
+                        className="ui-focus hover:underline"
+                      >
+                        {workshop.title}
+                      </Link>
+                    </h2>
+                  </div>
+
+                  <p className="line-clamp-3 text-sm text-muted-foreground">
+                    {workshop.summary}
+                  </p>
+
+                  <dl className="mt-auto grid gap-1 border-t border-border pt-3 text-xs text-muted-foreground">
+                    <div className="flex justify-between gap-2">
+                      <dt>Penyelenggara</dt>
+                      <dd className="text-right font-semibold text-foreground">
+                        {workshop.organizer.organization_name}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt>Jadwal Terdekat</dt>
+                      <dd className="text-right font-semibold text-foreground">
+                        {workshop.next_session
+                          ? formatShortWorkshopDate(
+                              workshop.next_session.starts_at,
+                            )
+                          : "Belum dijadwalkan"}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt>Ketersediaan</dt>
+                      <dd className="text-right font-semibold text-foreground">
+                        {workshop.available_sessions} sesi ·{" "}
+                        {workshop.total_remaining_seats} kursi tersisa
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {workshop.payment_notice && (
+                    <p className="stitch-mono text-[11px] text-muted-foreground">
+                      {workshop.payment_notice}
+                    </p>
+                  )}
+
+                  <div className="pt-1">
                     <Link
                       href={`/workshop/${workshop.slug}`}
-                      className="ui-focus hover:underline"
+                      className="ui-focus inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
                     >
-                      {workshop.title}
+                      Lihat Jadwal & Reservasi
                     </Link>
-                  </h2>
+                  </div>
                 </div>
-
-                <p className="line-clamp-3 text-sm text-muted-foreground">
-                  {workshop.summary}
-                </p>
-
-                <dl className="mt-auto grid gap-1 border-t border-border pt-3 text-xs text-muted-foreground">
-                  <div className="flex justify-between gap-2">
-                    <dt>Penyelenggara</dt>
-                    <dd className="text-right font-semibold text-foreground">
-                      {workshop.organizer.organization_name}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt>Jadwal Terdekat</dt>
-                    <dd className="text-right font-semibold text-foreground">
-                      {workshop.next_session
-                        ? formatShortWorkshopDate(
-                            workshop.next_session.starts_at,
-                          )
-                        : "Belum dijadwalkan"}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt>Ketersediaan</dt>
-                    <dd className="text-right font-semibold text-foreground">
-                      {workshop.available_sessions} sesi ·{" "}
-                      {workshop.total_remaining_seats} kursi tersisa
-                    </dd>
-                  </div>
-                </dl>
-
-                {workshop.payment_notice && (
-                  <p className="stitch-mono text-[11px] text-muted-foreground">
-                    {workshop.payment_notice}
-                  </p>
-                )}
-
-                <div className="pt-1">
-                  <Link
-                    href={`/workshop/${workshop.slug}`}
-                    className="ui-focus inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
-                  >
-                    Lihat Jadwal & Reservasi
-                  </Link>
-                </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </section>
       )}
     </main>

@@ -19,10 +19,12 @@ export function DiscoveryIcon({
 export function DiscoveryBrand({
   href = "/",
   inverse = false,
-}: Readonly<{ href?: string; inverse?: boolean }>) {
+  ariaLabel,
+}: Readonly<{ href?: string; inverse?: boolean; ariaLabel?: string }>) {
   return (
     <Link
       href={href}
+      aria-label={ariaLabel}
       className={cn("ui-focus stitch-brand", inverse && "stitch-brand-inverse")}
     >
       <svg
@@ -136,7 +138,7 @@ export function DiscoveryHero({ user = false }: Readonly<{ user?: boolean }>) {
         <div className="stitch-hero-message">
           <h1 className="stitch-display">
             Hidupkan Budaya,
-            <br className="hidden lg:block" /> Sambungkan Generasi.
+            <br className="hidden lg:block" /> <em>Sambungkan Generasi.</em>
           </h1>
           <p>
             Jelajahi kekayaan budaya Nusantara, pelajari langsung dari pelaku

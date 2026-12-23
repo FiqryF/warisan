@@ -21,7 +21,6 @@ export default async function LoginPage({
     <AuthShell
       title="Halo Pelestari"
       description="Selamat datang kembali di WARISAN"
-      centered
     >
       {status === "expired" && (
         <Alert tone="warning" role="status">

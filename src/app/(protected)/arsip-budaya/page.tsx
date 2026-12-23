@@ -11,6 +11,7 @@ export default async function Page({
     <UserFeaturePage
       title="Arsip Budaya"
       description="Cari budaya, telusuri sumber, dan jelajahi lokasi melalui peta."
+      photo="/images/discovery/home-naga.webp"
     >
       <ArchiveContent raw={await searchParams} base="/arsip-budaya" />
     </UserFeaturePage>

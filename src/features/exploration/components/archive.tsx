@@ -1,5 +1,6 @@
 import { publicAssessment } from "../assessment";
 import Link from "next/link";
+import { ChevronDown, Search } from "lucide-react";
 import {
   DiscoveryLink,
   DiscoveryPhoto,
@@ -39,29 +40,104 @@ function ArchiveFilters({
   categories,
   regions,
   map,
+  atlas = false,
 }: Readonly<{
   params: Partial<CultureListQuery & CultureMapQuery>;
   action: string;
   categories: readonly { slug: string; name: string }[];
   regions: Awaited<ReturnType<typeof cultureRegions>>;
   map: boolean;
+  atlas?: boolean;
 }>) {
+  const regionalFields = (
+    <>
+      <label className="grid gap-1 text-sm font-semibold">
+        <span>Provinsi</span>
+        <input
+          className={control}
+          name="province"
+          list="cultural-provinces"
+          defaultValue={params.province}
+          maxLength={100}
+          placeholder="Contoh Jawa Barat"
+        />
+        <datalist id="cultural-provinces">
+          {regions.map(({ province }) => (
+            <option value={province} key={province} />
+          ))}
+        </datalist>
+      </label>
+      <label className="grid gap-1 text-sm font-semibold">
+        <span>Kabupaten atau kota</span>
+        <input
+          className={control}
+          name="city"
+          list="cultural-cities"
+          defaultValue={params.city}
+          maxLength={100}
+          placeholder="Contoh Tasikmalaya"
+        />
+        <datalist id="cultural-cities">
+          {[
+            ...new Set(
+              regions
+                .filter(
+                  ({ province }) =>
+                    !params.province || province === params.province,
+                )
+                .flatMap(({ cities }) => cities),
+            ),
+          ].map((city) => (
+            <option value={city} key={city} />
+          ))}
+        </datalist>
+      </label>
+      <label className="grid gap-1 text-sm font-semibold">
+        <span>Prioritas regenerasi</span>
+        <select
+          className={control}
+          name="priority"
+          defaultValue={params.priority ?? ""}
+        >
+          <option value="">Semua prioritas</option>
+          {priorities.map((priority) => (
+            <option key={priority} value={priority}>
+              {priorityLabels[priority]}
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
+  );
   return (
     <form
       action={action}
-      className="editorial-filter-bar grid gap-4 rounded-2xl border border-border bg-surface-sage p-5"
+      className={
+        atlas
+          ? "user-map-filters"
+          : "editorial-filter-bar grid gap-4 rounded-2xl border border-border bg-surface-sage p-5"
+      }
     >
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <label className="grid gap-1 text-sm font-semibold">
+      <div
+        className={
+          atlas
+            ? "user-map-filter-fields"
+            : "grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
+        }
+      >
+        <label className="user-map-search grid gap-1 text-sm font-semibold">
           <span>Cari budaya</span>
-          <input
-            className={control}
-            type="search"
-            name="search"
-            defaultValue={params.search}
-            maxLength={120}
-            placeholder="Contoh Candi Borobudur"
-          />
+          <span className="relative">
+            {atlas && <Search size={17} aria-hidden="true" />}
+            <input
+              className={control}
+              type="search"
+              name="search"
+              defaultValue={params.search}
+              maxLength={120}
+              placeholder="Contoh Candi Borobudur"
+            />
+          </span>
         </label>
         <label className="grid gap-1 text-sm font-semibold">
           <span>Kategori</span>
@@ -78,62 +154,7 @@ function ArchiveFilters({
             ))}
           </select>
         </label>
-        <label className="grid gap-1 text-sm font-semibold">
-          <span>Provinsi</span>
-          <input
-            className={control}
-            name="province"
-            list="cultural-provinces"
-            defaultValue={params.province}
-            maxLength={100}
-            placeholder="Contoh Jawa Barat"
-          />
-          <datalist id="cultural-provinces">
-            {regions.map(({ province }) => (
-              <option value={province} key={province} />
-            ))}
-          </datalist>
-        </label>
-        <label className="grid gap-1 text-sm font-semibold">
-          <span>Kabupaten atau kota</span>
-          <input
-            className={control}
-            name="city"
-            list="cultural-cities"
-            defaultValue={params.city}
-            maxLength={100}
-            placeholder="Contoh Tasikmalaya"
-          />
-          <datalist id="cultural-cities">
-            {[
-              ...new Set(
-                regions
-                  .filter(
-                    ({ province }) =>
-                      !params.province || province === params.province,
-                  )
-                  .flatMap(({ cities }) => cities),
-              ),
-            ].map((city) => (
-              <option value={city} key={city} />
-            ))}
-          </datalist>
-        </label>
-        <label className="grid gap-1 text-sm font-semibold">
-          <span>Prioritas regenerasi</span>
-          <select
-            className={control}
-            name="priority"
-            defaultValue={params.priority ?? ""}
-          >
-            <option value="">Semua prioritas</option>
-            {priorities.map((priority) => (
-              <option key={priority} value={priority}>
-                {priorityLabels[priority]}
-              </option>
-            ))}
-          </select>
-        </label>
+        {!atlas && regionalFields}
         {map ? (
           <label className="grid gap-1 text-sm font-semibold">
             <span>Lapisan peta</span>
@@ -160,7 +181,25 @@ function ArchiveFilters({
           </label>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-3">
+      {atlas && (
+        <details
+          className="user-map-more"
+          open={Boolean(params.province || params.city || params.priority)}
+        >
+          <summary className="ui-focus">
+            Filter wilayah dan prioritas
+            <ChevronDown size={16} aria-hidden="true" />
+          </summary>
+          <div className="user-map-regional-fields">{regionalFields}</div>
+        </details>
+      )}
+      <div
+        className={
+          atlas
+            ? "user-map-filter-actions"
+            : "flex flex-wrap items-center gap-3"
+        }
+      >
         <button
           type="submit"
           className="ui-focus min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground"
@@ -235,6 +274,7 @@ async function ArchiveMapSection({
   categories,
   regions,
   failure,
+  atlas,
 }: Readonly<{
   mapParams: CultureMapQuery;
   base: string;
@@ -242,6 +282,7 @@ async function ArchiveMapSection({
   categories: readonly { slug: string; name: string }[];
   regions: Awaited<ReturnType<typeof cultureRegions>>;
   failure: React.ReactNode;
+  atlas: boolean;
 }>) {
   const data = await cultureFeatures(mapParams).catch(() => null);
   if (!data) return failure;
@@ -250,15 +291,19 @@ async function ArchiveMapSection({
     if (value !== undefined) query.set(key, String(value));
   return (
     <>
-      <DiscoveryLink href={base} variant="text">
-        Kembali ke Arsip Budaya
-      </DiscoveryLink>
+      {!atlas && (
+        <DiscoveryLink href={base} variant="text">
+          Kembali ke Arsip Budaya
+        </DiscoveryLink>
+      )}
       <ArchiveFilters
+        key={atlas ? query.toString() : undefined}
         params={mapParams}
         action={action}
         categories={categories}
         regions={regions}
         map
+        atlas={atlas}
       />
       <section
         id="arsip"
@@ -270,6 +315,7 @@ async function ArchiveMapSection({
           initial={data}
           query={query.toString()}
           base={base}
+          atlas={atlas}
         />
       </section>
     </>
@@ -280,7 +326,13 @@ export async function ArchiveContent({
   raw,
   base,
   isMap = false,
-}: Readonly<{ raw: Parameters; base: string; isMap?: boolean }>) {
+  atlas = false,
+}: Readonly<{
+  raw: Parameters;
+  base: string;
+  isMap?: boolean;
+  atlas?: boolean;
+}>) {
   const input = Object.fromEntries(
     Object.entries(raw).filter(
       ([, value]) => value !== "" && value !== undefined,
@@ -321,6 +373,7 @@ export async function ArchiveContent({
         categories={categories}
         regions={regions}
         failure={failure}
+        atlas={atlas}
       />
     );
   }

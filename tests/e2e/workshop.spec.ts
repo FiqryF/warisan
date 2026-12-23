@@ -154,7 +154,9 @@ test.describe
     await expect(
       page.getByRole("heading", { level: 1, name: "E-Tiket Workshop Budaya" }),
     ).toBeVisible();
-    await expect(page.locator("svg").first()).toBeVisible();
+    await expect(
+      page.getByRole("img", { name: /^QR Code e-tiket / }),
+    ).toBeVisible();
     await assertNoHorizontalOverflow(page);
     await assertAccessible(page);
     await page.screenshot({

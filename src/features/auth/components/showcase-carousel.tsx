@@ -23,16 +23,16 @@ export function ShowcaseCarousel({
 
   return (
     <>
-      <div className="auth-photo-mask absolute inset-0 overflow-hidden rounded-t-[1.8rem] bg-primary">
+      <div className="auth-photo-mask absolute inset-0 overflow-hidden bg-primary">
         <div key={slide.id} className="auth-photo-image absolute inset-0">
           {slide.photo}
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-linear-to-b from-primary-hover/35 via-transparent via-36% to-[#071e14]"
+          className="auth-photo-shade pointer-events-none absolute inset-0"
         />
       </div>
-      <div className="auth-photo-caption relative grid gap-2 lg:w-[65%] lg:gap-3">
+      <div className="auth-photo-caption relative grid w-full max-w-xl gap-2 lg:gap-3">
         <div
           aria-live="polite"
           aria-atomic="true"

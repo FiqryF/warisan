@@ -1,6 +1,18 @@
 # Status pengembangan WARISAN
 
-Phase 7.15 dimulai pada beranda desktop User. Rute /beranda memakai navigasi horizontal mulai 1024 px, menu samping opsional, latar gradasi hijau berbentuk lingkaran bertepi lembut, pencarian, rekomendasi arsip, ringkasan belajar, program mentor, peta, workshop dan pintasan Asisten Budaya. Header berbentuk kapsul mengikuti guliran dan menandai bagian aktif. Banner sejajar dengan lebar header dan berada di bawahnya. Ruang kosong memisahkan banner, pencarian, eksplorasi dan modul lain tanpa bingkai bersama. Beranda memakai Plus Jakarta Sans dan animasi yang mengikuti preferensi pengurangan gerakan. Kategori dan rekomendasi memakai data terbit dari katalog. Tombol Aktifkan meminta izin lokasi dan menghitung jarak di browser dari lokasi yang tersedia dalam hasil katalog. Koordinat perangkat tidak disimpan atau dikirim ke server. Navigasi mobile dan halaman fitur lain mempertahankan pola semula.
+Landing page publik memakai Fraunces untuk judul dan Plus Jakarta Sans untuk teks serta navigasi di luar bagian peta. Hero, regenerasi, pembelajaran, workshop, undangan mitra, dan footer memakai palet gading, pasir, dan hijau hutan dari beranda User.
+
+Header publik menampilkan menu sesuai urutan bagian landing page dan menandai bagian yang sedang dibaca di desktop serta mobile.
+
+Seluruh rute desktop User memakai header horizontal beranda dengan penanda halaman aktif dan menu samping yang dapat dibuka lewat tombol W. Arsip, regenerasi, dan workshop memakai sampul fotografi selebar halaman. Workshop memakai galeri dua kolom dan menyediakan ruang tersendiri untuk setiap kontrol filter.
+
+Peta Budaya User di `/arsip-budaya/peta` memakai panel peta dan detail lokasi yang berdampingan di desktop. Pencarian, kategori, dan lapisan peta tersedia di atas peta, dengan filter wilayah dan prioritas di panel yang dapat dibuka.
+
+Halaman autentikasi memakai identitas visual landing page dan beranda melalui judul Fraunces, teks Plus Jakarta Sans, kanvas gading, serta panel foto bernuansa hijau hutan. Gaya bersama mencakup masuk, pendaftaran, verifikasi email, pemulihan kata sandi, pelengkapan pendaftaran dan akses ditolak.
+
+Phase 7.15 sedang berjalan pada beranda desktop User mulai 1024 px. Rute /beranda memakai foto utama selebar layar, navigasi transparan yang berubah menjadi gading saat digulir, serta Fraunces dan Plus Jakarta Sans lokal. Tombol W membuka menu samping. Pencarian menyaring rekomendasi dari katalog terbit dan Enter membuka pencarian lengkap. Lokasi dihitung di browser setelah persetujuan pengguna.
+
+Halaman User memakai judul Fraunces, teks Plus Jakarta Sans, serta palet gading dan hijau hutan dalam navigasi, katalog, halaman detail dan ruang pribadi. Studio Bahasa WARISAN memakai palet nila, gading dan terakota untuk katalog, jalur kursus, ruang pelajaran, latihan dan pratinjau beranda. Jalur kursus mengelompokkan pelajaran menurut unit dan menandai status tiap pelajaran. Pratinjau beranda menghubungkan pengguna ke pelajaran berikutnya dan menyediakan latihan singkat tanpa mengubah XP akun.
 
 Phase 7.14.1 **COMPLETED — PASS** pada 22 Desember 2026 dengan 163 tes Vitest, 60 tes Playwright, 115 operasi OpenAPI dan verifikasi sesi live. Fase ini menambahkan [batas idle](architecture/SESSION_MANAGEMENT.md) untuk ketiga peran. Migrasi Development diterapkan setelah persetujuan pemilik. [Hasil dan batas verifikasi](architecture/SESSION_SECURITY_TEST_REPORT.md).
 

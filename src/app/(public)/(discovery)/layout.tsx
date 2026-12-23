@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
-import {
-  PublicFooter,
-  PublicNavigation,
-} from "@/components/navigation/public-navigation";
+import "@/styles/public-landing.css";
+import { PublicFooter } from "@/components/navigation/public-navigation";
+import { PublicHeader } from "@/components/navigation/public-header";
 
 export default function PublicLayout({
   children,
@@ -15,7 +14,7 @@ export default function PublicLayout({
       >
         Lewati ke konten
       </a>
-      <PublicNavigation />
+      <PublicHeader />
       {children}
       <PublicFooter />
     </div>

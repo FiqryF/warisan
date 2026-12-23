@@ -5,7 +5,7 @@ const linkStyle =
 
 export function AuthPolicyNotice() {
   return (
-    <p className="text-center text-sm leading-6 text-muted-foreground">
+    <p className="auth-policy-notice text-center text-sm leading-6 text-muted-foreground">
       Dengan menggunakan layanan kami, Anda menyetujui{" "}
       <Link
         className={linkStyle}

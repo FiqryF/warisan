@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { ListFilter, MapPin, Search } from "lucide-react";
+import { ArrowRight, ListFilter, MapPin, Search } from "lucide-react";
 import {
   DiscoveryIcon,
   DiscoveryPhoto,
@@ -78,6 +78,7 @@ export function CulturalMap({
   markPriority = false,
   cluster = false,
   filterControls = true,
+  atlas = false,
 }: Readonly<{
   locations: readonly CulturalLocation[];
   center?: readonly [number, number];
@@ -93,6 +94,7 @@ export function CulturalMap({
   markPriority?: boolean;
   cluster?: boolean;
   filterControls?: boolean;
+  atlas?: boolean;
 }>) {
   const section = useRef<HTMLDivElement>(null);
   const filterMenu = useRef<HTMLDetailsElement>(null);
@@ -105,8 +107,9 @@ export function CulturalMap({
   const active =
     filtered.find(({ id }) => id === (selectedLocation ?? selected)) ??
     filtered[0];
-  const emptyMessage =
-    mode === "public"
+  const emptyMessage = atlas
+    ? "Tidak ada lokasi di area ini. Geser peta atau ubah filter untuk mencari lokasi lain."
+    : mode === "public"
       ? "Destinasi tidak ditemukan. Coba kata kunci atau kategori lain."
       : "Belum ada lokasi contoh untuk kategori ini.";
   const cardStyle: (CSSProperties & { "--location-tone": string }) | undefined =
@@ -155,87 +158,98 @@ export function CulturalMap({
     <div
       id="peta-lokasi"
       ref={section}
-      className={cn("cultural-map", mode === "user" && "cultural-map-user")}
+      className={cn(
+        "cultural-map",
+        mode === "user" && "cultural-map-user",
+        atlas && "cultural-map-atlas",
+      )}
     >
-      <div className="cultural-map-header">
-        {heading}
-        {filterControls && (
-          <div className="cultural-map-toolbar">
-            {mode === "public" ? (
-              <>
-                <label className="cultural-map-search">
-                  <Search size={18} aria-hidden="true" />
-                  <span className="sr-only">Cari destinasi budaya</span>
-                  <input
-                    type="search"
-                    value={query}
-                    placeholder="Cari destinasi budaya…"
-                    onChange={(event) => setQuery(event.target.value)}
-                  />
-                </label>
-                <details className="cultural-map-filter-menu" ref={filterMenu}>
-                  <summary
-                    className="ui-focus"
-                    ref={filterTrigger}
-                    data-active={category !== "all"}
-                    onKeyDown={handleFilterKeyDown}
+      {(!atlas || heading || filterControls) && (
+        <div className="cultural-map-header">
+          {heading}
+          {filterControls && (
+            <div className="cultural-map-toolbar">
+              {mode === "public" ? (
+                <>
+                  <label className="cultural-map-search">
+                    <Search size={18} aria-hidden="true" />
+                    <span className="sr-only">Cari destinasi budaya</span>
+                    <input
+                      type="search"
+                      value={query}
+                      placeholder="Cari destinasi budaya…"
+                      onChange={(event) => setQuery(event.target.value)}
+                    />
+                  </label>
+                  <details
+                    className="cultural-map-filter-menu"
+                    ref={filterMenu}
                   >
-                    <ListFilter size={20} aria-hidden="true" />
-                    <span className="sr-only">
-                      Filter kategori:{" "}
-                      {category === "all"
-                        ? "Semua lokasi"
-                        : (categoryLabels.get(category) ?? category)}
-                    </span>
-                  </summary>
-                  <fieldset className="cultural-map-filter-options">
-                    <legend className="sr-only">Kategori lokasi budaya</legend>
-                    {(["all", ...categories] as const).map((value) => (
-                      <button
-                        className="ui-focus"
-                        key={value}
-                        type="button"
-                        onKeyDown={handleFilterKeyDown}
-                        onClick={() => {
-                          changeCategory(value);
-                          closeFilterMenu();
-                        }}
-                        aria-pressed={category === value}
-                      >
-                        {value === "all"
+                    <summary
+                      className="ui-focus"
+                      ref={filterTrigger}
+                      data-active={category !== "all"}
+                      onKeyDown={handleFilterKeyDown}
+                    >
+                      <ListFilter size={20} aria-hidden="true" />
+                      <span className="sr-only">
+                        Filter kategori:{" "}
+                        {category === "all"
                           ? "Semua lokasi"
-                          : (categoryLabels.get(value) ?? value)}
-                      </button>
-                    ))}
-                  </fieldset>
-                </details>
-              </>
-            ) : (
-              <fieldset className="cultural-map-filters flex min-w-0 items-center gap-2">
-                <legend className="sr-only">Kategori lokasi budaya</legend>
-                {(["all", ...categories] as const).map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => changeCategory(value)}
-                    aria-pressed={category === value}
-                    className={cn(
-                      "ui-focus min-h-11 shrink-0 rounded-full border border-border-strong px-3.5 text-sm font-semibold",
-                      category === value
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "bg-background text-primary hover:bg-secondary",
-                    )}
-                  >
-                    {value === "all"
-                      ? "Semua lokasi"
-                      : (categoryLabels.get(value) ?? value)}
-                  </button>
-                ))}
-              </fieldset>
-            )}
-          </div>
-        )}
-      </div>
+                          : (categoryLabels.get(category) ?? category)}
+                      </span>
+                    </summary>
+                    <fieldset className="cultural-map-filter-options">
+                      <legend className="sr-only">
+                        Kategori lokasi budaya
+                      </legend>
+                      {(["all", ...categories] as const).map((value) => (
+                        <button
+                          className="ui-focus"
+                          key={value}
+                          type="button"
+                          onKeyDown={handleFilterKeyDown}
+                          onClick={() => {
+                            changeCategory(value);
+                            closeFilterMenu();
+                          }}
+                          aria-pressed={category === value}
+                        >
+                          {value === "all"
+                            ? "Semua lokasi"
+                            : (categoryLabels.get(value) ?? value)}
+                        </button>
+                      ))}
+                    </fieldset>
+                  </details>
+                </>
+              ) : (
+                <fieldset className="cultural-map-filters flex min-w-0 items-center gap-2">
+                  <legend className="sr-only">Kategori lokasi budaya</legend>
+                  {(["all", ...categories] as const).map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => changeCategory(value)}
+                      aria-pressed={category === value}
+                      className={cn(
+                        "ui-focus min-h-11 shrink-0 rounded-full border border-border-strong px-3.5 text-sm font-semibold",
+                        category === value
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "bg-background text-primary hover:bg-secondary",
+                      )}
+                    >
+                      {value === "all"
+                        ? "Semua lokasi"
+                        : (categoryLabels.get(value) ?? value)}
+                    </button>
+                  ))}
+                </fieldset>
+              )}
+            </div>
+          )}
+        </div>
+      )}
       <div className="cultural-map-layout">
         {visible ? (
           <MapCanvas
@@ -261,24 +275,27 @@ export function CulturalMap({
           </output>
           {active && (
             <div className="cultural-location-content">
-              <div
-                className={cn(
-                  "cultural-location-photo relative overflow-hidden bg-secondary",
-                  mode === "user" && "hidden aspect-[2.15] rounded-lg lg:block",
-                )}
-              >
-                {active.photo && (
-                  <DiscoveryPhoto
-                    src={active.photo}
-                    alt=""
-                    sizes={
-                      mode === "public"
-                        ? "(min-width: 1024px) 296px, min(296px, 90vw)"
-                        : "290px"
-                    }
-                  />
-                )}
-              </div>
+              {(!atlas || active.photo) && (
+                <div
+                  className={cn(
+                    "cultural-location-photo relative overflow-hidden bg-secondary",
+                    mode === "user" &&
+                      "hidden aspect-[2.15] rounded-lg lg:block",
+                  )}
+                >
+                  {active.photo && (
+                    <DiscoveryPhoto
+                      src={active.photo}
+                      alt=""
+                      sizes={
+                        mode === "public"
+                          ? "(min-width: 1024px) 296px, min(296px, 90vw)"
+                          : "290px"
+                      }
+                    />
+                  )}
+                </div>
+              )}
               {mode === "public" ? (
                 <div className="cultural-location-summaries">
                   {locations.map((location) => (
@@ -309,6 +326,20 @@ export function CulturalMap({
                     </div>
                   ))}
                 </div>
+              ) : atlas ? (
+                <>
+                  <h2>{active.name}</h2>
+                  <p className="cultural-atlas-meta">
+                    {categoryLabels.get(active.category) ?? active.category}
+                  </p>
+                  <p className="cultural-atlas-meta">
+                    <MapPin size={15} aria-hidden="true" />
+                    {active.region}
+                  </p>
+                  <p className="cultural-atlas-description">
+                    {active.description}
+                  </p>
+                </>
               ) : (
                 <>
                   <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground lg:mt-4">
@@ -337,6 +368,7 @@ export function CulturalMap({
                     ? "Lihat detail budaya"
                     : "Baca sumber lokasi"}
                   {mode === "public" && <DiscoveryIcon name="arrow_forward" />}
+                  {atlas && <ArrowRight size={16} aria-hidden="true" />}
                 </a>
               )}
             </div>

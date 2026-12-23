@@ -7,534 +7,472 @@
 }
 @media (min-width: 64rem) {
   .home-shell {
-    --home-width: min(1216px, 100% - 64px);
+    --serif: Fraunces, Georgia, serif;
+    --forest: #133124;
+    --clay: #9a3918;
+    --ivory: #faf8f5;
+    --ink: #1c1b19;
+    --muted: #4f4a42;
+    --gutter: max(40px, 50% - 600px);
     --stitch-body-font: var(--stitch-display-font);
     --stitch-mono-font: var(--stitch-display-font);
-    --font-display: var(--stitch-display-font);
-    --font-sans: var(--stitch-display-font);
-    --home-line: 1px solid #c6dfd1;
-    --home-green: #1b4332;
-    --home-accent: #126044;
-    --home-mint: #d3f3dd;
-  }
-  .home-shell:not(.home-sidebar-open) {
-    display: block;
-  }
-  .home-shell:not(.home-sidebar-open) .user-sidebar,
-  .home-shell:not(.home-sidebar-open) .stitch-top-search {
-    display: none;
-  }
-  .home-shell .user-stage {
-    padding-top: 16px;
-    background-color: #f7fcf8;
-    background-image:
-      radial-gradient(circle 300px at 6% 310px, #b7ead2, transparent),
-      radial-gradient(circle 210px at 85% 220px, #cff1d0, transparent),
-      radial-gradient(circle 265px at 96% 625px, #bce9d6, transparent),
-      radial-gradient(circle 190px at 36% 710px, #d4f3cd, transparent),
-      radial-gradient(circle 290px at 9% 1210px, #c7efd6, transparent),
-      radial-gradient(circle 240px at 76% 1400px, #c1eadd, transparent);
-    background-size: 100% 1680px;
-    background-repeat: repeat-y;
-    background-position: center -150px;
-  }
-  .home-shell .user-topbar {
-    position: sticky;
-    top: 16px;
-    width: var(--home-width);
-    margin: 0 auto 20px;
-    padding: 10px 16px;
-    height: 72px;
-    gap: 8px;
-    background: #fffffff5;
-    backdrop-filter: blur(18px);
-    border: 1px solid #1b433217;
-    border-radius: 999px;
-    box-shadow:
-      0 8px 26px #21372814,
-      0 2px 5px #2137280a;
-  }
-  .home-nav {
-    align-items: center;
-    flex: 1;
-    gap: 4px;
-    color: var(--home-green);
-  }
-  .home-nav nav {
-    margin-inline: auto;
-    font: 600 14px/20px var(--stitch-display-font);
-    color: #444747;
-  }
-  .home-nav nav a {
-    padding-inline: clamp(8px, 1vw, 16px);
-    white-space: nowrap;
-  }
-  .home-nav nav a:hover,
-  .home-shell
-    .stitch-user-controls
-    :is(summary, a[href="#lokasi-budaya"]):hover {
-    background: #edf5ef;
-  }
-  .home-nav nav a[aria-current] {
-    color: white;
-    background: var(--home-green);
-  }
-  .home-shell .stitch-user-controls {
-    gap: 4px;
-    color: var(--home-green);
-  }
-  .home-shell .user-account {
-    border-left: 1px solid #dce5df;
-    padding-left: 6px;
-  }
-  .home-shell .user-account summary span.truncate {
-    max-width: clamp(64px, 6vw, 96px);
-  }
-  .home-nav .stitch-brand {
-    font: 700 20px/28px var(--stitch-display-font);
-    letter-spacing: -0.5px;
-  }
-  .home-shell .user-account summary,
-  .home-shell .stitch-user-controls > details > summary {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    backdrop-filter: none;
-  }
-  .home-sidebar-open .home-nav {
-    flex: none;
-  }
-  .home-sidebar-open .home-nav :is(nav, .stitch-brand),
-  .home-sidebar-open .stitch-user-controls > a[href="#lokasi-budaya"] {
-    display: none;
   }
   .home-shell .user-home {
-    width: var(--home-width);
-    max-width: none;
-    margin: 0 auto;
-    padding: 0;
-    background: transparent;
     display: flex;
     flex-direction: column;
-    gap: 48px;
-    color: #152f23;
+    gap: 0;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    color: var(--ink);
   }
-  .user-home [id] {
-    scroll-margin-top: 100px;
+  .home-shell .user-home [id] {
+    scroll-margin-top: 80px;
   }
   .home-shell .ue-bento-hero {
     position: relative;
-    display: grid;
-    grid-template-columns: 1fr;
+    display: flex;
+    align-items: end;
     isolation: isolate;
-    overflow: hidden;
-    min-height: 320px;
-    border-radius: 24px;
-    background: #1b4332;
+    min-height: min(68vh, 680px);
     border: 0;
+    border-radius: 0;
+    overflow: hidden;
+    background: #0d2017;
     box-shadow: none;
   }
   .home-shell .user-featured {
     position: absolute;
     inset: 0;
-    border: none;
     min-height: 0;
+    border: 0;
     border-radius: 0;
     box-shadow: none;
   }
   .home-shell .user-featured::after {
-    background: linear-gradient(120deg, #062d22ad, #082d2394 50%, #103e2caf);
+    background:
+      linear-gradient(90deg, #0d2017bf, #0d201759, transparent),
+      linear-gradient(#0d201799, #0d201773, #0d2017e6);
   }
   .home-shell .user-featured-copy,
   .home-shell .ue-pulse-panel > :not(header),
-  .home-shell .user-editorial-eyebrow {
+  .home-shell .user-editorial-eyebrow,
+  .home-shell .user-assistant-preview {
     display: none;
   }
   .home-shell .ue-pulse-panel {
     position: relative;
-    grid-column: 1/-1;
-    grid-row: 1;
-    align-self: center;
-    justify-self: center;
-    box-shadow: none;
-    border: 0;
+    width: 100%;
     background: none;
-    padding: 32px;
-    color: white;
-    text-align: center;
-    max-width: 768px;
+    padding: 112px var(--gutter) 64px;
+    border: none;
+    box-shadow: none;
+    color: var(--ivory);
   }
   .home-shell .user-welcome {
     display: block;
-    text-wrap: pretty;
+    text-shadow: 0 2px 18px #0a16108c;
   }
-  .home-shell .user-welcome .stitch-display {
-    color: white;
-    font: 800 48px/56px var(--stitch-display-font);
-    letter-spacing: -0.96px;
-  }
-  .home-shell .user-welcome > div:first-child {
+  .home-shell .home-greeting {
+    align-items: center;
+    gap: 10px;
+    font: 500 16px/24px var(--stitch-body-font);
     margin-bottom: 16px;
+    color: inherit;
   }
-  .home-shell .user-welcome h1.stitch-display,
+  .home-greeting:before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #6ee7b7;
+    box-shadow: 0 0 0 2px #6ee7b74d;
+  }
+  .home-shell .user-welcome h1.stitch-display {
+    font: 400 clamp(40px, 6.6vw, 84px)/1.08 var(--serif);
+    letter-spacing: -0.02em;
+    color: inherit;
+    margin: 0 0 20px;
+  }
+  .home-shell .user-welcome em,
+  .home-practice em {
+    color: #f0dec2;
+  }
   .home-shell .user-welcome .home-intro {
-    display: inline;
-    font: 400 18px/28px var(--stitch-body-font);
-    letter-spacing: 0;
-    color: white;
-  }
-  .home-shell .user-welcome h1:after {
-    content: " ";
-  }
-  .home-shell .user-welcome > div:last-child {
-    margin-top: 16px;
+    font: 400 18px/1.625 var(--stitch-body-font);
+    max-width: 576px;
+    color: inherit;
+    margin: 0 0 32px;
   }
   .home-pill {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 44px;
-    padding: 10px 18px;
-    gap: 6px;
+    gap: 10px;
+    background: var(--forest);
+    color: var(--ivory);
+    padding: 12px 22px;
     border-radius: 999px;
-    background: var(--home-green);
-    color: white;
-    font: 600 14px/20px var(--stitch-display-font);
+    font: 600 14px/20px var(--stitch-body-font);
     cursor: pointer;
-    white-space: nowrap;
+    text-shadow: none;
   }
-  .home-pill:hover {
-    background: #0e3727;
+  .home-actions .home-pill {
+    background: var(--ivory);
+    color: #0d2017;
+    padding: 14px 28px;
   }
-  .home-pill:focus-visible {
-    outline: 3px solid #51b78d;
-    outline-offset: 3px;
-  }
-  .home-shell .user-welcome .home-pill {
-    padding-inline: 24px;
-    background: var(--home-mint);
-    color: var(--home-green);
-  }
-  .home-shell .user-welcome .home-pill:last-child {
-    background: #0b352b8c;
-    color: white;
-    border: 1px solid #fffd;
-  }
-  .home-shell .user-welcome .home-pill:hover {
-    background: #f3fff6;
-    color: var(--home-green);
+  .home-actions .home-pill:nth-child(2) {
+    background: #0d20178c;
+    color: var(--ivory);
+    border: 1px solid #faf8f5bf;
   }
   .home-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: -12px;
-  }
-  .home-strip > * {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    background: transparent;
+    gap: clamp(16px, 3vw, 40px);
+    padding: 28px var(--gutter);
+    border-bottom: 1px solid #e7e5e4;
+  }
+  .home-strip form {
+    flex: 1;
+    max-width: 448px;
     min-width: 0;
   }
-  .home-strip > * + * {
-    border-left: 1px solid #cddcd1;
-    padding-left: 24px;
+  .home-strip label {
+    border-bottom: 1px solid #a8a29e;
+    color: var(--muted);
   }
-  .home-strip > :not(:last-child) {
-    padding-right: 24px;
+  .home-strip label svg {
+    left: 0;
   }
-  .home-strip strong,
-  .home-categories a,
-  .home-shell .home-place h3 {
-    font: 600 16px/24px var(--stitch-display-font);
-  }
-  .home-strip p,
-  .home-footer {
-    font: 400 14px/21px var(--stitch-body-font);
-    color: #444747;
-  }
-  .home-strip > :last-child .home-pill {
-    background: #c6ebd4;
-    color: var(--home-green);
-  }
-  .home-strip > :last-child .home-pill:hover {
-    background: #1b4332;
-    color: white;
-  }
-  .home-strip .home-pill {
-    font-size: 12px;
-    padding-inline: 16px;
-  }
-  .home-explore {
-    gap: 20px;
-  }
-  .home-shell .user-home h2 {
-    font: 700 28px/36px var(--stitch-display-font);
-    letter-spacing: -0.42px;
-    color: var(--home-green);
-  }
-  .home-shell .user-home .home-explore .user-section-heading h2 {
-    font-size: 20px;
-    line-height: 28px;
-  }
-  .home-shell .user-section-heading {
-    align-items: center;
-    margin: 0;
-  }
-  .home-categories {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(170px, 18%), 1fr));
-    gap: 12px;
-    border-bottom: var(--home-line);
-    padding-bottom: 24px;
-  }
-  .home-categories a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 4px 0;
-    overflow-wrap: anywhere;
-  }
-  .home-categories span {
-    position: relative;
-    width: 52px;
-    height: 52px;
-    flex: none;
-    overflow: hidden;
-    border-radius: 12px;
-  }
-  .home-categories img,
-  .home-place img {
-    object-fit: cover;
-  }
-  .home-place,
-  .home-programs .home-mentor,
-  .home-courses article,
-  .home-shell .user-workshop-list article {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  .home-strip input {
+    padding-left: 28px;
+    min-height: 36px;
     border: 0;
     border-radius: 0;
     background: transparent;
-    box-shadow: none;
-    overflow: hidden;
-    min-width: 0;
-    padding: 22px;
-    line-height: 1.5;
+  }
+  .home-strip input::placeholder {
+    color: #645f58;
+  }
+  .home-strip > div {
+    display: flex;
+    align-items: center;
+    gap: 14px;
     font-size: 14px;
   }
-  .home-shell .home-place,
-  .home-shell .user-workshop-list article {
-    padding: 0;
-    gap: 0;
+  .home-strip strong {
+    font-weight: 600;
   }
-  .home-place > :first-child {
-    border-radius: 14px;
+  .home-strip p {
+    font: 400 12px/16px var(--stitch-body-font);
+    color: var(--muted);
+    margin-top: 3px;
   }
-  .home-place:hover h3,
-  .home-categories a:hover {
-    color: var(--home-accent);
+  .home-strip .home-pill {
+    font-size: 12px;
+    line-height: 16px;
+    padding: 10px 20px;
+  }
+  .home-strip > :last-child {
+    border-left: 1px solid #d6d3d1;
+    padding-left: clamp(14px, 2vw, 32px);
+  }
+  .home-strip > :last-child .home-pill {
+    padding-inline: 0;
+    background: none;
+    color: var(--forest);
   }
   .home-shell .user-home > .user-discovery-grid:not(.user-personal-preview) {
     display: contents;
   }
-  .home-shell .user-culture-map {
-    order: 3;
+  .home-shell
+    :is(
+      .home-explore,
+      .user-regeneration-preview,
+      .user-learning-preview,
+      .user-workshops-panel,
+      .user-culture-map
+    ) {
+    display: block;
+    position: relative;
+    padding: 96px var(--gutter);
+    margin: 0;
     background: transparent;
-    box-shadow: none;
     border: 0;
     border-radius: 0;
-    padding: 0;
+    box-shadow: none;
+  }
+  .home-shell .user-home :is(.home-label, h2) {
+    font: 700 12px/16px var(--stitch-body-font);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--clay);
+    margin: 0 0 12px;
+  }
+  .home-shell .user-home .home-title,
+  .home-shell .user-home .home-explore h2 {
+    font: 400 48px/1.15 var(--serif);
+    text-transform: none;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    margin: 0;
+    max-width: 672px;
+  }
+  .home-shell .user-home .home-explore h2 {
+    max-width: 576px;
+  }
+  .home-shell .user-section-heading {
+    margin: 0;
+    align-items: end;
+  }
+  .home-shell .home-explore em,
+  .user-workshops-panel em {
+    color: var(--forest);
+  }
+  .home-shell :is(.user-regeneration-preview, .user-culture-map) em {
+    color: var(--clay);
+  }
+  .home-categories {
+    display: flex;
+    gap: 32px;
+    padding: 8px 6px 24px;
+    margin: 40px 0 48px;
+    overflow: auto;
+    border-bottom: 1px solid #d6d3d1;
+  }
+  .home-categories button {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .home-categories button span {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #e9efea;
+  }
+  .home-categories button[aria-pressed="true"] span {
+    background: var(--forest);
+    color: white;
+    outline: 2px solid var(--forest);
+    outline-offset: 3px;
+  }
+  .home-place > div:first-child {
+    border-radius: 16px;
+  }
+  .home-shell .user-home h3,
+  .home-shell .user-workshop-list h3 a {
+    font: 400 24px/1.375 var(--serif);
+    color: var(--ink);
+  }
+
+  .home-shell .user-regeneration-preview {
+    background: #f1ede5;
+  }
+  .home-shell .user-regeneration-preview > p:not(.home-title) {
+    margin: 12px 0 48px;
+    color: var(--muted);
+  }
+  .home-shell
+    :is(.user-regeneration-preview, .user-workshops-panel)
+    > .stitch-button {
+    position: absolute;
+    right: var(--gutter);
+    top: 150px;
+  }
+  .home-programs,
+  .home-courses {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+  }
+  .home-programs > *,
+  .home-courses article {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--ivory);
+    border-radius: 24px;
+    padding: 24px;
+    overflow: hidden;
+    color: var(--ink);
+    font-size: 14px;
+    min-width: 0;
+  }
+  .home-programs .home-pill,
+  .home-program-lead > a,
+  .home-courses .home-pill {
+    margin-top: auto;
+  }
+  .home-shell .home-program-lead article {
+    margin: 0;
+  }
+  .home-shell .home-programs .home-mentor {
+    margin: 0;
+  }
+  .home-shell .home-programs :is(.user-preview-photo, .mentor-image) {
+    width: calc(100% + 48px);
+    margin: -24px -24px 10px;
+    aspect-ratio: 1.6;
+    border-radius: 0;
+  }
+  .home-shell .user-culture-map {
+    order: 3;
+    background: #e9efea;
+  }
+  .home-shell .user-culture-map .user-section-heading {
+    margin-bottom: 40px;
   }
   .home-shell .user-workshops-panel {
     order: 4;
   }
-  .home-shell .user-personal-preview {
-    order: 5;
-  }
-  .home-shell .user-personal-card {
-    padding: 0;
-    box-shadow: none;
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-  }
-  .home-shell .user-assistant-preview {
-    display: none;
-  }
-  .home-shell .user-regeneration-preview,
-  .home-shell .user-workshops-panel {
-    display: block;
-    position: relative;
-    box-shadow: none;
-  }
-  .home-shell
-    :is(.home-explore, .user-regeneration-preview, .user-workshops-panel) {
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-  }
-  .home-shell
-    .user-home
-    :is(.home-explore, .user-regeneration-preview, .user-workshops-panel)
-    h2 {
-    color: var(--home-accent);
-  }
-  .home-shell :is(.user-regeneration-preview, .user-workshops-panel) > a {
-    position: absolute;
-    right: 0;
-    top: 0;
-    margin: 0;
-  }
-  .home-shell
-    :is(.user-regeneration-preview, .user-workshops-panel)
-    > :first-child {
-    padding-right: 200px;
-  }
-  .home-shell .user-regeneration-preview > p {
-    margin: 6px 0 24px;
-    color: #444747;
-  }
-  .home-programs {
-    display: grid;
-    gap: 24px;
-    grid-template-columns: 1.45fr 1fr 1fr;
-  }
-  .home-shell .home-program-lead article > p:last-child,
-  .home-shell .home-mentor > p:not(.stitch-mono) {
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .home-program-lead {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    justify-content: center;
-    padding-right: 24px;
-    color: var(--home-green);
-  }
-  .home-program-lead .user-preview-photo {
-    display: none;
-  }
-  .home-shell .home-programs article {
-    margin: 0;
-  }
-  .home-programs .home-mentor,
-  .home-courses article + article {
-    border-left: var(--home-line);
-  }
-  .home-shell .home-program-lead h3 {
-    font-size: 24px;
-  }
-  .home-mentor .home-pill,
-  .home-courses .stitch-mono {
-    margin-top: auto;
-  }
-  .home-shell .user-learning-preview {
-    display: block;
-    background: transparent;
-    border: 0;
-    padding: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .home-shell .user-learning-preview > p {
-    margin-block: 8px;
-  }
-  .home-shell .user-learning-preview .home-courses {
-    width: 100%;
-    max-width: none;
-    margin-top: 20px;
-  }
-  .home-courses article:nth-child(2) > div:first-child > span:first-child {
-    background: var(--home-mint);
-    color: var(--home-green);
+  .home-shell .user-workshops-panel .home-title {
+    margin-bottom: 32px;
   }
   .home-shell .user-workshop-list {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
-    margin-top: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px 36px;
+  }
+  .home-shell .user-workshop-list article {
+    display: block;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border: 0;
   }
   .home-shell .user-workshop-list .user-preview-photo {
     width: 100%;
-    aspect-ratio: 3/2;
     height: auto;
-    border-radius: 14px;
+    aspect-ratio: 1.6;
+    border-radius: 16px;
+    margin-bottom: 16px;
   }
-  .home-shell .user-workshop-list article > div:last-child {
-    padding: 16px 0;
+  .workshop-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
   }
-  .home-shell .user-workshop-list h3 a {
+  .home-shell .user-home .workshop-heading h3 {
+    font-size: 30px;
+  }
+  .home-detail[open] {
+    display: flex;
+    flex-direction: column;
+    inset: 0 0 0 auto;
+    width: min(512px, 100%);
+    max-height: 100dvh;
+    height: 100dvh;
+    margin: 0;
+    background: var(--ivory);
+    color: var(--ink);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .home-detail::backdrop {
+    background: #0d201799;
+    backdrop-filter: blur(4px);
+  }
+  .home-shell .user-home .home-detail h3 {
+    font-size: 36px;
+  }
+  .home-footer strong {
+    color: #f0dec2;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  .home-shell .user-photo-credits {
+    background: #0d2017;
+    padding: 0 var(--gutter) 40px;
+    width: 100%;
+  }
+  .home-shell .stitch-credits,
+  .home-shell .stitch-credits a {
+    margin: 0;
+    color: #c4d2c7;
+    font-size: 12px;
+  }
+  .home-shell .stitch-credits {
+    border-top: 1px solid #ffffff30;
+    padding-top: 16px;
+  }
+  .home-shell .stitch-credits summary:after {
+    content: "© 2026 WARISAN.ID · Nusantara";
+    float: right;
+  }
+  .home-shell .user-personal-preview {
+    order: 5;
+    padding: 0 var(--gutter) 48px;
+  }
+  .home-shell .user-personal-card {
+    background: none;
+    box-shadow: none;
+    border: 0;
     padding: 0;
-    text-align: left;
   }
   .home-footer {
     order: 6;
+    background: #0d2017;
+    color: var(--ivory);
+    padding: 80px var(--gutter);
     grid-template-columns: 1.6fr repeat(3, 1fr);
-    gap: 32px;
-    padding: 40px 0;
-    border-top: var(--home-line);
+    gap: 48px;
+    font-size: 14px;
   }
-  .home-footer strong {
-    font: 700 15px/22px var(--stitch-display-font);
-    color: var(--home-green);
+  .home-footer .home-wordmark {
+    font-size: 30px;
   }
-  .home-sidebar-open .home-strip,
-  .home-sidebar-open .home-programs,
-  .home-sidebar-open .home-courses,
-  .home-sidebar-open .user-workshop-list,
-  .home-sidebar-open .home-explore > div:last-child {
+  .user-sidebar-open
+    :is(
+      .home-strip,
+      .home-programs,
+      .home-courses,
+      .home-explore > div:last-child
+    ) {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .user-sidebar-open .home-strip form {
+    grid-column: 1/-1;
+  }
+  .user-sidebar-open .home-practice :is(.grid-cols-2, .grid-cols-4) {
+    grid-template-columns: 1fr;
+  }
   @media (prefers-reduced-motion: no-preference) {
-    .home-shell .user-topbar :is(a, button, summary),
-    .home-shell .home-pill,
-    .home-categories a {
-      transition:
-        scale 180ms ease-out,
-        background-color 200ms,
-        color 200ms;
+    .home-detail[open] {
+      animation: home-drawer 0.25s ease-out;
     }
-    .home-shell .user-topbar :is(a, button, summary):active,
-    .home-shell .home-pill:active,
-    .home-categories a:active {
-      scale: 0.94;
-      transition-duration: 65ms;
-    }
-    .home-nav nav [aria-current] {
-      animation: home-select 320ms ease-out;
-    }
-    .home-shell .user-topbar details[open] > .user-dropdown {
-      animation: home-menu 180ms ease-out;
-      transform-origin: top right;
-    }
-    .home-place img {
-      transition: scale 300ms ease;
-    }
-    .home-place:hover img {
-      scale: 1.04;
-    }
-    @keyframes home-select {
+    @keyframes home-drawer {
       from {
-        scale: 0.94;
-      }
-      55% {
-        scale: 1.035;
-      }
-      to {
-        scale: 1;
+        translate: 100% 0;
       }
     }
-    @keyframes home-menu {
-      from {
-        opacity: 0;
-        transform: translateY(-6px) scale(0.98);
-      }
+    .home-place img,
+    .home-categories img,
+    .home-programs img {
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .home-place:hover img,
+    .home-categories button:hover img,
+    .home-programs article:hover img {
+      transform: scale(1.035);
+    }
+    .home-shell :is(.home-pill, .home-nav a, .home-mark):active {
+      scale: 0.96;
     }
   }
 }

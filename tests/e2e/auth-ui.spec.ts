@@ -65,6 +65,7 @@ for (const [route, title] of [
   ["lupa-password", "Lupa kata sandi"],
   ["reset-password", "Atur ulang kata sandi"],
   ["lengkapi-pendaftaran", "Lengkapi pendaftaran"],
+  ["akses-ditolak", "Akses ditolak"],
 ]) {
   test(`${route} layout, accessibility and visual evidence`, async ({
     page,
@@ -100,6 +101,10 @@ for (const [route, title] of [
         page.getByRole("heading", { name: title, exact: true }),
       ).toBeVisible();
       const main = page.getByRole("main");
+      await expect(main.getByRole("heading", { level: 1 })).toHaveCSS(
+        "font-family",
+        /Fraunces/,
+      );
       await expect(main.locator("header svg")).toHaveCount(0);
       const panel = page.getByRole("region", { name: "Sorotan budaya" });
       const [mainBox, panelBox] = await Promise.all([
@@ -120,7 +125,7 @@ for (const [route, title] of [
         ).toBe(936);
       } else {
         expect(panelBox!.y).toBeLessThan(mainBox!.y);
-        expect(panelBox!.y + panelBox!.height - mainBox!.y).toBeCloseTo(20, 0);
+        expect(panelBox!.y + panelBox!.height - mainBox!.y).toBeCloseTo(0, 0);
       }
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
@@ -398,7 +403,7 @@ test("auth keeps the photo on the left as the form settles into position", async
     ).toBe(0);
     await expect(photo.locator(".auth-photo-mask")).toHaveCSS(
       "border-top-right-radius",
-      "40% 50%",
+      "0px",
     );
     await expect(photo.locator(".auth-photo-mask")).toHaveCSS(
       "border-top-left-radius",

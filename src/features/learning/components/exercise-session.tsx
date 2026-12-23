@@ -822,7 +822,7 @@ export function ExerciseSession({
         />
       </div>
 
-      <Card className="grid gap-5 p-5 sm:p-6">
+      <Card className="studio-worksheet grid gap-5 p-5 sm:p-6">
         <div className="grid gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <Badge>{EXERCISE_TYPE_LABELS[exercise.type]}</Badge>

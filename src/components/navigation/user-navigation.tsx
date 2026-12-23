@@ -7,7 +7,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { Menu, MapPin, X } from "lucide-react";
+import { MapPin, X } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import Form from "next/form";
@@ -279,11 +279,42 @@ function UserMobileNavigation({ pathname }: Readonly<{ pathname: string }>) {
 
 const HOME_LINKS = [
   ["Beranda", "/beranda"],
+  ["Eksplorasi", "#eksplorasi"],
   ["Regenerasi", "#program-regenerasi"],
   ["Bahasa Daerah", "#bahasa-daerah"],
   ["Peta Budaya", "#arsip"],
   ["Workshop", "#katalog-workshop"],
 ] as const;
+
+const USER_HEADER_LINKS = [
+  ["Beranda", userRoutes.beranda.href],
+  ["Eksplorasi", userRoutes.arsip.href],
+  ["Regenerasi", userRoutes.regenerasi.href],
+  ["Bahasa Daerah", userRoutes.belajar.href],
+  ["Peta Budaya", "/arsip-budaya/peta"],
+  ["Workshop", userRoutes.workshop.href],
+] as const;
+
+function FeatureNavigation({ pathname }: Readonly<{ pathname: string }>) {
+  const current =
+    pathname === "/arsip-budaya/peta"
+      ? pathname
+      : currentUserRoute(pathname)?.href;
+  return (
+    <nav aria-label="Navigasi utama" className="flex items-center">
+      {USER_HEADER_LINKS.map(([title, href]) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={current === href ? "page" : undefined}
+          className="ui-focus inline-flex min-h-11 items-center rounded-full"
+        >
+          {title}
+        </Link>
+      ))}
+    </nav>
+  );
+}
 
 function HomeNavigation() {
   const [current, setCurrent] = useState("/beranda");
@@ -339,6 +370,17 @@ export function UserDiscoveryLayout({
   const pathname = usePathname();
   const [showSidebar, setShowSidebar] = useState(false);
   const home = pathname === userRoutes.beranda.href;
+  const learning =
+    pathname === userRoutes.belajar.href ||
+    pathname.startsWith(userRoutes.belajar.href + "/");
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!home) return;
+    const update = () => setScrolled(window.scrollY > 40);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [home]);
   const active = currentUserRoute(pathname);
   const nameParts = name.trim().split(/\s+/u);
   const shortName = nameParts[0] || "Akun";
@@ -355,7 +397,8 @@ export function UserDiscoveryLayout({
         "stitch-page user-discovery",
         collapsed && "user-discovery-collapsed",
         home && "home-shell",
-        showSidebar && "home-sidebar-open",
+        learning && "language-studio-shell",
+        showSidebar && "user-sidebar-open",
       )}
     >
       <a
@@ -403,25 +446,32 @@ export function UserDiscoveryLayout({
         </nav>
       </aside>
       <div className="user-stage">
-        <header className="user-topbar" data-solid="true">
-          {home && (
-            <div className="home-nav hidden lg:flex">
-              <button
-                type="button"
-                className="ui-focus grid size-11 place-items-center rounded-full hover:bg-surface-sage"
-                aria-label={
-                  showSidebar ? "Tutup menu pengguna" : "Buka menu pengguna"
-                }
-                aria-expanded={showSidebar}
-                aria-controls="user-sidebar-links"
-                onClick={() => setShowSidebar(!showSidebar)}
-              >
-                {showSidebar ? <X size={19} /> : <Menu size={19} />}
-              </button>
-              <DiscoveryBrand href="/beranda" />
+        <header
+          className="user-topbar"
+          data-solid={!home || scrolled || showSidebar}
+        >
+          <div className="home-nav hidden lg:flex">
+            <button
+              type="button"
+              className="ui-focus home-mark grid size-8 place-items-center rounded-full"
+              aria-label={
+                showSidebar ? "Tutup menu pengguna" : "Buka menu pengguna"
+              }
+              aria-expanded={showSidebar}
+              aria-controls="user-sidebar-links"
+              onClick={() => setShowSidebar(!showSidebar)}
+            >
+              {showSidebar ? <X size={19} /> : "W"}
+            </button>
+            <Link href="/beranda" className="home-wordmark ui-focus">
+              Warisan<small>.id</small>
+            </Link>
+            {home ? (
               <HomeNavigation />
-            </div>
-          )}
+            ) : (
+              <FeatureNavigation pathname={pathname} />
+            )}
+          </div>
           <div className="min-w-0 lg:hidden">
             <DiscoveryBrand href={userRoutes.beranda.href} />
           </div>
@@ -431,10 +481,10 @@ export function UserDiscoveryLayout({
           <div className="stitch-user-controls">
             {home && (
               <Link
-                className="ui-focus hidden min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold xl:inline-flex"
+                className="ui-focus hidden min-h-11 items-center gap-1.5 rounded-full px-1 text-xs font-medium lg:inline-flex"
                 href="#lokasi-budaya"
               >
-                <MapPin size={16} className="text-primary" />
+                <MapPin size={14} />
                 Lokasi budaya
               </Link>
             )}

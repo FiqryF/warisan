@@ -6,6 +6,8 @@ import { PhotoCredits } from "@/components/shared/cultural-previews";
 import "@/styles/user-discovery.css";
 import "@/styles/user-editorial-experiment.css";
 import "@/styles/user-home.css";
+import "@/styles/user-pages.css";
+import "@/styles/language-studio.css";
 
 export default async function ProtectedLayout({
   children,

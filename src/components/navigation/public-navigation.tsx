@@ -1,47 +1,7 @@
 import Link from "next/link";
-import { PublicMobileMenu } from "./public-mobile-menu";
-import { PublicHeader } from "./public-header";
 import { featureNavigation } from "@/config/discovery-navigation";
 import { PhotoCredits } from "@/components/shared/cultural-previews";
-import {
-  DiscoveryBrand,
-  DiscoveryIcon,
-} from "@/components/shared/discovery-ui";
-
-const landingLinks = [
-  { id: "arsip", label: "Eksplorasi Budaya" },
-  { id: "belajar", label: "Belajar Budaya" },
-  { id: "regenerasi", label: "Regenerasi" },
-  { id: "workshop", label: "Workshop" },
-] as const;
-
-export function PublicNavigation() {
-  return (
-    <PublicHeader>
-      <div className="stitch-frame stitch-public-header-inner">
-        <DiscoveryBrand inverse />
-        <nav
-          aria-label="Navigasi publik"
-          className="stitch-public-desktop-menu"
-        >
-          {landingLinks.map(({ id, label }) => (
-            <Link href={"/#" + id} className="ui-focus" key={id}>
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <Link
-          href="/masuk"
-          aria-label="Account, masuk ke WARISAN"
-          className="ui-focus stitch-public-account"
-        >
-          <DiscoveryIcon name="account_circle" /> Account
-        </Link>
-        <PublicMobileMenu items={landingLinks} />
-      </div>
-    </PublicHeader>
-  );
-}
+import { DiscoveryBrand } from "@/components/shared/discovery-ui";
 
 export function PublicFooter() {
   return (

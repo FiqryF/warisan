@@ -51,7 +51,12 @@ export function UserCultureMap({
         <div className="user-section-heading">
           <div>
             <h2>Peta budaya Nusantara</h2>
-            <p>Pilih penanda untuk melihat lokasi dan ceritanya.</p>
+            <p className="lg:hidden">
+              Pilih penanda untuk melihat lokasi dan ceritanya.
+            </p>
+            <p className="home-title hidden lg:block">
+              Pilih titik untuk membaca <em>ceritanya</em>
+            </p>
           </div>
           <DiscoveryLink
             href={userRoutes.arsip.href + "/peta"}

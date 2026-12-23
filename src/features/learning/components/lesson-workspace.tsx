@@ -108,7 +108,7 @@ export function LessonWorkspace({
         </ol>
       </nav>
 
-      <header className="grid gap-3 rounded-2xl border border-border bg-surface-sage p-5 sm:p-6">
+      <header className="studio-lesson-heading grid gap-3 bg-surface-sage p-5 sm:p-7">
         <div className="flex flex-wrap items-center gap-2">
           <Badge>
             Unit {lesson.content.unit.number} · {lesson.content.unit.title}
@@ -192,7 +192,7 @@ export function LessonWorkspace({
               {lesson.content.vocabulary.map((item) => (
                 <Card
                   key={item.term}
-                  className="grid gap-2.5 bg-background p-4"
+                  className="studio-vocabulary-entry grid gap-2.5 bg-background p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
@@ -215,7 +215,7 @@ export function LessonWorkspace({
                     Arti: {item.meaning}
                   </p>
                   <p className="text-sm text-muted-foreground">{item.usage}</p>
-                  <div className="rounded-lg bg-surface-sage p-3 text-sm">
+                  <div className="studio-example bg-surface-sage p-3 text-sm">
                     <p
                       lang={course.language.code}
                       className="font-semibold text-primary"

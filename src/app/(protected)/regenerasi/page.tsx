@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { UserCatalogCover } from "@/features/discovery/components/user-catalog-cover";
 import {
   ArrowRight,
   Calendar,
@@ -93,20 +94,15 @@ export default async function RegenerationCatalogPage({
     <main
       id="main-content"
       tabIndex={-1}
-      className="user-content user-feature-page"
+      className="user-content user-feature-page user-catalog-page"
     >
-      <header className="ue-hero-dark grid gap-2.5 p-6 sm:p-8">
-        <p className="user-editorial-eyebrow">
-          Mentorship &amp; Pewarisan Budaya Berkelanjutan
-        </p>
-        <h1 className="stitch-display text-white">Program Regenerasi</h1>
-        <p className="max-w-3xl text-sm leading-6 text-emerald-100/90">
-          Pendampingan budaya terstruktur bersama mentor lintas tahapan
-          milestone, bukti praktik, dan evaluasi kompetensi. Program bertanda{" "}
-          <strong className="text-white">Program Demonstrasi</strong> adalah
-          skenario pratinjau pengembangan WARISAN.
-        </p>
-      </header>
+      <UserCatalogCover
+        title="Program Regenerasi"
+        description="Belajar bersama mentor budaya, dokumentasikan praktik, dan ajukan hasilnya untuk penilaian kompetensi."
+        photo="/images/discovery/home-wayang.webp"
+      >
+        <p>Program bertanda Demonstrasi merupakan pratinjau WARISAN.</p>
+      </UserCatalogCover>
 
       {unavailable || !catalog ? (
         <ErrorState title="Katalog Program Regenerasi sementara tidak tersedia">

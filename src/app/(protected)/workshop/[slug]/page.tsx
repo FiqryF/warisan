@@ -1,3 +1,4 @@
+import { userCataloguePhoto } from "@/features/discovery/user-catalogue-photos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -42,6 +43,7 @@ export default async function WorkshopDetailPage({
   const client = await createRequestSupabaseClient();
   const workshop = await readPublishedWorkshopByIdOrSlug(slug, client);
   if (!workshop) notFound();
+  const photo = workshop.photo ?? userCataloguePhoto(workshop.slug);
 
   const [userBookings, bookmarkState, reviewsSummary] = await Promise.all([
     listUserWorkshopBookings(client, profile.id).catch(() => []),
@@ -155,11 +157,11 @@ export default async function WorkshopDetailPage({
           </div>
         </div>
 
-        {workshop.photo && (
+        {photo && (
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-muted lg:col-span-5">
             <Image
-              src={workshop.photo}
-              alt={workshop.photo_alt ?? workshop.title}
+              src={photo}
+              alt={workshop.photo_alt ?? ""}
               fill
               sizes="(min-width: 1024px) 40vw, 100vw"
               className="object-cover"

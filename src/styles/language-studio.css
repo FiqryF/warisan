@@ -1,0 +1,232 @@
+.user-discovery.language-studio-shell {
+  --background: #fffdf8;
+  --card: #fffdf8;
+  --primary: #302849;
+  --primary-hover: #211b37;
+  --secondary: #ede7f1;
+  --secondary-foreground: #302849;
+  --surface-sage: #eee9f2;
+  --surface-warm: #f5ecdf;
+  --muted: #eee9e4;
+  --muted-foreground: #574d60;
+  --accent-container: #f5e3d4;
+  --accent-foreground: #653522;
+  --border: #ded5e3;
+  --border-strong: #9f90a8;
+  --ring: #55436f;
+  --ue-ground: #f8f3eb;
+  --ue-card: #fffdf8;
+  --ue-border: #ded5e3;
+}
+
+.language-studio-shell .user-content {
+  --studio-ink: #302849;
+  --studio-clay: #8c3b2a;
+}
+
+.language-studio-shell .studio-cover {
+  background: var(--studio-ink);
+  border: 0;
+  border-radius: 8px;
+  color: #faf6ee;
+  box-shadow: inset 5px 0 #c68b71;
+}
+
+.language-studio-shell .studio-cover .user-editorial-eyebrow {
+  color: #eed1bf;
+}
+
+.language-studio-shell .studio-cover .user-editorial-eyebrow::before {
+  display: none;
+}
+
+.language-studio-shell .studio-cover .studio-totals {
+  border-top: 1px solid #faf6ee51;
+}
+
+.language-studio-shell .studio-total {
+  padding-block: 14px;
+}
+
+.language-studio-shell .studio-total strong {
+  color: #faf6ee;
+  font: 500 clamp(1.375rem, 2.35vw, 2rem)/1.1 var(--user-serif);
+  font-variant-numeric: tabular-nums;
+}
+
+.language-studio-shell :is(.studio-path-heading, .studio-lesson-heading) {
+  background: #f3ebf4;
+  color: var(--studio-ink);
+  border-left: 4px solid var(--studio-clay);
+  border-radius: 0 10px 10px 0;
+}
+
+.language-studio-shell .studio-unit {
+  padding-top: 20px;
+  border-top: 1px solid #a697b0;
+}
+
+.language-studio-shell .studio-lesson-row {
+  border: none;
+  border-left: 3px solid #c6bacb;
+  border-radius: 0 8px 8px 0;
+}
+
+.language-studio-shell .studio-lesson-row[data-state="completed"] {
+  border-left-color: #62507a;
+}
+
+.language-studio-shell
+  .studio-lesson-row:is([data-state="available"], [data-state="in_progress"]) {
+  border-left-color: var(--studio-clay);
+  background: #fff8ec;
+}
+
+.language-studio-shell .studio-vocabulary-entry {
+  border: none;
+  border-top: 1px solid #a697b0;
+  border-radius: 0;
+}
+
+.language-studio-shell .studio-example {
+  border-left: 2px solid #a697b0;
+  border-radius: 0;
+}
+
+.language-studio-shell .studio-worksheet {
+  border-top: 3px solid var(--studio-clay);
+  border-radius: 8px;
+}
+
+@media (min-width: 64rem) {
+  .home-shell .user-learning-preview {
+    background: #302849;
+    color: #faf6ee;
+  }
+
+  .home-shell .user-home .user-learning-preview > :is(h2, p),
+  .home-shell .user-home .home-practice .home-title {
+    color: #faf6ee;
+  }
+
+  .home-shell .home-practice .home-title em {
+    color: #eed1bf;
+  }
+
+  .home-shell .user-learning-preview .home-practice {
+    width: 100%;
+    max-width: none;
+    margin-bottom: 28px;
+  }
+
+  .home-shell .user-learning-preview > .stitch-button {
+    background: #faf6ee;
+    color: #302849;
+  }
+
+  .practice-tab {
+    padding: 8px 12px;
+    min-height: 44px;
+    border: 1px solid #faf6ee50;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .practice-tab span {
+    margin-inline-start: 6px;
+    font-size: 0.75rem;
+  }
+
+  .practice-tab[aria-pressed="true"] {
+    background: #f8eddc;
+    color: #302849;
+  }
+
+  .home-practice .ui-focus:focus-visible {
+    outline-color: #c68b71;
+  }
+
+  .studio-home-spread {
+    border-radius: 10px;
+    background: #fffdf8;
+    color: #302849;
+  }
+
+  .studio-home-index,
+  .home-practice .practice-quiz {
+    padding: clamp(16px, 2.5vw, 32px);
+    min-width: 0;
+  }
+
+  .studio-home-index {
+    background: #ede7f1;
+    border-radius: 10px 0 0 10px;
+    border-inline-end: 1px solid #c6bacb;
+  }
+
+  .home-shell .home-practice .studio-home-index h3 {
+    margin-top: 8px;
+    color: #302849;
+    font-size: clamp(1.5rem, 3vw, 2.75rem);
+  }
+
+  .practice-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: #302849;
+    color: #faf6ee;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .practice-start:hover {
+    background: #211b37;
+  }
+
+  .practice-meter {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 6px;
+    background: #c6bacb;
+    overflow: hidden;
+    border-radius: 999px;
+  }
+
+  .practice-meter::-webkit-progress-bar {
+    background: #c6bacb;
+  }
+
+  .practice-meter::-webkit-progress-value {
+    background: #8c3b2a;
+  }
+
+  .practice-meter::-moz-progress-bar {
+    background: #8c3b2a;
+  }
+
+  .home-shell .user-learning-preview .home-courses {
+    width: 100%;
+    max-width: none;
+  }
+
+  .home-shell .home-practice .home-courses article {
+    background: none;
+    border: 0;
+    border-top: 1px solid #faf6ee50;
+    border-radius: 0;
+    padding: 14px 0 0;
+    color: #faf6ee;
+  }
+
+  .user-sidebar-open .studio-home-index {
+    border-radius: 10px 10px 0 0;
+    border-inline-end: 0;
+    border-bottom: 1px solid #c6bacb;
+  }
+}

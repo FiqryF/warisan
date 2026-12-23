@@ -70,7 +70,7 @@ for (const user of [false, true]) {
         await login(page);
         await expect(page).toHaveURL(/\/beranda$/);
         await expect(
-          page.getByRole("heading", { level: 1, name: "Halo, Rani Uji!" }),
+          page.getByText(/Halo, Rani Uji — selamat datang kembali/),
         ).toBeVisible();
         await expect(
           page
@@ -81,17 +81,34 @@ for (const user of [false, true]) {
         await page.goto("/");
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         await expect(page.locator(".user-bottom-nav")).toHaveCount(0);
+        const desktopMenu = page.getByRole("navigation", {
+          name: "Navigasi publik",
+          exact: true,
+        });
+        const anchors = await desktopMenu
+          .getByRole("link")
+          .evaluateAll((links) =>
+            links.map((link) => link.getAttribute("href")),
+          );
+        expect(anchors).toEqual([
+          "/#kenali",
+          "/#arsip",
+          "/#regenerasi",
+          "/#workshop",
+          "/#belajar",
+          "/#mitra-budaya",
+        ]);
+        const mapLink = desktopMenu.getByRole("link", { name: "Peta Budaya" });
+        await mapLink.click();
+        await expect(mapLink).toHaveAttribute("aria-current", "location");
         const urgency = page.locator("#kenali");
         const urgencyTitle = urgency.getByRole("heading", {
           name: "Budaya tidak cukup hanya diingat.",
         });
-        await expect(urgencyTitle).toHaveCSS(
-          "font-family",
-          '"Plus Jakarta Sans", sans-serif',
-        );
+        await expect(urgencyTitle).toHaveCSS("font-family", /Fraunces/);
         await expect(urgencyTitle.locator("em")).toHaveCSS(
           "color",
-          "rgb(27, 67, 50)",
+          "rgb(154, 57, 24)",
         );
         const accessTopic = urgency.getByRole("button", {
           name: /Akses Belajar Terbatas/i,
@@ -113,23 +130,21 @@ for (const user of [false, true]) {
         await expect(landing).toHaveCSS("background-image", "none");
         await expect(page.locator(".stitch-hero")).toHaveCSS(
           "mask-image",
-          /^linear-gradient\(/,
+          "none",
         );
-        for (const section of ["#arsip", ".stitch-footer"]) {
-          const surface = page.locator(section);
-          await expect(surface).toHaveCSS("background-image", "none");
-          await expect(surface).toHaveCSS(
-            "background-color",
-            "rgba(0, 0, 0, 0)",
-          );
-          await expect(surface).toHaveCSS(
-            "border-top-color",
-            "rgba(0, 0, 0, 0)",
-          );
-        }
-        await expect(page.locator(".stitch-partner")).toHaveCSS(
-          "background-image",
-          /^linear-gradient\(/,
+        const mapSection = page.locator("#arsip");
+        await expect(mapSection).toHaveCSS("background-image", "none");
+        await expect(mapSection).toHaveCSS(
+          "background-color",
+          "rgba(0, 0, 0, 0)",
+        );
+        await expect(mapSection).toHaveCSS(
+          "border-top-color",
+          "rgba(0, 0, 0, 0)",
+        );
+        await expect(page.locator(".stitch-footer")).toHaveCSS(
+          "background-color",
+          "rgb(13, 32, 23)",
         );
       }
 
@@ -181,7 +196,7 @@ for (const user of [false, true]) {
           const hero = page.locator(user ? ".user-home" : ".stitch-hero");
           const display =
             user && desktop
-              ? hero.locator(".user-welcome span.stitch-display")
+              ? hero.locator(".user-welcome h1")
               : hero.getByRole("heading", { level: 1 });
           await page.evaluate(() => document.fonts.ready);
           const publicMobileMenu = page.getByRole("button", {
@@ -191,9 +206,13 @@ for (const user of [false, true]) {
           if (!user && !desktop) await publicMobileMenu.click();
           const samples = user
             ? [
-                ".user-welcome h1",
+                desktop
+                  ? ".user-welcome h1 span.hidden"
+                  : ".user-welcome h1 span",
                 ".user-culture-map .user-section-heading h2",
-                desktop ? ".user-welcome .home-intro" : ".user-welcome p",
+                desktop
+                  ? ".user-welcome .home-intro"
+                  : ".user-welcome .user-editorial-eyebrow",
                 desktop
                   ? ".home-strip .home-pill"
                   : ".user-featured-copy .stitch-button",
@@ -279,28 +298,29 @@ for (const user of [false, true]) {
             await cdp.detach();
             if (!user && !desktop) await publicMobileMenu.click();
           }
-          await expect(display).toHaveCSS(
-            "font-family",
-            '"Plus Jakarta Sans", sans-serif',
-          );
-          await expect(display).toHaveCSS("font-weight", "800");
-          await expect(display).toHaveCSS(
-            "font-size",
-            desktop ? "48px" : "32px",
-          );
-          await expect(display).toHaveCSS(
-            "line-height",
-            desktop ? "56px" : "40px",
-          );
-          await expect(display).toHaveCSS(
-            "letter-spacing",
-            desktop ? "-0.96px" : "-0.48px",
-          );
+          if (!user || desktop) {
+            await expect(display).toHaveCSS("font-family", /Fraunces/);
+            await expect(display).toHaveCSS("font-weight", "400");
+            const size = Math.max(40, Math.min(84, viewport.width * 0.066));
+            const metrics = await display.evaluate((el) => {
+              const s = getComputedStyle(el);
+              return [s.fontSize, s.lineHeight, s.letterSpacing].map(
+                parseFloat,
+              );
+            });
+            expect(metrics[0]).toBeCloseTo(size, 2);
+            expect(metrics[1]).toBeCloseTo(size * 1.08, 2);
+            expect(metrics[2]).toBeCloseTo(size * -0.02, 2);
+          } else {
+            await expect(display).toHaveCSS("font-family", /Fraunces/);
+            await expect(display).toHaveCSS("font-weight", "400");
+            await expect(display).toHaveCSS("font-size", "32px");
+          }
           if (!user) {
-            await expect(hero).toHaveCSS("height", desktop ? "896px" : "620px");
+            await expect(hero).toHaveCSS("mask-image", "none");
             const headings = await page
               .locator(
-                ".discovery-public :is(.stitch-heading, .stitch-journey-heading)",
+                ".discovery-public > :not(.stitch-map-landing) :is(.stitch-heading, .stitch-journey-heading)",
               )
               .evaluateAll((elements) =>
                 elements.map((element) => {
@@ -314,11 +334,15 @@ for (const user of [false, true]) {
                   ];
                 }),
               );
-            expect(headings).toHaveLength(7);
-            expect(headings[0][0]).toBe('"Plus Jakarta Sans", sans-serif');
+            expect(headings).toHaveLength(6);
+            expect(headings[0][0]).toContain("Fraunces");
             expect(
               new Set(headings.map((style) => JSON.stringify(style))).size,
             ).toBe(1);
+            await expect(page.locator("#arsip .stitch-heading")).toHaveCSS(
+              "font-family",
+              '"Plus Jakarta Sans", sans-serif',
+            );
           }
           if (user && desktop)
             await expect(page.locator(".user-sidebar")).toBeHidden();
@@ -380,9 +404,22 @@ test("public sections, legal links, mobile menu and local language quiz work", a
     "href",
     "/daftar",
   );
-  await navigation.getByRole("link", { name: "Belajar Budaya" }).click();
+  await expect(navigation.getByRole("link")).toHaveText([
+    "Kenali WARISAN",
+    "Peta Budaya",
+    "Regenerasi",
+    "Workshop",
+    "Bahasa Daerah",
+    "Kemitraan",
+  ]);
+  await navigation.getByRole("link", { name: "Bahasa Daerah" }).click();
   await expect(navigation).toBeHidden();
   await expect(page).toHaveURL(/#belajar$/);
+  await menu.press("Enter");
+  await expect(
+    navigation.getByRole("link", { name: "Bahasa Daerah" }),
+  ).toHaveAttribute("aria-current", "location");
+  await menu.press("Escape");
   const quiz = page.locator("#belajar");
   await expect(
     quiz.locator(".stitch-heading-group .stitch-eyebrow"),
@@ -419,7 +456,7 @@ test("public sections, legal links, mobile menu and local language quiz work", a
   const regeneration = page.locator("#regenerasi");
   await expect(
     regeneration.getByRole("heading", { level: 2 }).locator("em"),
-  ).toHaveCSS("color", "rgb(27, 67, 50)");
+  ).toHaveCSS("color", "rgb(154, 57, 24)");
   await regeneration
     .locator("summary")
     .filter({ hasText: "Praktik Bengkel & Sanggar" })
@@ -507,7 +544,7 @@ test("regeneration uses staggered cards and step controls only on mobile", async
   await expect(regeneration.getByRole("listitem")).toHaveCount(5);
   await expect(
     regeneration.locator(".stitch-regeneration-card-copy h3").first(),
-  ).toHaveCSS("font-size", "20px");
+  ).toHaveCSS("font-size", "28.8px");
 });
 
 test("landing workshop filters and carousel track the visible preview", async ({
@@ -540,7 +577,7 @@ test("landing workshop filters and carousel track the visible preview", async ({
   }
   await expect(
     catalog.getByRole("heading", { level: 2 }).locator("em"),
-  ).toHaveCSS("color", "rgb(27, 67, 50)");
+  ).toHaveCSS("color", "rgb(154, 57, 24)");
   await expect(cards).toHaveCount(4);
   await catalog.getByRole("button", { name: "Workshop berikutnya" }).click();
   await expect(count).toHaveText("2 dari 4");
@@ -679,6 +716,7 @@ test("sidebar, search, account, mobile navigation and logout work", async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page);
   await expect(page).toHaveURL(/\/beranda$/);
+  await expect(page.locator(".user-sidebar")).toBeHidden();
   await page.getByRole("button", { name: "Buka menu pengguna" }).click();
   await expect(page.locator(".user-sidebar")).toHaveCSS("width", "240px");
   const sidebar = page.getByRole("navigation", {
@@ -701,7 +739,15 @@ test("sidebar, search, account, mobile navigation and logout work", async ({
     await link.click();
     await expect.poll(() => new URL(page.url()).pathname).toBe(href);
     await expect(link).toHaveAttribute("aria-current", "page");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const title = page.getByRole("heading", { level: 1 });
+    await expect(title).toBeVisible();
+    await expect(title).toHaveCSS("font-family", /Fraunces/);
+    await page.getByRole("button", { name: "Tutup menu pengguna" }).click();
+    await expect(sidebar).toBeHidden();
+    await expect(
+      page.getByRole("navigation", { name: "Navigasi utama", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Buka menu pengguna" }).click();
   }
   await page.goBack();
   await expect(page).toHaveURL(/\/profil$/);
@@ -751,16 +797,40 @@ test("sidebar, search, account, mobile navigation and logout work", async ({
   await expect(expand).toHaveAttribute("aria-expanded", "false");
   await expand.click();
   await page.reload();
+  const topNavigation = page.getByRole("navigation", {
+    name: "Navigasi utama",
+    exact: true,
+  });
+  await expect(sidebar).toBeHidden();
   await expect(
-    sidebar.getByRole("link", { name: "Arsip Budaya" }),
+    topNavigation.getByRole("link", { name: "Eksplorasi" }),
   ).toHaveAttribute("aria-current", "page");
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({
-    path: info.outputPath("dashboard-sidebar-1440.png"),
+    path: info.outputPath("user-arsip-1440.png"),
     animations: "disabled",
   });
-  await sidebar.getByRole("link", { name: "Katalog Workshop" }).click();
+  await topNavigation
+    .getByRole("link", { name: "Workshop", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/workshop$/);
+  await expect(sidebar).toBeHidden();
+  await expect(
+    topNavigation.getByRole("link", { name: "Workshop", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  const searchBox = await page
+    .getByRole("searchbox", { name: "Cari Workshop" })
+    .boundingBox();
+  const categoryBox = await page
+    .getByRole("combobox", { name: "Kategori", exact: true })
+    .boundingBox();
+  const regionBox = await page
+    .getByRole("combobox", { name: "Wilayah", exact: true })
+    .boundingBox();
+  if (!searchBox || !categoryBox || !regionBox)
+    throw new Error("Workshop filters must be visible");
+  expect(searchBox.x + searchBox.width).toBeLessThan(categoryBox.x);
+  expect(categoryBox.x + categoryBox.width).toBeLessThan(regionBox.x);
   await page.screenshot({
     path: info.outputPath("dashboard-workshop-1440.png"),
     animations: "disabled",
@@ -796,7 +866,7 @@ test("sidebar, search, account, mobile navigation and logout work", async ({
     "",
   );
   await expect(
-    sidebar.getByRole("link", { name: "Katalog Workshop" }),
+    topNavigation.getByRole("link", { name: "Workshop", exact: true }),
   ).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   const learnButton = mobile.getByRole("button", { name: "Belajar" });
@@ -1058,7 +1128,7 @@ for (const [kind, code] of [
       }
       await expect(page).toHaveURL(/\/beranda$/);
       await expect(
-        page.getByRole("heading", { name: "Halo, Rani Uji!" }),
+        page.getByText(/Halo, Rani Uji — selamat datang kembali/),
       ).toBeVisible();
     },
   );
@@ -1074,14 +1144,14 @@ test("desktop home connects navigation, nearby culture, courses and search", asy
   await login(page);
   await expect(page).toHaveURL(/\/beranda$/);
   const nav = page.getByRole("navigation", { name: "Navigasi utama" });
-  await expect(nav.getByRole("link")).toHaveCount(5);
-  await expect(page.locator(".home-categories a")).toHaveCount(5);
+  await expect(nav.getByRole("link")).toHaveCount(6);
+  await expect(page.locator(".home-categories button")).toHaveCount(6);
   await expect(page.locator(".home-place")).toHaveCount(4);
   await expect(page.locator(".home-courses article")).toHaveCount(3);
   const header = page.locator(".user-topbar");
   await expect(header).toHaveCSS("position", "sticky");
   const hero = page.locator(".ue-bento-hero");
-  await expect(hero).toHaveCSS("border-radius", "24px");
+  await expect(hero).toHaveCSS("border-radius", "0px");
   await expect(hero).toHaveCSS("box-shadow", "none");
   await expect(page.locator(".user-home")).toHaveCSS(
     "background-color",
@@ -1093,22 +1163,25 @@ test("desktop home connects navigation, nearby culture, courses and search", asy
   if (!banner || !bar || !shortcuts) throw new Error("Missing home layout");
   expect(banner.x).toBe(bar.x);
   expect(banner.width).toBe(bar.width);
-  expect(banner.y).toBeGreaterThan(bar.y + bar.height);
-  expect(shortcuts.y).toBeGreaterThan(banner.y + banner.height);
+  expect(banner.y).toBe(bar.y);
+  expect(shortcuts.y).toBeCloseTo(banner.y + banner.height);
   for (const sample of [
     nav.getByRole("link").first(),
     page.locator(".home-strip input"),
-    page.locator(".home-explore h2").first(),
+
     page.locator(".home-courses .stitch-mono").first(),
   ]) {
     await expect(sample).toHaveCSS("font-family", /Plus Jakarta Sans/);
   }
-  const stage = page.locator(".user-stage");
-  await expect(stage).toHaveCSS("background-image", /radial-gradient/);
-  await expect(stage).not.toHaveCSS(
-    "background-image",
-    /url\(|linear-gradient|ellipse/,
+  await expect(page.locator(".home-explore h2")).toHaveCSS(
+    "font-family",
+    /Fraunces/,
   );
+  await expect(page.locator(".user-stage")).toHaveCSS(
+    "background-color",
+    "rgb(250, 248, 245)",
+  );
+  await expect(header).toHaveAttribute("data-solid", "false");
   await page.waitForLoadState("networkidle");
   await page.screenshot({ path: info.outputPath("desktop-user.png") });
   await page.screenshot({
@@ -1124,6 +1197,22 @@ test("desktop home connects navigation, nearby culture, courses and search", asy
     await page.screenshot({ path: info.outputPath(`home-${width}.png`) });
   }
   await page.setViewportSize({ width: 1440, height: 1080 });
+  await nav.getByRole("link", { name: "Eksplorasi" }).click();
+  await expect(header).toHaveAttribute("data-solid", "true");
+  const categories = page.locator(".home-categories");
+  await categories.getByRole("button", { name: "Kriya" }).click();
+  await expect(page.locator(".home-place").first()).toContainText(
+    "Batik Indonesia",
+  );
+  await categories.getByRole("button", { name: "Semua" }).click();
+  await expect(page.locator(".home-place")).toHaveCount(4);
+  await page.locator(".home-place").first().click();
+  const panel = page.getByRole("dialog", { name: "Angklung Indonesia" });
+  await expect(
+    panel.getByRole("link", { name: "Buka arsip budaya" }),
+  ).toHaveAttribute("href", "/arsip-budaya/angklung");
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
   for (const [label, id] of [
     ["Bahasa Daerah", "bahasa-daerah"],
     ["Workshop", "katalog-workshop"],
@@ -1136,6 +1225,22 @@ test("desktop home connects navigation, nearby culture, courses and search", asy
       "aria-current",
       "location",
     );
+    if (id === "bahasa-daerah") {
+      const practice = page.locator(".home-practice");
+      await practice.screenshot({
+        path: info.outputPath("desktop-learning.png"),
+        style: ".user-topbar { visibility: hidden; }",
+      });
+      await practice.getByRole("button", { name: /Bahasa Jawa.*%/ }).click();
+      await expect(
+        practice.getByRole("heading", { name: "Bahasa Jawa", exact: true }),
+      ).toBeVisible();
+      await practice
+        .getByRole("button", { name: "Mulai Kuis", exact: true })
+        .click();
+      await practice.locator("fieldset button").first().click();
+      await expect(practice.locator("output")).not.toBeEmpty();
+    }
     if (id === "katalog-workshop") {
       await page.screenshot({
         path: info.outputPath("desktop-workshop.png"),

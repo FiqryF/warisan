@@ -243,6 +243,36 @@ test("archive fits five viewports and keeps the User shell", async ({
       await picture(page, info, "arsip-mobile");
     }
   }
+  await page.getByRole("link", { name: "Buka Peta Budaya" }).click();
+  await expect(page).toHaveURL(/\/arsip-budaya\/peta$/);
+  const map = page.getByRole("region", {
+    name: "Peta interaktif lokasi budaya",
+  });
+  await expect(map).toBeVisible();
+  const province = page.getByLabel("Provinsi", { exact: true });
+  const category = page.getByRole("combobox", {
+    name: "Kategori",
+    exact: true,
+  });
+  await expect(province).toBeHidden();
+  await picture(page, info, "user-peta-desktop");
+  await page.getByText("Filter wilayah dan prioritas", { exact: true }).click();
+  await province.fill("Jawa Tengah");
+  await category.selectOption("architecture");
+  await page.getByRole("button", { name: "Terapkan filter" }).click();
+  await map.getByRole("button", { name: "Candi Borobudur" }).click();
+  await expect(
+    page.getByRole("link", { name: "Lihat detail budaya" }),
+  ).toHaveAttribute("href", "/arsip-budaya/borobudur");
+  await expect(province).toHaveValue("Jawa Tengah");
+  await page.getByRole("link", { name: "Atur ulang" }).click();
+  await expect(province).toBeHidden();
+  await expect(category).toHaveValue("");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBe(390);
+  await picture(page, info, "user-peta-mobile");
   await page.goto("/");
   await page.locator("#arsip").scrollIntoViewIfNeeded();
   await expect(

@@ -438,9 +438,15 @@ test.describe.serial("Phase 7.7 — Pembelajaran Bahasa Daerah E2E", () => {
         .filter({ hasText: /Bahasa Sunda/ }),
     ).toBeVisible();
     await expect(learningCard.getByText("11% selesai")).toBeVisible();
+    await expect(learningCard.locator(":scope > .stitch-intro")).toContainText(
+      "1 dari 9 pelajaran selesai",
+    );
     await expect(
-      learningCard.getByText(/1 dari 9 pelajaran selesai/),
-    ).toBeVisible();
+      learningCard.getByRole("progressbar", {
+        name: "Kemajuan pelajaran",
+        exact: true,
+      }),
+    ).toHaveJSProperty("value", 11);
     await expect(
       learningCard.getByRole("link", { name: "Lanjutkan Belajar" }),
     ).toHaveAttribute(
