@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
 import { PartnerDashboardLayout } from "@/components/navigation/partner-navigation";
+import "@/styles/partner-console.css";
 
 export default async function PartnerProtectedLayout({
   children,

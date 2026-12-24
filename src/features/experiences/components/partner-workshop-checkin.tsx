@@ -221,7 +221,7 @@ export function PartnerWorkshopCheckinBoard({
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
       <Card className="grid gap-4 bg-surface-sage p-5">
         <div className="grid gap-2">
           <label
@@ -237,7 +237,7 @@ export function PartnerWorkshopCheckinBoard({
               setSelectedSessionId(event.target.value);
               setFeedback(null);
             }}
-            className="ui-focus min-h-11 rounded-xl border border-border bg-background px-3 text-sm"
+            className="ui-focus min-h-11 w-full min-w-0 truncate rounded-xl border border-border bg-background px-3 text-sm"
           >
             {sessions.map((session) => (
               <option key={session.session_id} value={session.session_id}>
@@ -360,7 +360,7 @@ export function PartnerWorkshopCheckinBoard({
                 onChange={(event) => setManualCode(event.target.value)}
                 placeholder="WRS-ABCD-1234"
                 required
-                className="ui-focus min-h-11 rounded-xl border border-border bg-background px-3 font-mono text-sm"
+                className="ui-focus min-h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 font-mono text-sm"
               />
             </label>
             <button
@@ -389,7 +389,7 @@ export function PartnerWorkshopCheckinBoard({
       </div>
 
       {selectedSession && (
-        <Card className="grid gap-3 bg-surface-sage p-5">
+        <Card className="grid grid-cols-[minmax(0,1fr)] gap-3 bg-surface-sage p-5">
           <h2 className="font-display text-lg font-bold text-primary">
             Daftar Peserta Sesi ({selectedSession.participants.length})
           </h2>

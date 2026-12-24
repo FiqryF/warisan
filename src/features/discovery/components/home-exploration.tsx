@@ -7,6 +7,7 @@ import { ArrowUpRight, MapPin, Search, Sparkles, Drama } from "lucide-react";
 import {
   DiscoveryPhoto,
   DiscoveryLink,
+  DiscoveryBrand,
 } from "@/components/shared/discovery-ui";
 
 import { NearbyCulture, type NearbyPlace } from "./nearby-culture";
@@ -219,9 +220,7 @@ export function HomeFooter() {
   return (
     <div className="home-footer hidden lg:grid">
       <div>
-        <Link href="/beranda" className="home-wordmark">
-          Warisan.id
-        </Link>
+        <DiscoveryBrand href="/beranda" variant="full" inverse />
         <p className="mt-3 max-w-sm">
           Jelajahi warisan Nusantara, belajar bersama pelaku budaya, dan
           dokumentasikan perjalananmu.

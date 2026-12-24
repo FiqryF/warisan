@@ -1,82 +1,78 @@
-import type { ComponentProps } from "react";
-import type { DiscoveryIcon } from "@/components/shared/discovery-ui";
-
-export type PartnerIconName = ComponentProps<typeof DiscoveryIcon>["name"];
-
+import {
+  Award,
+  Bell,
+  BookOpen,
+  CalendarDays,
+  ChartNoAxesColumnIncreasing,
+  Compass,
+  Handshake,
+  LayoutDashboard,
+  UserRound,
+  UsersRound,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 export interface PartnerRouteItem {
   readonly label: string;
   readonly href: string;
-  readonly icon: PartnerIconName;
-  readonly mobileGroup:
-    "Beranda" | "Program" | "Workshop" | "Peserta" | "Lainnya";
+  readonly icon: LucideIcon;
 }
 
 export const partnerRoutes = {
   ringkasan: {
     label: "Ringkasan",
     href: "/mitra",
-    icon: "home",
-    mobileGroup: "Beranda",
+    icon: LayoutDashboard,
   },
   profil: {
     label: "Profil Mitra",
     href: "/mitra/profil",
-    icon: "person",
-    mobileGroup: "Lainnya",
+    icon: UserRound,
   },
   kontenBudaya: {
     label: "Konten Budaya",
     href: "/mitra/konten-budaya",
-    icon: "explore",
-    mobileGroup: "Lainnya",
+    icon: Compass,
   },
   pembelajaran: {
     label: "Materi Pembelajaran",
     href: "/mitra/pembelajaran",
-    icon: "menu_book",
-    mobileGroup: "Lainnya",
+    icon: BookOpen,
   },
   regenerasi: {
     label: "Program Regenerasi",
     href: "/mitra/regenerasi",
-    icon: "handshake",
-    mobileGroup: "Program",
+    icon: Handshake,
   },
   workshop: {
     label: "Workshop",
     href: "/mitra/workshop",
-    icon: "calendar_today",
-    mobileGroup: "Workshop",
+    icon: CalendarDays,
   },
   peserta: {
     label: "Peserta",
     href: "/mitra/peserta",
-    icon: "person",
-    mobileGroup: "Peserta",
+    icon: UsersRound,
   },
   evaluasi: {
     label: "Evaluasi Kompetensi",
     href: "/mitra/evaluasi",
-    icon: "workspace_premium",
-    mobileGroup: "Lainnya",
+    icon: Award,
   },
   transaksi: {
     label: "Transaksi & Penghasilan",
     href: "/mitra/transaksi",
-    icon: "bookmark",
-    mobileGroup: "Lainnya",
+    icon: Wallet,
   },
   statistik: {
     label: "Statistik & Dampak",
     href: "/mitra/statistik",
-    icon: "auto_awesome",
-    mobileGroup: "Lainnya",
+    icon: ChartNoAxesColumnIncreasing,
   },
   notifikasi: {
     label: "Notifikasi",
     href: "/mitra/notifikasi",
-    icon: "notifications",
-    mobileGroup: "Lainnya",
+    icon: Bell,
   },
 } as const satisfies Record<string, PartnerRouteItem>;
 
@@ -94,16 +90,6 @@ export const partnerAccountRoutes: readonly PartnerRouteItem[] = [
   partnerRoutes.transaksi,
   partnerRoutes.statistik,
   partnerRoutes.profil,
-  partnerRoutes.notifikasi,
-];
-
-export const partnerMobileMoreRoutes: readonly PartnerRouteItem[] = [
-  partnerRoutes.profil,
-  partnerRoutes.kontenBudaya,
-  partnerRoutes.pembelajaran,
-  partnerRoutes.evaluasi,
-  partnerRoutes.transaksi,
-  partnerRoutes.statistik,
   partnerRoutes.notifikasi,
 ];
 

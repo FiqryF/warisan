@@ -13,6 +13,21 @@ test("loads the public WARISAN landing page without runtime errors", async ({
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("WARISAN");
   await expect(page.locator("html")).toHaveAttribute("lang", "id");
+  const headerLogo = page.locator("header .warisan-monogram");
+  await expect(headerLogo).toBeVisible();
+  await expect(headerLogo).toHaveJSProperty("naturalWidth", 224);
+  const footerLogo = page.locator("footer .warisan-full-logo");
+  await expect(footerLogo).toHaveAttribute(
+    "src",
+    "/images/brand/warisan-logo.webp",
+  );
+  await expect(footerLogo).toHaveJSProperty("naturalWidth", 480);
+  const favicon = page.locator('link[rel="icon"][href^="/icon.png"]');
+  await expect(favicon).toHaveCount(1);
+  const iconPath = await favicon.getAttribute("href");
+  expect(
+    (await page.request.get(iconPath ?? "/icon.png")).headers()["content-type"],
+  ).toContain("image/png");
   await expect(
     page.getByRole("heading", {
       level: 1,

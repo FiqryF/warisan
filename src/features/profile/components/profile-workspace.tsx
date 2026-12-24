@@ -38,7 +38,8 @@ interface ProfileWorkspaceProps {
     readonly portfolio_visibility: "private" | "public";
   };
   readonly overview: UserProfileOverview;
-  readonly initialPartnerApplication: OwnPartnerApplicationStatus | null;
+  readonly initialPartnerApplication:
+    OwnPartnerApplicationStatus | null | undefined;
 }
 
 export function ProfileWorkspace({
@@ -64,8 +65,7 @@ export function ProfileWorkspace({
   const [profileNotice, setProfileNotice] = useState<string | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
 
-  const [partnerApp, setPartnerApp] =
-    useState<OwnPartnerApplicationStatus | null>(initialPartnerApplication);
+  const [partnerApp, setPartnerApp] = useState(initialPartnerApplication);
   const [partnerName, setPartnerName] = useState("");
   const [partnerType, setPartnerType] =
     useState<(typeof PARTNER_TYPES)[number]>("sanggar");
@@ -78,6 +78,8 @@ export function ProfileWorkspace({
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const partnerDocRef = useRef<HTMLInputElement>(null);
+  const needsVerification =
+    partnerApp?.status === "pending" && !partnerApp.verification_status;
 
   async function handleSaveProfile(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -202,10 +204,15 @@ export function ProfileWorkspace({
         success?: boolean;
         data?: OwnPartnerApplicationStatus;
         error?: { message?: string };
+        request_id?: string;
       } | null;
       if (!res.ok || !json?.success || !json.data) {
+        const message =
+          json?.error?.message ?? "Pengajuan mitra gagal dikirim.";
         setPartnerError(
-          json?.error?.message ?? "Pengajuan mitra gagal dikirim.",
+          res.status >= 500 && json?.request_id
+            ? `${message} ID permintaan ${json.request_id}.`
+            : message,
         );
         return;
       }
@@ -560,7 +567,13 @@ export function ProfileWorkspace({
           </div>
         )}
 
-        {partnerApp ? (
+        {partnerApp === undefined && (
+          <p role="status" className="text-sm text-muted-foreground">
+            Status pengajuan belum dapat dimuat. Muat ulang halaman untuk
+            memeriksanya.
+          </p>
+        )}
+        {partnerApp && (
           <div className="grid gap-2 rounded-xl border border-border bg-surface-sage p-4 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-display font-bold text-primary">
@@ -568,7 +581,9 @@ export function ProfileWorkspace({
               </span>
               <Badge className="bg-primary text-primary-foreground">
                 <CheckCircle2 size={12} aria-hidden="true" className="mr-1" />
-                {partnerApp.status_label}
+                {needsVerification
+                  ? "Antrean belum dibuat"
+                  : partnerApp.status_label}
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
@@ -588,8 +603,26 @@ export function ProfileWorkspace({
               . Perubahan peran menjadi Mitra hanya dilakukan setelah verifikasi
               Administrator.
             </p>
+            {partnerApp.status === "pending" && !needsVerification && (
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="ui-focus w-fit text-sm font-semibold text-primary underline"
+              >
+                Periksa status terbaru
+              </button>
+            )}
           </div>
-        ) : (
+        )}
+        {needsVerification && (
+          <p className="text-sm text-muted-foreground">
+            Kirim ulang formulir untuk melanjutkan pengajuan yang tersimpan.
+            Lampirkan kembali dokumen jika diperlukan.
+          </p>
+        )}
+        {(partnerApp === null ||
+          partnerApp?.status === "rejected" ||
+          needsVerification) && (
           <form
             onSubmit={(e) => void handleSubmitPartner(e)}
             className="grid gap-4"

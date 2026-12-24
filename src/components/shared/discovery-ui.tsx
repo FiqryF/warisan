@@ -16,47 +16,67 @@ export function DiscoveryIcon({
   );
 }
 
+export function WarisanMonogram() {
+  return (
+    <Image
+      src="/images/brand/warisan-monogram.webp"
+      className="warisan-monogram"
+      alt=""
+      width={26}
+      height={19}
+      unoptimized
+    />
+  );
+}
+
 export function DiscoveryBrand({
   href = "/",
   inverse = false,
-  ariaLabel,
-}: Readonly<{ href?: string; inverse?: boolean; ariaLabel?: string }>) {
+  ariaLabel = "WARISAN",
+  variant = "compact",
+}: Readonly<{
+  href?: string;
+  inverse?: boolean;
+  ariaLabel?: string;
+  variant?: "compact" | "full" | "wordmark";
+}>) {
   return (
     <Link
       href={href}
       aria-label={ariaLabel}
-      className={cn("ui-focus stitch-brand", inverse && "stitch-brand-inverse")}
+      className={cn(
+        "ui-focus stitch-brand",
+        inverse && "stitch-brand-inverse",
+        variant === "full" && "stitch-brand-full",
+        variant === "wordmark" && "home-wordmark",
+      )}
     >
-      <svg
-        width="30"
-        height="30"
-        viewBox="0 0 28 28"
-        fill="none"
-        aria-hidden="true"
-        className="shrink-0"
-      >
-        <rect
-          x="2"
-          y="2"
-          width="24"
-          height="24"
-          rx="6"
-          fill={inverse ? "#FFFFFF" : "#1B4332"}
+      {variant === "full" ? (
+        <Image
+          src="/images/brand/warisan-logo.webp"
+          className="warisan-full-logo"
+          width={112}
+          height={66}
+          alt=""
+          loading="eager"
+          unoptimized
         />
-        <path
-          d="M8 10L11.5 18L14 12.5L16.5 18L20 10"
-          stroke={inverse ? "#1B4332" : "#FFFFFF"}
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="14" cy="8" r="1.5" fill="#D97706" />
-      </svg>
-      <span>WARISAN</span>
+      ) : (
+        <span className="warisan-lockup">
+          {variant === "compact" && <WarisanMonogram />}
+          <Image
+            src="/images/brand/warisan-wordmark.webp"
+            className="warisan-wordmark"
+            width={91}
+            height={13}
+            alt=""
+            unoptimized
+          />
+        </span>
+      )}
     </Link>
   );
 }
-
 export function DiscoveryHeading({
   title,
   kicker,

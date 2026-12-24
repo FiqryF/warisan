@@ -51,6 +51,7 @@ export function CulturalMapCanvas({
   center,
   zoom,
   overview,
+  landingStyle,
   onViewportChange,
   markPriority = false,
   cluster = false,
@@ -62,6 +63,7 @@ export function CulturalMapCanvas({
   center: readonly [number, number];
   zoom: number;
   overview: boolean;
+  landingStyle: boolean;
   onViewportChange?: (bbox: string, zoom: number) => void;
   markPriority?: boolean;
   cluster?: boolean;
@@ -145,8 +147,8 @@ export function CulturalMapCanvas({
           .geoJSON(land, {
             interactive: false,
             style: {
-              color: overview ? "#b7af97" : "#a4b2a1",
-              fillColor: overview ? "#e7e1d3" : "#e8ead8",
+              color: landingStyle ? "#b7af97" : "#a4b2a1",
+              fillColor: landingStyle ? "#e7e1d3" : "#e8ead8",
               fillOpacity: 1,
               weight: 1.1,
             },
@@ -166,7 +168,7 @@ export function CulturalMapCanvas({
       observer?.disconnect();
       map?.remove();
     };
-  }, [latitude, longitude, zoom, overview]);
+  }, [latitude, longitude, zoom, overview, landingStyle]);
 
   useEffect(() => {
     if (!instance) return;

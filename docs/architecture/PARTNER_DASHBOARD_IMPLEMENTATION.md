@@ -23,7 +23,7 @@
 ## 2. Navigasi & Shell Mitra
 
 - **Desktop**: Sidebar berbasis rute (`PartnerDashboardLayout` pada [`src/components/navigation/partner-navigation.tsx`](../../src/components/navigation/partner-navigation.tsx)) dengan kelompok _Operasional Mitra_ dan _Laporan & Akun_, tombol lipat sidebar, lonceng `<NotificationBellMenu />`, serta dropdown akun & logout.
-- **Mobile**: Navigasi bawah 5 menu (_Beranda_, _Program_, _Workshop_, _Peserta_, _Lainnya_) dengan dialog sheet untuk seluruh halaman pengelolaan lainnya.
+- **Mobile**: Tombol menu di header membuka panel samping dengan kelompok dan rute yang sama seperti sidebar desktop.
 - Seluruh rute di bawah `/mitra/*` dilindungi server-side oleh `requirePageAccount("partner")` pada [`src/app/mitra/layout.tsx`](../../src/app/mitra/layout.tsx).
 
 ## 3. Integrasi Lintas Fitur

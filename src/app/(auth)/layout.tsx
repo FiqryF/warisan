@@ -17,7 +17,11 @@ export default function AuthenticationLayout({
         Langsung ke formulir
       </a>
       <div className="auth-brand absolute top-4 left-5 z-20 lg:static lg:col-start-2 lg:row-start-1 lg:mt-6 lg:ml-[max(2rem,calc((100%_-_28rem)/2))] lg:justify-self-start">
-        <DiscoveryBrand inverse ariaLabel="WARISAN, halaman utama" />
+        <DiscoveryBrand
+          variant="full"
+          inverse
+          ariaLabel="WARISAN, halaman utama"
+        />
       </div>
       {children}
       <div className="auth-photo-side row-start-1 min-w-0 lg:col-start-1 lg:row-span-2 lg:min-h-0">

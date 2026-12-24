@@ -95,11 +95,14 @@
     line-height: 2.25rem;
     letter-spacing: -0.42px;
   }
-  .discovery-public :is(.stitch-heading, .stitch-journey-heading) {
+  :is(.discovery-public, .user-culture-map)
+    :is(.stitch-heading, .stitch-journey-heading) {
     font: 650 clamp(2rem, 3.6vw, 3.25rem) / 1.06 var(--stitch-display-font);
     letter-spacing: -0.04em;
   }
-  .discovery-public :is(.stitch-heading, .stitch-journey-heading) em {
+  :is(.discovery-public, .user-culture-map)
+    :is(.stitch-heading, .stitch-journey-heading)
+    em {
     color: var(--landing-heading-accent, var(--primary));
     font-style: italic;
     font-weight: 550;
@@ -117,8 +120,7 @@
     :is(
       .stitch-regeneration-card-copy h3,
       .stitch-workshop-copy h3,
-      .stitch-urgency-detail h3,
-      .cultural-location-title
+      .stitch-urgency-detail h3
     ) {
     font: 650 clamp(1.125rem, 1.45vw, 1.25rem) / 1.25 var(--stitch-display-font);
     letter-spacing: -0.025em;
@@ -179,9 +181,29 @@
     line-height: 1.4;
     letter-spacing: -0.2px;
   }
-  .stitch-brand span {
-    min-width: 0;
-    overflow-wrap: anywhere;
+  .warisan-lockup {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 7px;
+    border-radius: 5px;
+    background: #fff8ef;
+  }
+  .warisan-lockup .warisan-wordmark {
+    width: 91px;
+    height: auto;
+  }
+  .warisan-monogram {
+    flex: none;
+    width: 26px;
+    height: auto;
+  }
+  .warisan-full-logo {
+    display: block;
+    width: 112px;
+    height: auto;
+    border-radius: 6px;
   }
   .stitch-brand-inverse {
     color: white;

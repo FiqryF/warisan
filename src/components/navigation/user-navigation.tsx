@@ -17,6 +17,7 @@ import { NotificationBellMenu } from "@/features/notifications/components/notifi
 import {
   DiscoveryBrand,
   DiscoveryIcon,
+  WarisanMonogram,
 } from "@/components/shared/discovery-ui";
 import {
   currentUserRoute,
@@ -461,11 +462,13 @@ export function UserDiscoveryLayout({
               aria-controls="user-sidebar-links"
               onClick={() => setShowSidebar(!showSidebar)}
             >
-              {showSidebar ? <X size={19} /> : "W"}
+              {showSidebar ? (
+                <X size={19} aria-hidden="true" />
+              ) : (
+                <WarisanMonogram />
+              )}
             </button>
-            <Link href="/beranda" className="home-wordmark ui-focus">
-              Warisan<small>.id</small>
-            </Link>
+            <DiscoveryBrand href="/beranda" variant="wordmark" />
             {home ? (
               <HomeNavigation />
             ) : (

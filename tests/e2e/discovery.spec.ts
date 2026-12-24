@@ -209,7 +209,7 @@ for (const user of [false, true]) {
                 desktop
                   ? ".user-welcome h1 span.hidden"
                   : ".user-welcome h1 span",
-                ".user-culture-map .user-section-heading h2",
+                ".user-culture-map .cultural-map-header h2",
                 desktop
                   ? ".user-welcome .home-intro"
                   : ".user-welcome .user-editorial-eyebrow",

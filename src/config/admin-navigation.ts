@@ -1,99 +1,97 @@
-import type { ComponentProps } from "react";
-import type { DiscoveryIcon } from "@/components/shared/discovery-ui";
-
-export type AdminIconName = ComponentProps<typeof DiscoveryIcon>["name"];
+import {
+  Award,
+  BookOpen,
+  CalendarDays,
+  ChartNoAxesColumnIncreasing,
+  ClipboardList,
+  Compass,
+  Database,
+  Handshake,
+  LayoutDashboard,
+  MessageSquare,
+  Settings,
+  Activity,
+  UsersRound,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 
 export interface AdminRouteItem {
   readonly label: string;
   readonly href: string;
-  readonly icon: AdminIconName;
-  readonly mobileGroup: "Beranda" | "Pengguna" | "Moderasi" | "AI" | "Lainnya";
+  readonly icon: LucideIcon;
 }
 
 export const adminRoutes = {
   dashboard: {
     label: "Ringkasan",
     href: "/admin",
-    icon: "home",
-    mobileGroup: "Beranda",
+    icon: LayoutDashboard,
   },
   pengguna: {
     label: "Pengguna",
     href: "/admin/pengguna",
-    icon: "person",
-    mobileGroup: "Pengguna",
+    icon: UsersRound,
   },
   mitra: {
     label: "Mitra & Verifikasi",
     href: "/admin/mitra",
-    icon: "handshake",
-    mobileGroup: "Pengguna",
+    icon: Handshake,
   },
   budaya: {
     label: "Arsip Budaya",
     href: "/admin/budaya",
-    icon: "explore",
-    mobileGroup: "Moderasi",
+    icon: Compass,
   },
   pembelajaran: {
     label: "Materi Pembelajaran",
     href: "/admin/pembelajaran",
-    icon: "menu_book",
-    mobileGroup: "Moderasi",
+    icon: BookOpen,
   },
   kegiatan: {
     label: "Program & Workshop",
     href: "/admin/kegiatan",
-    icon: "calendar_today",
-    mobileGroup: "Moderasi",
+    icon: CalendarDays,
   },
   ulasan: {
     label: "Ulasan & Laporan",
     href: "/admin/ulasan",
-    icon: "bookmark",
-    mobileGroup: "Moderasi",
+    icon: MessageSquare,
   },
   kompetensi: {
     label: "Evaluasi & Kompetensi",
     href: "/admin/kompetensi",
-    icon: "workspace_premium",
-    mobileGroup: "Lainnya",
+    icon: Award,
   },
   transaksi: {
     label: "Transaksi",
     href: "/admin/transaksi",
-    icon: "calendar_today",
-    mobileGroup: "Lainnya",
+    icon: Wallet,
   },
   knowledgeBase: {
     label: "Knowledge Base AI",
     href: "/admin/knowledge-base",
-    icon: "auto_awesome",
-    mobileGroup: "AI",
+    icon: Database,
   },
   aiMonitoring: {
     label: "AI Monitoring",
     href: "/admin/ai-monitoring",
-    icon: "auto_awesome",
-    mobileGroup: "AI",
+    icon: Activity,
   },
   statistik: {
     label: "Statistik Platform",
     href: "/admin/statistik",
-    icon: "explore",
-    mobileGroup: "Lainnya",
+    icon: ChartNoAxesColumnIncreasing,
   },
   auditLogs: {
     label: "Audit Logs",
     href: "/admin/audit-logs",
-    icon: "notifications",
-    mobileGroup: "Lainnya",
+    icon: ClipboardList,
   },
   pengaturan: {
     label: "Pengaturan",
     href: "/admin/pengaturan",
-    icon: "menu",
-    mobileGroup: "Lainnya",
+    icon: Settings,
   },
 } as const satisfies Record<string, AdminRouteItem>;
 
@@ -134,19 +132,6 @@ export const adminRouteGroups: readonly {
       adminRoutes.pengaturan,
     ],
   },
-];
-
-export const adminMobileMoreRoutes: readonly AdminRouteItem[] = [
-  adminRoutes.mitra,
-  adminRoutes.pembelajaran,
-  adminRoutes.kegiatan,
-  adminRoutes.ulasan,
-  adminRoutes.kompetensi,
-  adminRoutes.transaksi,
-  adminRoutes.aiMonitoring,
-  adminRoutes.statistik,
-  adminRoutes.auditLogs,
-  adminRoutes.pengaturan,
 ];
 
 export function currentAdminRoute(

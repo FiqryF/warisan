@@ -3,22 +3,62 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShieldCheck, X } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  X,
+} from "lucide-react";
 import { AuthForm } from "@/features/auth/components/form";
+import { DiscoveryBrand } from "@/components/shared/discovery-ui";
 import {
-  DiscoveryBrand,
-  DiscoveryIcon,
-} from "@/components/shared/discovery-ui";
-import {
-  adminMobileMoreRoutes,
   adminRouteGroups,
   adminRoutes,
   currentAdminRoute,
 } from "@/config/admin-navigation";
 import { cn } from "@/lib/utils/cn";
 
-function AdminMobileNavigation({ pathname }: Readonly<{ pathname: string }>) {
-  const active = currentAdminRoute(pathname);
+function AdminLinks({
+  activeHref,
+  compact = false,
+  onNavigate,
+}: Readonly<{
+  activeHref?: string;
+  compact?: boolean;
+  onNavigate?: () => void;
+}>) {
+  return adminRouteGroups.map((group) => (
+    <div className="user-side-group" key={group.title}>
+      {group.routes[0]?.href !== adminRoutes.dashboard.href && (
+        <p className="user-side-label stitch-sidebar-group">{group.title}</p>
+      )}
+      {group.routes.map(({ label, href, icon: Icon }) => (
+        <Link
+          key={href}
+          href={href}
+          className="ui-focus stitch-side-link"
+          title={compact ? label : undefined}
+          aria-current={activeHref === href ? "page" : undefined}
+          onClick={onNavigate}
+        >
+          <Icon
+            size={18}
+            strokeWidth={1.75}
+            className="shrink-0"
+            aria-hidden="true"
+          />
+          <span className="user-side-label">{label}</span>
+        </Link>
+      ))}
+    </div>
+  ));
+}
+
+function AdminMobileNavigation({
+  activeHref,
+}: Readonly<{ activeHref?: string }>) {
   const sheet = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -31,89 +71,42 @@ function AdminMobileNavigation({ pathname }: Readonly<{ pathname: string }>) {
   }, []);
 
   return (
-    <>
-      <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-background/95 px-1 py-1.5 backdrop-blur lg:hidden"
-        aria-label="Navigasi admin mobile"
+    <div className="lg:hidden">
+      <button
+        type="button"
+        className="ui-focus admin-icon-button"
+        aria-label="Buka navigasi admin"
+        aria-haspopup="dialog"
+        aria-controls="admin-navigation-sheet"
+        onClick={() => sheet.current?.showModal()}
       >
-        <Link
-          href={adminRoutes.dashboard.href}
-          className="ui-focus flex min-h-11 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-primary"
-          aria-current={active?.mobileGroup === "Beranda" ? "page" : undefined}
-        >
-          <DiscoveryIcon name="home" />
-          <span>Beranda</span>
-        </Link>
-        <Link
-          href={adminRoutes.pengguna.href}
-          className="ui-focus flex min-h-11 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-primary"
-          aria-current={active?.mobileGroup === "Pengguna" ? "page" : undefined}
-        >
-          <DiscoveryIcon name="person" />
-          <span>Pengguna</span>
-        </Link>
-        <Link
-          href={adminRoutes.budaya.href}
-          className="ui-focus flex min-h-11 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-primary"
-          aria-current={active?.mobileGroup === "Moderasi" ? "page" : undefined}
-        >
-          <DiscoveryIcon name="explore" />
-          <span>Moderasi</span>
-        </Link>
-        <Link
-          href={adminRoutes.knowledgeBase.href}
-          className="ui-focus flex min-h-11 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-primary"
-          aria-current={active?.mobileGroup === "AI" ? "page" : undefined}
-        >
-          <DiscoveryIcon name="auto_awesome" />
-          <span>AI</span>
-        </Link>
-        <button
-          type="button"
-          className="ui-focus flex min-h-11 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-primary"
-          aria-haspopup="dialog"
-          aria-controls="admin-navigation-sheet"
-          aria-current={active?.mobileGroup === "Lainnya" ? "true" : undefined}
-          onClick={() => sheet.current?.showModal()}
-        >
-          <DiscoveryIcon name="menu" />
-          <span>Lainnya</span>
-        </button>
-      </nav>
+        <Menu size={21} aria-hidden="true" />
+      </button>
       <dialog
         ref={sheet}
         id="admin-navigation-sheet"
-        className="user-navigation-sheet"
+        className="admin-navigation-sheet"
         aria-labelledby="admin-navigation-sheet-title"
       >
-        <div className="user-navigation-sheet-heading">
-          <h2 id="admin-navigation-sheet-title">Menu Administrasi Lainnya</h2>
+        <div className="admin-sheet-heading">
+          <h2 id="admin-navigation-sheet-title">Navigasi Admin</h2>
           <button
+            className="ui-focus admin-icon-button"
             type="button"
-            className="ui-focus"
             aria-label="Tutup menu admin"
             onClick={() => sheet.current?.close()}
           >
-            <X size={18} aria-hidden="true" />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
-        <ul>
-          {adminMobileMoreRoutes.map(({ label, href, icon }) => (
-            <li key={href}>
-              <Link
-                href={href}
-                className="ui-focus stitch-side-link"
-                aria-current={active?.href === href ? "page" : undefined}
-                onClick={() => sheet.current?.close()}
-              >
-                <DiscoveryIcon name={icon} />
-                <span>{label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <nav aria-label="Navigasi admin mobile">
+          <AdminLinks
+            activeHref={activeHref}
+            onNavigate={() => sheet.current?.close()}
+          />
+        </nav>
       </dialog>
-    </>
+    </div>
   );
 }
 
@@ -130,11 +123,18 @@ export function AdminDashboardLayout({
   const pathname = usePathname();
   const active = currentAdminRoute(pathname);
   const shortName = name.trim().split(/\s+/u)[0] || "Admin";
+  const initials =
+    name
+      .trim()
+      .split(/\s+/u)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("") || "AD";
 
   return (
     <div
       className={cn(
-        "stitch-page user-discovery",
+        "stitch-page user-discovery admin-console",
         collapsed && "user-discovery-collapsed",
       )}
     >
@@ -146,56 +146,51 @@ export function AdminDashboardLayout({
       </a>
       <aside className="user-sidebar" aria-label="Bilah samping administrator">
         <div className="user-side-brand">
-          <DiscoveryBrand href={adminRoutes.dashboard.href} />
+          <DiscoveryBrand
+            href={adminRoutes.dashboard.href}
+            inverse
+            ariaLabel="WARISAN Admin"
+          />
           <button
             className="ui-focus stitch-sidebar-toggle"
             type="button"
-            onClick={() => setCollapsed(!collapsed)}
+            onClick={() => setCollapsed((value) => !value)}
             aria-label={
               collapsed ? "Perluas bilah samping" : "Ringkas bilah samping"
             }
             aria-expanded={!collapsed}
             aria-controls="admin-sidebar-links"
           >
-            <DiscoveryIcon name={collapsed ? "menu" : "menu_open"} />
+            {collapsed ? (
+              <PanelLeftOpen size={18} aria-hidden="true" />
+            ) : (
+              <PanelLeftClose size={18} aria-hidden="true" />
+            )}
           </button>
         </div>
         <nav aria-label="Navigasi admin desktop" id="admin-sidebar-links">
-          {adminRouteGroups.map((group) => (
-            <div className="user-side-group" key={group.title}>
-              <p className="user-side-label stitch-sidebar-group">
-                {group.title}
-              </p>
-              {group.routes.map(({ label, href, icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="ui-focus stitch-side-link"
-                  title={collapsed ? label : undefined}
-                  aria-current={active?.href === href ? "page" : undefined}
-                >
-                  <DiscoveryIcon name={icon} />
-                  <span className="user-side-label">{label}</span>
-                </Link>
-              ))}
-            </div>
-          ))}
+          <AdminLinks activeHref={active?.href} compact={collapsed} />
         </nav>
       </aside>
       <div className="user-stage">
         <header className="user-topbar" data-solid="true">
-          <div className="min-w-0 lg:hidden">
+          <div className="flex min-w-0 items-center gap-2 lg:hidden">
+            <AdminMobileNavigation activeHref={active?.href} />
             <DiscoveryBrand href={adminRoutes.dashboard.href} />
           </div>
-          <div className="hidden items-center gap-2 lg:flex">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-              <ShieldCheck size={14} aria-hidden="true" />
-              Administrator WARISAN
-            </span>
-            <span className="truncate text-xs text-muted-foreground">
-              {email}
-            </span>
-          </div>
+          <nav
+            aria-label="Lokasi halaman admin"
+            className="admin-breadcrumb hidden items-center gap-2 lg:flex"
+          >
+            <Link
+              href={adminRoutes.dashboard.href}
+              className="ui-focus inline-flex items-center gap-2"
+            >
+              Administrasi
+            </Link>
+            <ChevronRight size={14} aria-hidden="true" />
+            <span aria-current="page">{active?.label ?? "Admin"}</span>
+          </nav>
           <div className="stitch-user-controls">
             <details className="user-menu user-account">
               <summary
@@ -203,15 +198,12 @@ export function AdminDashboardLayout({
                 aria-label="Menu akun administrator"
               >
                 <span className="user-avatar" aria-hidden="true">
-                  AD
+                  {initials}
                 </span>
                 <span className="hidden max-w-36 truncate lg:block">
                   {shortName}
                 </span>
-                <DiscoveryIcon
-                  name="expand_more"
-                  className="hidden lg:inline-block"
-                />
+                <ChevronDown size={16} aria-hidden="true" />
               </summary>
               <div className="user-dropdown grid gap-2">
                 <p className="break-words border-b border-border pb-2 text-sm font-bold text-primary">
@@ -226,7 +218,6 @@ export function AdminDashboardLayout({
           </div>
         </header>
         {children}
-        <AdminMobileNavigation pathname={pathname} />
       </div>
     </div>
   );

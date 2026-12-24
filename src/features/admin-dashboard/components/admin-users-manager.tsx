@@ -99,7 +99,7 @@ export function AdminUsersManager({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Cari nama atau email..."
-          className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
+          className="ui-focus min-h-11 min-w-0 flex-1 basis-56 rounded-lg border border-input bg-background px-3 text-sm"
         />
         <label htmlFor="admin-user-role" className="sr-only">
           Filter peran
@@ -238,50 +238,59 @@ export function AdminUsersManager({
           </p>
         </EmptyState>
       ) : (
-        <ul className="grid gap-3">
+        <ul
+          className="admin-records rounded-xl border border-border bg-background"
+          role="list"
+          aria-label="Direktori pengguna"
+        >
           {filtered.map((u) => (
-            <li key={u.id}>
-              <Card className="flex flex-wrap items-center justify-between gap-3 bg-background p-4">
-                <div className="grid gap-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-display text-base font-bold text-primary">
-                      {u.full_name}
-                    </span>
+            <li
+              key={u.id}
+              className="flex flex-wrap items-center justify-between gap-3 p-4"
+            >
+              <div className="grid min-w-0 gap-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-display text-base font-bold text-primary">
+                    {u.full_name}
+                  </span>
+                  {u.role && (
                     <Badge className="bg-surface-sage text-primary">
                       {u.role}
                     </Badge>
+                  )}
+                  {u.account_status && (
                     <Badge className="border border-border bg-background text-foreground">
-                      {u.account_status}
+                      {u.account_status_label || u.account_status}
                     </Badge>
-                    {u.is_official_admin && (
-                      <Badge className="bg-primary text-primary-foreground">
-                        Admin Resmi Terlindungi
-                      </Badge>
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {u.email} · Bergabung{" "}
-                    {(u.created_at ?? "").slice(0, 10) || "—"}
-                    {u.partner_status
-                      ? ` · Status Mitra: ${u.partner_status}`
-                      : ""}
-                  </p>
+                  )}
+                  {u.is_official_admin && (
+                    <Badge className="bg-primary text-primary-foreground">
+                      Admin Resmi Terlindungi
+                    </Badge>
+                  )}
                 </div>
-                {!u.is_official_admin && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedUser(u);
-                      setNextStatus(
-                        u.account_status === "active" ? "suspended" : "active",
-                      );
-                    }}
-                    className="ui-focus min-h-10 rounded-full border border-primary px-4 text-xs font-semibold text-primary hover:bg-primary/5"
-                  >
-                    Kelola Status
-                  </button>
-                )}
-              </Card>
+                <p className="break-words text-xs text-muted-foreground">
+                  {u.email} · Bergabung{" "}
+                  {(u.created_at ?? "").slice(0, 10) || "—"}
+                  {u.partner_status
+                    ? ` · Status Mitra: ${u.partner_status}`
+                    : ""}
+                </p>
+              </div>
+              {!u.is_official_admin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedUser(u);
+                    setNextStatus(
+                      u.account_status === "active" ? "suspended" : "active",
+                    );
+                  }}
+                  className="ui-focus admin-outline-link"
+                >
+                  Kelola Status
+                </button>
+              )}
             </li>
           ))}
         </ul>

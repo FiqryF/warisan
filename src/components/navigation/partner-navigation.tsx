@@ -9,17 +9,22 @@ import {
 } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { X } from "lucide-react";
+import {
+  Bell,
+  ChevronDown,
+  ChevronRight,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  UserRound,
+  X,
+} from "lucide-react";
 import { AuthForm } from "@/features/auth/components/form";
 import { NotificationBellMenu } from "@/features/notifications/components/notification-bell";
-import {
-  DiscoveryBrand,
-  DiscoveryIcon,
-} from "@/components/shared/discovery-ui";
+import { DiscoveryBrand } from "@/components/shared/discovery-ui";
 import {
   currentPartnerRoute,
   partnerAccountRoutes,
-  partnerMobileMoreRoutes,
   partnerPrimaryRoutes,
   partnerRoutes,
 } from "@/config/partner-navigation";
@@ -29,10 +34,46 @@ function closeDetails(event: MouseEvent<HTMLAnchorElement>) {
   event.currentTarget.closest("details")?.removeAttribute("open");
 }
 
-function PartnerMobileNavigation({ pathname }: Readonly<{ pathname: string }>) {
-  const active = currentPartnerRoute(pathname);
-  const sheet = useRef<HTMLDialogElement>(null);
+function PartnerLinks({
+  activeHref,
+  collapsed,
+  onNavigate,
+}: Readonly<{
+  activeHref?: string;
+  collapsed?: boolean;
+  onNavigate?: () => void;
+}>) {
+  return [partnerPrimaryRoutes, partnerAccountRoutes].map((routes, index) => (
+    <div className="user-side-group" key={routes[0].href}>
+      <p className="user-side-label stitch-sidebar-group">
+        {index === 0 ? "Operasional" : "Laporan & Akun"}
+      </p>
+      {routes.map(({ label, href, icon: Icon }) => (
+        <Link
+          key={href}
+          href={href}
+          className="ui-focus stitch-side-link"
+          title={collapsed ? label : undefined}
+          aria-current={activeHref === href ? "page" : undefined}
+          onClick={onNavigate}
+        >
+          <Icon
+            size={18}
+            strokeWidth={1.75}
+            className="shrink-0"
+            aria-hidden="true"
+          />
+          <span className="user-side-label">{label}</span>
+        </Link>
+      ))}
+    </div>
+  ));
+}
 
+function PartnerMobileNavigation({
+  activeHref,
+}: Readonly<{ activeHref?: string }>) {
+  const sheet = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const desktop = globalThis.matchMedia("(min-width: 64rem)");
     function closeOnDesktop(event: MediaQueryListEvent) {
@@ -43,92 +84,44 @@ function PartnerMobileNavigation({ pathname }: Readonly<{ pathname: string }>) {
   }, []);
 
   return (
-    <>
-      <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-background/95 px-1 py-1.5 backdrop-blur lg:hidden"
-        aria-label="Navigasi mitra mobile"
+    <div className="lg:hidden">
+      <button
+        className="ui-focus partner-icon-button"
+        type="button"
+        aria-label="Buka navigasi mitra"
+        aria-haspopup="dialog"
+        aria-controls="partner-navigation-sheet"
+        onClick={() => sheet.current?.showModal()}
       >
-        <Link
-          href={partnerRoutes.ringkasan.href}
-          className="ui-focus flex min-h-11 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-primary"
-          aria-current={active?.mobileGroup === "Beranda" ? "page" : undefined}
-        >
-          <DiscoveryIcon name="home" />
-          <span>Beranda</span>
-        </Link>
-        <Link
-          href={partnerRoutes.regenerasi.href}
-          className="ui-focus flex min-h-11 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-primary"
-          aria-current={active?.mobileGroup === "Program" ? "page" : undefined}
-        >
-          <DiscoveryIcon name="handshake" />
-          <span>Program</span>
-        </Link>
-        <Link
-          href={partnerRoutes.workshop.href}
-          className="ui-focus flex min-h-11 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-primary"
-          aria-current={active?.mobileGroup === "Workshop" ? "page" : undefined}
-        >
-          <DiscoveryIcon name="calendar_today" />
-          <span>Workshop</span>
-        </Link>
-        <Link
-          href={partnerRoutes.peserta.href}
-          className="ui-focus flex min-h-11 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-primary"
-          aria-current={active?.mobileGroup === "Peserta" ? "page" : undefined}
-        >
-          <DiscoveryIcon name="person" />
-          <span>Peserta</span>
-        </Link>
-        <button
-          type="button"
-          className="ui-focus flex min-h-11 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-primary"
-          aria-haspopup="dialog"
-          aria-controls="partner-navigation-sheet"
-          aria-current={active?.mobileGroup === "Lainnya" ? "true" : undefined}
-          onClick={() => sheet.current?.showModal()}
-        >
-          <DiscoveryIcon name="menu" />
-          <span>Lainnya</span>
-        </button>
-      </nav>
+        <Menu size={21} aria-hidden="true" />
+      </button>
       <dialog
         ref={sheet}
         id="partner-navigation-sheet"
-        className="user-navigation-sheet"
-        aria-labelledby="partner-navigation-sheet-title"
+        className="partner-navigation-sheet"
+        aria-labelledby="partner-menu-title"
       >
-        <div className="user-navigation-sheet-heading">
-          <h2 id="partner-navigation-sheet-title">Menu Mitra Lainnya</h2>
+        <div className="partner-sheet-heading">
+          <h2 id="partner-menu-title">Navigasi Mitra</h2>
           <button
+            className="ui-focus partner-icon-button"
             type="button"
-            className="ui-focus"
-            aria-label="Tutup menu mitra"
+            aria-label="Tutup navigasi mitra"
             onClick={() => sheet.current?.close()}
           >
-            <X size={18} aria-hidden="true" />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
-        <ul>
-          {partnerMobileMoreRoutes.map(({ label, href, icon }) => (
-            <li key={href}>
-              <Link
-                href={href}
-                className="ui-focus stitch-side-link"
-                aria-current={active?.href === href ? "page" : undefined}
-                onClick={() => sheet.current?.close()}
-              >
-                <DiscoveryIcon name={icon} />
-                <span>{label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <nav aria-label="Navigasi mitra mobile">
+          <PartnerLinks
+            activeHref={activeHref}
+            onNavigate={() => sheet.current?.close()}
+          />
+        </nav>
       </dialog>
-    </>
+    </div>
   );
 }
-
 export function PartnerDashboardLayout({
   name,
   organizationName,
@@ -154,7 +147,7 @@ export function PartnerDashboardLayout({
   return (
     <div
       className={cn(
-        "stitch-page user-discovery",
+        "stitch-page user-discovery partner-console",
         collapsed && "user-discovery-collapsed",
       )}
     >
@@ -170,53 +163,47 @@ export function PartnerDashboardLayout({
           <button
             className="ui-focus stitch-sidebar-toggle"
             type="button"
-            onClick={() => setCollapsed(!collapsed)}
+            onClick={() => setCollapsed((value) => !value)}
             aria-label={
               collapsed ? "Perluas bilah samping" : "Ringkas bilah samping"
             }
             aria-expanded={!collapsed}
             aria-controls="partner-sidebar-links"
           >
-            <DiscoveryIcon name={collapsed ? "menu" : "menu_open"} />
+            {collapsed ? (
+              <PanelLeftOpen size={18} aria-hidden="true" />
+            ) : (
+              <PanelLeftClose size={18} aria-hidden="true" />
+            )}
           </button>
         </div>
         <nav aria-label="Navigasi mitra desktop" id="partner-sidebar-links">
-          {[partnerPrimaryRoutes, partnerAccountRoutes].map((routes, index) => (
-            <div className="user-side-group" key={routes[0].href}>
-              <p className="user-side-label stitch-sidebar-group">
-                {index === 0 ? "Operasional Mitra" : "Laporan & Akun"}
-              </p>
-              {routes.map(({ label, href, icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="ui-focus stitch-side-link"
-                  title={collapsed ? label : undefined}
-                  aria-current={active?.href === href ? "page" : undefined}
-                >
-                  <DiscoveryIcon name={icon} />
-                  <span className="user-side-label">{label}</span>
-                </Link>
-              ))}
-            </div>
-          ))}
+          <PartnerLinks activeHref={active?.href} collapsed={collapsed} />
         </nav>
       </aside>
       <div className="user-stage">
         <header className="user-topbar" data-solid="true">
-          <div className="min-w-0 lg:hidden">
+          <div className="flex min-w-0 items-center gap-1 lg:hidden">
+            <PartnerMobileNavigation activeHref={active?.href} />
             <DiscoveryBrand href={partnerRoutes.ringkasan.href} />
           </div>
-          <div className="hidden items-center gap-2 lg:flex">
-            <span className="rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-              Dasbor Mitra Terverifikasi
+          <nav
+            aria-label="Lokasi halaman mitra"
+            className="hidden min-w-0 items-center gap-2 text-sm lg:flex"
+          >
+            <Link
+              className="ui-focus inline-flex min-h-11 items-center font-semibold text-muted-foreground hover:underline"
+              href={partnerRoutes.ringkasan.href}
+            >
+              Ruang Mitra
+            </Link>
+            <ChevronRight size={14} aria-hidden="true" />
+            <span aria-current="page" className="font-semibold">
+              {active?.label ?? "Mitra"}
             </span>
-            <span className="truncate text-sm font-semibold text-foreground">
-              {displayName}
-            </span>
-          </div>
+          </nav>
           <div className="stitch-user-controls">
-            <NotificationBellMenu />
+            <NotificationBellMenu inboxHref={partnerRoutes.notifikasi.href} />
             <details className="user-menu user-account">
               <summary className="ui-focus" aria-label="Menu akun mitra">
                 <span className="user-avatar" aria-hidden="true">
@@ -225,10 +212,7 @@ export function PartnerDashboardLayout({
                 <span className="hidden max-w-36 truncate lg:block">
                   {shortName}
                 </span>
-                <DiscoveryIcon
-                  name="expand_more"
-                  className="hidden lg:inline-block"
-                />
+                <ChevronDown size={15} aria-hidden="true" />
               </summary>
               <div className="user-dropdown grid gap-2">
                 <p className="break-words border-b border-border pb-3 text-sm font-bold text-primary">
@@ -239,7 +223,7 @@ export function PartnerDashboardLayout({
                   className="ui-focus stitch-side-link"
                   onClick={closeDetails}
                 >
-                  <DiscoveryIcon name="person" />
+                  <UserRound size={18} aria-hidden="true" />
                   <span>Profil &amp; Verifikasi Mitra</span>
                 </Link>
                 <Link
@@ -247,7 +231,7 @@ export function PartnerDashboardLayout({
                   className="ui-focus stitch-side-link"
                   onClick={closeDetails}
                 >
-                  <DiscoveryIcon name="notifications" />
+                  <Bell size={18} aria-hidden="true" />
                   <span>Notifikasi Mitra</span>
                 </Link>
                 <AuthForm mode="logout" />
@@ -256,7 +240,6 @@ export function PartnerDashboardLayout({
           </div>
         </header>
         {children}
-        <PartnerMobileNavigation pathname={pathname} />
       </div>
     </div>
   );

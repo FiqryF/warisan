@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { readAdminPlatformStatistics } from "@/features/admin-dashboard/server/overview";
-import { formatRupiah } from "@/features/experiences/engine";
-import { Card } from "@/components/ui/surfaces";
+import { AdminBarChart } from "@/features/admin-dashboard/components/admin-bar-chart";
 
 export const metadata: Metadata = {
   title: "Statistik & Dampak Platform | Admin WARISAN",
 };
+
+const number = new Intl.NumberFormat("id-ID");
 
 export default async function AdminStatisticsPage({
   searchParams,
@@ -32,13 +33,15 @@ export default async function AdminStatisticsPage({
             Statistik &amp; Dampak Platform WARISAN
           </h1>
           <p className="max-w-3xl text-sm text-muted-foreground">
-            Agregasi aktual seluruh ekosistem WARISAN (Pengguna, Mitra, Arsip
-            Budaya, Bahasa Daerah, Program Regenerasi, Workshop Sandbox, dan AI)
-            tanpa klaim dampak fiktif.
+            Lihat sebaran budaya terbit, partisipasi program, dan aktivitas
+            platform.
           </p>
         </header>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+        <nav
+          aria-label="Periode statistik"
+          className="flex flex-wrap items-center gap-2 text-xs"
+        >
           {(
             [
               ["all", "Seluruh Waktu"],
@@ -49,19 +52,47 @@ export default async function AdminStatisticsPage({
             <Link
               key={val}
               href={`/admin/statistik?period=${val}`}
+              aria-current={period === val ? "page" : undefined}
               className={
                 period === val
-                  ? "ui-focus rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground"
-                  : "ui-focus rounded-full border border-border bg-background px-4 py-2 font-semibold text-foreground hover:border-primary"
+                  ? "ui-focus inline-flex min-h-11 items-center rounded-md bg-primary px-4 font-semibold text-primary-foreground"
+                  : "ui-focus admin-outline-link"
               }
             >
               {label}
             </Link>
           ))}
+        </nav>
+        {period !== "all" && (
+          <p className="text-sm text-muted-foreground">
+            Periode berlaku untuk pendaftaran akun, pengajuan regenerasi,
+            reservasi, transaksi, dan permintaan AI. Distribusi budaya
+            menampilkan katalog terbit saat ini.
+          </p>
+        )}
+
+        <div className="admin-work-grid">
+          <AdminBarChart
+            title="Budaya terbit per kategori"
+            description="Jumlah entri terbit pada setiap kategori arsip."
+            rows={[...stats.cultural.by_category].sort(
+              (a, b) => b.count - a.count,
+            )}
+            unit="entri"
+          />
+          <AdminBarChart
+            title="Lokasi budaya per provinsi"
+            description="Hingga delapan provinsi dengan lokasi publik terbanyak."
+            rows={stats.cultural.by_province}
+            unit="lokasi"
+          />
         </div>
 
-        <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <Card className="grid gap-1 bg-background p-4">
+        <dl
+          className="admin-summary-grid admin-stat-metrics"
+          aria-label="Metrik platform"
+        >
+          <div className="admin-metric">
             <dt className="stitch-mono text-xs text-muted-foreground">
               Pengguna &amp; Mitra
             </dt>
@@ -73,9 +104,9 @@ export default async function AdminStatisticsPage({
               Total pengguna: {stats.users_and_partners.total_users} · Menunggu
               verifikasi: {stats.users_and_partners.pending_partners}
             </dd>
-          </Card>
+          </div>
 
-          <Card className="grid gap-1 bg-background p-4">
+          <div className="admin-metric">
             <dt className="stitch-mono text-xs text-muted-foreground">
               Arsip Budaya &amp; Referensi
             </dt>
@@ -86,9 +117,9 @@ export default async function AdminStatisticsPage({
               {stats.cultural.verified_sources} sumber terverifikasi ·{" "}
               {stats.cultural.published_assessments} penilaian prioritas terbit
             </dd>
-          </Card>
+          </div>
 
-          <Card className="grid gap-1 bg-background p-4">
+          <div className="admin-metric">
             <dt className="stitch-mono text-xs text-muted-foreground">
               Pembelajaran Bahasa Daerah
             </dt>
@@ -100,9 +131,9 @@ export default async function AdminStatisticsPage({
               {stats.learning.completed_lessons_count} pelajaran selesai (
               {stats.learning.completion_rate}%)
             </dd>
-          </Card>
+          </div>
 
-          <Card className="grid gap-1 bg-surface-sage p-4">
+          <div className="admin-metric">
             <dt className="stitch-mono text-xs text-muted-foreground">
               Dampak Program Regenerasi
             </dt>
@@ -115,23 +146,23 @@ export default async function AdminStatisticsPage({
               {stats.regeneration.completed} selesai ·{" "}
               {stats.regeneration.approved_milestones} milestone disetujui
             </dd>
-          </Card>
+          </div>
 
-          <Card className="grid gap-1 bg-background p-4">
+          <div className="admin-metric">
             <dt className="stitch-mono text-xs text-muted-foreground">
               Workshop &amp; Transaksi (Sandbox)
             </dt>
             <dd className="font-display text-2xl font-extrabold text-primary">
-              {formatRupiah(stats.workshops.financial.gross_recorded_idr)}
+              Rp{number.format(stats.workshops.financial.gross_recorded_idr)}
             </dd>
             <dd className="text-xs text-muted-foreground">
               {stats.workshops.published_workshops} workshop · kehadiran{" "}
               {stats.workshops.attendance_rate}% · rating{" "}
               {stats.workshops.average_rating ?? "—"}
             </dd>
-          </Card>
+          </div>
 
-          <Card className="grid gap-1 bg-background p-4">
+          <div className="admin-metric">
             <dt className="stitch-mono text-xs text-muted-foreground">
               Aktivitas Asisten Budaya AI
             </dt>
@@ -142,54 +173,8 @@ export default async function AdminStatisticsPage({
               Feedback: +{stats.ai.helpful_feedback} membantu / -
               {stats.ai.needs_improvement_feedback} perlu perbaikan
             </dd>
-          </Card>
+          </div>
         </dl>
-
-        <div className="grid gap-5 lg:grid-cols-2">
-          <Card className="grid gap-3 bg-background p-5">
-            <h2 className="font-display text-base font-bold text-primary">
-              Distribusi Budaya Terbit per Kategori
-            </h2>
-            <ul className="grid gap-2">
-              {stats.cultural.by_category.map((row) => (
-                <li key={row.label} className="grid gap-1 text-xs">
-                  <div className="flex justify-between font-semibold">
-                    <span>{row.label}</span>
-                    <span>{row.count}</span>
-                  </div>
-                  <progress
-                    max={Math.max(1, stats.cultural.published_cultures)}
-                    value={row.count}
-                    aria-label={`${row.label}: ${row.count}`}
-                    className="h-2 w-full accent-primary"
-                  />
-                </li>
-              ))}
-            </ul>
-          </Card>
-
-          <Card className="grid gap-3 bg-background p-5">
-            <h2 className="font-display text-base font-bold text-primary">
-              Sebaran Lokasi Publik Budaya per Provinsi
-            </h2>
-            <ul className="grid gap-2">
-              {stats.cultural.by_province.map((row) => (
-                <li key={row.label} className="grid gap-1 text-xs">
-                  <div className="flex justify-between font-semibold">
-                    <span>{row.label}</span>
-                    <span>{row.count} lokasi</span>
-                  </div>
-                  <progress
-                    max={Math.max(1, stats.cultural.by_province[0]?.count ?? 1)}
-                    value={row.count}
-                    aria-label={`${row.label}: ${row.count} lokasi`}
-                    className="h-2 w-full accent-primary"
-                  />
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </div>
       </div>
     </main>
   );

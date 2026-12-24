@@ -595,11 +595,7 @@ export default async function UserHomepage() {
         }
       />
 
-      <UserCultureMap
-        overview
-        locations={locations}
-        unavailable={unavailable}
-      />
+      <UserCultureMap locations={locations} unavailable={unavailable} />
       <div className="lg:hidden">
         <UserArchivePreview locations={locations} />
       </div>

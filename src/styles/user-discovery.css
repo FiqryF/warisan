@@ -156,15 +156,8 @@
     margin-top: 8px;
     color: var(--muted-foreground);
   }
-  .user-discovery .user-culture-map {
-    padding: clamp(0.75rem, 2vw, 1.5rem);
-    border: 1px solid var(--border);
-    border-radius: var(--stitch-radius);
-    background: var(--surface-sage);
-  }
-  .user-culture-map .cultural-surface,
-  .user-culture-map .cultural-map-placeholder {
-    min-width: 0;
+  .user-culture-map > :is(a, [role="status"]) {
+    margin-inline: var(--map-gutter);
   }
   .user-preview-gallery,
   .user-discovery-grid,
@@ -184,7 +177,7 @@
     background: var(--surface-sage);
     overflow: hidden;
   }
-  .user-home h3,
+  .user-home h3:where(:not(.cultural-location-title)),
   .user-feature-page h3 {
     font: 650 clamp(1.125rem, 1.45vw, 1.25rem) / 1.25 var(--stitch-display-font);
     letter-spacing: -0.025em;

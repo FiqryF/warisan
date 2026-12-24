@@ -194,8 +194,7 @@
       .home-explore,
       .user-regeneration-preview,
       .user-learning-preview,
-      .user-workshops-panel,
-      .user-culture-map
+      .user-workshops-panel
     ) {
     display: block;
     position: relative;
@@ -206,7 +205,7 @@
     border-radius: 0;
     box-shadow: none;
   }
-  .home-shell .user-home :is(.home-label, h2) {
+  .home-shell .user-home :is(.home-label, h2:not(.stitch-heading)) {
     font: 700 12px/16px var(--stitch-body-font);
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -233,7 +232,7 @@
   .user-workshops-panel em {
     color: var(--forest);
   }
-  .home-shell :is(.user-regeneration-preview, .user-culture-map) em {
+  .home-shell .user-regeneration-preview em {
     color: var(--clay);
   }
   .home-categories {
@@ -272,7 +271,7 @@
   .home-place > div:first-child {
     border-radius: 16px;
   }
-  .home-shell .user-home h3,
+  .home-shell .user-home h3:where(:not(.cultural-location-title)),
   .home-shell .user-workshop-list h3 a {
     font: 400 24px/1.375 var(--serif);
     color: var(--ink);
@@ -330,10 +329,6 @@
   }
   .home-shell .user-culture-map {
     order: 3;
-    background: #e9efea;
-  }
-  .home-shell .user-culture-map .user-section-heading {
-    margin-bottom: 40px;
   }
   .home-shell .user-workshops-panel {
     order: 4;
@@ -432,9 +427,6 @@
     grid-template-columns: 1.6fr repeat(3, 1fr);
     gap: 48px;
     font-size: 14px;
-  }
-  .home-footer .home-wordmark {
-    font-size: 30px;
   }
   .user-sidebar-open
     :is(

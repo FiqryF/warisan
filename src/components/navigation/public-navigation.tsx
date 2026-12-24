@@ -9,7 +9,7 @@ export function PublicFooter() {
       <div className="stitch-frame">
         <div className="stitch-footer-main">
           <div className="stitch-footer-identity">
-            <DiscoveryBrand />
+            <DiscoveryBrand variant="full" />
             <p>
               <span>
                 Ruang digital untuk mengenal, mempelajari, dan meneruskan

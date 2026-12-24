@@ -58,7 +58,9 @@
   text-wrap: balance;
 }
 
-.user-discovery .user-content:not(.user-home) h2 {
+.user-discovery
+  .user-content:not(.user-home)
+  h2:where(:not(.cultural-location-title)) {
   font: 500 clamp(1.375rem, 2.4vw, 2rem)/1.2 var(--user-serif);
   letter-spacing: -0.018em;
 }
@@ -250,21 +252,12 @@
     flex: none;
   }
   .home-mark {
-    background: #133124;
-    color: #faf8f5;
-    font: italic 500 18px var(--user-serif);
+    background: #fbf7ec;
+    color: #133124;
     cursor: pointer;
   }
-  [data-solid="false"] .home-mark {
-    color: #133124;
-    background: #faf8f5;
-  }
-  .home-wordmark {
-    font: 500 20px var(--user-serif);
-    letter-spacing: -0.5px;
-  }
-  .home-wordmark small {
-    opacity: 0.8;
+  .home-mark .warisan-monogram {
+    width: 22px;
   }
   .home-nav nav {
     margin-inline: auto;

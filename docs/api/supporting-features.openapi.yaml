@@ -113,6 +113,10 @@ paths:
           description: Status pengajuan mitra saat ini
         "401":
           description: Belum terautentikasi
+        "403":
+          description: Akun tidak diizinkan
+        "503":
+          description: Pemeriksaan sesi atau status pengajuan sementara gagal
     post:
       summary: Ajukan permohonan menjadi Mitra Budaya (status awal pending)
       operationId: submitPartnerApplication
@@ -123,35 +127,34 @@ paths:
         content:
           multipart/form-data:
             schema:
-              type: object
-              required: [organization_name, description]
-              properties:
-                organization_name:
-                  type: string
-                  minLength: 3
-                  maxLength: 160
-                description:
-                  type: string
-                  minLength: 20
-                  maxLength: 2000
-                region:
-                  type: string
-                  maxLength: 120
-                expertise:
-                  type: string
-                  maxLength: 120
-                document:
-                  type: string
-                  format: binary
+              allOf:
+                - $ref: "#/components/schemas/PartnerApplicationInput"
+                - type: object
+                  properties:
+                    document:
+                      type: string
+                      format: binary
+                      description: Dokumen privat PDF, JPEG, atau PNG, maks 5 MB
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartnerApplicationInput"
       responses:
         "201":
           description: Pengajuan mitra tersimpan dengan status pending
         "400":
-          description: Validasi input atau dokumen gagal
+          description: Isi permintaan tidak dapat dibaca
         "401":
           description: Belum terautentikasi
         "409":
           description: Sudah memiliki pengajuan aktif atau sudah menjadi mitra
+        "413":
+          description: Dokumen melebihi 5 MB
+        "415":
+          description: Format isi permintaan tidak didukung
+        "422":
+          description: Data formulir atau isi dokumen tidak valid
+        "503":
+          description: Pemeriksaan sesi, penyimpanan, unggah dokumen, atau pembuatan antrean sementara gagal
 
   /search:
     get:
@@ -476,6 +479,36 @@ paths:
           description: Transaksi tidak ditemukan atau bukan milik pengguna
 
 components:
+  schemas:
+    PartnerApplicationInput:
+      type: object
+      required: [name, type, region, expertise, description]
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 150
+        type:
+          type: string
+          enum: [sanggar, komunitas, mentor, lembaga, pengrajin]
+        region:
+          type: string
+          minLength: 2
+          maxLength: 100
+        expertise:
+          type: string
+          minLength: 3
+          maxLength: 150
+        description:
+          type: string
+          minLength: 20
+          maxLength: 1500
+        community_name:
+          type: string
+          maxLength: 150
+        experience_summary:
+          type: string
+          maxLength: 400
   securitySchemes:
     cookieAuth:
       type: apiKey

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { AdminDashboardLayout } from "@/components/navigation/admin-navigation";
+import "@/styles/admin-console.css";
 
 export default async function AdminProtectedLayout({
   children,

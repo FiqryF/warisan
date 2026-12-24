@@ -109,11 +109,44 @@ test.describe.serial("Phase 7.14 — Admin Dashboard E2E", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: /Ringkasan Dasbor Admin/i }),
     ).toBeVisible();
+    const sidebar = page.getByRole("navigation", {
+      name: "Navigasi admin desktop",
+    });
+    await expect(
+      sidebar.getByRole("link", { name: "Ringkasan", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+    await page.getByRole("button", { name: "Ringkas bilah samping" }).click();
+    await expect(
+      page.getByRole("button", { name: "Perluas bilah samping" }),
+    ).toHaveAttribute("aria-expanded", "false");
+    await page.getByRole("button", { name: "Perluas bilah samping" }).click();
+    await expect(
+      page
+        .getByRole("region", { name: "Konten terbit", exact: true })
+        .getByRole("listitem"),
+    ).toHaveCount(3);
+    await expect(
+      page
+        .getByRole("region", { name: "Perlu ditinjau" })
+        .getByRole("link", { name: /Pengajuan mitra/ }),
+    ).toHaveAttribute("href", "/admin/mitra");
+    const queue = page.getByRole("region", { name: "Perlu ditinjau" });
+    const moderation = queue
+      .locator("summary")
+      .filter({ hasText: "Moderasi konten" });
+    await moderation.press("Enter");
+    await expect(
+      queue.getByRole("link", { name: "Materi Pembelajaran", exact: true }),
+    ).toBeVisible();
+    await moderation.press("Enter");
+    await expect(
+      queue.getByRole("link", { name: "Materi Pembelajaran", exact: true }),
+    ).toBeHidden();
     await assertNoHorizontalOverflow(page);
     await assertAccessible(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "01-admin-overview-desktop.png"),
-      fullPage: true,
     });
 
     // 4b. Pengelolaan Pengguna (/admin/pengguna)
@@ -241,13 +274,30 @@ test.describe.serial("Phase 7.14 — Admin Dashboard E2E", () => {
     await assertAccessible(page);
 
     // 4l. Statistik & Dampak Platform (/admin/statistik)
-    await page.goto("/admin/statistik");
+    await sidebar
+      .getByRole("link", { name: "Statistik Platform", exact: true })
+      .click();
     await expect(
       page.getByRole("heading", {
         level: 1,
         name: /Statistik & Dampak Platform/i,
       }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Budaya terbit per kategori" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Lokasi budaya per provinsi" }),
+    ).toBeVisible();
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "08-admin-statistik.png"),
+      fullPage: true,
+    });
+    await page.getByRole("link", { name: "30 Hari Terakhir" }).click();
+    await expect(page).toHaveURL(/\?period=30d$/);
+    await expect(
+      page.getByRole("link", { name: "30 Hari Terakhir" }),
+    ).toHaveAttribute("aria-current", "page");
     await assertNoHorizontalOverflow(page);
     await assertAccessible(page);
 
@@ -270,16 +320,32 @@ test.describe.serial("Phase 7.14 — Admin Dashboard E2E", () => {
     await assertNoHorizontalOverflow(page);
     await assertAccessible(page);
 
-    // 5. Mobile viewport (390x844) + bottom navigation check
+    // 5. Mobile layout and drawer navigation
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/admin");
-    await expect(
-      page.getByRole("navigation", { name: "Navigasi admin mobile" }),
-    ).toBeVisible();
+    const mobileTrigger = page.getByRole("button", {
+      name: "Buka navigasi admin",
+    });
+    const mobileNav = page.getByRole("navigation", {
+      name: "Navigasi admin mobile",
+    });
+    await expect(mobileNav).toBeHidden();
+    await mobileTrigger.click();
+    await expect(mobileNav.getByRole("link")).toHaveCount(14);
+    await page.keyboard.press("Escape");
+    await expect(mobileTrigger).toBeFocused();
     await assertNoHorizontalOverflow(page);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "07-admin-mobile-390.png"),
-      fullPage: true,
     });
+    await page.setViewportSize({ width: 320, height: 720 });
+    await assertNoHorizontalOverflow(page);
+    await mobileTrigger.click();
+    await mobileNav
+      .getByRole("link", { name: "Statistik Platform", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/admin\/statistik$/);
+    await expect(mobileNav).toBeHidden();
+    await assertNoHorizontalOverflow(page);
   });
 });

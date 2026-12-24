@@ -146,7 +146,7 @@ for (const [route, title] of [
       }
 
       if (width === 390 || width === 1440) {
-        await page
+        await panel
           .locator("img")
           .evaluate((image: HTMLImageElement) => image.decode());
         await page.evaluate(() => document.fonts.ready.then(() => undefined));

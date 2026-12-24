@@ -86,14 +86,6 @@
       color: #ffffff;
     }
 
-    .user-discovery .user-sidebar .stitch-brand rect {
-      fill: #ffffff;
-    }
-
-    .user-discovery .user-sidebar .stitch-brand svg path {
-      stroke: var(--ue-forest-800);
-    }
-
     /* Sidebar collapse toggle on dark forest */
     .user-discovery .user-sidebar button[aria-controls] {
       color: #d4e6db;
@@ -288,13 +280,6 @@
     border: 1px solid var(--ue-border);
     background: var(--ue-card);
     padding: clamp(1.25rem, 2.2vw, 1.75rem);
-    box-shadow: var(--ue-shadow-card);
-  }
-
-  .user-discovery .user-culture-map {
-    background: var(--ue-card);
-    border: 1px solid var(--ue-border);
-    border-radius: 22px;
     box-shadow: var(--ue-shadow-card);
   }
 

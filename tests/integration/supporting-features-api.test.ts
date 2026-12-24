@@ -19,6 +19,7 @@ const partnerServiceMocks = vi.hoisted(() => ({
   listPublicPractitioners: vi.fn(),
   readPublicPractitioner: vi.fn(),
   readOwnPartnerApplication: vi.fn(),
+  logPartnerApplicationFailure: vi.fn(),
   submitPartnerApplication: vi.fn(),
 }));
 
@@ -208,6 +209,9 @@ describe("Phase 7.12 — Supporting Features REST API integration", () => {
     partnerServiceMocks.readOwnPartnerApplication.mockResolvedValue(null);
     const statusRes = await getPartnerApplication();
     expect(statusRes.status).toBe(200);
+    expect(partnerServiceMocks.readOwnPartnerApplication).toHaveBeenCalledWith(
+      USER_ID,
+    );
 
     partnerServiceMocks.submitPartnerApplication.mockResolvedValue({
       ok: true,
@@ -232,6 +236,21 @@ describe("Phase 7.12 — Supporting Features REST API integration", () => {
     expect(applyRes.status).toBe(201);
     const applyBody = await applyRes.json();
     expect(applyBody.success).toBe(true);
+    expect(partnerServiceMocks.submitPartnerApplication).toHaveBeenCalledWith({
+      userId: USER_ID,
+      requestId: applyBody.request_id,
+      input: expect.objectContaining({ name: "Komunitas Tenun Sumba" }),
+      documentBytes: null,
+    });
+  });
+
+  it("does not read application data if the session service is unavailable", async () => {
+    authMocks.readAccount.mockResolvedValueOnce({ state: "unavailable" });
+    const result = await getPartnerApplication();
+    expect(result.status).toBe(503);
+    expect(
+      partnerServiceMocks.readOwnPartnerApplication,
+    ).not.toHaveBeenCalled();
   });
 
   it("executes global search with category and sorting parameters", async () => {

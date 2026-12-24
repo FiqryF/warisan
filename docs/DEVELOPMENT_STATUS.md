@@ -1,12 +1,20 @@
 # Status pengembangan WARISAN
 
+Dasbor Mitra mengutamakan jadwal dan tindak lanjut peserta. Navigasi memakai sidebar desktop serta menu samping mobile. Jumlah konten dan kegiatan tampil dalam satu baris ringkasan dengan tautan pengelolaan.
+
+Alur pengajuan Mitra Budaya dari Profil diperbaiki dan diuji pada Supabase Development. Uji meliputi dokumen privat opsional, pengajuan paralel, pemulihan antrean yang terputus, keputusan Admin, akses Mitra, notifikasi, dan sesi kedaluwarsa. [Alur dan hasil verifikasi](architecture/PARTNER_VERIFICATION_WORKFLOW.md).
+
+Identitas WARISAN memakai monogram hijau zamrud dengan kelopak emas pada navigasi dan ikon tab. Logo lengkap dipakai di area autentikasi dan footer.
+
+Dasbor Admin memakai sidebar desktop yang bisa diringkas dan menu samping mobile dengan susunan rute yang sama. Ringkasan menggabungkan metrik, antrean kerja, dan grafik publikasi dalam tiga area. Rincian moderasi terbuka dari antrean. Statistik menampilkan distribusi budaya terbit per kategori dan lokasi publik per provinsi dari agregasi platform.
+
 Landing page publik memakai Fraunces untuk judul dan Plus Jakarta Sans untuk teks serta navigasi di luar bagian peta. Hero, regenerasi, pembelajaran, workshop, undangan mitra, dan footer memakai palet gading, pasir, dan hijau hutan dari beranda User.
 
 Header publik menampilkan menu sesuai urutan bagian landing page dan menandai bagian yang sedang dibaca di desktop serta mobile.
 
 Seluruh rute desktop User memakai header horizontal beranda dengan penanda halaman aktif dan menu samping yang dapat dibuka lewat tombol W. Arsip, regenerasi, dan workshop memakai sampul fotografi selebar halaman. Workshop memakai galeri dua kolom dan menyediakan ruang tersendiri untuk setiap kontrol filter.
 
-Peta Budaya User di `/arsip-budaya/peta` memakai panel peta dan detail lokasi yang berdampingan di desktop. Pencarian, kategori, dan lapisan peta tersedia di atas peta, dengan filter wilayah dan prioritas di panel yang dapat dibuka.
+Peta di Beranda User dan `/arsip-budaya/peta` memakai kanvas, penanda, dan kartu lokasi yang sama dengan landing page. Beranda memakai pencarian dan menu kategori ringkas, sedangkan halaman peta menyediakan lapisan regenerasi dan filter wilayah. Daftar alternatif untuk memilih lokasi tersedia di bawah peta User.
 
 Halaman autentikasi memakai identitas visual landing page dan beranda melalui judul Fraunces, teks Plus Jakarta Sans, kanvas gading, serta panel foto bernuansa hijau hutan. Gaya bersama mencakup masuk, pendaftaran, verifikasi email, pemulihan kata sandi, pelengkapan pendaftaran dan akses ditolak.
 

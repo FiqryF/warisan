@@ -16,17 +16,6 @@
     .stitch-brand-inverse {
     color: var(--primary);
   }
-  :is(.stitch-public-header, .user-topbar)[data-solid="true"]
-    .stitch-brand-inverse
-    rect {
-    fill: var(--primary);
-  }
-  :is(.stitch-public-header, .user-topbar)[data-solid="true"]
-    .stitch-brand-inverse
-    svg
-    path {
-    stroke: white;
-  }
   .stitch-public-header[data-solid="true"] .stitch-mobile-toggle {
     background: var(--surface-warm);
     border-color: var(--border-strong);
@@ -40,10 +29,6 @@
   }
   .stitch-public-header-inner > .stitch-brand {
     gap: 4px;
-  }
-  .stitch-public-header-inner > .stitch-brand svg {
-    width: 26px;
-    height: 26px;
   }
   .stitch-public-desktop-menu,
   .stitch-public-account {
@@ -383,10 +368,6 @@
       min-height: 80px;
       gap: 24px;
     }
-    .stitch-public-header-inner > .stitch-brand svg {
-      width: 30px;
-      height: 30px;
-    }
     .stitch-public-header-inner > .stitch-brand {
       gap: 8px;
     }
@@ -500,6 +481,9 @@
     .user-discovery-collapsed .user-side-brand > a {
       font-size: 0;
       gap: 0;
+    }
+    .user-discovery-collapsed .user-side-brand .warisan-wordmark {
+      display: none;
     }
     .user-discovery-collapsed .user-side-label {
       position: absolute;

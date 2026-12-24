@@ -33,9 +33,8 @@ export default async function PartnerStatisticsPage({
             Statistik Operasional &amp; Dampak Pelestarian
           </h1>
           <p className="max-w-3xl text-sm text-muted-foreground">
-            Seluruh metrik dihitung langsung dari data aktual milik Anda. Jumlah
-            pendaftar, kehadiran Workshop, dan peserta dengan kompetensi
-            tervalidasi Program Regenerasi dipisahkan secara tegas.
+            Pantau partisipasi regenerasi, kehadiran workshop, dan kompetensi
+            yang tervalidasi.
           </p>
         </header>
 
@@ -51,6 +50,7 @@ export default async function PartnerStatisticsPage({
             <Link
               key={val}
               href={`/mitra/statistik?period=${val}`}
+              aria-current={period === val ? "page" : undefined}
               className={
                 period === val
                   ? "ui-focus rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground"
@@ -81,7 +81,7 @@ export default async function PartnerStatisticsPage({
               >
                 Dampak Program Regenerasi Budaya
               </h2>
-              <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <dl className="partner-metric-strip partner-panel">
                 {[
                   {
                     label: "Peserta Diterima",
@@ -108,10 +108,7 @@ export default async function PartnerStatisticsPage({
                     hint: `${stats.regeneration_impact.unique_validated_skills_count} keterampilan unik tervalidasi`,
                   },
                 ].map((m) => (
-                  <Card
-                    key={m.label}
-                    className="grid gap-1 bg-surface-sage p-4"
-                  >
+                  <div key={m.label} className="partner-metric">
                     <dt className="stitch-mono text-xs text-muted-foreground">
                       {m.label}
                     </dt>
@@ -119,7 +116,7 @@ export default async function PartnerStatisticsPage({
                       {m.value}
                     </dd>
                     <dd className="text-xs text-muted-foreground">{m.hint}</dd>
-                  </Card>
+                  </div>
                 ))}
               </dl>
             </section>
@@ -135,8 +132,8 @@ export default async function PartnerStatisticsPage({
               >
                 Statistik Operasional Workshop &amp; Transaksi
               </h2>
-              <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Card className="grid gap-1 bg-background p-4">
+              <dl className="partner-metric-strip partner-panel">
+                <div className="partner-metric">
                   <dt className="stitch-mono text-xs text-muted-foreground">
                     Workshop / Program Regenerasi
                   </dt>
@@ -147,9 +144,9 @@ export default async function PartnerStatisticsPage({
                   <dd className="text-xs text-muted-foreground">
                     Total kegiatan tercatat
                   </dd>
-                </Card>
+                </div>
 
-                <Card className="grid gap-1 bg-background p-4">
+                <div className="partner-metric">
                   <dt className="stitch-mono text-xs text-muted-foreground">
                     Kehadiran Workshop (Check-in)
                   </dt>
@@ -160,9 +157,9 @@ export default async function PartnerStatisticsPage({
                     {stats.operational.attended_workshop_count} dari{" "}
                     {stats.operational.total_workshop_bookings} booking sah
                   </dd>
-                </Card>
+                </div>
 
-                <Card className="grid gap-1 bg-background p-4">
+                <div className="partner-metric">
                   <dt className="stitch-mono text-xs text-muted-foreground">
                     Rating Rata-Rata Terbit
                   </dt>
@@ -174,9 +171,9 @@ export default async function PartnerStatisticsPage({
                   <dd className="text-xs text-muted-foreground">
                     {stats.operational.published_reviews_count} ulasan terbit
                   </dd>
-                </Card>
+                </div>
 
-                <Card className="grid gap-1 bg-background p-4">
+                <div className="partner-metric">
                   <dt className="stitch-mono text-xs text-muted-foreground">
                     Tercatat (Sandbox)
                   </dt>
@@ -189,7 +186,7 @@ export default async function PartnerStatisticsPage({
                     {stats.operational.financial.confirmed_count} transaksi
                     berhasil
                   </dd>
-                </Card>
+                </div>
               </dl>
             </section>
 

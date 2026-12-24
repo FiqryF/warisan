@@ -38,14 +38,14 @@ export default async function PartnerWorkshopCheckinPage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <div className="grid gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <header className="grid gap-1">
           <h1 className="stitch-display text-2xl font-extrabold text-primary sm:text-3xl">
             Check-in Kehadiran Workshop Budaya
           </h1>
           <p className="text-sm text-muted-foreground">
-            Kelola workshop, jadwal sesi, kapasitas anti-overselling, serta
-            validasi QR e-tiket dan kode tiket peserta milik Mitra Budaya Anda.
+            Pilih sesi untuk mencatat kehadiran, atau kelola jadwal dan
+            kapasitas workshop Anda.
           </p>
         </header>
 

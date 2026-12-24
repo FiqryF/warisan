@@ -20,7 +20,7 @@ export default async function Page() {
       profile.avatar_path,
       profile.privacy_settings,
     ),
-    readOwnPartnerApplication(client, profile.id).catch(() => null),
+    readOwnPartnerApplication(profile.id).catch(() => undefined),
   ]);
 
   return (

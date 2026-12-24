@@ -1,5 +1,5 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database.generated";
 import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
@@ -415,11 +415,11 @@ export async function readPublicPractitioner(
   };
 }
 
-export async function readOwnPartnerApplication(
-  client: SupabaseClient<Database>,
+async function readApplication(
+  admin: SupabaseClient<Database>,
   userId: string,
-): Promise<OwnPartnerApplicationStatus | null> {
-  const { data: partner } = await client
+) {
+  const { data: partner, error } = await admin
     .from("partners")
     .select(
       "id, name, type, description, contact_info, status, created_at, updated_at",
@@ -428,16 +428,18 @@ export async function readOwnPartnerApplication(
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
+  if (error) throw error;
 
   if (!partner) return null;
 
-  const { data: verif } = await client
+  const { data: verif, error: verificationError } = await admin
     .from("partner_verifications")
     .select("status, document_path")
     .eq("partner_id", partner.id)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
+  if (verificationError) throw verificationError;
 
   const meta = extractPublicPartnerMeta(partner.contact_info, partner.name);
   return {
@@ -457,22 +459,60 @@ export async function readOwnPartnerApplication(
   };
 }
 
+// Call only with the profile ID from a verified request account. Document
+// paths stay server-side and are reduced to a boolean in the response.
+export async function readOwnPartnerApplication(
+  userId: string,
+): Promise<OwnPartnerApplicationStatus | null> {
+  return readApplication(createPrivilegedSupabaseClient(), userId);
+}
+
+const pendingApplicationConflict = {
+  ok: false,
+  status: 409,
+  code: "CONFLICT",
+  message: "Pengajuan mitra Anda sudah masuk dan sedang menunggu verifikasi.",
+} as const;
+
+function applicationId(userId: string, previousId?: string) {
+  // Concurrent requests for the same application round share a primary key.
+  const hex = createHash("sha256")
+    .update(`warisan:partner-application:${userId}:${previousId ?? "initial"}`)
+    .digest("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-8${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}
+
+export function logPartnerApplicationFailure(
+  requestId: string,
+  stage: string,
+  code?: string,
+) {
+  process.stderr.write(
+    JSON.stringify({
+      event: "partner_application_failed",
+      requestId,
+      stage,
+      code,
+    }) + "\n",
+  );
+}
+
 export async function submitPartnerApplication(params: {
-  client: SupabaseClient<Database>;
   userId: string;
+  requestId: string;
   input: PartnerApplicationInput;
   documentBytes?: Uint8Array | null;
 }): Promise<
   | { ok: true; application: OwnPartnerApplicationStatus }
   | { ok: false; status: number; code: string; message: string }
 > {
-  const { client, userId, input, documentBytes } = params;
-
-  const existing = await readOwnPartnerApplication(client, userId);
-  if (
-    existing &&
-    (existing.status === "pending" || existing.status === "verified")
-  ) {
+  const { userId, requestId, input, documentBytes } = params;
+  const admin = createPrivilegedSupabaseClient();
+  const existing = await readApplication(admin, userId);
+  if (existing?.status === "pending" && existing.verification_status) {
+    return pendingApplicationConflict;
+  }
+  if (existing && !["pending", "rejected"].includes(existing.status)) {
     return {
       ok: false,
       status: 409,
@@ -480,7 +520,7 @@ export async function submitPartnerApplication(params: {
       message:
         existing.status === "verified"
           ? "Akun Anda sudah terdaftar sebagai Mitra terverifikasi."
-          : "Pengajuan mitra Anda sedang dalam proses verifikasi dan tidak dapat diduplikasi.",
+          : "Akses Mitra Anda sedang ditangguhkan. Hubungi Administrator WARISAN.",
     };
   }
 
@@ -507,62 +547,116 @@ export async function submitPartnerApplication(params: {
       : {}),
   };
 
-  // Insert via user-scoped client so RLS enforces owner_id = auth.uid() and status = 'pending'
-  const { data: created, error: createErr } = await client
-    .from("partners")
-    .insert({
-      owner_id: userId,
-      name: input.name,
-      type: input.type,
-      description: input.description,
-      contact_info: contactInfo,
-      status: "pending",
-    })
-    .select(
-      "id, name, type, description, contact_info, status, created_at, updated_at",
-    )
-    .single();
+  const resume = existing?.status === "pending" ? existing : null;
+  const id = resume?.id ?? applicationId(userId, existing?.id);
+  let docPath: string | null = null;
+  const bucket = admin.storage.from(PARTNER_DOC_BUCKET);
+  if (validatedDoc && documentBytes) {
+    const path = `${id}/${randomUUID()}.${validatedDoc.ext}`;
+    const { error } = await bucket.upload(path, documentBytes, {
+      contentType: validatedDoc.mime,
+      upsert: false,
+    });
+    if (error) {
+      logPartnerApplicationFailure(requestId, "upload", error.name);
+      return {
+        ok: false,
+        status: 503,
+        code: "DOCUMENT_UPLOAD_FAILED",
+        message:
+          "Dokumen pendukung gagal diunggah. Coba unggah kembali atau kirim pengajuan tanpa dokumen.",
+      };
+    }
+    docPath = path;
+  }
+
+  async function removeDocument() {
+    if (!docPath) return;
+    const { error } = await bucket.remove([docPath]);
+    if (error)
+      logPartnerApplicationFailure(requestId, "document_cleanup", error.name);
+  }
+
+  // The caller supplies only its verified account ID. No privileged columns,
+  // document paths, or status are accepted from the browser.
+  const { data: created, error: createErr } = resume
+    ? { data: resume, error: null }
+    : await admin
+        .from("partners")
+        .insert({
+          id,
+          owner_id: userId,
+          name: input.name,
+          type: input.type,
+          description: input.description,
+          contact_info: contactInfo,
+          status: "pending",
+        })
+        .select("id, name, type, description, status, created_at, updated_at")
+        .single();
 
   if (createErr || !created) {
+    await removeDocument();
+    if (createErr?.code === "23505") return pendingApplicationConflict;
+    logPartnerApplicationFailure(requestId, "partner_insert", createErr?.code);
+    if (createErr?.code === "23514") {
+      return {
+        ok: false,
+        status: 422,
+        code: "VALIDATION_ERROR",
+        message:
+          "Data pengajuan tidak memenuhi syarat. Periksa jenis mitra dan isian formulir.",
+      };
+    }
     return {
       ok: false,
       status: 503,
       code: "SERVICE_UNAVAILABLE",
-      message: "Pengajuan mitra belum dapat disimpan saat ini.",
+      message:
+        "Data Mitra gagal disimpan. Coba lagi dan sertakan ID permintaan jika masalah berulang.",
     };
   }
 
-  let docPath: string | null = null;
-  const admin = createPrivilegedSupabaseClient();
-  if (validatedDoc && documentBytes) {
-    const path = `${created.id}/${randomUUID()}.${validatedDoc.ext}`;
-    const up = await admin.storage
-      .from(PARTNER_DOC_BUCKET)
-      .upload(path, documentBytes, {
-        contentType: validatedDoc.mime,
-        upsert: false,
-      });
-    if (!up.error) {
-      docPath = path;
-    }
-  }
-
-  await admin
+  const { error: verificationErr } = await admin
     .from("partner_verifications")
     .insert({
+      id,
       partner_id: created.id,
       document_path: docPath,
       status: "pending",
-    })
-    .then(() => undefined);
+    });
+  if (verificationErr) {
+    const { data: saved, error: lookupErr } = await admin
+      .from("partner_verifications")
+      .select("document_path")
+      .eq("id", id)
+      .maybeSingle();
+    if (!lookupErr && (!saved || saved.document_path !== docPath)) {
+      await removeDocument();
+    }
+    if (verificationErr.code === "23505") return pendingApplicationConflict;
+    logPartnerApplicationFailure(
+      requestId,
+      "verification_insert",
+      verificationErr.code,
+    );
+    return {
+      ok: false,
+      status: 503,
+      code: "VERIFICATION_CREATE_FAILED",
+      message:
+        "Antrean verifikasi belum dapat dibuat. Kirim ulang untuk melanjutkan pengajuan yang sama.",
+    };
+  }
 
-  await createSystemNotification({
+  const notification = await createSystemNotification({
     userId,
     type: "partner_applied",
     title: "Pengajuan Mitra Budaya Diterima",
     message: `Pengajuan "${created.name}" telah diterima dan menunggu verifikasi Administrator WARISAN.`,
     href: "/profil#pengajuan-mitra",
   });
+  if (!notification.id) logPartnerApplicationFailure(requestId, "notification");
 
   return {
     ok: true,
@@ -572,8 +666,8 @@ export async function submitPartnerApplication(params: {
       type: created.type,
       type_label: PARTNER_TYPE_LABELS[created.type] ?? created.type,
       description: created.description,
-      region: input.region,
-      expertise: input.expertise,
+      region: resume?.region ?? input.region,
+      expertise: resume?.expertise ?? input.expertise,
       status: created.status,
       status_label: PARTNER_STATUS_LABELS[created.status] ?? created.status,
       has_verification_document: Boolean(docPath),

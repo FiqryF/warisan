@@ -84,6 +84,20 @@ test.describe.serial("Phase 7.13 — Partner Dashboard E2E", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: /Ringkasan Dasbor Mitra/i }),
     ).toBeVisible();
+    const desktop = page.getByRole("navigation", {
+      name: "Navigasi mitra desktop",
+    });
+    await expect(
+      desktop.getByRole("link", { name: "Ringkasan" }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(
+      page.getByRole("region", { name: "Jadwal mendatang" }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("region", { name: "Perlu ditindaklanjuti" })
+        .getByRole("link", { name: /Pengajuan peserta/ }),
+    ).toHaveAttribute("href", "/mitra/peserta");
     await assertNoHorizontalOverflow(page);
     await assertAccessible(page);
     await page.screenshot({
@@ -205,16 +219,33 @@ test.describe.serial("Phase 7.13 — Partner Dashboard E2E", () => {
     await assertNoHorizontalOverflow(page);
     await assertAccessible(page);
 
-    // 4. Mobile viewport (390x844) + bottom navigation check
+    // 4. Mobile drawer and route transition
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/mitra");
-    await expect(
-      page.getByRole("navigation", { name: "Navigasi mitra mobile" }),
-    ).toBeVisible();
+    const mobileTrigger = page.getByRole("button", {
+      name: "Buka navigasi mitra",
+    });
+    const mobileNav = page.getByRole("navigation", {
+      name: "Navigasi mitra mobile",
+    });
+    await expect(mobileNav).toBeHidden();
     await assertNoHorizontalOverflow(page);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "09-mitra-mobile-390.png"),
-      fullPage: true,
     });
+    await page.setViewportSize({ width: 320, height: 720 });
+    await assertNoHorizontalOverflow(page);
+    await mobileTrigger.click();
+    await expect(mobileNav.getByRole("link")).toHaveCount(11);
+    await assertAccessible(page);
+    await page.keyboard.press("Escape");
+    await expect(mobileTrigger).toBeFocused();
+    await mobileTrigger.click();
+    await mobileNav
+      .getByRole("link", { name: "Workshop", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/mitra\/workshop$/);
+    await expect(mobileNav).toBeHidden();
+    await assertNoHorizontalOverflow(page);
   });
 });

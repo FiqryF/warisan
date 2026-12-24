@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  DiscoveryHeading,
   DiscoveryLink,
   DiscoveryPhoto,
 } from "@/components/shared/discovery-ui";
@@ -33,11 +34,9 @@ export const workshopPreviews = [
 ] as const;
 
 export function UserCultureMap({
-  overview = false,
   locations,
   unavailable = false,
 }: Readonly<{
-  overview?: boolean;
   locations: readonly CulturalLocation[];
   unavailable?: boolean;
 }>) {
@@ -45,31 +44,31 @@ export function UserCultureMap({
     <section
       id="arsip"
       aria-label="Peta Budaya Nusantara"
-      className="stitch-map-section stitch-map-user user-culture-map"
+      className="stitch-map-section stitch-map-landing user-culture-map"
     >
-      {overview && (
-        <div className="user-section-heading">
-          <div>
-            <h2>Peta budaya Nusantara</h2>
-            <p className="lg:hidden">
-              Pilih penanda untuk melihat lokasi dan ceritanya.
-            </p>
-            <p className="home-title hidden lg:block">
-              Pilih titik untuk membaca <em>ceritanya</em>
-            </p>
-          </div>
-          <DiscoveryLink
-            href={userRoutes.arsip.href + "/peta"}
-            variant="outline"
+      <CulturalMap
+        locations={locations}
+        categories={[...new Set(locations.map(({ category }) => category))]}
+        mode="user"
+        landingStyle
+        heading={
+          <DiscoveryHeading
+            title={
+              <>
+                Jelajahi Budaya dari Berbagai <em>Penjuru Nusantara.</em>
+              </>
+            }
           >
-            Jelajahi Peta Budaya
-          </DiscoveryLink>
-        </div>
-      )}
+            <p>Pilih penanda untuk mengenal lokasi budaya di Nusantara.</p>
+          </DiscoveryHeading>
+        }
+      />
+      <DiscoveryLink href={userRoutes.arsip.href + "/peta"} variant="text">
+        Jelajahi Peta Budaya
+      </DiscoveryLink>
       {unavailable && (
         <p role="status">Pratinjau peta sementara tidak tersedia.</p>
       )}
-      <CulturalMap locations={locations} mode="user" />
     </section>
   );
 }

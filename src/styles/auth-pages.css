@@ -96,14 +96,6 @@
     color: var(--primary);
   }
 
-  .auth-pages .auth-brand .stitch-brand rect {
-    fill: var(--primary);
-  }
-
-  .auth-pages .auth-brand .stitch-brand svg path {
-    stroke: #faf8f5;
-  }
-
   .auth-pages .auth-brand .stitch-brand:focus-visible {
     outline-color: var(--ring);
   }

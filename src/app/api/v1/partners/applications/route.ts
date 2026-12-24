@@ -9,6 +9,7 @@ import {
   partnerApplicationSchema,
 } from "@/features/partners/schemas";
 import {
+  logPartnerApplicationFailure,
   readOwnPartnerApplication,
   submitPartnerApplication,
 } from "@/features/partners/server/service";
@@ -20,33 +21,69 @@ function buildHeaders(requestId: string) {
   };
 }
 
+function accountError(requestId: string, state: string) {
+  const error =
+    state === "guest"
+      ? {
+          status: 401,
+          code: "UNAUTHENTICATED",
+          message:
+            "Sesi Anda sudah berakhir atau belum tersedia. Silakan masuk kembali.",
+        }
+      : state === "unavailable"
+        ? {
+            status: 503,
+            code: "SERVICE_UNAVAILABLE",
+            message: "Sesi belum dapat diperiksa. Coba lagi sebentar.",
+          }
+        : {
+            status: 403,
+            code: "FORBIDDEN",
+            message: "Akun Anda tidak dapat mengakses pengajuan Mitra Budaya.",
+          };
+  return NextResponse.json(
+    {
+      success: false,
+      error: { code: error.code, message: error.message },
+      request_id: requestId,
+    },
+    { status: error.status, headers: buildHeaders(requestId) },
+  );
+}
+
+function unavailable(requestId: string, stage: string) {
+  logPartnerApplicationFailure(requestId, stage);
+  return NextResponse.json(
+    {
+      success: false,
+      error: {
+        code: "SERVICE_UNAVAILABLE",
+        message: "Status pengajuan belum dapat diperiksa. Coba lagi sebentar.",
+      },
+      request_id: requestId,
+    },
+    { status: 503, headers: buildHeaders(requestId) },
+  );
+}
+
 export async function GET() {
   const requestId = randomUUID();
   const headers = buildHeaders(requestId);
   const client = await createRequestSupabaseClient();
   const account = await readAccount(client);
   if (account.state !== "allowed") {
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: account.state === "guest" ? "UNAUTHENTICATED" : "FORBIDDEN",
-          message: "Autentikasi diperlukan.",
-        },
-        request_id: requestId,
-      },
-      { status: account.state === "guest" ? 401 : 403, headers },
-    );
+    return accountError(requestId, account.state);
   }
 
-  const application = await readOwnPartnerApplication(
-    client,
-    account.profile.id,
-  );
-  return NextResponse.json(
-    { success: true, data: { application }, request_id: requestId },
-    { status: 200, headers },
-  );
+  try {
+    const application = await readOwnPartnerApplication(account.profile.id);
+    return NextResponse.json(
+      { success: true, data: { application }, request_id: requestId },
+      { status: 200, headers },
+    );
+  } catch {
+    return unavailable(requestId, "read");
+  }
 }
 
 async function parsePartnerApplicationInput(request: Request): Promise<
@@ -82,6 +119,18 @@ async function parsePartnerApplicationInput(request: Request): Promise<
 
     let docBytes: Uint8Array | null = null;
     const docFile = fd.get("document");
+    if (
+      typeof docFile === "string" ||
+      (docFile instanceof File && docFile.name && docFile.size === 0)
+    ) {
+      return {
+        ok: false,
+        status: 422,
+        code: "VALIDATION_ERROR",
+        message:
+          "Dokumen pendukung kosong atau bukan berkas. Pilih PDF, JPEG, atau PNG.",
+      };
+    }
     if (docFile instanceof File && docFile.size > 0) {
       if (docFile.size > PARTNER_DOC_MAX_BYTES) {
         return {
@@ -142,18 +191,10 @@ export async function POST(request: Request) {
   const client = await createRequestSupabaseClient();
   const account = await readAccount(client);
   if (account.state !== "allowed") {
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: account.state === "guest" ? "UNAUTHENTICATED" : "FORBIDDEN",
-          message: "Autentikasi diperlukan untuk mengajukan menjadi mitra.",
-        },
-        request_id: requestId,
-      },
-      { status: account.state === "guest" ? 401 : 403, headers },
-    );
+    return accountError(requestId, account.state);
   }
+  if (account.profile.role === "admin")
+    return accountError(requestId, "denied");
 
   const inputRes = await parsePartnerApplicationInput(request);
   if (!inputRes.ok) {
@@ -185,12 +226,17 @@ export async function POST(request: Request) {
     );
   }
 
-  const res = await submitPartnerApplication({
-    client,
-    userId: account.profile.id,
-    input: parsed.data,
-    documentBytes: docBytes,
-  });
+  let res;
+  try {
+    res = await submitPartnerApplication({
+      requestId,
+      userId: account.profile.id,
+      input: parsed.data,
+      documentBytes: docBytes,
+    });
+  } catch {
+    return unavailable(requestId, "submit");
+  }
 
   if (!res.ok) {
     return NextResponse.json(

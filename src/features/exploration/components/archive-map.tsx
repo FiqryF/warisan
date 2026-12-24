@@ -84,7 +84,7 @@ export function ArchiveMap({
       <CulturalMap
         locations={mapLocations(data, base)}
         mode="user"
-        atlas={atlas}
+        landingStyle={atlas}
         center={center}
         zoom={singleLocation ? 7 : 5}
         filterControls={false}

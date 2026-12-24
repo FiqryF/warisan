@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { ArrowRight, ListFilter, MapPin, Search } from "lucide-react";
+import { ListFilter, MapPin, Search } from "lucide-react";
 import {
   DiscoveryIcon,
   DiscoveryPhoto,
@@ -51,7 +51,7 @@ function LocationPriority({
   if (!location.priorityLabel) return null;
 
   return (
-    <div className="my-2 grid gap-1 text-sm">
+    <div className="cultural-location-priority my-2 grid gap-1 text-sm">
       <p>Prioritas regenerasi · {location.priorityLabel}</p>
       {location.priorityScope && <p>{location.priorityScope}</p>}
       {location.priorityHref && (
@@ -78,7 +78,7 @@ export function CulturalMap({
   markPriority = false,
   cluster = false,
   filterControls = true,
-  atlas = false,
+  landingStyle = mode === "public",
 }: Readonly<{
   locations: readonly CulturalLocation[];
   center?: readonly [number, number];
@@ -94,7 +94,7 @@ export function CulturalMap({
   markPriority?: boolean;
   cluster?: boolean;
   filterControls?: boolean;
-  atlas?: boolean;
+  landingStyle?: boolean;
 }>) {
   const section = useRef<HTMLDivElement>(null);
   const filterMenu = useRef<HTMLDetailsElement>(null);
@@ -107,16 +107,18 @@ export function CulturalMap({
   const active =
     filtered.find(({ id }) => id === (selectedLocation ?? selected)) ??
     filtered[0];
-  const emptyMessage = atlas
-    ? "Tidak ada lokasi di area ini. Geser peta atau ubah filter untuk mencari lokasi lain."
-    : mode === "public"
-      ? "Destinasi tidak ditemukan. Coba kata kunci atau kategori lain."
-      : "Belum ada lokasi contoh untuk kategori ini.";
+  const emptyMessage =
+    landingStyle && cluster
+      ? "Tidak ada lokasi di area ini. Geser peta atau ubah filter untuk mencari lokasi lain."
+      : landingStyle
+        ? "Destinasi tidak ditemukan. Coba kata kunci atau kategori lain."
+        : "Belum ada lokasi contoh untuk kategori ini.";
   const cardStyle: (CSSProperties & { "--location-tone": string }) | undefined =
-    mode === "public" && active?.photoTone
+    landingStyle && active?.photoTone
       ? { "--location-tone": active.photoTone }
       : undefined;
   const categoryLabels = getCategoryLabels(locations);
+  const LocationTitle = heading ? "h3" : "h2";
   useEffect(() => {
     if (!section.current) return;
     const observer = new IntersectionObserver(
@@ -154,22 +156,41 @@ export function CulturalMap({
     closeFilterMenu();
   }
 
+  const locationList = mode === "user" && !!filtered.length && (
+    <details className="cultural-map-location-list border-t border-border">
+      <summary className="ui-focus min-h-11 cursor-pointer rounded-md py-3 text-sm font-semibold text-primary">
+        Daftar lokasi pada peta
+      </summary>
+      <fieldset className="grid gap-1">
+        <legend className="sr-only">Daftar lokasi alternatif peta</legend>
+        {filtered.map((location) => (
+          <button
+            key={location.id}
+            type="button"
+            onClick={() => select(location.id)}
+            aria-pressed={location.id === active?.id}
+            className="ui-focus flex min-h-11 items-center gap-2 rounded-md px-2 text-left text-sm font-semibold text-primary hover:bg-secondary aria-pressed:bg-secondary"
+          >
+            <MapPin size={16} aria-hidden="true" />
+            {location.name}
+          </button>
+        ))}
+      </fieldset>
+    </details>
+  );
+
   return (
     <div
       id="peta-lokasi"
       ref={section}
-      className={cn(
-        "cultural-map",
-        mode === "user" && "cultural-map-user",
-        atlas && "cultural-map-atlas",
-      )}
+      className={cn("cultural-map", mode === "user" && "cultural-map-user")}
     >
-      {(!atlas || heading || filterControls) && (
+      {(heading || filterControls) && (
         <div className="cultural-map-header">
           {heading}
           {filterControls && (
             <div className="cultural-map-toolbar">
-              {mode === "public" ? (
+              {landingStyle ? (
                 <>
                   <label className="cultural-map-search">
                     <Search size={18} aria-hidden="true" />
@@ -258,7 +279,8 @@ export function CulturalMap({
             selected={active?.id}
             locations={filtered}
             onSelect={select}
-            overview={mode === "public"}
+            overview={landingStyle && !cluster}
+            landingStyle={landingStyle}
             onViewportChange={onViewportChange}
             markPriority={markPriority}
             cluster={cluster}
@@ -275,12 +297,11 @@ export function CulturalMap({
           </output>
           {active && (
             <div className="cultural-location-content">
-              {(!atlas || active.photo) && (
+              {(!landingStyle || active.photo || mode === "public") && (
                 <div
                   className={cn(
                     "cultural-location-photo relative overflow-hidden bg-secondary",
-                    mode === "user" &&
-                      "hidden aspect-[2.15] rounded-lg lg:block",
+                    !landingStyle && "hidden aspect-[2.15] rounded-lg lg:block",
                   )}
                 >
                   {active.photo && (
@@ -288,7 +309,7 @@ export function CulturalMap({
                       src={active.photo}
                       alt=""
                       sizes={
-                        mode === "public"
+                        landingStyle
                           ? "(min-width: 1024px) 296px, min(296px, 90vw)"
                           : "290px"
                       }
@@ -296,50 +317,38 @@ export function CulturalMap({
                   )}
                 </div>
               )}
-              {mode === "public" ? (
+              {landingStyle ? (
                 <div className="cultural-location-summaries">
-                  {locations.map((location) => (
-                    <div
-                      key={location.id}
-                      aria-hidden={location.id !== active.id || undefined}
-                    >
-                      <p className="cultural-location-mobile-category">
-                        {categoryLabels.get(location.category) ??
-                          location.category}
-                      </p>
-                      <h3 className="cultural-location-title">
-                        {location.name}
-                      </h3>
-                      <p className="cultural-location-description">
-                        {location.description}
-                      </p>
-                      <div className="cultural-location-meta">
-                        <p>
+                  {(mode === "public" ? locations : [active]).map(
+                    (location) => (
+                      <div
+                        key={location.id}
+                        aria-hidden={location.id !== active.id || undefined}
+                      >
+                        <p className="cultural-location-mobile-category">
                           {categoryLabels.get(location.category) ??
                             location.category}
                         </p>
-                        <p className="flex items-center gap-1.5">
-                          <MapPin size={14} aria-hidden="true" />
-                          {location.region}
+                        <LocationTitle className="cultural-location-title">
+                          {location.name}
+                        </LocationTitle>
+                        <p className="cultural-location-description">
+                          {location.description}
                         </p>
+                        <div className="cultural-location-meta">
+                          <p>
+                            {categoryLabels.get(location.category) ??
+                              location.category}
+                          </p>
+                          <p className="flex items-center gap-1.5">
+                            <MapPin size={14} aria-hidden="true" />
+                            {location.region}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ),
+                  )}
                 </div>
-              ) : atlas ? (
-                <>
-                  <h2>{active.name}</h2>
-                  <p className="cultural-atlas-meta">
-                    {categoryLabels.get(active.category) ?? active.category}
-                  </p>
-                  <p className="cultural-atlas-meta">
-                    <MapPin size={15} aria-hidden="true" />
-                    {active.region}
-                  </p>
-                  <p className="cultural-atlas-description">
-                    {active.description}
-                  </p>
-                </>
               ) : (
                 <>
                   <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground lg:mt-4">
@@ -360,15 +369,14 @@ export function CulturalMap({
                   href={active.detailHref || active.source}
                   className={cn(
                     "ui-focus cultural-location-source inline-flex min-h-11 items-center gap-2",
-                    mode === "user" &&
+                    !landingStyle &&
                       "text-sm font-semibold text-primary underline underline-offset-4",
                   )}
                 >
                   {active.detailHref
                     ? "Lihat detail budaya"
                     : "Baca sumber lokasi"}
-                  {mode === "public" && <DiscoveryIcon name="arrow_forward" />}
-                  {atlas && <ArrowRight size={16} aria-hidden="true" />}
+                  {landingStyle && <DiscoveryIcon name="arrow_forward" />}
                 </a>
               )}
             </div>
@@ -377,38 +385,16 @@ export function CulturalMap({
             <p
               className={cn(
                 "text-sm",
-                mode === "user" && "text-muted-foreground",
+                !landingStyle && "text-muted-foreground",
               )}
             >
               {emptyMessage}
             </p>
           )}
-          {mode === "user" && !!filtered.length && (
-            <details className="border-t border-border">
-              <summary className="ui-focus min-h-11 cursor-pointer rounded-md py-3 text-sm font-semibold text-primary">
-                Daftar lokasi pada peta
-              </summary>
-              <fieldset className="grid gap-1">
-                <legend className="sr-only">
-                  Daftar lokasi alternatif peta
-                </legend>
-                {filtered.map((location) => (
-                  <button
-                    key={location.id}
-                    type="button"
-                    onClick={() => select(location.id)}
-                    aria-pressed={location.id === active?.id}
-                    className="ui-focus flex min-h-11 items-center gap-2 rounded-md px-2 text-left text-sm font-semibold text-primary hover:bg-secondary aria-pressed:bg-secondary"
-                  >
-                    <MapPin size={16} aria-hidden="true" />
-                    {location.name}
-                  </button>
-                ))}
-              </fieldset>
-            </details>
-          )}
+          {!landingStyle && locationList}
         </div>
       </div>
+      {landingStyle && locationList}
     </div>
   );
 }

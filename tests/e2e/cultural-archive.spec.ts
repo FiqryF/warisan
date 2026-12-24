@@ -219,6 +219,36 @@ test("archive fits five viewports and keeps the User shell", async ({
       .getByRole("heading", { name: "Kampung Naga", exact: true }),
   ).toBeVisible();
   await picture(page, info, "arsip-beranda");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const homeMap = page.getByRole("region", {
+    name: "Peta Budaya Nusantara",
+    exact: true,
+  });
+  const homeSearch = homeMap.getByRole("searchbox", {
+    name: "Cari destinasi budaya",
+  });
+  await homeSearch.fill("Borobudur");
+  const homeLocation = homeMap.getByRole("heading", {
+    name: "Candi Borobudur",
+  });
+  await expect(homeLocation).toBeVisible();
+  await expect(homeLocation).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(
+    homeMap.getByRole("link", { name: "Lihat detail budaya" }),
+  ).toHaveAttribute("href", "/arsip-budaya/borobudur");
+  await expect(homeMap.locator(".cultural-map-details")).toHaveCSS(
+    "border-radius",
+    "28px",
+  );
+  await homeSearch.clear();
+  await homeSearch.blur();
+  await expect(
+    homeMap.locator(".leaflet-overlay-pane path").first(),
+  ).toBeVisible();
+  await homeMap.screenshot({
+    path: info.outputPath("user-peta-beranda.png"),
+    animations: "disabled",
+  });
   await page.goto("/arsip-budaya");
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 860 });
@@ -249,6 +279,8 @@ test("archive fits five viewports and keeps the User shell", async ({
     name: "Peta interaktif lokasi budaya",
   });
   await expect(map).toBeVisible();
+  const card = page.locator(".user-map-atlas .cultural-map-details");
+  await expect(card).toHaveCSS("border-radius", "28px");
   const province = page.getByLabel("Provinsi", { exact: true });
   const category = page.getByRole("combobox", {
     name: "Kategori",
@@ -265,10 +297,21 @@ test("archive fits five viewports and keeps the User shell", async ({
     page.getByRole("link", { name: "Lihat detail budaya" }),
   ).toHaveAttribute("href", "/arsip-budaya/borobudur");
   await expect(province).toHaveValue("Jawa Tengah");
+  await page
+    .getByRole("combobox", { name: "Lapisan peta" })
+    .selectOption("regeneration");
+  await page.getByRole("button", { name: "Terapkan filter" }).click();
+  await expect(
+    page.getByRole("list", { name: "Legenda prioritas regenerasi" }),
+  ).toBeVisible();
+  await expect(
+    map.getByRole("button", { name: "Candi Borobudur · Belum dinilai" }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "Atur ulang" }).click();
   await expect(province).toBeHidden();
   await expect(category).toHaveValue("");
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(card).toHaveCSS("border-radius", "16px");
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBe(390);

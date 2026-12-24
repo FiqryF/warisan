@@ -455,13 +455,32 @@ export async function decideAdminPartnerVerification(
   // Conditional atomic update on `status = 'pending'` prevents race conditions
   const { data: updatedVerif, error: vErr } = await admin
     .from("partner_verifications")
-    .update({ status: nextVerifStatus, reviewed_at: nowIso })
+    .update({
+      status: nextVerifStatus,
+      reviewed_at: nowIso,
+      reviewer_id: profile.id,
+    })
     .eq("id", verif.id)
     .eq("status", "pending")
     .select("id")
     .maybeSingle();
 
-  if (vErr || !updatedVerif) {
+  if (vErr) {
+    process.stderr.write(
+      JSON.stringify({
+        event: "partner_verification_decision_failed",
+        code: vErr.code,
+      }) + "\n",
+    );
+    return {
+      ok: false,
+      status: 503,
+      code: "UPDATE_FAILED",
+      message:
+        "Keputusan belum dapat disimpan. Muat ulang daftar verifikasi dan coba lagi.",
+    };
+  }
+  if (!updatedVerif) {
     return {
       ok: false,
       status: 409,
@@ -479,7 +498,7 @@ export async function decideAdminPartnerVerification(
     // Compensating rollback to keep verification & partner consistent
     await admin
       .from("partner_verifications")
-      .update({ status: "pending", reviewed_at: null })
+      .update({ status: "pending", reviewed_at: null, reviewer_id: null })
       .eq("id", verif.id);
     return {
       ok: false,
@@ -504,7 +523,7 @@ export async function decideAdminPartnerVerification(
         .eq("id", partner.id);
       await admin
         .from("partner_verifications")
-        .update({ status: "pending", reviewed_at: null })
+        .update({ status: "pending", reviewed_at: null, reviewer_id: null })
         .eq("id", verif.id);
       return {
         ok: false,

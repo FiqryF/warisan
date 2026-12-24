@@ -308,7 +308,11 @@ async function ArchiveMapSection({
       <section
         id="arsip"
         aria-label="Peta Budaya Nusantara"
-        className="grid gap-3"
+        className={
+          atlas
+            ? "stitch-map-section stitch-map-landing user-map-atlas grid gap-3"
+            : "grid gap-3"
+        }
       >
         <ArchiveMap
           key={query.toString()}

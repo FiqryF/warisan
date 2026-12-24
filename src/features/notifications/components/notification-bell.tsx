@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { DiscoveryIcon } from "@/components/shared/discovery-ui";
 import type { NotificationItem } from "../schemas";
 
-export function NotificationBellMenu() {
+export function NotificationBellMenu({
+  inboxHref = "/notifikasi",
+}: Readonly<{ inboxHref?: string }> = {}) {
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loaded, setLoaded] = useState(false);
@@ -103,7 +105,7 @@ export function NotificationBellMenu() {
             Notifikasi ({unreadCount} baru)
           </span>
           <Link
-            href="/notifikasi"
+            href={inboxHref}
             onClick={(e) =>
               e.currentTarget.closest("details")?.removeAttribute("open")
             }
@@ -131,7 +133,7 @@ export function NotificationBellMenu() {
                 }
               >
                 <Link
-                  href={item.href ?? "/notifikasi"}
+                  href={item.href ?? inboxHref}
                   onClick={(e) => {
                     if (!item.read_at) void handleMarkRead(item.id);
                     e.currentTarget.closest("details")?.removeAttribute("open");
