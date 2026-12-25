@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowRight,
   ChartNoAxesColumnIncreasing,
   BookOpen,
   FileCheck2,
@@ -140,7 +139,6 @@ export default async function AdminDashboardHomePage() {
                         </span>
                         <span className="flex shrink-0 items-center gap-2 font-bold tabular-nums">
                           {number.format(count)}
-                          <ArrowRight size={14} aria-hidden="true" />
                         </span>
                       </>
                     );
@@ -173,11 +171,6 @@ export default async function AdminDashboardHomePage() {
                                             {item.kind}
                                           </small>
                                         </span>
-                                        <ArrowRight
-                                          size={14}
-                                          className="shrink-0"
-                                          aria-hidden="true"
-                                        />
                                       </Link>
                                     </li>
                                   ),

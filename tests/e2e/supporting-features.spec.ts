@@ -75,6 +75,14 @@ test.describe.serial("Phase 7.12 — Supporting Features E2E", () => {
       fullPage: true,
     });
 
+    // 3b. Daftar Mitra Budaya (/profil/daftar-mitra) — separated page + WCAG 2.2 AA
+    await page.goto("/profil/daftar-mitra");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Daftar Mitra Budaya/i }),
+    ).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+    await assertAccessible(page);
+
     // 4. Pelaku Budaya directory (/pelaku-budaya) & detail
     await page.goto("/pelaku-budaya");
     await expect(

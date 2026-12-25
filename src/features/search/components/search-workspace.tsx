@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Filter, RotateCcw, Search, Star } from "lucide-react";
+import { Filter, RotateCcw, Search, Star } from "lucide-react";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { formatRupiah } from "@/features/experiences/engine";
 import { PARTNER_TYPE_LABELS } from "@/features/partners/schemas";
@@ -406,7 +406,6 @@ export function SearchWorkspace({
                   className="ui-focus inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline"
                 >
                   <span>Buka Halaman</span>
-                  <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </div>
             </Card>

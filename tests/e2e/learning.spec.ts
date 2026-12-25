@@ -322,10 +322,10 @@ test.describe.serial("Phase 7.7 — Pembelajaran Bahasa Daerah E2E", () => {
     // 6. Verify Learning Path reflects real progress & Lesson 2 unlocked + Screenshot 11
     await page.getByRole("link", { name: "Kembali ke Jalur Belajar" }).click();
     await expect(page).toHaveURL(/\/belajar-bahasa\/sunda$/);
-    await expect(page.getByText(/1 dari 9 pelajaran selesai/)).toBeVisible();
-    await expect(page.getByText("11%").first()).toBeVisible();
+    await expect(page.getByText(/1 dari 12 pelajaran selesai/)).toBeVisible();
+    await expect(page.getByText("8%").first()).toBeVisible();
     await page.reload();
-    await expect(page.getByText(/1 dari 9 pelajaran selesai/)).toBeVisible();
+    await expect(page.getByText(/1 dari 12 pelajaran selesai/)).toBeVisible();
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "11-learning-progress.png"),
       fullPage: true,
@@ -421,7 +421,7 @@ test.describe.serial("Phase 7.7 — Pembelajaran Bahasa Daerah E2E", () => {
     await page.goto("/belajar-bahasa");
     await expect(page.getByText("20 XP").first()).toBeVisible();
     await expect(page.getByText("1 hari").first()).toBeVisible();
-    await expect(page.getByText("1 / 36")).toBeVisible();
+    await expect(page.getByText("1 / 48")).toBeVisible();
     await expect(page.getByText("Tercapai").first()).toBeVisible();
     await expect(page.getByText(sundaLesson1.title).first()).toBeVisible();
     await page.screenshot({
@@ -437,22 +437,19 @@ test.describe.serial("Phase 7.7 — Pembelajaran Bahasa Daerah E2E", () => {
         .locator(":scope > .stitch-mono")
         .filter({ hasText: /Bahasa Sunda/ }),
     ).toBeVisible();
-    await expect(learningCard.getByText("11% selesai")).toBeVisible();
+    await expect(learningCard.getByText("8% selesai")).toBeVisible();
     await expect(learningCard.locator(":scope > .stitch-intro")).toContainText(
-      "1 dari 9 pelajaran selesai",
+      "1 dari 12 pelajaran selesai",
     );
     await expect(
       learningCard.getByRole("progressbar", {
         name: "Kemajuan pelajaran",
         exact: true,
       }),
-    ).toHaveJSProperty("value", 11);
+    ).toHaveJSProperty("value", 8);
     await expect(
       learningCard.getByRole("link", { name: "Lanjutkan Belajar" }),
-    ).toHaveAttribute(
-      "href",
-      `/belajar-bahasa/sunda/pelajaran/${sundaLesson2.id}`,
-    );
+    ).toHaveAttribute("href", "/belajar-bahasa");
     await assertAccessible(page);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "13-beranda-learning-progress.png"),
@@ -463,7 +460,7 @@ test.describe.serial("Phase 7.7 — Pembelajaran Bahasa Daerah E2E", () => {
     await logout(page, origin);
     await loginAs(page, "learner");
     await expect(
-      page.locator(".user-learning-preview").getByText("11% selesai"),
+      page.locator(".user-learning-preview").getByText("8% selesai"),
     ).toBeVisible();
 
     // 11. Cross-user isolation: learner2 has 0 XP, empty history, and Lesson 2 still locked!

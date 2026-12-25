@@ -20,20 +20,20 @@ const firstLessonExercises = learningCourses[0].units[0].lessons[0].quiz
   .exercises as StoredExercise[];
 
 describe("learning dataset validation", () => {
-  it("validates 4 languages, 12 units, 36 lessons, 36 quizzes, and 180 exercises", () => {
+  it("validates 4 languages, 16 units (including Aksara), 48 lessons, 48 quizzes, and 264 exercises", () => {
     const summary = validateLearningPreview(learningCourses);
     expect(summary.languages).toBe(4);
-    expect(summary.units).toBe(12);
-    expect(summary.lessons).toBe(36);
-    expect(summary.quizzes).toBe(36);
-    expect(summary.exercises).toBe(180);
-    expect(summary.vocabulary_items).toBeGreaterThanOrEqual(144);
+    expect(summary.units).toBe(16);
+    expect(summary.lessons).toBe(48);
+    expect(summary.quizzes).toBe(48);
+    expect(summary.exercises).toBe(264);
+    expect(summary.vocabulary_items).toBeGreaterThanOrEqual(250);
     expect(summary.exercise_types).toEqual({
-      multiple_choice: 36,
-      matching: 36,
-      sentence_arrangement: 36,
-      fill_blank: 36,
-      translation: 36,
+      multiple_choice: 60,
+      matching: 48,
+      sentence_arrangement: 48,
+      fill_blank: 48,
+      translation: 60,
     });
     expect(summary.audio_available).toBe(false);
   });
@@ -179,6 +179,43 @@ describe("server-side grading across all 5 exercise types", () => {
         text: `${translate.accepted_answers[0]}...`,
       }).correct,
     ).toBe(true);
+  });
+
+  it("accepts near-match fill_blank answers (e.g. punten -> Hapunten) with a helpful note", () => {
+    const sampleFill: StoredExercise = {
+      id: "near-match-fill",
+      type: "fill_blank",
+      language_code: "su",
+      prompt: "Lengkapi kalimat permintaan maaf.",
+      sentence_before: "",
+      sentence_after: ", abdi telat.",
+      translation_hint: "Maaf, saya terlambat.",
+      display_answer: "Hapunten",
+      accepted_answers: ["Hapunten"],
+      explanation: "'Hapunten' adalah bentuk halus untuk meminta maaf.",
+    };
+
+    const nearResult = gradeExercise(sampleFill, {
+      type: "fill_blank",
+      text: "punten",
+    });
+    expect(nearResult.correct).toBe(true);
+    expect(nearResult.near_match).toBe(true);
+    expect(nearResult.note).toContain("Hapunten");
+
+    const typoResult = gradeExercise(sampleFill, {
+      type: "fill_blank",
+      text: "hapuntn",
+    });
+    expect(typoResult.correct).toBe(true);
+    expect(typoResult.near_match).toBe(true);
+
+    const wrongResult = gradeExercise(sampleFill, {
+      type: "fill_blank",
+      text: "wilujeng",
+    });
+    expect(wrongResult.correct).toBe(false);
+    expect(wrongResult.near_match).toBeUndefined();
   });
 
   it("calculates quiz score and pass/fail threshold accurately", () => {

@@ -654,7 +654,7 @@ export async function submitPartnerApplication(params: {
     type: "partner_applied",
     title: "Pengajuan Mitra Budaya Diterima",
     message: `Pengajuan "${created.name}" telah diterima dan menunggu verifikasi Administrator WARISAN.`,
-    href: "/profil#pengajuan-mitra",
+    href: "/profil/daftar-mitra",
   });
   if (!notification.id) logPartnerApplicationFailure(requestId, "notification");
 

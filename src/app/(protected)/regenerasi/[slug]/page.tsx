@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowRight,
   Calendar,
   ExternalLink,
   MapPin,
@@ -69,9 +68,7 @@ export default async function RegenerationDetailPage({
       className="user-content user-feature-page"
     >
       <div className="grid gap-6">
-        <div>
-          <BackButton fallbackHref="/regenerasi" label="Kembali" />
-        </div>
+        <BackButton fallbackHref="/regenerasi" label="Kembali" />
 
         <header className="grid gap-4 rounded-lg border border-border bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
@@ -84,7 +81,7 @@ export default async function RegenerationDetailPage({
               {program.category}
             </Badge>
             <span className="stitch-mono text-xs text-muted-foreground">
-              {program.region} · {PROGRAM_FORMAT_LABELS[program.format]}
+              {program.region} Ã‚· {PROGRAM_FORMAT_LABELS[program.format]}
             </span>
           </div>
 
@@ -115,7 +112,7 @@ export default async function RegenerationDetailPage({
                 milestone)
               </dd>
               <dd className="mt-0.5 text-xs text-muted-foreground">
-                {formatDateId(program.starts_at)} –{" "}
+                {formatDateId(program.starts_at)} Ã¢â‚¬“{" "}
                 {formatDateId(program.ends_at)}
               </dd>
             </div>
@@ -231,7 +228,7 @@ export default async function RegenerationDetailPage({
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="stitch-mono text-xs text-muted-foreground">
                           Tahap {ms.sort_order}
-                          {ms.week_label ? ` · ${ms.week_label}` : ""}
+                          {ms.week_label ? ` Ã‚· ${ms.week_label}` : ""}
                         </span>
                       </div>
                       <h3 className="font-display text-base font-bold text-primary">
@@ -306,7 +303,7 @@ export default async function RegenerationDetailPage({
                 {program.mentor.display_name}
               </h2>
               <p className="text-xs font-semibold text-foreground">
-                {program.mentor.expertise} · {program.mentor.region}
+                {program.mentor.expertise} Ã‚· {program.mentor.region}
               </p>
               <p className="text-sm text-muted-foreground">
                 {program.mentor_bio}
@@ -317,7 +314,6 @@ export default async function RegenerationDetailPage({
                   className="ui-focus inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary underline underline-offset-4"
                 >
                   Lihat Profil Pelaku Budaya
-                  <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </div>
             </Card>
@@ -339,7 +335,6 @@ export default async function RegenerationDetailPage({
                   className="ui-focus inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary underline underline-offset-4"
                 >
                   Buka Catatan Arsip Budaya
-                  <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </div>
             </Card>

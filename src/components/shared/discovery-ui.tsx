@@ -95,7 +95,7 @@ export function DiscoveryLink({
   href,
   children,
   variant = "solid",
-  icon = "arrow_forward",
+  icon = false,
 }: Readonly<{
   href: string;
   children: ReactNode;

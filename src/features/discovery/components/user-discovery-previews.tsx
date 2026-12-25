@@ -63,9 +63,14 @@ export function UserCultureMap({
           </DiscoveryHeading>
         }
       />
-      <DiscoveryLink href={userRoutes.arsip.href + "/peta"} variant="text">
-        Jelajahi Peta Budaya
-      </DiscoveryLink>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 px-4 lg:px-[var(--user-gutter,40px)]">
+        <p className="font-mono text-xs text-[var(--ink-secondary)]">
+          {locations.length} lokasi budaya terpetakan di Nusantara
+        </p>
+        <DiscoveryLink href={userRoutes.arsip.href + "/peta"} variant="text">
+          Jelajahi Peta Budaya
+        </DiscoveryLink>
+      </div>
       {unavailable && (
         <p role="status">Pratinjau peta sementara tidak tersedia.</p>
       )}

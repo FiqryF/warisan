@@ -49,9 +49,7 @@ export default async function WorkshopTicketPage({ params }: TicketPageProps) {
       tabIndex={-1}
       className="user-content mx-auto grid w-full max-w-2xl gap-6"
     >
-      <div>
-        <BackButton fallbackHref="/workshop" label="Kembali" />
-      </div>
+      <BackButton fallbackHref="/workshop" label="Kembali" />
       <header className="grid gap-2 border-b border-border pb-4">
         <div className="flex flex-wrap items-center gap-2">
           <Badge className={getTicketStatusTone(ticket.status)}>

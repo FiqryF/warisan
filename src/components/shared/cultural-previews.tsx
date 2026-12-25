@@ -531,8 +531,7 @@ export function PartnerInvitation() {
           </ul>
           <details className="stitch-partner-actions">
             <summary className="ui-focus stitch-button stitch-button-light">
-              Bergabung sebagai Mitra Budaya{" "}
-              <DiscoveryIcon name="arrow_forward" />
+              Bergabung sebagai Mitra Budaya
             </summary>
             <p className="stitch-intro mt-3">
               Pendaftaran Mitra Budaya belum dibuka. Kamu dapat membuat akun

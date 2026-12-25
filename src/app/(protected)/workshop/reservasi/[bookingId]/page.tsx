@@ -35,9 +35,7 @@ export default async function WorkshopBookingPage({
 
   return (
     <main id="main-content" tabIndex={-1} className="user-content grid gap-6">
-      <div>
-        <BackButton fallbackHref="/workshop" label="Kembali" />
-      </div>
+      <BackButton fallbackHref="/workshop" label="Kembali" />
       <header className="grid gap-1 border-b border-border pb-4">
         <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground">
           Checkout &amp; Status Reservasi

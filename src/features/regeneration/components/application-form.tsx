@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/feedback";
 import { Badge, Card } from "@/components/ui/surfaces";
@@ -69,7 +69,6 @@ function ExistingApplicationSummary({
           {isActiveParticipant
             ? "Buka Ruang Belajar Peserta"
             : "Lihat Status Pendaftaran"}
-          <ArrowRight size={16} aria-hidden="true" />
         </Link>
         {canTransitionApplication(app.status, "withdrawn") &&
           app.status !== "completed" && (
@@ -374,7 +373,6 @@ export function ApplicationForm({
           <div>
             <Button type="submit" pending={pending}>
               Kirim Pendaftaran Program
-              <ArrowRight size={16} aria-hidden="true" />
             </Button>
           </div>
         </form>

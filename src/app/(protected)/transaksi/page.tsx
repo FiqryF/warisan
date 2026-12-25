@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CreditCard, Ticket } from "lucide-react";
+import { CreditCard, Ticket } from "lucide-react";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { BackButton } from "@/components/ui/back-button";
@@ -41,9 +41,7 @@ export default async function TransaksiPage({
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <div>
-        <BackButton fallbackHref="/beranda" label="Kembali" />
-      </div>
+      <BackButton fallbackHref="/beranda" label="Kembali" />
       <header className="user-feature-heading">
         <h1 className="stitch-display">Riwayat Transaksi</h1>
         <p className="stitch-intro">
@@ -130,7 +128,7 @@ export default async function TransaksiPage({
                   {item.workshop_title}
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  {item.workshop_region} ·{" "}
+                  {item.workshop_region} Ã‚·{" "}
                   {formatWorkshopDateTime(item.session_starts_at)}
                 </p>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -149,7 +147,6 @@ export default async function TransaksiPage({
                   className="ui-focus inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline"
                 >
                   <span>Detail Transaksi</span>
-                  <ArrowRight size={14} aria-hidden="true" />
                 </Link>
                 {item.ticket && (
                   <Link

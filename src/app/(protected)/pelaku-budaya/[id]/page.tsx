@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, CheckCircle2, MapPin, Star } from "lucide-react";
+import { CheckCircle2, MapPin, Star } from "lucide-react";
 import { BackButton } from "@/components/ui/back-button";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { Badge, Card } from "@/components/ui/surfaces";
@@ -27,9 +27,7 @@ export default async function PelakuBudayaDetailPage({
       className="user-content user-feature-page"
     >
       <div className="grid gap-6">
-        <div>
-          <BackButton fallbackHref="/pelaku-budaya" label="Kembali" />
-        </div>
+        <BackButton fallbackHref="/pelaku-budaya" label="Kembali" />
 
         <header className="grid gap-3 rounded-lg border border-border bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
@@ -55,7 +53,7 @@ export default async function PelakuBudayaDetailPage({
           <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
             <MapPin size={15} aria-hidden="true" className="text-primary" />
             <span>
-              {partner.region} · {partner.expertise}
+              {partner.region} Ã‚· {partner.expertise}
             </span>
           </p>
           {partner.description && (
@@ -117,7 +115,7 @@ export default async function PelakuBudayaDetailPage({
                 >
                   <div className="grid gap-1.5">
                     <span className="stitch-mono text-xs text-muted-foreground">
-                      {prog.region} · {prog.duration_weeks} minggu
+                      {prog.region} Ã‚· {prog.duration_weeks} minggu
                     </span>
                     <h3 className="font-display text-base font-extrabold text-primary">
                       {prog.title}
@@ -131,7 +129,6 @@ export default async function PelakuBudayaDetailPage({
                     className="ui-focus inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline"
                   >
                     <span>Buka Program Regenerasi</span>
-                    <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </Card>
               ))}
@@ -162,7 +159,7 @@ export default async function PelakuBudayaDetailPage({
                 >
                   <div className="grid gap-1.5">
                     <span className="stitch-mono text-xs text-muted-foreground">
-                      {ws.region} · {formatRupiah(ws.price)}
+                      {ws.region} Ã‚· {formatRupiah(ws.price)}
                     </span>
                     <h3 className="font-display text-base font-extrabold text-primary">
                       {ws.title}
@@ -176,7 +173,6 @@ export default async function PelakuBudayaDetailPage({
                     className="ui-focus inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline"
                   >
                     <span>Buka Katalog Workshop</span>
-                    <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </Card>
               ))}

@@ -426,7 +426,7 @@ export async function decideAdminPartnerVerification(
       type: "partner_status",
       title: "Status Mitra Budaya Ditangguhkan",
       message: `Akses mitra "${partner.name}" sementara ditangguhkan. Alasan: ${input.reason}`,
-      href: "/profil#pengajuan-mitra",
+      href: "/profil/daftar-mitra",
     });
     return {
       ok: true,
@@ -562,7 +562,7 @@ export async function decideAdminPartnerVerification(
       input.decision === "approve"
         ? `Selamat! "${partner.name}" kini berstatus Mitra Terverifikasi. Anda dapat masuk ulang untuk mengakses Dasbor Mitra.`
         : `Pengajuan "${partner.name}" belum dapat disetujui. Catatan Admin: ${input.reason}`,
-    href: input.decision === "approve" ? "/mitra" : "/profil#pengajuan-mitra",
+    href: input.decision === "approve" ? "/mitra" : "/profil/daftar-mitra",
   });
 
   return {

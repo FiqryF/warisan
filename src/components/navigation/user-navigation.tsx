@@ -389,17 +389,22 @@ export function UserDiscoveryLayout({
   const pathname = usePathname();
   const [showSidebar, setShowSidebar] = useState(false);
   const home = pathname === userRoutes.beranda.href;
+  const hasHeroCover =
+    home ||
+    pathname === userRoutes.arsip.href ||
+    pathname === userRoutes.regenerasi.href ||
+    pathname === userRoutes.workshop.href;
   const learning =
     pathname === userRoutes.belajar.href ||
     pathname.startsWith(userRoutes.belajar.href + "/");
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    if (!home) return;
+    if (!hasHeroCover) return;
     const update = () => setScrolled(window.scrollY > 40);
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
-  }, [home]);
+  }, [hasHeroCover]);
   const active = currentUserRoute(pathname);
   const nameParts = name.trim().split(/\s+/u);
   const shortName = nameParts[0] || "Akun";
@@ -416,6 +421,7 @@ export function UserDiscoveryLayout({
         "stitch-page user-discovery",
         collapsed && "user-discovery-collapsed",
         home && "home-shell",
+        hasHeroCover && "hero-header-shell",
         learning && "language-studio-shell",
         showSidebar && "user-sidebar-open",
       )}
@@ -480,7 +486,7 @@ export function UserDiscoveryLayout({
       <div className="user-stage">
         <header
           className="user-topbar"
-          data-solid={!home || scrolled || showSidebar}
+          data-solid={!hasHeroCover || scrolled || showSidebar}
         >
           <div className="home-nav hidden lg:flex">
             <button
@@ -547,6 +553,14 @@ export function UserDiscoveryLayout({
                   <span>Profil Saya</span>
                 </Link>
                 <Link
+                  href={userRoutes.portofolio.href}
+                  className="ui-focus stitch-side-link"
+                  onClick={closeDetails}
+                >
+                  <DiscoveryIcon name="workspace_premium" />
+                  <span>Portofolio</span>
+                </Link>
+                <Link
                   href="/pelaku-budaya"
                   className="ui-focus stitch-side-link"
                   onClick={closeDetails}
@@ -563,7 +577,7 @@ export function UserDiscoveryLayout({
                   <span>Riwayat Transaksi</span>
                 </Link>
                 <Link
-                  href="/profil#pengajuan-mitra"
+                  href="/profil/daftar-mitra"
                   className="ui-focus stitch-side-link"
                   onClick={closeDetails}
                 >

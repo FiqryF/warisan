@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
-  ArrowRight,
   Award,
   CheckCircle2,
   Flame,
   RotateCcw,
   Sparkles,
+  Volume2,
+  VolumeX,
   XCircle,
 } from "lucide-react";
 import { Alert, Spinner } from "@/components/ui/feedback";
@@ -22,6 +23,16 @@ import type {
   PublicExercise,
   SubmittedAnswer,
 } from "../schemas";
+import { MascotCompanionBanner, resolveMascotId } from "./nusantara-mascot";
+import {
+  isLearningSoundEnabled,
+  playCelebrationFanfare,
+  playCorrectSound,
+  playIncorrectSound,
+  playNearMatchSound,
+  playSelectSound,
+  setLearningSoundEnabled,
+} from "../audio";
 
 type QuizPayload = {
   id: string;
@@ -434,6 +445,16 @@ export function ExerciseSession({
   const [actionError, setActionError] = useState<string | null>(null);
   const [result, setResult] = useState<AttemptSummaryResult | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() =>
+    isLearningSoundEnabled(),
+  );
+
+  function toggleSound() {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    setLearningSoundEnabled(next);
+    if (next) playSelectSound();
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -524,21 +545,41 @@ export function ExerciseSession({
     const incorrectItems = result.results.filter((item) => !item.correct);
     return (
       <section aria-labelledby="hasil-latihan-heading" className="grid gap-6">
-        <Card className="grid gap-5 border-primary/20 bg-surface-sage p-6">
+        <Card
+          className={cn(
+            "grid gap-5 rounded-2xl border-2 border-b-4 p-6",
+            result.passed
+              ? "border-[#122b22] bg-[#1a3a2e] text-[#faf8f3]"
+              : "border-[#d98a1e]/50 bg-[#fffaf0] text-foreground",
+          )}
+        >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="grid gap-1">
-              <p className="stitch-mono text-xs text-primary uppercase">
+              <p
+                className={cn(
+                  "stitch-mono text-xs font-bold uppercase",
+                  result.passed ? "text-[#f5d08a]" : "text-[#9a3918]",
+                )}
+              >
                 Hasil Sesi Latihan · {quiz.course_title}
               </p>
               <h2
                 id="hasil-latihan-heading"
-                className="font-display text-2xl font-extrabold text-primary"
+                className={cn(
+                  "font-display text-2xl font-extrabold sm:text-3xl",
+                  result.passed ? "text-white" : "text-primary",
+                )}
               >
                 {result.passed
                   ? "Selamat! Pelajaran selesai."
                   : "Belum mencapai batas lulus."}
               </h2>
-              <p className="text-sm text-muted-foreground">
+              <p
+                className={cn(
+                  "text-sm",
+                  result.passed ? "text-[#e4dfd4]" : "text-muted-foreground",
+                )}
+              >
                 {result.passed
                   ? `Kamu menjawab ${result.correct_count} dari ${result.total_count} soal dengan tepat (batas lulus ${result.passing_score}%).`
                   : `Kamu menjawab ${result.correct_count} dari ${result.total_count} soal dengan tepat. Diperlukan minimal ${result.passing_score}% untuk membuka pelajaran berikutnya.`}
@@ -546,25 +587,41 @@ export function ExerciseSession({
             </div>
             <Badge
               className={cn(
-                "px-3 py-1.5 text-sm font-bold",
+                "rounded-full px-4 py-2 text-sm font-extrabold",
                 result.passed
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-accent-container text-accent-foreground",
+                  ? "bg-[#f5b841] text-[#1c1b18]"
+                  : "bg-[#fdebe4] text-[#9a3918]",
               )}
             >
               Skor {Math.round(result.score)}%
             </Badge>
           </div>
 
+          <MascotCompanionBanner
+            id={resolveMascotId(courseSlug)}
+            dark={result.passed}
+            mood={result.passed ? "celebrate" : "cheer"}
+            message={
+              result.passed
+                ? "Hebat sekali! Kamu berhasil menuntaskan latihan ini dan melangkah lebih dekat menjadi penutur andal!"
+                : "Jangan menyerah! Tinjau penjelasan soal di bawah, lalu coba lagi untuk menuntaskan pelajaran ini."
+            }
+          />
+
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-lg border border-border bg-background p-3.5">
-              <p className="stitch-mono text-xs text-muted-foreground">
+            <div className="rounded-2xl border-2 border-[#f5b841]/50 bg-[#fffaf0] p-4 text-[#1c1b18]">
+              <p className="stitch-mono text-xs font-bold text-[#8c3a1e]">
                 XP sesi ini
               </p>
-              <p className="mt-1 flex items-center gap-1.5 font-display text-xl font-extrabold text-primary">
-                <Sparkles size={18} aria-hidden="true" />+{result.xp_awarded} XP
+              <p className="mt-1 flex items-center gap-1.5 font-display text-2xl font-extrabold text-[#1a3a2e]">
+                <Sparkles
+                  size={20}
+                  aria-hidden="true"
+                  className="text-[#d98a1e]"
+                />
+                +{result.xp_awarded} XP
               </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-[#645e55]">
                 {result.xp_awarded > 0
                   ? `Total XP akun: ${result.total_xp} XP`
                   : result.passed
@@ -572,29 +629,33 @@ export function ExerciseSession({
                     : "Selesaikan latihan dengan lulus untuk meraih XP."}
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-background p-3.5">
-              <p className="stitch-mono text-xs text-muted-foreground">
+            <div className="rounded-2xl border-2 border-[#c95b3b]/35 bg-[#fdebe4] p-4 text-[#1c1b18]">
+              <p className="stitch-mono text-xs font-bold text-[#9a3918]">
                 Streak aktif (WIB)
               </p>
-              <p className="mt-1 flex items-center gap-1.5 font-display text-xl font-extrabold text-primary">
-                <Flame size={18} aria-hidden="true" />
+              <p className="mt-1 flex items-center gap-1.5 font-display text-2xl font-extrabold text-[#9a3918]">
+                <Flame size={20} aria-hidden="true" />
                 {result.streak.current_streak} hari
               </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-[#645e55]">
                 Rekor terpanjang: {result.streak.longest_streak} hari
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-background p-3.5">
-              <p className="stitch-mono text-xs text-muted-foreground">
+            <div className="rounded-2xl border-2 border-[#2e7d52]/35 bg-[#eaf5ee] p-4 text-[#1c1b18]">
+              <p className="stitch-mono text-xs font-bold text-[#1a3a2e]">
                 Status progres
               </p>
-              <p className="mt-1 flex items-center gap-1.5 font-display text-xl font-extrabold text-primary">
-                <Award size={18} aria-hidden="true" />
+              <p className="mt-1 flex items-center gap-1.5 font-display text-2xl font-extrabold text-[#1a3a2e]">
+                <Award
+                  size={20}
+                  aria-hidden="true"
+                  className="text-[#2e7d52]"
+                />
                 {result.lesson_status === "completed"
                   ? "Tuntas"
                   : "Sedang dipelajari"}
               </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-[#645e55]">
                 {result.next_lesson_unlocked && result.next_lesson_title
                   ? `Terbuka: ${result.next_lesson_title}`
                   : result.passed
@@ -608,10 +669,9 @@ export function ExerciseSession({
             {result.next_lesson_unlocked && result.next_lesson_id && (
               <Link
                 href={`/belajar-bahasa/${courseSlug}/pelajaran/${result.next_lesson_id}`}
-                className="ui-focus inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+                className="ui-focus studio-tactile-btn-honey"
               >
                 Lanjut ke Pelajaran Berikutnya
-                <ArrowRight size={16} aria-hidden="true" />
               </Link>
             )}
             <Button
@@ -689,6 +749,11 @@ export function ExerciseSession({
                     <strong>Jawaban yang diterima:</strong>{" "}
                     {item.accepted_answer}
                   </p>
+                  {item.note && (
+                    <p className="rounded-lg bg-[#fff8e6] px-3 py-1.5 text-xs font-semibold text-[#8c3a1e]">
+                      Catatan: {item.note}
+                    </p>
+                  )}
                   <p className="text-sm text-muted-foreground">
                     {item.explanation}
                   </p>
@@ -710,6 +775,13 @@ export function ExerciseSession({
   function setAnswer(answer: SubmittedAnswer) {
     setAnswers((prev) => ({ ...prev, [exercise.id]: answer }));
     setActionError(null);
+    if (
+      answer.type === "multiple_choice" ||
+      answer.type === "matching" ||
+      answer.type === "sentence_arrangement"
+    ) {
+      playSelectSound();
+    }
   }
 
   async function handleCheck() {
@@ -737,6 +809,15 @@ export function ExerciseSession({
         );
       }
       setChecks((prev) => ({ ...prev, [exercise.id]: body.data! }));
+      if (body.data.correct) {
+        if (body.data.near_match) {
+          playNearMatchSound();
+        } else {
+          playCorrectSound();
+        }
+      } else {
+        playIncorrectSound();
+      }
     } catch (err) {
       setActionError(
         err instanceof Error
@@ -781,6 +862,11 @@ export function ExerciseSession({
       }
       clearDraft(quiz.id, quiz.version);
       setResult(body.data);
+      if (body.data.passed) {
+        playCelebrationFanfare();
+      } else {
+        playIncorrectSound();
+      }
       onCompleted?.(body.data);
     } catch (err) {
       setActionError(
@@ -800,10 +886,33 @@ export function ExerciseSession({
           <ArrowLeft size={16} aria-hidden="true" />
           Kembali ke materi (draf tersimpan)
         </Button>
-        <p className="stitch-mono text-xs text-muted-foreground">
-          Soal {step + 1} dari {quiz.exercises.length} ·{" "}
-          {EXERCISE_TYPE_LABELS[exercise.type]}
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-pressed={soundEnabled}
+            className="ui-focus inline-flex min-h-9 items-center gap-1.5 rounded-full border-2 border-[#e4dfd4] bg-white px-3 text-xs font-bold text-[#1a3a2e] transition-colors hover:border-[#2e7d52]"
+          >
+            {soundEnabled ? (
+              <Volume2
+                size={15}
+                aria-hidden="true"
+                className="text-[#2e7d52]"
+              />
+            ) : (
+              <VolumeX
+                size={15}
+                aria-hidden="true"
+                className="text-muted-foreground"
+              />
+            )}
+            {soundEnabled ? "Suara Aktif" : "Suara Bisu"}
+          </button>
+          <p className="stitch-mono text-xs text-muted-foreground">
+            Soal {step + 1} dari {quiz.exercises.length} ·{" "}
+            {EXERCISE_TYPE_LABELS[exercise.type]}
+          </p>
+        </div>
       </div>
 
       <div
@@ -812,20 +921,42 @@ export function ExerciseSession({
         aria-valuemin={0}
         aria-valuemax={quiz.exercises.length}
         aria-valuenow={step + (currentCheck ? 1 : 0)}
-        className="h-2.5 w-full overflow-hidden rounded-full bg-muted"
+        className="h-3.5 w-full overflow-hidden rounded-full bg-[#e4dfd4]"
       >
         <div
-          className="h-full rounded-full bg-primary motion-safe:transition-all"
+          className="h-full rounded-full bg-[#2e7d52] motion-safe:transition-all"
           style={{
             width: `${Math.round(((step + (currentCheck ? 1 : 0)) / quiz.exercises.length) * 100)}%`,
           }}
         />
       </div>
 
-      <Card className="studio-worksheet grid gap-5 p-5 sm:p-6">
+      <MascotCompanionBanner
+        id={resolveMascotId(courseSlug)}
+        mood={
+          currentCheck
+            ? currentCheck.correct
+              ? "celebrate"
+              : "thinking"
+            : "happy"
+        }
+        message={
+          currentCheck
+            ? currentCheck.correct
+              ? currentCheck.near_match
+                ? "Wah, jawabanmu hampir sempurna dan tetap dihitung benar! Yuk cek catatannya."
+                : "Mantap! Jawabanmu tepat sekali. Lanjut ke tantangan berikutnya!"
+              : "Tidak apa-apa, belajar memang butuh proses. Baca penjelasannya ya!"
+            : `Tantangan #${step + 1} (${EXERCISE_TYPE_LABELS[exercise.type]}). Yuk jawab dengan percaya diri!`
+        }
+      />
+
+      <Card className="studio-worksheet grid gap-5 p-5 sm:p-7">
         <div className="grid gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge>{EXERCISE_TYPE_LABELS[exercise.type]}</Badge>
+            <Badge className="rounded-full bg-[#fef3dc] text-[#8c3a1e]">
+              {EXERCISE_TYPE_LABELS[exercise.type]}
+            </Badge>
             {exercise.type === "multiple_choice" && exercise.register_note && (
               <span className="stitch-mono text-xs text-muted-foreground">
                 Ragam: {exercise.register_note}
@@ -834,7 +965,7 @@ export function ExerciseSession({
           </div>
           <h2
             id="sesi-latihan-heading"
-            className="font-display text-xl font-bold text-primary"
+            className="font-display text-xl font-extrabold text-primary sm:text-2xl"
           >
             {exercise.prompt}
           </h2>
@@ -845,12 +976,12 @@ export function ExerciseSession({
             {exercise.expression && (
               <p
                 lang={exercise.language_code}
-                className="rounded-lg border border-border bg-surface-sage px-4 py-3 font-display text-2xl font-extrabold text-primary"
+                className="rounded-2xl border-2 border-[#f5b841]/50 bg-[#fffaf0] px-5 py-4 font-display text-2xl font-extrabold text-primary"
               >
                 {exercise.expression}
               </p>
             )}
-            <fieldset className="grid gap-2">
+            <fieldset className="grid gap-2.5">
               <legend className="sr-only">Pilihan jawaban</legend>
               {exercise.options.map((option, idx) => {
                 const selected =
@@ -869,15 +1000,22 @@ export function ExerciseSession({
                       })
                     }
                     className={cn(
-                      "ui-focus flex min-h-12 items-center justify-between gap-3 rounded-lg border px-4 py-2.5 text-left text-sm font-semibold",
-                      selected
-                        ? "border-primary bg-secondary text-primary"
-                        : "border-border-strong bg-background text-foreground hover:bg-surface-sage",
+                      "ui-focus studio-option-btn flex min-h-14 items-center justify-between gap-3 px-4 py-3 text-left text-sm font-bold",
+                      selected ? "text-[#1a3a2e]" : "text-foreground",
                     )}
                   >
-                    <span>{option}</span>
-                    <span className="stitch-mono text-xs text-muted-foreground">
-                      {String.fromCharCode(65 + idx)}
+                    <span className="flex items-center gap-3">
+                      <span
+                        className={cn(
+                          "stitch-mono grid h-7 w-7 shrink-0 place-items-center rounded-lg border text-xs font-extrabold",
+                          selected
+                            ? "border-[#1a3a2e] bg-[#1a3a2e] text-white"
+                            : "border-[#e4dfd4] bg-[#f2efe7] text-[#645e55]",
+                        )}
+                      >
+                        {String.fromCharCode(65 + idx)}
+                      </span>
+                      <span>{option}</span>
                     </span>
                   </button>
                 );
@@ -1009,12 +1147,25 @@ export function ExerciseSession({
 
         <output aria-live="polite" className="block">
           {currentCheck && (
-            <Alert tone={currentCheck.correct ? "success" : "error"}>
+            <Alert
+              tone={
+                currentCheck.correct
+                  ? currentCheck.near_match
+                    ? "warning"
+                    : "success"
+                  : "error"
+              }
+            >
               <p className="font-bold">
                 {currentCheck.correct
-                  ? "Jawaban tepat!"
+                  ? currentCheck.near_match
+                    ? "Mendekati tepat — tetap dihitung benar!"
+                    : "Jawaban tepat!"
                   : "Belum tepat — tinjau jawaban berikut"}
               </p>
+              {currentCheck.note && (
+                <p className="mt-1 text-sm font-medium">{currentCheck.note}</p>
+              )}
               <p className="mt-1">
                 <strong>Jawaban yang diterima:</strong>{" "}
                 {currentCheck.accepted_answer}
@@ -1039,28 +1190,32 @@ export function ExerciseSession({
           </div>
           <div className="flex items-center gap-2">
             {!currentCheck ? (
-              <Button
+              <button
                 type="button"
-                disabled={!canCheck}
-                pending={pendingCheck}
+                disabled={!canCheck || pendingCheck}
                 onClick={() => void handleCheck()}
+                className="ui-focus studio-tactile-btn"
               >
-                Periksa Jawaban
-              </Button>
+                {pendingCheck ? "Memeriksa..." : "Periksa Jawaban"}
+              </button>
             ) : !isLast ? (
-              <Button type="button" onClick={() => setStep((s) => s + 1)}>
-                Soal berikutnya
-                <ArrowRight size={16} aria-hidden="true" />
-              </Button>
-            ) : (
-              <Button
+              <button
                 type="button"
-                pending={pendingSubmit}
-                onClick={() => void handleSubmitAll()}
+                onClick={() => setStep((s) => s + 1)}
+                className="ui-focus studio-tactile-btn-honey"
               >
-                Selesaikan &amp; Simpan Hasil
+                Soal berikutnya
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={pendingSubmit}
+                onClick={() => void handleSubmitAll()}
+                className="ui-focus studio-tactile-btn-honey"
+              >
+                {pendingSubmit ? "Menyimpan..." : "Selesaikan & Simpan Hasil"}
                 <CheckCircle2 size={16} aria-hidden="true" />
-              </Button>
+              </button>
             )}
           </div>
         </div>

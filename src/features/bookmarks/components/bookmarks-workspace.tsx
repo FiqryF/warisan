@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Bookmark, Trash2 } from "lucide-react";
+import { Bookmark, Trash2 } from "lucide-react";
 import { Badge, Card } from "@/components/ui/surfaces";
 import type { BookmarkListItem, BookmarkTargetType } from "../schemas";
 
@@ -155,7 +155,6 @@ export function BookmarksWorkspace({ initialItems }: BookmarksWorkspaceProps) {
                     className="ui-focus inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline"
                   >
                     <span>Buka Detail</span>
-                    <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 ) : (
                   <span className="text-xs text-muted-foreground">

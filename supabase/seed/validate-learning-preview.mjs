@@ -181,12 +181,18 @@ export function validateLearningPreview(courses) {
       sourceUrls.add(source.url);
     }
 
-    assert.equal(course.units.length, 3, "Expected 3 units for " + course.slug);
+    assert.equal(course.units.length, 4, "Expected 4 units for " + course.slug);
     totalUnits += course.units.length;
 
     const sortOrders = new Set();
     for (const unit of course.units) {
-      assert.ok(unit.number >= 1 && unit.number <= 3 && unit.title.trim());
+      assert.ok(
+        unit.number >= 1 &&
+          unit.number <= 4 &&
+          unit.title.trim() &&
+          /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(unit.slug ?? ""),
+        `Invalid unit metadata in ${course.slug} unit ${unit.number}`,
+      );
       assert.equal(
         unit.lessons.length,
         3,
@@ -223,10 +229,10 @@ export function validateLearningPreview(courses) {
           60,
           "Expected consistent passing_score 60 in " + lesson.id,
         );
-        assert.equal(
-          lesson.quiz.exercises.length,
-          5,
-          "Expected 5 exercises in " + lesson.id,
+        assert.ok(
+          lesson.quiz.exercises.length >= 5 &&
+            lesson.quiz.exercises.length <= 10,
+          "Expected 5 to 10 exercises in " + lesson.id,
         );
         for (const exercise of lesson.quiz.exercises) {
           validateExercise(exercise, course.language.code, seenExerciseIds);

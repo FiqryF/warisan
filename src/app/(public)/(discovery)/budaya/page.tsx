@@ -11,9 +11,7 @@ export default async function Page({ searchParams }: PageProps<"/budaya">) {
       tabIndex={-1}
       className="stitch-frame grid gap-6 pb-16 pt-28"
     >
-      <div>
-        <BackButton fallbackHref="/" label="Kembali" />
-      </div>
+      <BackButton fallbackHref="/" label="Kembali" />
       <h1 className="font-serif text-3xl font-medium tracking-tight text-[var(--ink-primary)] sm:text-4xl">
         Arsip Budaya
       </h1>

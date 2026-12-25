@@ -3,7 +3,7 @@ import { HomeDetail } from "@/features/discovery/components/home-detail";
 import { HomePractice } from "@/features/discovery/components/home-practice";
 import { readPublicLandingLanguages } from "@/features/learning/server/catalogue";
 import Link from "next/link";
-import { BadgeCheck, ArrowRight, Compass, MapPin } from "lucide-react";
+import { BadgeCheck, Compass, MapPin } from "lucide-react";
 import {
   QuickStrip,
   HomeFooter,
@@ -52,51 +52,6 @@ type PortfolioPreviewResult = Awaited<
   ReturnType<typeof readUserPortfolioPreview>
 >;
 
-function PortfolioPreviewBody({
-  preview,
-}: Readonly<{ preview: PortfolioPreviewResult | null }>) {
-  if (preview === null) {
-    return (
-      <p>Simpan karya dan keterampilan budaya yang sudah kamu pelajari.</p>
-    );
-  }
-  const hasAny =
-    preview.stats.verified_skills_count > 0 ||
-    preview.stats.cultural_works_count > 0 ||
-    preview.stats.completed_lessons_count > 0 ||
-    preview.stats.attended_workshops_count > 0;
-  if (!hasAny) {
-    return (
-      <p>
-        Portofolio Anda masih kosong (
-        {preview.visibility === "public" ? "Publik" : "Privat"}). Mulai bangun
-        karya budaya mandiri atau selesaikan Program Regenerasi.
-      </p>
-    );
-  }
-  return (
-    <div className="grid gap-1">
-      <p className="stitch-mono">
-        {preview.stats.verified_skills_count} keterampilan tervalidasi ·{" "}
-        {preview.stats.cultural_works_count} karya budaya ·{" "}
-        {preview.stats.attended_workshops_count} workshop dihadiri
-      </p>
-      {preview.latest_skill && (
-        <p className="text-xs text-muted-foreground">
-          Validasi terbaru: <strong>{preview.latest_skill.skill_name}</strong> (
-          {preview.latest_skill.program_title})
-        </p>
-      )}
-      {!preview.latest_skill && preview.latest_work && (
-        <p className="text-xs text-muted-foreground">
-          Karya terbaru: <strong>{preview.latest_work.title}</strong> (
-          {preview.latest_work.culture_name})
-        </p>
-      )}
-    </div>
-  );
-}
-
 function WorkshopPreviewBody({
   summary,
 }: Readonly<{ summary: WorkshopSummaryResult | null }>) {
@@ -115,31 +70,42 @@ function WorkshopPreviewBody({
   const latestBooking = summary.recent_bookings[0] ?? null;
 
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-4">
       {latestBooking && (
-        <div className="rounded-xl border border-primary/25 bg-primary/5 p-3 text-xs">
-          <p className="stitch-mono text-primary">
-            Reservasi Terbaru · {formatBookingStatusLabel(latestBooking.status)}
-          </p>
-          <p className="mt-0.5 font-semibold text-foreground">
-            {latestBooking.workshop_title} (
-            {formatShortWorkshopDate(latestBooking.starts_at)})
-          </p>
-          <div className="mt-1 flex flex-wrap gap-3">
-            <DiscoveryLink
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--border-hairline)] border-l-2 border-l-[var(--accent-forest)] bg-[var(--bg-surface)] px-5 py-4">
+          <div className="grid min-w-0 gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-secondary)]">
+                Reservasi Terbaru
+              </span>
+              <span className="inline-flex items-center rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--ink-primary)]">
+                {formatBookingStatusLabel(latestBooking.status)}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <p className="font-serif text-lg font-medium tracking-tight text-[var(--ink-primary)]">
+                {latestBooking.workshop_title}
+              </p>
+              <span className="font-mono text-xs tabular-nums text-[var(--ink-secondary)]">
+                {formatShortWorkshopDate(latestBooking.starts_at)}
+              </span>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {latestBooking.ticket && (
+              <Link
+                href={`/workshop/tiket/${latestBooking.ticket.id}`}
+                className="ui-focus inline-flex min-h-11 items-center rounded-full bg-[var(--accent-forest)] px-4 text-xs font-semibold text-[#faf8f3] transition-colors duration-150 ease-out hover:bg-[var(--accent-forest-hover)]"
+              >
+                E-Tiket ({latestBooking.ticket.ticket_code})
+              </Link>
+            )}
+            <Link
               href={`/workshop/reservasi/${latestBooking.id}`}
-              variant="text"
+              className="ui-focus inline-flex min-h-11 items-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-5 text-xs font-semibold text-[var(--ink-primary)] transition-colors duration-150 ease-out hover:border-[var(--accent-forest)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-forest)]"
             >
               Lihat Reservasi
-            </DiscoveryLink>
-            {latestBooking.ticket && (
-              <DiscoveryLink
-                href={`/workshop/tiket/${latestBooking.ticket.id}`}
-                variant="text"
-              >
-                Buka E-Tiket ({latestBooking.ticket.ticket_code})
-              </DiscoveryLink>
-            )}
+            </Link>
           </div>
         </div>
       )}
@@ -337,27 +303,33 @@ function LearningPreviewBody({
 
   const activeCourse = overview.active_course;
   if (activeCourse) {
-    const continueHref = resolveContinueLearningHref(activeCourse);
     return (
       <>
-        <p className="stitch-mono">
+        <p className="stitch-mono mt-6 border-t border-white/20 pt-6 text-xs uppercase tracking-[0.08em] text-[#f5d08a]">
           {activeCourse.language.name} · {activeCourse.language.region}
         </p>
-        <p className="user-word-example">
-          {activeCourse.progress_percent}% selesai
-        </p>
-        <p className="stitch-intro">
+        <p className="stitch-intro text-sm text-[#e4dfd4]">
+          <strong className="mr-2 font-serif text-2xl font-medium italic text-[#faf8f3]">
+            {activeCourse.progress_percent}% selesai
+          </strong>
           {activeCourse.completed_lessons} dari {activeCourse.total_lessons}{" "}
           pelajaran selesai · {overview.gamification.total_xp} XP ·{" "}
-          {overview.gamification.streak.current_streak} hari beruntun.
+          {overview.gamification.streak.current_streak} hari beruntun
         </p>
-        <progress
-          aria-label={`Progres ${activeCourse.language.name}`}
-          value={activeCourse.progress_percent}
-          max={100}
-          className="h-2 w-full overflow-hidden rounded-full accent-primary"
-        />
-        <DiscoveryLink href={continueHref}>Lanjutkan Belajar</DiscoveryLink>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
+          <progress
+            aria-label={`Progres ${activeCourse.language.name}`}
+            value={activeCourse.progress_percent}
+            max={100}
+            className="h-2.5 w-full max-w-md overflow-hidden rounded-full bg-white/20 [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-[#f5b841] [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-white/20 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-[#f5b841]"
+          />
+          <Link
+            href={userRoutes.belajar.href}
+            className="ui-focus studio-tactile-btn-honey"
+          >
+            Lanjutkan Belajar
+          </Link>
+        </div>
       </>
     );
   }
@@ -509,7 +481,7 @@ export default async function UserHomepage() {
                 <Compass size={16} /> Jelajahi Peta Budaya
               </Link>
               <Link className="home-pill" href="#bahasa-daerah">
-                Lanjutkan Belajar <ArrowRight size={16} />
+                Lanjutkan Belajar
               </Link>
               {featured?.photo && (
                 <span className="ml-auto flex items-center gap-2 text-sm font-medium">
@@ -603,23 +575,24 @@ export default async function UserHomepage() {
           className="user-regeneration-preview"
           aria-labelledby="user-programs-title"
         >
-          <h2 id="user-programs-title">Program Regenerasi</h2>
-          <p className="home-title hidden lg:block">
-            Belajar langsung bersama <em>mentor</em> budaya
-          </p>
-          <p className="hidden lg:block">
-            Bangun portofolio keterampilan seni tradisi bersama mentor
-            terverifikasi.
-          </p>
+          <div className="user-section-heading flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 id="user-programs-title">Program Regenerasi</h2>
+              <p className="home-title hidden lg:block">
+                Belajar langsung bersama <em>mentor</em> budaya
+              </p>
+              <p className="mt-3 hidden text-sm text-[var(--ink-secondary)] lg:block">
+                Bangun portofolio keterampilan seni tradisi bersama mentor
+                terverifikasi.
+              </p>
+            </div>
+            <DiscoveryLink href={userRoutes.regenerasi.href} variant="text">
+              Lihat Semua Program
+            </DiscoveryLink>
+          </div>
           <div className="home-programs">
             <div className="home-program-lead">
               <RegenerationPreviewBody summary={regenerationSummary} />
-              <Link
-                className="ui-focus hidden lg:inline-flex items-center gap-2 font-semibold"
-                href="/regenerasi"
-              >
-                Jelajahi Program <ArrowRight size={16} />
-              </Link>
             </div>
             {regenerationSummary?.featured_programs
               .slice(1, 3)
@@ -669,25 +642,24 @@ export default async function UserHomepage() {
                 </article>
               ))}
           </div>
-          <DiscoveryLink href={userRoutes.regenerasi.href} variant="text">
-            Lihat Semua Program
-          </DiscoveryLink>
         </section>
         <section
           id="katalog-workshop"
           className="user-workshops-panel"
           aria-labelledby="user-workshops-title"
         >
-          <div className="user-section-heading">
-            <h2 id="user-workshops-title">Katalog Workshop</h2>
+          <div className="user-section-heading flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 id="user-workshops-title">Katalog Workshop</h2>
+              <p className="home-title hidden lg:block">
+                Sesi praktik bersama <em>pelaku seni</em>
+              </p>
+            </div>
+            <DiscoveryLink href={userRoutes.workshop.href} variant="text">
+              Lihat Semua Workshop
+            </DiscoveryLink>
           </div>
-          <p className="home-title hidden lg:block">
-            Sesi praktik bersama <em>pelaku seni</em>
-          </p>
           <WorkshopPreviewBody summary={workshopSummary} />
-          <DiscoveryLink href={userRoutes.workshop.href} variant="text">
-            Lihat Semua Workshop
-          </DiscoveryLink>
         </section>
       </div>
       <div className="user-discovery-grid">
@@ -724,18 +696,6 @@ export default async function UserHomepage() {
           <OpenAssistantPopupButton className="stitch-button stitch-button-outline ui-focus">
             Buka Asisten Budaya
           </OpenAssistantPopupButton>
-        </section>
-      </div>
-      <div className="user-discovery-grid user-personal-preview">
-        <section
-          className="user-personal-card"
-          aria-labelledby="user-portfolio-title"
-        >
-          <h2 id="user-portfolio-title">Portofolio</h2>
-          <PortfolioPreviewBody preview={portfolioPreview} />
-          <DiscoveryLink href={userRoutes.portofolio.href} variant="text">
-            Buka Portofolio
-          </DiscoveryLink>
         </section>
       </div>
       <HomeFooter />

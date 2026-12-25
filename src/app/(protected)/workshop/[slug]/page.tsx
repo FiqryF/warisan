@@ -78,12 +78,11 @@ export default async function WorkshopDetailPage({
 
   return (
     <main id="main-content" tabIndex={-1} className="user-content grid gap-6">
+      <BackButton fallbackHref="/workshop" label="Kembali" />
       <nav
         aria-label="Breadcrumb"
-        className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground"
+        className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
       >
-        <BackButton fallbackHref="/workshop" label="Kembali" />
-        <span aria-hidden="true">/</span>
         <Link
           href="/workshop"
           className="ui-focus font-semibold text-primary underline"

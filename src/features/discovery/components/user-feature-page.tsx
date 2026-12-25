@@ -29,9 +29,7 @@ export async function UserFeaturePage({
           : "user-content user-feature-page"
       }
     >
-      <div className="mb-1">
-        <BackButton fallbackHref={backHref} label={backLabel} />
-      </div>
+      <BackButton fallbackHref={backHref} label={backLabel} />
       {photo ? (
         <UserCatalogCover
           title={title}

@@ -35,12 +35,10 @@ export default async function LessonPage({
         tabIndex={-1}
         className="user-content user-feature-page"
       >
-        <div>
-          <BackButton
-            fallbackHref={`/belajar-bahasa/${result.course_slug}`}
-            label="Kembali"
-          />
-        </div>
+        <BackButton
+          fallbackHref={`/belajar-bahasa/${result.course_slug}`}
+          label="Kembali"
+        />
         <Card className="grid gap-4 p-6">
           <div className="flex items-center gap-2 text-primary">
             <Lock size={22} aria-hidden="true" />
@@ -85,9 +83,7 @@ export default async function LessonPage({
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <div>
-        <BackButton fallbackHref={`/belajar-bahasa/${slug}`} label="Kembali" />
-      </div>
+      <BackButton fallbackHref={`/belajar-bahasa/${slug}`} label="Kembali" />
       <LessonWorkspace
         course={result.course}
         lesson={result.lesson}

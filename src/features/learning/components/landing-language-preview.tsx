@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import type { PublicLandingLanguageItem } from "../schemas";
 import { LanguageQuiz } from "./language-preview";
@@ -72,7 +71,7 @@ export function LandingLanguagePreview({
           className="ui-focus stitch-button stitch-button-solid stitch-language-start"
           onClick={startQuiz}
         >
-          Mulai Belajar Bahasa <ArrowRight size={18} aria-hidden="true" />
+          Mulai Belajar Bahasa
         </button>
       </div>
       <div ref={panel} id="latihan-bahasa" className="stitch-language-panel">
@@ -139,7 +138,7 @@ export function LandingLanguagePreview({
               className="ui-focus stitch-button stitch-button-solid"
               onClick={startQuiz}
             >
-              Uji Pemahaman <ArrowRight size={15} aria-hidden="true" />
+              Uji Pemahaman
             </button>
           </div>
         </div>

@@ -273,6 +273,8 @@ export type ExerciseGradeResult = {
   exercise_id: string;
   type: StoredExercise["type"];
   correct: boolean;
+  near_match?: boolean;
+  note?: string;
   accepted_answer: string;
   explanation: string;
 };

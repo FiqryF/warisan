@@ -182,9 +182,13 @@
     padding-left: clamp(14px, 2vw, 32px);
   }
   .home-strip > :last-child .home-pill {
-    padding-inline: 0;
-    background: none;
-    color: var(--forest);
+    min-height: 40px;
+    padding: 0 18px;
+    background: var(--forest);
+    color: var(--ivory);
+  }
+  .home-strip > :last-child .home-pill:hover {
+    background: var(--accent-forest-hover, #122b22);
   }
   .home-shell .user-home > .user-discovery-grid:not(.user-personal-preview) {
     display: contents;
@@ -278,18 +282,11 @@
   }
 
   .home-shell .user-regeneration-preview {
-    background: #f1ede5;
+    background: #f2efe7;
   }
-  .home-shell .user-regeneration-preview > p:not(.home-title) {
-    margin: 12px 0 48px;
-    color: var(--muted);
-  }
-  .home-shell
-    :is(.user-regeneration-preview, .user-workshops-panel)
-    > .stitch-button {
-    position: absolute;
-    right: var(--gutter);
-    top: 150px;
+  .home-shell .user-regeneration-preview .user-section-heading,
+  .home-shell .user-workshops-panel .user-section-heading {
+    margin-bottom: 40px;
   }
   .home-programs,
   .home-courses {
@@ -302,8 +299,9 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-    background: var(--ivory);
-    border-radius: 24px;
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-hairline, #e4dfd4);
+    border-radius: 8px;
     padding: 24px;
     overflow: hidden;
     color: var(--ink);
@@ -311,9 +309,10 @@
     min-width: 0;
   }
   .home-programs .home-pill,
-  .home-program-lead > a,
+  .home-program-lead article > a,
   .home-courses .home-pill {
     margin-top: auto;
+    align-self: flex-start;
   }
   .home-shell .home-program-lead article {
     margin: 0;
@@ -334,7 +333,7 @@
     order: 4;
   }
   .home-shell .user-workshops-panel .home-title {
-    margin-bottom: 32px;
+    margin-bottom: 0;
   }
   .home-shell .user-workshop-list {
     display: grid;
@@ -352,7 +351,7 @@
     width: 100%;
     height: auto;
     aspect-ratio: 1.6;
-    border-radius: 16px;
+    border-radius: 8px;
     margin-bottom: 16px;
   }
   .workshop-heading {

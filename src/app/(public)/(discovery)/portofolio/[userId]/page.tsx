@@ -58,9 +58,7 @@ export default async function PublicPortfolioPage({
       tabIndex={-1}
       className="stitch-frame grid gap-6 pb-16 pt-28"
     >
-      <div>
-        <BackButton fallbackHref="/" label="Kembali" />
-      </div>
+      <BackButton fallbackHref="/" label="Kembali" />
       <header className="grid gap-4 rounded-lg border border-border bg-card p-6">
         <div className="flex flex-wrap items-center gap-2">
           <Badge className="bg-primary text-primary-foreground">

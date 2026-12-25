@@ -3,14 +3,16 @@ import { cn } from "@/lib/utils/cn";
 import { Spinner } from "./feedback";
 
 const variants = {
-  primary: "bg-primary text-primary-foreground hover:bg-primary-hover",
-  secondary: "bg-secondary text-secondary-foreground hover:bg-surface-sage",
+  primary:
+    "bg-primary text-primary-foreground hover:bg-primary-hover border border-transparent",
+  secondary:
+    "bg-secondary text-secondary-foreground hover:bg-border/60 border border-border",
   outline:
-    "border border-input bg-background text-foreground hover:bg-surface-warm",
+    "border border-border bg-card text-foreground hover:border-primary hover:bg-secondary hover:text-primary",
   ghost: "text-primary hover:bg-secondary",
   destructive:
-    "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-  link: "text-primary underline underline-offset-4",
+    "bg-destructive text-destructive-foreground hover:bg-destructive/90 border border-transparent",
+  link: "text-primary hover:underline underline-offset-4",
 };
 
 export type ButtonProps = ComponentProps<"button"> & {

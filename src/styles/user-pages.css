@@ -108,10 +108,10 @@
   display: grid;
   align-items: end;
   grid-column: 1 / -1;
-  min-height: clamp(300px, 34vw, 420px);
-  padding: 48px var(--user-gutter);
-  background: #0d2017;
-  color: #faf8f5;
+  min-height: clamp(320px, 36vw, 440px);
+  padding: 112px var(--user-gutter) 48px;
+  background: #122b22;
+  color: #faf8f3;
 }
 
 .user-catalog-cover > img {
@@ -223,6 +223,7 @@
   .user-discovery .user-topbar {
     position: sticky;
     top: 0;
+    z-index: 50;
 
     border-bottom: 1px solid var(--border-hairline, #e4dfd4);
     height: 80px;
@@ -236,10 +237,10 @@
       border-color 180ms ease-out,
       color 180ms ease-out;
   }
-  .home-shell .user-topbar {
+  .hero-header-shell .user-topbar {
     margin-bottom: -80px;
   }
-  .home-shell .user-topbar[data-solid="false"] {
+  .hero-header-shell .user-topbar[data-solid="false"] {
     background: linear-gradient(rgb(18 43 34 / 0.8), transparent);
     border-bottom-color: transparent;
     color: var(--bg-canvas, #faf8f3);

@@ -219,50 +219,65 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 8px 20px;
+    padding: 0 22px;
     border: 1px solid transparent;
     border-radius: 9999px;
     font-size: 0.875rem;
-    line-height: 1.4285714;
+    line-height: 1.4;
     font-weight: 600;
+    letter-spacing: -0.01em;
     text-align: center;
+    text-decoration: none;
     cursor: pointer;
+    transition:
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      color 150ms ease-out;
   }
   .stitch-button-solid {
     background: var(--primary);
-    color: white;
+    color: #faf8f3;
   }
   .stitch-button-solid:hover {
     background: var(--primary-hover);
   }
   .stitch-button-light {
-    background: var(--background);
+    background: #faf8f3;
+    border-color: rgb(250 248 243 / 0.6);
     color: var(--primary);
   }
   .stitch-button-light:hover {
-    background: var(--surface-warm);
+    background: #f2efe7;
   }
   .stitch-button-glass {
-    background: #191c1c59;
-    border-color: #ffffffb3;
-    color: white;
+    background: rgb(18 43 34 / 0.55);
+    border-color: rgb(250 248 243 / 0.72);
+    color: #faf8f3;
   }
   .stitch-button-glass:hover {
-    background: #191c1c8c;
+    background: rgb(18 43 34 / 0.8);
   }
   .stitch-button-outline {
-    background: var(--surface-warm);
+    background: var(--bg-surface, #ffffff);
     color: var(--primary);
-    border-color: var(--border-strong);
+    border-color: var(--border-hairline, #e4dfd4);
+  }
+  .stitch-button-outline:hover {
+    border-color: var(--primary);
+    background: var(--bg-subtle, #f2efe7);
   }
   .stitch-button-text {
-    padding-inline: 0;
+    min-height: 40px;
+    padding: 0 18px;
+    border-color: var(--border-hairline, #e4dfd4);
+    background: var(--bg-surface, #ffffff);
     color: var(--primary);
-    text-align: start;
+    text-decoration: none;
   }
   .stitch-button-text:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+    border-color: var(--primary);
+    background: var(--bg-subtle, #f2efe7);
+    text-decoration: none;
   }
   .stitch-section-top {
     display: flex;

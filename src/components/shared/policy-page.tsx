@@ -13,9 +13,7 @@ export function PolicyPage({
 }>) {
   return (
     <main className="min-h-dvh bg-[var(--bg-canvas)] px-4 py-8 text-[var(--ink-primary)] sm:px-6 sm:py-12">
-      <div className="mx-auto mb-4 max-w-3xl">
-        <BackButton fallbackHref="/" label="Kembali" />
-      </div>
+      <BackButton fallbackHref="/" label="Kembali" />
       <article className="mx-auto max-w-3xl rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-10">
         <header className="grid gap-3 border-b border-[var(--border-hairline)] pb-6">
           <Link

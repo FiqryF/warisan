@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, CheckCircle2, MapPin } from "lucide-react";
+import { CheckCircle2, MapPin } from "lucide-react";
 import { BackButton } from "@/components/ui/back-button";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { Badge, Card } from "@/components/ui/surfaces";
@@ -28,9 +28,7 @@ export default async function MentorProfilePage({
       className="user-content user-feature-page"
     >
       <div className="grid gap-6">
-        <div>
-          <BackButton fallbackHref="/regenerasi" label="Kembali" />
-        </div>
+        <BackButton fallbackHref="/regenerasi" label="Kembali" />
 
         <header className="grid gap-3 rounded-lg border border-border bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
@@ -53,7 +51,7 @@ export default async function MentorProfilePage({
           </h1>
           <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
             <MapPin size={15} aria-hidden="true" className="text-primary" />
-            {mentor.region} · {mentor.expertise}
+            {mentor.region} Ã‚· {mentor.expertise}
           </p>
           <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
             {mentor.bio}
@@ -88,7 +86,7 @@ export default async function MentorProfilePage({
                       </Badge>
                     )}
                     <span className="stitch-mono text-xs text-muted-foreground">
-                      {program.duration_weeks} minggu ·{" "}
+                      {program.duration_weeks} minggu Ã‚·{" "}
                       {program.milestone_count} milestone
                     </span>
                   </div>
@@ -105,7 +103,6 @@ export default async function MentorProfilePage({
                     className="ui-focus inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
                   >
                     Buka Detail Program
-                    <ArrowRight size={15} aria-hidden="true" />
                   </Link>
                 </div>
               </Card>

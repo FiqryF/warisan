@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { ArrowRight, Check, RotateCcw } from "lucide-react";
+import { Check, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
 import type { PublicLandingLanguageItem } from "../schemas";
@@ -130,11 +130,7 @@ export function LanguageQuiz({
           }}
         >
           {last ? "Ulangi latihan" : "Soal berikutnya"}
-          {last ? (
-            <RotateCcw size={16} aria-hidden="true" />
-          ) : (
-            <ArrowRight size={16} aria-hidden="true" />
-          )}
+          {last && <RotateCcw size={16} aria-hidden="true" />}
         </Button>
       )}
     </>

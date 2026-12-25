@@ -26,6 +26,68 @@ export function normalizeAnswerText(input: string): string {
     .trim();
 }
 
+function levenshteinDistance(a: string, b: string): number {
+  if (a === b) return 0;
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+
+  const prev = new Array<number>(b.length + 1);
+  const curr = new Array<number>(b.length + 1);
+  for (let j = 0; j <= b.length; j += 1) prev[j] = j;
+
+  for (let i = 1; i <= a.length; i += 1) {
+    curr[0] = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+    }
+    for (let j = 0; j <= b.length; j += 1) prev[j] = curr[j];
+  }
+  return prev[b.length];
+}
+
+function isNearMatchText(
+  normalizedSubmitted: string,
+  normalizedCandidate: string,
+): boolean {
+  if (normalizedSubmitted.length < 3 || normalizedCandidate.length < 3) {
+    return false;
+  }
+  if (normalizedSubmitted === normalizedCandidate) return false;
+
+  // 1. Small typo tolerance via Levenshtein distance.
+  const maxDist =
+    normalizedCandidate.length >= 8
+      ? Math.min(2, Math.floor(normalizedCandidate.length * 0.25))
+      : normalizedCandidate.length >= 4
+        ? 1
+        : 0;
+  if (
+    maxDist > 0 &&
+    levenshteinDistance(normalizedSubmitted, normalizedCandidate) <= maxDist
+  ) {
+    return true;
+  }
+
+  // 2. Common regional root / short-form match (e.g. "punten" vs "hapunten", "nuhun" vs "hatur nuhun").
+  if (
+    normalizedSubmitted.length >= 4 &&
+    normalizedCandidate.includes(normalizedSubmitted) &&
+    normalizedSubmitted.length / normalizedCandidate.length >= 0.6
+  ) {
+    return true;
+  }
+  if (
+    normalizedCandidate.length >= 4 &&
+    normalizedSubmitted.includes(normalizedCandidate) &&
+    normalizedCandidate.length / normalizedSubmitted.length >= 0.6
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
 function deterministicOrder<T>(items: readonly T[], seed: string): T[] {
   const scored = items.map((item, index) => {
     let hash = 2166136261;
@@ -121,6 +183,7 @@ export function gradeExercise(
   }
 
   let correct = false;
+  let nearMatch = false;
   switch (exercise.type) {
     case "multiple_choice":
       correct =
@@ -163,28 +226,61 @@ export function gradeExercise(
     case "fill_blank": {
       if (submitted.type === "fill_blank") {
         const normalizedSubmitted = normalizeAnswerText(submitted.text);
-        correct = exercise.accepted_answers.some(
+        const exact = exercise.accepted_answers.some(
           (candidate) => normalizeAnswerText(candidate) === normalizedSubmitted,
         );
+        if (exact) {
+          correct = true;
+        } else if (
+          exercise.accepted_answers.some((candidate) =>
+            isNearMatchText(
+              normalizedSubmitted,
+              normalizeAnswerText(candidate),
+            ),
+          )
+        ) {
+          correct = true;
+          nearMatch = true;
+        }
       }
       break;
     }
     case "translation": {
       if (submitted.type === "translation") {
         const normalizedSubmitted = normalizeAnswerText(submitted.text);
-        correct = exercise.accepted_answers.some(
+        const exact = exercise.accepted_answers.some(
           (candidate) => normalizeAnswerText(candidate) === normalizedSubmitted,
         );
+        if (exact) {
+          correct = true;
+        } else if (
+          exercise.accepted_answers.some((candidate) =>
+            isNearMatchText(
+              normalizedSubmitted,
+              normalizeAnswerText(candidate),
+            ),
+          )
+        ) {
+          correct = true;
+          nearMatch = true;
+        }
       }
       break;
     }
   }
 
+  const acceptedAnswer = formatAcceptedAnswer(exercise);
   return {
     exercise_id: exercise.id,
     type: exercise.type,
     correct,
-    accepted_answer: formatAcceptedAnswer(exercise),
+    ...(nearMatch
+      ? {
+          near_match: true,
+          note: `Jawabanmu mendekati tepat dan tetap dihitung benar! Perhatikan bentuk baku: "${acceptedAnswer}".`,
+        }
+      : {}),
+    accepted_answer: acceptedAnswer,
     explanation: exercise.explanation,
   };
 }
@@ -447,30 +543,65 @@ export function computeGamificationStats(params: {
       title: "Langkah Pertama",
       description: "Menyelesaikan pelajaran bahasa daerah pertama.",
       unlocked: completedLessonsTotal >= 1,
+      current: Math.min(completedLessonsTotal, 1),
+      target: 1,
+      unit_label: "pelajaran",
+      progress_percent: Math.min(
+        100,
+        Math.round((completedLessonsTotal / 1) * 100),
+      ),
     },
     {
       id: "unit_master",
       title: "Penuntasan Unit",
       description: "Menyelesaikan seluruh pelajaran dalam 1 unit.",
       unlocked: completedUnitsTotal >= 1,
+      current: Math.min(completedUnitsTotal, 1),
+      target: 1,
+      unit_label: "unit",
+      progress_percent: Math.min(
+        100,
+        Math.round((completedUnitsTotal / 1) * 100),
+      ),
     },
     {
       id: "perfect_score",
       title: "Nilai Sempurna",
       description: "Meraih skor 100% pada satu sesi latihan.",
       unlocked: perfectLessonsTotal >= 1,
+      current: Math.min(perfectLessonsTotal, 1),
+      target: 1,
+      unit_label: "latihan",
+      progress_percent: Math.min(
+        100,
+        Math.round((perfectLessonsTotal / 1) * 100),
+      ),
     },
     {
       id: "streak_3",
       title: "Konsisten 3 Hari",
       description: "Belajar aktif selama 3 hari berturut-turut (WIB).",
       unlocked: streak.longest_streak >= 3,
+      current: Math.min(streak.longest_streak, 3),
+      target: 3,
+      unit_label: "hari",
+      progress_percent: Math.min(
+        100,
+        Math.round((streak.longest_streak / 3) * 100),
+      ),
     },
     {
       id: "multi_language",
       title: "Penjelajah Bahasa",
       description: "Memulai pembelajaran pada 2 bahasa daerah atau lebih.",
       unlocked: enrolledLanguages >= 2,
+      current: Math.min(enrolledLanguages, 2),
+      target: 2,
+      unit_label: "bahasa",
+      progress_percent: Math.min(
+        100,
+        Math.round((enrolledLanguages / 2) * 100),
+      ),
     },
   ];
 

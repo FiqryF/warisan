@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, MapPin, Star } from "lucide-react";
+import { CheckCircle2, MapPin, Star } from "lucide-react";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { BackButton } from "@/components/ui/back-button";
 import { Badge, Card } from "@/components/ui/surfaces";
@@ -36,9 +36,7 @@ export default async function PelakuBudayaPage({
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <div>
-        <BackButton fallbackHref="/beranda" label="Kembali" />
-      </div>
+      <BackButton fallbackHref="/beranda" label="Kembali" />
       <header className="user-feature-heading">
         <h1 className="stitch-display">Pelaku Budaya Terverifikasi</h1>
         <p className="stitch-intro">
@@ -135,7 +133,7 @@ export default async function PelakuBudayaPage({
                     className="text-primary"
                   />
                   <span>
-                    {partner.region} · {partner.expertise}
+                    {partner.region} Ã‚· {partner.expertise}
                   </span>
                 </p>
                 {partner.description && (
@@ -145,11 +143,11 @@ export default async function PelakuBudayaPage({
                 )}
                 <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted-foreground">
                   <span>{partner.regeneration_count} Program Regenerasi</span>
-                  <span>·</span>
+                  <span>Ã‚·</span>
                   <span>{partner.workshop_count} Workshop</span>
                   {partner.average_rating !== null && (
                     <>
-                      <span>·</span>
+                      <span>Ã‚·</span>
                       <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                         <Star
                           size={12}
@@ -168,7 +166,6 @@ export default async function PelakuBudayaPage({
                   className="ui-focus inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
                 >
                   <span>Lihat Profil Publik</span>
-                  <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </div>
             </Card>

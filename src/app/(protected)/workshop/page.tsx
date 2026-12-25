@@ -74,9 +74,7 @@ export default async function WorkshopCatalogPage({
       tabIndex={-1}
       className="user-content user-catalog-page"
     >
-      <div>
-        <BackButton fallbackHref="/beranda" label="Kembali" />
-      </div>
+      <BackButton fallbackHref="/beranda" label="Kembali" />
       <UserCatalogCover
         title="Katalog Workshop Nusantara"
         description="Ikuti sesi praktik bersama pelaku budaya. Pilih jadwal, reservasi tempat, dan gunakan e-tiket untuk check-in."

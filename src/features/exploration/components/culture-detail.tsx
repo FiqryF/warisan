@@ -1,7 +1,7 @@
 import { publicAssessment } from "../assessment";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { BackButton } from "@/components/ui/back-button";
 import { DiscoveryPhoto } from "@/components/shared/discovery-ui";
 import { CulturalMap } from "@/features/maps/components/cultural-map";
@@ -81,13 +81,11 @@ export async function CultureDetailContent({
   return (
     <article className="mx-auto grid w-full max-w-5xl gap-10 sm:gap-12">
       <div className="grid gap-5 border-b border-border pb-8">
-        <nav aria-label="Jejak navigasi">
-          <BackButton fallbackHref={base} label="Kembali" />
-        </nav>
+        <BackButton fallbackHref={base} label="Kembali" />
 
         <header className="grid gap-3">
           <p className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-[var(--accent-terracotta)]">
-            {record.category.name} · {primaryRegion}
+            {record.category.name} Ã‚· {primaryRegion}
           </p>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h1 className="font-serif text-3xl font-medium tracking-[-0.025em] text-[var(--ink-primary)] sm:text-5xl sm:leading-[1.08]">
@@ -105,7 +103,7 @@ export async function CultureDetailContent({
           <p className="text-sm text-muted-foreground">
             Prioritas regenerasi: {priorityLabels[assessment.priority]}
             {assessment.reviewed_at &&
-              ` · Ditinjau ${assessment.reviewed_at.slice(0, 10)}`}
+              ` Ã‚· Ditinjau ${assessment.reviewed_at.slice(0, 10)}`}
           </p>
         </header>
       </div>
@@ -180,7 +178,7 @@ export async function CultureDetailContent({
               <p className="text-base font-semibold text-primary">
                 {priorityLabels[assessment.priority]}
                 {assessment.reviewed_at &&
-                  ` · Ditinjau ${assessment.reviewed_at.slice(0, 10)}`}
+                  ` Ã‚· Ditinjau ${assessment.reviewed_at.slice(0, 10)}`}
               </p>
               {assessment.priority === "unassessed" && (
                 <p className="text-sm leading-6 text-muted-foreground">
@@ -207,25 +205,25 @@ export async function CultureDetailContent({
                         ).priority
                       ]
                     }{" "}
-                    · {summary.scope}
+                    Ã‚· {summary.scope}
                   </h3>
                   <p>
                     <strong className="font-semibold text-foreground">
                       Periode bukti
                     </strong>{" "}
-                    · {summary.period_start} hingga {summary.period_end}
+                    Ã‚· {summary.period_start} hingga {summary.period_end}
                   </p>
                   <p>
                     <strong className="font-semibold text-foreground">
                       Alasan
                     </strong>{" "}
-                    · {summary.reason}
+                    Ã‚· {summary.reason}
                   </p>
                   <p>
                     <strong className="font-semibold text-foreground">
                       Sumber penilaian
                     </strong>{" "}
-                    ·{" "}
+                    Ã‚·{" "}
                     {link ? (
                       <a
                         className="ui-focus font-medium text-primary underline underline-offset-4"
@@ -236,15 +234,15 @@ export async function CultureDetailContent({
                     ) : (
                       summary.source.title
                     )}
-                    {" · "}
+                    {" Ã‚· "}
                     {summary.source.publisher}
-                    {summary.source_date && " · " + summary.source_date}
-                    {" · "}
+                    {summary.source_date && " Ã‚· " + summary.source_date}
+                    {" Ã‚· "}
                     {summary.source_reference}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Ditinjau {review.reviewed_at?.slice(0, 10)} · Metode WARISAN
-                    v{summary.method_version}
+                    Ditinjau {review.reviewed_at?.slice(0, 10)} Ã‚· Metode
+                    WARISAN v{summary.method_version}
                   </p>
                 </article>
               );
@@ -271,9 +269,9 @@ export async function CultureDetailContent({
                       aria-hidden="true"
                     />
                     <span>
-                      {location.location_name} · {regionName(location)}
+                      {location.location_name} Ã‚· {regionName(location)}
                       {location.coordinate_precision !== "exact" &&
-                        " · Titik representatif"}
+                        " Ã‚· Titik representatif"}
                     </span>
                   </li>
                 ))}
@@ -317,11 +315,6 @@ export async function CultureDetailContent({
                             rel="noreferrer"
                           >
                             <span className="break-words">{source.title}</span>
-                            <ArrowUpRight
-                              size={14}
-                              className="shrink-0"
-                              aria-hidden="true"
-                            />
                           </a>
                         ) : (
                           <span className="font-semibold text-foreground">
@@ -375,7 +368,7 @@ export async function CultureDetailContent({
               <div className="grid gap-0.5 py-2.5 last:pb-0">
                 <dt className="text-xs text-muted-foreground">Dokumentasi</dt>
                 <dd className="font-semibold text-foreground tabular-nums">
-                  {record.sources.length} sumber · {record.locations.length}{" "}
+                  {record.sources.length} sumber Ã‚· {record.locations.length}{" "}
                   lokasi
                 </dd>
               </div>
@@ -437,11 +430,6 @@ export async function CultureDetailContent({
                       href={base + "/" + item.slug}
                     >
                       <span>{item.name}</span>
-                      <ArrowUpRight
-                        size={14}
-                        className="text-muted-foreground"
-                        aria-hidden="true"
-                      />
                     </Link>
                   </li>
                 ))}
@@ -475,8 +463,8 @@ export async function CultureDetailContent({
                   className="grid gap-3 rounded-xl border border-border bg-surface-warm p-6"
                 >
                   <p className="text-xs font-medium text-muted-foreground">
-                    {program.demo_label ? `${program.demo_label} · ` : ""}
-                    {program.region} · {program.duration_weeks} minggu ·{" "}
+                    {program.demo_label ? `${program.demo_label} Ã‚· ` : ""}
+                    {program.region} Ã‚· {program.duration_weeks} minggu Ã‚·{" "}
                     {program.milestone_count} milestone
                   </p>
                   <h3 className="font-display text-xl font-bold text-foreground">
@@ -531,8 +519,8 @@ export async function CultureDetailContent({
                     <span className="font-semibold text-primary">
                       {formatRupiah(workshop.price)}
                     </span>
-                    {" · "}
-                    {workshop.region} · {workshop.duration_hours} jam ·{" "}
+                    {" Ã‚· "}
+                    {workshop.region} Ã‚· {workshop.duration_hours} jam Ã‚·{" "}
                     {workshop.available_sessions} sesi
                   </p>
                   <h3 className="font-display text-xl font-bold text-foreground">

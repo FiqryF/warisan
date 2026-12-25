@@ -42,13 +42,14 @@ export function BackButton({
     <button
       type="button"
       onClick={handleBack}
+      aria-label={label}
+      title={label}
       className={cn(
-        "ui-focus inline-flex min-h-11 items-center gap-2 rounded-full border border-transparent px-2.5 py-1.5 -ml-2.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors duration-150 ease-out hover:border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]",
+        "ui-focus fixed left-4 top-[72px] z-40 inline-grid size-11 shrink-0 place-items-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 text-[var(--ink-primary)] shadow-[0_4px_14px_rgb(28_27_24/0.08)] transition-colors duration-150 ease-out hover:border-[var(--accent-forest)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-forest)] lg:left-6 lg:top-[92px]",
         className,
       )}
     >
-      <ArrowLeft size={16} aria-hidden="true" />
-      <span>{label}</span>
+      <ArrowLeft size={18} aria-hidden="true" />
     </button>
   );
 }

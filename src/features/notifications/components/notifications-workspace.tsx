@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Bell, Check, CheckCheck } from "lucide-react";
+import { Bell, Check, CheckCheck } from "lucide-react";
 import { Badge, Card } from "@/components/ui/surfaces";
 import type { NotificationItem } from "../schemas";
 
@@ -181,7 +181,6 @@ export function NotificationsWorkspace({
                     className="ui-focus inline-flex items-center gap-1.5 text-xs font-semibold text-primary underline"
                   >
                     <span>Buka Halaman Terkait</span>
-                    <ArrowRight size={13} aria-hidden="true" />
                   </Link>
                 )}
                 {!item.read_at && (

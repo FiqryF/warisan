@@ -32,9 +32,7 @@ export default async function TransaksiDetailPage({
       className="user-content user-feature-page"
     >
       <div className="grid gap-6">
-        <div>
-          <BackButton fallbackHref="/transaksi" label="Kembali" />
-        </div>
+        <BackButton fallbackHref="/transaksi" label="Kembali" />
 
         <header className="grid gap-2">
           <div className="flex flex-wrap items-center gap-2">

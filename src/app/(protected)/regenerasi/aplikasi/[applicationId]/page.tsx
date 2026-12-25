@@ -33,9 +33,7 @@ export default async function ParticipantWorkspacePage({
       className="user-content user-feature-page"
     >
       <div className="grid gap-5">
-        <div>
-          <BackButton fallbackHref="/regenerasi" label="Kembali" />
-        </div>
+        <BackButton fallbackHref="/regenerasi" label="Kembali" />
 
         <ParticipantWorkspace
           applicationId={detail.id}

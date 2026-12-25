@@ -92,7 +92,7 @@ export function QuickStrip({
             <p>{progress}</p>
           </div>
           <Link href={href} className="home-pill">
-            {active ? "Lanjutkan" : "Belajar"} <ArrowUpRight size={14} />
+            {active ? "Lanjutkan" : "Belajar"}
           </Link>
         </div>
       </section>

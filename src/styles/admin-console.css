@@ -180,23 +180,32 @@ html:has(.admin-navigation-sheet[open]) {
   gap: 12px 20px;
 }
 
-.admin-outline-link {
+.admin-outline-link,
+.admin-text-link {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 40px;
   width: fit-content;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: 7px;
-  padding-inline: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  padding-inline: 16px;
   background: var(--background);
   color: var(--primary);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
 }
 
-.admin-outline-link:hover {
+.admin-outline-link:hover,
+.admin-text-link:hover {
+  border-color: var(--primary);
   background: var(--surface-sage);
+  text-decoration: none;
 }
 
 .admin-summary-grid {

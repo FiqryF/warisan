@@ -902,10 +902,7 @@ for (const viewport of [viewports[1], viewports[4]]) {
       const card = section.locator(".cultural-map-details");
       await expect(card).toHaveCSS("--location-tone", "#414a31");
       const locationTitle = card.getByRole("heading", { name: "Kampung Naga" });
-      await expect(locationTitle).toHaveCSS(
-        "font-family",
-        /Plus Jakarta Sans/,
-      );
+      await expect(locationTitle).toHaveCSS("font-family", /Plus Jakarta Sans/);
       await expect(locationTitle).toHaveCSS("font-weight", "650");
       await expect(
         card.locator(".cultural-location-description:visible"),

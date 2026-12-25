@@ -1,4 +1,10 @@
 import { learningId } from "./validate-learning-preview.mjs";
+import {
+  baliAksaraUnit,
+  jawaAksaraUnit,
+  minangAksaraUnit,
+  sundaAksaraUnit,
+} from "./learning-aksara-units.mjs";
 
 const ACCESS_DATE = "2026-12-16";
 
@@ -5044,8 +5050,8 @@ const baliCourse = {
 };
 
 export const learningCourses = [
-  sundaCourse,
-  jawaCourse,
-  minangCourse,
-  baliCourse,
+  { ...sundaCourse, units: [...sundaCourse.units, sundaAksaraUnit] },
+  { ...jawaCourse, units: [...jawaCourse.units, jawaAksaraUnit] },
+  { ...minangCourse, units: [...minangCourse.units, minangAksaraUnit] },
+  { ...baliCourse, units: [...baliCourse.units, baliAksaraUnit] },
 ];

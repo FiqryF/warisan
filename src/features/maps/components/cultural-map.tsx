@@ -10,10 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { ListFilter, MapPin, Search } from "lucide-react";
-import {
-  DiscoveryIcon,
-  DiscoveryPhoto,
-} from "@/components/shared/discovery-ui";
+import { DiscoveryPhoto } from "@/components/shared/discovery-ui";
 import { cn } from "@/lib/utils/cn";
 import {
   culturalCategories,
@@ -353,7 +350,6 @@ export function CulturalMap({
                   {active.detailHref
                     ? "Lihat detail budaya"
                     : "Baca sumber lokasi"}
-                  {landingStyle && <DiscoveryIcon name="arrow_forward" />}
                 </a>
               )}
             </div>

@@ -72,7 +72,7 @@ export function defaultHrefForNotificationType(type: string): string {
   if (type.startsWith("booking_") || type.startsWith("ticket_"))
     return "/aktivitas";
   if (type.startsWith("payment_")) return "/transaksi";
-  if (type.startsWith("partner_")) return "/profil#pengajuan-mitra";
+  if (type.startsWith("partner_")) return "/profil/daftar-mitra";
   if (type.startsWith("review_")) return "/aktivitas";
   return "/notifikasi";
 }

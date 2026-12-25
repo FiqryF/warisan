@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { featureNavigation } from "@/config/discovery-navigation";
-import { PhotoCredits } from "@/components/shared/cultural-previews";
 import { DiscoveryBrand } from "@/components/shared/discovery-ui";
 
 export function PublicFooter() {
@@ -49,12 +48,8 @@ export function PublicFooter() {
             <Link className="ui-focus" href="/kebijakan-privasi">
               Kebijakan Privasi
             </Link>
-            <Link className="ui-focus" href="/#kredit-foto">
-              Kredit foto
-            </Link>
           </nav>
         </div>
-        <PhotoCredits />
         <div className="stitch-footer-foot">
           <span>© 2026 WARISAN — Living Cultural Heritage Ecosystem.</span>
           <span className="hidden lg:inline">Bahasa Indonesia</span>

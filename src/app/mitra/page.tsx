@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowRight,
   CalendarDays,
   ChartNoAxesColumnIncreasing,
   ClipboardCheck,
@@ -149,7 +148,6 @@ export default async function PartnerDashboardHomePage() {
                       />
                       <span>{label}</span>
                       <strong>{formatNumber.format(count)}</strong>
-                      <ArrowRight size={15} aria-hidden="true" />
                     </Link>
                   </li>
                 ))}
@@ -175,7 +173,7 @@ export default async function PartnerDashboardHomePage() {
                 href={partnerRoutes.peserta.href}
                 className="ui-focus partner-text-link"
               >
-                Buka daftar peserta <ArrowRight size={15} aria-hidden="true" />
+                Buka daftar peserta
               </Link>
             </header>
             {overview.activity.recent_applications.length ? (

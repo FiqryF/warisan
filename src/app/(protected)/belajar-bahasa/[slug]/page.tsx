@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowRight,
+  BookMarked,
   CheckCircle2,
+  Compass,
   ExternalLink,
   Lock,
   PlayCircle,
@@ -13,6 +14,10 @@ import { BackButton } from "@/components/ui/back-button";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { readUserCoursePath } from "@/features/learning/server/catalogue";
+import {
+  MascotCompanionBanner,
+  resolveMascotId,
+} from "@/features/learning/components/nusantara-mascot";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { cn } from "@/lib/utils/cn";
 
@@ -32,6 +37,7 @@ export default async function LearningPathPage({
   const nextLesson = path.units
     .flatMap((unit) => unit.lessons)
     .find((lesson) => lesson.id === path.next_lesson_id);
+  const mascotId = resolveMascotId(path.slug);
 
   return (
     <main
@@ -39,14 +45,12 @@ export default async function LearningPathPage({
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <nav aria-label="Breadcrumb jalur belajar" className="text-sm">
-        <BackButton fallbackHref="/belajar-bahasa" label="Kembali" />
-      </nav>
+      <BackButton fallbackHref="/belajar-bahasa" label="Kembali" />
 
-      <header className="studio-path-heading grid gap-4 rounded-lg border border-border bg-card p-5 sm:p-7">
+      <header className="studio-path-heading grid gap-5 rounded-2xl border-2 border-[#e4dfd4] bg-white p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="grid gap-1.5">
-            <p className="stitch-mono text-xs text-primary uppercase">
+            <p className="stitch-mono text-xs font-bold text-[#9a3918] uppercase">
               {path.language.region} · {path.language.variant}
             </p>
             <h1 className="stitch-display">{path.title}</h1>
@@ -60,13 +64,24 @@ export default async function LearningPathPage({
           {nextLesson && (
             <Link
               href={`/belajar-bahasa/${path.slug}/pelajaran/${nextLesson.id}`}
-              className="ui-focus inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+              className="ui-focus studio-tactile-btn shrink-0"
             >
               {path.enrolled ? "Lanjutkan Pelajaran" : "Mulai Pelajaran 1"}
-              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           )}
         </div>
+
+        <MascotCompanionBanner
+          id={mascotId}
+          mood={path.progress_percent === 100 ? "celebrate" : "cheer"}
+          message={
+            path.progress_percent === 100
+              ? `Luar biasa! Kamu sudah menuntaskan semua pelajaran di ${path.title}. Ulangi kapan saja untuk menjaga ingatan!`
+              : path.enrolled
+                ? `Progresmu sudah ${path.progress_percent}%! Yuk lanjutkan pelajaran berikutnya supaya streak-mu tetap menyala.`
+                : `Selamat datang di ${path.title}! Mulai dari Pelajaran 1 dan raih XP pertamamu hari ini.`
+          }
+        />
 
         <div className="grid gap-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-primary">
@@ -82,10 +97,10 @@ export default async function LearningPathPage({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={path.progress_percent}
-            className="h-2.5 w-full overflow-hidden rounded-full bg-background"
+            className="h-3 w-full overflow-hidden rounded-full bg-[#e4dfd4]"
           >
             <div
-              className="h-full rounded-full bg-primary"
+              className="h-full rounded-full bg-[#2e7d52]"
               style={{ width: `${path.progress_percent}%` }}
             />
           </div>
@@ -185,10 +200,10 @@ export default async function LearningPathPage({
                           <Link
                             href={`/belajar-bahasa/${path.slug}/pelajaran/${lesson.id}`}
                             className={cn(
-                              "ui-focus inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold",
+                              "ui-focus",
                               completed
-                                ? "border border-border-strong bg-background text-primary hover:bg-secondary"
-                                : "bg-primary text-primary-foreground hover:bg-primary-hover",
+                                ? "inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-[#e4dfd4] bg-white px-4 text-sm font-semibold text-primary hover:bg-[#f2efe7]"
+                                : "studio-tactile-btn",
                             )}
                           >
                             {completed ? (
@@ -216,42 +231,71 @@ export default async function LearningPathPage({
         ))}
       </div>
 
-      <Card className="grid gap-3 bg-background p-5">
-        <h2 className="font-display text-base font-bold text-primary">
-          Rujukan Bahasa &amp; Keterkaitan Budaya
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Kursus ini terhubung dengan arsip budaya{" "}
+      <Card className="grid gap-5 rounded-2xl border-2 border-b-4 border-[#e4dfd4] bg-[#fffdf7] p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-[#b87c14]/40 bg-[#fef3dc] text-[#8c3a1e]"
+              aria-hidden="true"
+            >
+              <BookMarked size={20} />
+            </div>
+            <div className="grid gap-1">
+              <p className="stitch-mono text-xs font-bold uppercase text-[#9a3918]">
+                Referensi &amp; Arsip Budaya
+              </p>
+              <h2 className="font-display text-lg font-extrabold text-primary">
+                Rujukan Bahasa &amp; Keterkaitan Budaya
+              </h2>
+            </div>
+          </div>
+
           <Link
             href={`/arsip-budaya/${path.culture_slug}`}
-            className="ui-focus font-semibold text-primary underline"
+            className="ui-focus inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-b-4 border-[#2e7d52]/40 bg-[#eaf5ee] px-4 text-xs font-bold text-[#1a3a2e] transition-colors hover:bg-[#dcefe4]"
           >
-            {path.culture_name}
+            <Compass size={15} aria-hidden="true" className="text-[#2e7d52]" />
+            Jelajahi Arsip: {path.culture_name}
           </Link>
-          . Materi disusun untuk pratinjau edukasi dari rujukan publik berikut
-          (belum melalui validasi penutur asli bersertifikat; audio pelafalan
-          belum tersedia).
+        </div>
+
+        <p className="rounded-xl bg-[#f2efe7] px-4 py-3 text-xs leading-5 text-muted-foreground">
+          Kursus ini terhubung dengan arsip budaya{" "}
+          <strong className="text-primary">{path.culture_name}</strong>. Materi
+          disusun untuk pratinjau edukasi dari rujukan publik berikut (belum
+          melalui validasi penutur asli bersertifikat; audio pelafalan belum
+          tersedia).
         </p>
-        <ul className="grid gap-2 text-sm">
+
+        <ul className="grid gap-3 sm:grid-cols-2">
           {path.sources.map((source) => (
-            <li key={source.url} className="flex flex-wrap items-center gap-2">
+            <li
+              key={source.url}
+              className="flex items-start gap-3 rounded-xl border-2 border-[#e4dfd4] bg-white p-4 transition-colors hover:border-[#2e7d52]/45"
+            >
               <CheckCircle2
-                size={15}
+                size={18}
                 aria-hidden="true"
-                className="shrink-0 text-primary"
+                className="mt-0.5 shrink-0 text-[#2e7d52]"
               />
-              <a
-                href={source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ui-focus inline-flex items-center gap-1 font-semibold text-primary underline"
-              >
-                {source.title}
-                <ExternalLink size={13} aria-hidden="true" />
-              </a>
-              <span className="text-xs text-muted-foreground">
-                — {source.publisher}
-              </span>
+              <div className="grid gap-1">
+                <a
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ui-focus inline-flex items-center gap-1.5 font-display text-sm font-extrabold text-primary hover:underline"
+                >
+                  {source.title}
+                  <ExternalLink
+                    size={13}
+                    aria-hidden="true"
+                    className="shrink-0 text-[#2e7d52]"
+                  />
+                </a>
+                <span className="stitch-mono text-xs text-muted-foreground">
+                  {source.publisher}
+                </span>
+              </div>
             </li>
           ))}
         </ul>

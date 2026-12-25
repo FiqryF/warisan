@@ -42,6 +42,20 @@ export async function proxy(request: NextRequest) {
       const { data, error } = await supabase.rpc("session_status", {
         action: "check",
       });
+      if (error && api) {
+        return NextResponse.json(
+          {
+            error: {
+              code: "SESSION_VERIFICATION_UNAVAILABLE",
+              message: "Verifikasi sesi sementara tidak tersedia.",
+            },
+          },
+          {
+            status: 503,
+            headers: { "Cache-Control": "private, no-store" },
+          },
+        );
+      }
       if (!error && data === null) {
         await supabase.auth.signOut({ scope: "local" });
         const expired = api

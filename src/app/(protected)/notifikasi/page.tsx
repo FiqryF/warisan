@@ -24,9 +24,7 @@ export default async function NotifikasiPage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <div>
-        <BackButton fallbackHref="/beranda" label="Kembali" />
-      </div>
+      <BackButton fallbackHref="/beranda" label="Kembali" />
       <header className="user-feature-heading">
         <h1 className="stitch-display">Notifikasi</h1>
         <p className="stitch-intro">

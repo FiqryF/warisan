@@ -167,30 +167,35 @@ html:has(.partner-navigation-sheet[open]) {
 .partner-action,
 .partner-text-link {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 40px;
   width: fit-content;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   color: var(--primary);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    color 150ms ease-out;
 }
 
-.partner-action {
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  padding-inline: 12px;
+.partner-action,
+.partner-text-link {
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  padding-inline: 16px;
   background: var(--background);
 }
 
 .partner-action:hover,
+.partner-text-link:hover,
 .partner-metric:hover {
+  border-color: var(--primary);
   background: var(--surface-sage);
-}
-
-.partner-text-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 
 .partner-panel {

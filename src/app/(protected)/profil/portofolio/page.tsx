@@ -20,9 +20,7 @@ export default async function PersonalPortfolioPage() {
   if (!result.ok) {
     return (
       <main id="main-content" tabIndex={-1} className="user-content grid gap-4">
-        <div>
-          <BackButton fallbackHref="/profil" label="Kembali" />
-        </div>
+        <BackButton fallbackHref="/profil" label="Kembali" />
         <h1 className="font-serif text-2xl font-medium text-foreground">
           Portofolio Keterampilan Budaya
         </h1>
@@ -41,9 +39,7 @@ export default async function PersonalPortfolioPage() {
 
   return (
     <main id="main-content" tabIndex={-1} className="user-content grid gap-6">
-      <div>
-        <BackButton fallbackHref="/profil" label="Kembali" />
-      </div>
+      <BackButton fallbackHref="/profil" label="Kembali" />
       <PortfolioWorkspace initialPortfolio={result.data} />
     </main>
   );

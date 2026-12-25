@@ -1,14 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { UserCatalogCover } from "@/features/discovery/components/user-catalog-cover";
-import {
-  ArrowRight,
-  Calendar,
-  Compass,
-  Filter,
-  MapPin,
-  Users,
-} from "lucide-react";
+import { Calendar, Compass, Filter, MapPin, Users } from "lucide-react";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { BackButton } from "@/components/ui/back-button";
@@ -97,9 +90,7 @@ export default async function RegenerationCatalogPage({
       tabIndex={-1}
       className="user-content user-feature-page user-catalog-page"
     >
-      <div>
-        <BackButton fallbackHref="/beranda" label="Kembali" />
-      </div>
+      <BackButton fallbackHref="/beranda" label="Kembali" />
       <UserCatalogCover
         title="Program Regenerasi"
         description="Belajar bersama mentor budaya, dokumentasikan praktik, dan ajukan hasilnya untuk penilaian kompetensi."
@@ -180,7 +171,6 @@ export default async function RegenerationCatalogPage({
                           {isActive
                             ? "Buka Ruang Belajar"
                             : "Lihat Status Pendaftaran"}
-                          <ArrowRight size={15} aria-hidden="true" />
                         </Link>
                       </div>
                     </Card>
@@ -264,7 +254,7 @@ export default async function RegenerationCatalogPage({
                     defaultValue={query.sort}
                     className="ui-focus min-h-11 w-full min-w-0 rounded-lg border border-border-strong bg-background px-3 text-sm font-normal text-foreground"
                   >
-                    <option value="title">Nama A–Z</option>
+                    <option value="title">Nama AÃ¢â‚¬“Z</option>
                     <option value="duration_asc">Durasi Terpendek</option>
                     <option value="duration_desc">Durasi Terpanjang</option>
                     <option value="spots_desc">Sisa Kuota Terbanyak</option>
@@ -372,7 +362,7 @@ export default async function RegenerationCatalogPage({
                           />
                           <dt className="sr-only">Wilayah</dt>
                           <dd>
-                            {program.region} ·{" "}
+                            {program.region} Ã‚·{" "}
                             {PROGRAM_FORMAT_LABELS[program.format]}
                           </dd>
                         </div>
@@ -384,7 +374,7 @@ export default async function RegenerationCatalogPage({
                           />
                           <dt className="sr-only">Durasi dan milestone</dt>
                           <dd>
-                            {program.duration_weeks} minggu ·{" "}
+                            {program.duration_weeks} minggu Ã‚·{" "}
                             {program.milestone_count} milestone terstruktur
                           </dd>
                         </div>
@@ -425,7 +415,6 @@ export default async function RegenerationCatalogPage({
                         className="ui-focus inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
                       >
                         Lihat Detail
-                        <ArrowRight size={15} aria-hidden="true" />
                       </Link>
                     </div>
                   </Card>

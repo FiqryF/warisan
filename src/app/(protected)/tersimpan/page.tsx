@@ -18,9 +18,7 @@ export default async function TersimpanPage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <div>
-        <BackButton fallbackHref="/beranda" label="Kembali" />
-      </div>
+      <BackButton fallbackHref="/beranda" label="Kembali" />
       <header className="user-feature-heading">
         <h1 className="stitch-display">Tersimpan</h1>
         <p className="stitch-intro">

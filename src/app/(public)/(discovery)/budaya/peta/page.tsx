@@ -10,9 +10,7 @@ export default async function Page({
       tabIndex={-1}
       className="stitch-frame grid gap-6 pb-16 pt-28"
     >
-      <div>
-        <BackButton fallbackHref="/budaya" label="Kembali" />
-      </div>
+      <BackButton fallbackHref="/budaya" label="Kembali" />
       <h1 className="font-serif text-3xl font-medium tracking-tight text-[var(--ink-primary)] sm:text-4xl">
         Peta Budaya Nusantara
       </h1>
