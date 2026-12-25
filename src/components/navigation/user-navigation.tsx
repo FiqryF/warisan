@@ -15,6 +15,10 @@ import { usePathname } from "next/navigation";
 import { AuthForm } from "@/features/auth/components/form";
 import { NotificationBellMenu } from "@/features/notifications/components/notification-bell";
 import {
+  AssistantPopup,
+  openCulturalAiPopup,
+} from "@/features/cultural-ai/components/assistant-popup";
+import {
   DiscoveryBrand,
   DiscoveryIcon,
   WarisanMonogram,
@@ -261,15 +265,29 @@ function UserMobileNavigation({ pathname }: Readonly<{ pathname: string }>) {
         <ul>
           {groups[group].routes.map(({ label, href, icon }) => (
             <li key={href}>
-              <Link
-                href={href}
-                className="ui-focus stitch-side-link"
-                aria-current={active?.href === href ? "page" : undefined}
-                onClick={() => sheet.current?.close()}
-              >
-                <DiscoveryIcon name={icon} />
-                <span>{label}</span>
-              </Link>
+              {href === userRoutes.asisten.href ? (
+                <button
+                  type="button"
+                  className="ui-focus stitch-side-link w-full text-left"
+                  onClick={() => {
+                    sheet.current?.close();
+                    openCulturalAiPopup();
+                  }}
+                >
+                  <DiscoveryIcon name={icon} />
+                  <span>{label}</span>
+                </button>
+              ) : (
+                <Link
+                  href={href}
+                  className="ui-focus stitch-side-link"
+                  aria-current={active?.href === href ? "page" : undefined}
+                  onClick={() => sheet.current?.close()}
+                >
+                  <DiscoveryIcon name={icon} />
+                  <span>{label}</span>
+                </Link>
+              )}
             </li>
           ))}
         </ul>
@@ -430,18 +448,31 @@ export function UserDiscoveryLayout({
               {index === 1 && (
                 <p className="user-side-label stitch-sidebar-group">Pribadi</p>
               )}
-              {routes.map(({ label, href, icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="ui-focus stitch-side-link"
-                  title={collapsed ? label : undefined}
-                  aria-current={active?.href === href ? "page" : undefined}
-                >
-                  <DiscoveryIcon name={icon} />
-                  <span className="user-side-label">{label}</span>
-                </Link>
-              ))}
+              {routes.map(({ label, href, icon }) =>
+                href === userRoutes.asisten.href ? (
+                  <button
+                    key={href}
+                    type="button"
+                    className="ui-focus stitch-side-link w-full text-left"
+                    title={collapsed ? label : undefined}
+                    onClick={() => openCulturalAiPopup()}
+                  >
+                    <DiscoveryIcon name={icon} />
+                    <span className="user-side-label">{label}</span>
+                  </button>
+                ) : (
+                  <Link
+                    key={href}
+                    href={href}
+                    className="ui-focus stitch-side-link"
+                    title={collapsed ? label : undefined}
+                    aria-current={active?.href === href ? "page" : undefined}
+                  >
+                    <DiscoveryIcon name={icon} />
+                    <span className="user-side-label">{label}</span>
+                  </Link>
+                ),
+              )}
             </div>
           ))}
         </nav>
@@ -548,6 +579,7 @@ export function UserDiscoveryLayout({
           <PreviewSearch />
         </div>
         {children}
+        <AssistantPopup />
         <UserMobileNavigation pathname={pathname} />
       </div>
     </div>

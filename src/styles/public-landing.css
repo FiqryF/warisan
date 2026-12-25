@@ -1,20 +1,23 @@
 .stitch-landing {
   --landing-serif: Fraunces, Georgia, serif;
-  --landing-ivory: #faf8f5;
-  --landing-sand: #f1ede5;
-  --landing-forest: #133124;
-  --landing-deep: #0d2017;
+  --landing-ivory: var(--bg-canvas, #faf8f3);
+  --landing-sand: var(--bg-subtle, #f2efe7);
+  --landing-forest: var(--accent-forest, #1a3a2e);
+  --landing-deep: var(--accent-forest-hover, #122b22);
   --landing-clay: #9a3918;
-  --landing-ink: #1c1b19;
-  --landing-muted: #4f4a42;
+  --landing-ink: var(--ink-primary, #1c1b18);
+  --landing-muted: var(--ink-secondary, #645e55);
   --landing-gutter: max(clamp(20px, 3.125vw, 40px), 50% - 600px);
   --landing-spacing: clamp(48px, 6.67vw, 96px);
+  background: var(--landing-ivory);
+  color: var(--landing-ink);
 }
 
 .stitch-landing :is(.stitch-public-header, .stitch-footer),
-.discovery-public > :not(.stitch-map-landing) {
-  --stitch-body-font: var(--stitch-display-font);
-  --stitch-mono-font: var(--stitch-display-font);
+.discovery-public {
+  --stitch-display-font: "Plus Jakarta Sans", Inter, sans-serif;
+  --stitch-body-font: "Plus Jakarta Sans", Inter, sans-serif;
+  --stitch-mono-font: "Sometype Mono", ui-monospace, monospace;
   font-family: var(--stitch-body-font);
 }
 
@@ -26,13 +29,18 @@
 }
 
 .stitch-landing .stitch-public-header[data-solid="false"] {
-  background: linear-gradient(#0d2017d9, transparent);
+  background: linear-gradient(rgb(18 43 34 / 0.8), transparent);
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    color 180ms ease-out;
 }
 
 .stitch-landing .stitch-public-header[data-solid="true"] {
-  background: #faf8f5f5;
+  background: rgb(250 248 243 / 0.95);
   color: var(--landing-forest);
-  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-hairline, #e4dfd4);
 }
 
 .stitch-landing .stitch-public-desktop-menu {
@@ -138,9 +146,7 @@
   color: var(--landing-ink);
 }
 
-.discovery-public
-  > :not(.stitch-map-landing)
-  :is(.stitch-heading, .stitch-journey-heading) {
+.discovery-public :is(.stitch-heading, .stitch-journey-heading) {
   font: 400 clamp(2rem, 3.75vw, 3rem)/1.15 var(--landing-serif);
   letter-spacing: -0.02em;
 }
@@ -151,6 +157,11 @@
   em {
   font-weight: inherit;
   color: var(--landing-clay);
+}
+
+.discovery-public .stitch-map-landing .stitch-heading em {
+  font-weight: inherit;
+  color: var(--landing-forest);
 }
 
 .discovery-public
@@ -167,15 +178,15 @@
 }
 
 .discovery-public .stitch-workshops-landing .stitch-card-photo {
-  border-radius: 16px;
+  border-radius: 8px;
 }
 
 .discovery-public > .stitch-learning-landing {
   max-width: none;
   padding-inline: var(--landing-gutter);
-  background:
-    radial-gradient(ellipse at top right, #285541, transparent 52%),
-    var(--landing-forest);
+  background: var(--landing-forest);
+  border-top: 1px solid #122b22;
+  border-bottom: 1px solid #122b22;
   color: var(--landing-ivory);
 }
 
@@ -199,24 +210,28 @@
   justify-items: center;
   padding-inline: 3px;
   overflow-wrap: anywhere;
-  border: 1px solid #ffffff38;
-  border-bottom: 4px solid var(--landing-deep);
-  border-radius: 12px;
-  background: #ffffff16;
+  border: 1px solid rgb(250 248 243 / 0.28);
+  border-radius: 8px;
+  background: rgb(250 248 243 / 0.08);
   color: var(--landing-ivory);
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
 }
 
 .discovery-public .stitch-language-choices button[aria-pressed="true"],
 .discovery-public .stitch-language-start {
   background: #f0dec2;
+  border-color: #f0dec2;
   color: var(--landing-deep);
 }
 
 .discovery-public .stitch-language-panel {
   background: var(--landing-ivory);
-  border-bottom: 6px solid #cfc5b4;
+  border: 1px solid var(--border-hairline, #e4dfd4);
+  border-radius: 8px;
   color: var(--landing-ink);
-  box-shadow: 0 16px 32px #0d20174d;
+  box-shadow: none;
 }
 
 .discovery-public .stitch-partner .stitch-intro {
@@ -225,7 +240,8 @@
 
 .discovery-public .stitch-partner-benefits {
   background: var(--landing-sand);
-  border-color: #d5cfc4;
+  border-color: var(--border-hairline, #e4dfd4);
+  border-radius: 8px;
 }
 
 .discovery-public .stitch-partner-benefits .stitch-symbol,

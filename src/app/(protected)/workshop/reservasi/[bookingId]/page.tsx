@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { BackButton } from "@/components/ui/back-button";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { BookingCheckoutPanel } from "@/features/experiences/components/booking-checkout-panel";
@@ -34,9 +35,12 @@ export default async function WorkshopBookingPage({
 
   return (
     <main id="main-content" tabIndex={-1} className="user-content grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="stitch-display text-3xl font-extrabold text-primary">
-          Checkout & Status Reservasi
+      <div>
+        <BackButton fallbackHref="/workshop" label="Kembali" />
+      </div>
+      <header className="grid gap-1 border-b border-border pb-4">
+        <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground">
+          Checkout &amp; Status Reservasi
         </h1>
         <p className="text-sm text-muted-foreground">
           Tinjau ringkasan reservasi, selesaikan pembayaran simulasi Midtrans

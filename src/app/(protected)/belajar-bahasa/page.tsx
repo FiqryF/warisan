@@ -4,6 +4,7 @@ import { ArrowRight, Award, BookOpen, History } from "lucide-react";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { readUserLearningOverview } from "@/features/learning/server/catalogue";
+import { BackButton } from "@/components/ui/back-button";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { EmptyState, ErrorState } from "@/components/ui/feedback";
 import { cn } from "@/lib/utils/cn";
@@ -46,6 +47,9 @@ export default async function LearningCatalogPage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
+      <div>
+        <BackButton fallbackHref="/beranda" label="Kembali" />
+      </div>
       <header className="studio-cover grid gap-6 p-6 sm:p-8">
         <div className="grid gap-2">
           <p className="user-editorial-eyebrow">Studio Bahasa WARISAN</p>

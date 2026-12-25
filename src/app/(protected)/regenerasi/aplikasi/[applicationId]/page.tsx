@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { BackButton } from "@/components/ui/back-button";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { readApplicationDetailForActor } from "@/features/regeneration/server/catalogue";
@@ -34,13 +34,7 @@ export default async function ParticipantWorkspacePage({
     >
       <div className="grid gap-5">
         <div>
-          <Link
-            href="/regenerasi"
-            className="ui-focus inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            Kembali ke Program Regenerasi
-          </Link>
+          <BackButton fallbackHref="/regenerasi" label="Kembali" />
         </div>
 
         <ParticipantWorkspace

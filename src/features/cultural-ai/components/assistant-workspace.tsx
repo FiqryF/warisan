@@ -54,6 +54,7 @@ interface ChatTurnMessage {
 
 interface AssistantWorkspaceProps {
   readonly initialUsage: AiUsageResponseData;
+  readonly compact?: boolean;
   readonly initialContext?: {
     readonly culture_id?: string;
     readonly culture_name?: string;
@@ -427,6 +428,7 @@ function AssistantMessageCard({
 
 export function AssistantWorkspace({
   initialUsage,
+  compact = false,
   initialContext,
 }: AssistantWorkspaceProps) {
   const [usage, setUsage] = useState<AiUsageResponseData>(initialUsage);
@@ -731,108 +733,179 @@ export function AssistantWorkspace({
   }
 
   return (
-    <div className="grid min-w-0 gap-5">
-      <Card className="editorial-surface grid min-w-0 gap-2.5 px-4 py-3 sm:px-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge className="bg-primary text-primary-foreground">
-              Budaya &amp; Pariwisata Indonesia
-            </Badge>
-            <Badge className="border border-border bg-surface-sage text-foreground">
-              Sisa Kuota Hari Ini: {remainingDaily}/{usage.quota.day_limit}
-            </Badge>
-            {turnCount > 0 && (
-              <Badge className="border border-border bg-surface-sage text-foreground">
-                Konteks Sesi: {Math.min(turnCount, MAX_HISTORY_TURNS)}/
-                {MAX_HISTORY_TURNS} putaran
-              </Badge>
-            )}
+    <div className={compact ? "grid min-w-0 gap-3.5" : "grid min-w-0 gap-5"}>
+      {compact ? (
+        <div className="grid gap-2 border-b border-border pb-2.5 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-medium text-muted-foreground tabular-nums">
+              Kuota hari ini: {remainingDaily}/{usage.quota.day_limit}
+            </span>
+            <button
+              type="button"
+              onClick={handleNewConversation}
+              disabled={messages.length === 0 && !streaming}
+              className="ui-focus inline-flex items-center gap-1 font-semibold text-primary hover:underline disabled:opacity-40"
+            >
+              <RotateCcw size={12} aria-hidden="true" />
+              <span>Percakapan Baru</span>
+            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={handleNewConversation}
-            disabled={messages.length === 0 && !streaming}
-            className="ui-focus inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-50"
-          >
-            <RotateCcw size={14} aria-hidden="true" />
-            <span>Percakapan Baru</span>
-          </button>
-        </div>
-
-        <p className="text-xs leading-5 text-muted-foreground">
-          Memadukan arsip WARISAN &amp; sumber web terpercaya tanpa menyimpan
-          riwayat percakapan permanen ({usage.quota.minute_limit}/menit ·{" "}
-          {usage.quota.day_limit}/hari · maks {MAX_HISTORY_TURNS} putaran).
-        </p>
-
-        {activeContext &&
-          (activeContext.culture_name || activeContext.lesson_title) && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/25 bg-background px-3 py-2 text-xs">
-              <span className="font-medium text-primary">
-                Konteks aktif:{" "}
-                {activeContext.culture_name ?? activeContext.lesson_title}
-              </span>
-              <button
-                type="button"
-                onClick={() => setActiveContext(undefined)}
-                className="ui-focus font-semibold text-muted-foreground hover:text-primary hover:underline"
-              >
-                Hapus konteks
-              </button>
-            </div>
-          )}
-
-        {!usage.provider_ready && (
-          <div
-            role="alert"
-            className="flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-50 p-3 text-xs text-amber-950"
-          >
-            <AlertCircle
-              size={16}
-              className="mt-0.5 shrink-0"
-              aria-hidden="true"
-            />
-            <p>
+          {activeContext &&
+            (activeContext.culture_name || activeContext.lesson_title) && (
+              <div className="flex items-center justify-between gap-2 rounded-lg bg-surface-sage px-2.5 py-1.5 text-xs">
+                <span className="truncate font-medium text-primary">
+                  Konteks:{" "}
+                  {activeContext.culture_name ?? activeContext.lesson_title}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveContext(undefined)}
+                  className="ui-focus shrink-0 font-semibold text-muted-foreground hover:text-primary"
+                >
+                  Hapus
+                </button>
+              </div>
+            )}
+          {!usage.provider_ready && (
+            <p
+              role="alert"
+              className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs text-amber-950"
+            >
               {usage.unavailable_reason ??
                 "Layanan AI sementara belum tersedia di server."}
             </p>
+          )}
+        </div>
+      ) : (
+        <Card className="editorial-surface grid min-w-0 gap-2.5 px-4 py-3 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge className="bg-primary text-primary-foreground">
+                Budaya &amp; Pariwisata Indonesia
+              </Badge>
+              <Badge className="border border-border bg-surface-sage text-foreground">
+                Sisa Kuota Hari Ini: {remainingDaily}/{usage.quota.day_limit}
+              </Badge>
+              {turnCount > 0 && (
+                <Badge className="border border-border bg-surface-sage text-foreground">
+                  Konteks Sesi: {Math.min(turnCount, MAX_HISTORY_TURNS)}/
+                  {MAX_HISTORY_TURNS} putaran
+                </Badge>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleNewConversation}
+              disabled={messages.length === 0 && !streaming}
+              className="ui-focus inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-50"
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              <span>Percakapan Baru</span>
+            </button>
           </div>
-        )}
-      </Card>
+
+          <p className="text-xs leading-5 text-muted-foreground">
+            Memadukan arsip WARISAN &amp; sumber web terpercaya tanpa menyimpan
+            riwayat percakapan permanen ({usage.quota.minute_limit}/menit ·{" "}
+            {usage.quota.day_limit}/hari · maks {MAX_HISTORY_TURNS} putaran).
+          </p>
+
+          {activeContext &&
+            (activeContext.culture_name || activeContext.lesson_title) && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/25 bg-background px-3 py-2 text-xs">
+                <span className="font-medium text-primary">
+                  Konteks aktif:{" "}
+                  {activeContext.culture_name ?? activeContext.lesson_title}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveContext(undefined)}
+                  className="ui-focus font-semibold text-muted-foreground hover:text-primary hover:underline"
+                >
+                  Hapus konteks
+                </button>
+              </div>
+            )}
+
+          {!usage.provider_ready && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-50 p-3 text-xs text-amber-950"
+            >
+              <AlertCircle
+                size={16}
+                className="mt-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              <p>
+                {usage.unavailable_reason ??
+                  "Layanan AI sementara belum tersedia di server."}
+              </p>
+            </div>
+          )}
+        </Card>
+      )}
 
       {messages.length === 0 ? (
-        <Card className="ai-workspace-shell grid min-w-0 gap-4 bg-background p-5 sm:p-6">
+        <div
+          className={
+            compact
+              ? "grid min-w-0 gap-3"
+              : "ai-workspace-shell grid min-w-0 gap-4 rounded-2xl border border-border bg-background p-5 sm:p-6"
+          }
+        >
           <div className="grid gap-1">
-            <p className="user-editorial-eyebrow">Eksplorasi Interaktif</p>
-            <h2 className="font-display text-lg font-extrabold text-primary">
-              Mulai Eksplorasi Budaya Bersama Asisten WARISAN
+            {!compact && (
+              <p className="user-editorial-eyebrow">Eksplorasi Interaktif</p>
+            )}
+            <h2
+              className={
+                compact
+                  ? "font-display text-sm font-bold text-foreground"
+                  : "font-display text-lg font-extrabold text-primary"
+              }
+            >
+              {compact
+                ? "Pilih pertanyaan atau tulis pesan Anda"
+                : "Mulai Eksplorasi Budaya Bersama Asisten WARISAN"}
             </h2>
-            <p className="text-sm text-muted-foreground">
-              Pilih salah satu pertanyaan contoh di bawah atau tulis pertanyaan
-              Anda sendiri mengenai sejarah, filosofi, bahasa daerah, program
-              regenerasi, maupun workshop budaya Nusantara.
-            </p>
+            {!compact && (
+              <p className="text-sm text-muted-foreground">
+                Pilih salah satu pertanyaan contoh di bawah atau tulis
+                pertanyaan Anda sendiri mengenai sejarah, filosofi, bahasa
+                daerah, program regenerasi, maupun workshop budaya Nusantara.
+              </p>
+            )}
           </div>
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            {SUGGESTED_CULTURAL_QUESTIONS.map((q) => (
+          <div
+            className={compact ? "grid gap-2" : "grid gap-2.5 sm:grid-cols-2"}
+          >
+            {(compact
+              ? SUGGESTED_CULTURAL_QUESTIONS.slice(0, 3)
+              : SUGGESTED_CULTURAL_QUESTIONS
+            ).map((q) => (
               <button
                 key={q}
                 type="button"
                 disabled={streaming || !usage.provider_ready}
                 onClick={() => void handleSendQuestion(q)}
-                className="ui-focus editorial-card flex min-h-12 items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium text-foreground disabled:opacity-50"
+                className={
+                  compact
+                    ? "ui-focus flex min-h-10 items-center justify-between gap-2.5 rounded-xl border border-border bg-surface-warm px-3 py-2 text-left text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-surface-sage disabled:opacity-50"
+                    : "ui-focus editorial-card flex min-h-12 items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium text-foreground disabled:opacity-50"
+                }
               >
                 <span>{q}</span>
                 <Send
-                  size={15}
+                  size={compact ? 13 : 15}
                   className="shrink-0 text-primary"
                   aria-hidden="true"
                 />
               </button>
             ))}
           </div>
-        </Card>
+        </div>
       ) : (
         <section
           aria-label="Riwayat percakapan sesi aktif"
@@ -896,7 +969,13 @@ export function AssistantWorkspace({
         </div>
       )}
 
-      <Card className="ai-workspace-shell sticky bottom-[76px] z-10 grid min-w-0 gap-3 border-primary/20 bg-background/95 p-4 backdrop-blur lg:bottom-3">
+      <Card
+        className={
+          compact
+            ? "grid min-w-0 gap-2.5 border-primary/20 bg-background p-3 shadow-xs"
+            : "ai-workspace-shell sticky bottom-[76px] z-10 grid min-w-0 gap-3 border-primary/20 bg-background/95 p-4 backdrop-blur lg:bottom-3"
+        }
+      >
         <form
           onSubmit={(e) => {
             e.preventDefault();

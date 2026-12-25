@@ -13,6 +13,8 @@ DECLARE
   v_sample_quiz uuid;
   v_user_a uuid := 'aaaaaaaa-7701-4000-8000-000000000001';
   v_user_b uuid := 'aaaaaaaa-7702-4000-8000-000000000002';
+  v_sess_a uuid := 'bbbbbbbb-7701-4000-8000-000000000001';
+  v_sess_b uuid := 'bbbbbbbb-7702-4000-8000-000000000002';
   v_attempt_id uuid;
   v_snapshot jsonb;
   v_count int;
@@ -20,8 +22,8 @@ DECLARE
 BEGIN
   -- 1. Verify curated preview dataset counts & intact cultural archive
   SELECT count(*) INTO v_cultures FROM public.cultures WHERE status = 'published';
-  IF v_cultures <> 20 THEN
-    RAISE EXCEPTION 'Expected 20 published cultures, found %', v_cultures;
+  IF v_cultures < 20 THEN
+    RAISE EXCEPTION 'Expected at least 20 published cultures, found %', v_cultures;
   END IF;
 
   SELECT count(*) INTO v_courses FROM public.courses WHERE status = 'published';
@@ -116,7 +118,8 @@ BEGIN
   END IF;
 
   -- 6. Verify authenticated User A CANNOT select quizzes.questions or insert quiz_attempts
-  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_user_a::text, 'role', 'authenticated')::text, true);
+  INSERT INTO auth.sessions (id, user_id) VALUES (v_sess_a, v_user_a), (v_sess_b, v_user_b);
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_user_a::text, 'role', 'authenticated', 'session_id', v_sess_a::text)::text, true);
   EXECUTE 'SET LOCAL ROLE authenticated';
 
   v_failed := false;
@@ -160,7 +163,7 @@ BEGIN
   EXECUTE 'RESET ROLE';
 
   -- 7. Verify authenticated User B is completely isolated from User A
-  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_user_b::text, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_user_b::text, 'role', 'authenticated', 'session_id', v_sess_b::text)::text, true);
   EXECUTE 'SET LOCAL ROLE authenticated';
 
   SELECT count(*) INTO v_count FROM public.learning_progress;

@@ -251,13 +251,6 @@ export function HomeFooter() {
           ))}
         </div>
       ))}
-      <Link
-        className="ui-focus fixed right-7 bottom-7 z-30 grid size-14 place-items-center rounded-full bg-primary text-white shadow-lg hover:bg-[#0e3727]"
-        aria-label="Tanya Asisten Budaya AI"
-        href="/asisten-budaya"
-      >
-        <Sparkles />
-      </Link>
     </div>
   );
 }

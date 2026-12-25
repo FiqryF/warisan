@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   ExternalLink,
@@ -10,6 +9,7 @@ import {
   PlayCircle,
   RotateCcw,
 } from "lucide-react";
+import { BackButton } from "@/components/ui/back-button";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { readUserCoursePath } from "@/features/learning/server/catalogue";
@@ -40,16 +40,10 @@ export default async function LearningPathPage({
       className="user-content user-feature-page"
     >
       <nav aria-label="Breadcrumb jalur belajar" className="text-sm">
-        <Link
-          href="/belajar-bahasa"
-          className="ui-focus inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline"
-        >
-          <ArrowLeft size={16} aria-hidden="true" />
-          Semua Bahasa Daerah
-        </Link>
+        <BackButton fallbackHref="/belajar-bahasa" label="Kembali" />
       </nav>
 
-      <header className="studio-path-heading grid gap-4 bg-surface-sage p-5 sm:p-7">
+      <header className="studio-path-heading grid gap-4 rounded-lg border border-border bg-card p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="grid gap-1.5">
             <p className="stitch-mono text-xs text-primary uppercase">

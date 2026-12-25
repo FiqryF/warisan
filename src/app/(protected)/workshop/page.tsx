@@ -5,6 +5,7 @@ import Image from "next/image";
 import { UserCatalogCover } from "@/features/discovery/components/user-catalog-cover";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
+import { BackButton } from "@/components/ui/back-button";
 import { Badge, Card } from "@/components/ui/surfaces";
 import {
   formatBookingStatusLabel,
@@ -73,6 +74,9 @@ export default async function WorkshopCatalogPage({
       tabIndex={-1}
       className="user-content user-catalog-page"
     >
+      <div>
+        <BackButton fallbackHref="/beranda" label="Kembali" />
+      </div>
       <UserCatalogCover
         title="Katalog Workshop Nusantara"
         description="Ikuti sesi praktik bersama pelaku budaya. Pilih jadwal, reservasi tempat, dan gunakan e-tiket untuk check-in."

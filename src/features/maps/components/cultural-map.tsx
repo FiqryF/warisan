@@ -156,29 +156,6 @@ export function CulturalMap({
     closeFilterMenu();
   }
 
-  const locationList = mode === "user" && !!filtered.length && (
-    <details className="cultural-map-location-list border-t border-border">
-      <summary className="ui-focus min-h-11 cursor-pointer rounded-md py-3 text-sm font-semibold text-primary">
-        Daftar lokasi pada peta
-      </summary>
-      <fieldset className="grid gap-1">
-        <legend className="sr-only">Daftar lokasi alternatif peta</legend>
-        {filtered.map((location) => (
-          <button
-            key={location.id}
-            type="button"
-            onClick={() => select(location.id)}
-            aria-pressed={location.id === active?.id}
-            className="ui-focus flex min-h-11 items-center gap-2 rounded-md px-2 text-left text-sm font-semibold text-primary hover:bg-secondary aria-pressed:bg-secondary"
-          >
-            <MapPin size={16} aria-hidden="true" />
-            {location.name}
-          </button>
-        ))}
-      </fieldset>
-    </details>
-  );
-
   return (
     <div
       id="peta-lokasi"
@@ -391,10 +368,8 @@ export function CulturalMap({
               {emptyMessage}
             </p>
           )}
-          {!landingStyle && locationList}
         </div>
       </div>
-      {landingStyle && locationList}
     </div>
   );
 }

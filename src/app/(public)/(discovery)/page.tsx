@@ -7,7 +7,6 @@ import {
   WorkshopSection,
 } from "@/components/shared/cultural-previews";
 import { CulturalUrgency } from "@/components/landing/cultural-urgency";
-import { CulturalChat } from "@/features/cultural-ai/components/cultural-chat";
 import { connection } from "next/server";
 import { readCulturePreview } from "@/features/exploration/server/preview";
 import { readPublicLandingLanguages } from "@/features/learning/server/catalogue";
@@ -35,7 +34,6 @@ export default async function HomePage() {
         />
       </div>
       <PartnerInvitation />
-      <CulturalChat />
     </main>
   );
 }

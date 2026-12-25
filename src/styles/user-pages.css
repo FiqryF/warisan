@@ -1,39 +1,40 @@
 .user-discovery {
   --user-gutter: max(clamp(16px, 4vw, 40px), 50% - 600px);
   --user-serif: Fraunces, Georgia, serif;
-  --stitch-body-font: var(--stitch-display-font);
-  --stitch-mono-font: var(--stitch-display-font);
+  --stitch-display-font: "Plus Jakarta Sans", Inter, sans-serif;
+  --stitch-body-font: "Plus Jakarta Sans", Inter, sans-serif;
+  --stitch-mono-font: "Sometype Mono", ui-monospace, monospace;
   --warisan-jakarta: "Plus Jakarta Sans";
   --warisan-inter: "Plus Jakarta Sans";
 }
 
 .user-discovery:not(.home-shell) {
-  --background: #fffefa;
-  --card: #fffefa;
-  --popover: #fffefa;
-  --foreground: #1c1b19;
-  --card-foreground: #1c1b19;
-  --popover-foreground: #1c1b19;
-  --primary: #133124;
-  --primary-hover: #0d2017;
-  --secondary: #e9efea;
-  --secondary-foreground: #133124;
-  --surface-warm: #f1ede5;
-  --surface-sage: #e9efea;
-  --muted: #efece5;
-  --muted-foreground: #534e46;
-  --border: #ded7ca;
-  --border-strong: #aaa194;
-  --ring: #133124;
-  --ue-ground: #faf8f5;
-  --ue-card: #fffefa;
-  --ue-sage: #e9efea;
-  --ue-sage-deep: #d8e5db;
-  --ue-forest-950: #0d2017;
-  --ue-forest-900: #133124;
-  --ue-forest-800: #1b4633;
-  --ue-border: #ded7ca;
-  --ue-border-hover: #8f9f8e;
+  --background: var(--bg-canvas, #faf8f3);
+  --card: var(--bg-surface, #ffffff);
+  --popover: var(--bg-surface, #ffffff);
+  --foreground: var(--ink-primary, #1c1b18);
+  --card-foreground: var(--ink-primary, #1c1b18);
+  --popover-foreground: var(--ink-primary, #1c1b18);
+  --primary: var(--accent-forest, #1a3a2e);
+  --primary-hover: var(--accent-forest-hover, #122b22);
+  --secondary: var(--bg-subtle, #f2efe7);
+  --secondary-foreground: var(--accent-forest, #1a3a2e);
+  --surface-warm: var(--bg-subtle, #f2efe7);
+  --surface-sage: var(--bg-subtle, #f2efe7);
+  --muted: var(--bg-subtle, #f2efe7);
+  --muted-foreground: var(--ink-secondary, #645e55);
+  --border: var(--border-hairline, #e4dfd4);
+  --border-strong: #cfc8ba;
+  --ring: var(--accent-forest, #1a3a2e);
+  --ue-ground: var(--bg-canvas, #faf8f3);
+  --ue-card: var(--bg-surface, #ffffff);
+  --ue-sage: var(--bg-subtle, #f2efe7);
+  --ue-sage-deep: #e4dfd4;
+  --ue-forest-950: var(--accent-forest-hover, #122b22);
+  --ue-forest-900: var(--accent-forest, #1a3a2e);
+  --ue-forest-800: var(--accent-forest, #1a3a2e);
+  --ue-border: var(--border-hairline, #e4dfd4);
+  --ue-border-hover: #cfc8ba;
   --ue-shadow-card: none;
   --ue-shadow-hover: none;
   --ue-shadow-hero: none;
@@ -44,7 +45,8 @@
 }
 
 .user-discovery:not(.home-shell) .user-topbar {
-  background: #faf8f5f5;
+  background: rgb(250 248 243 / 0.96);
+  border-bottom: 1px solid var(--border-hairline, #e4dfd4);
 }
 
 .user-discovery:not(.home-shell) .user-content {
@@ -76,7 +78,7 @@
     .editorial-filter-bar,
     .editorial-stat-strip
   ) {
-  border-radius: 14px;
+  border-radius: 8px;
 }
 
 .user-discovery:not(.home-shell) .editorial-card:hover {
@@ -84,8 +86,8 @@
 }
 
 .user-discovery:not(.home-shell) .user-bottom-nav {
-  background: #faf8f5;
-  border-color: var(--border);
+  background: var(--bg-canvas, #faf8f3);
+  border-color: var(--border-hairline, #e4dfd4);
 }
 
 .user-discovery .user-stage > .user-catalog-page {
@@ -163,7 +165,7 @@
 }
 
 .user-catalog-gallery .editorial-card > :first-child {
-  border-radius: 16px;
+  border-radius: 8px;
   overflow: hidden;
 }
 
@@ -215,32 +217,32 @@
     display: none;
   }
   .home-shell .user-stage {
-    background: #faf8f5;
-    color: #1c1b19;
+    background: var(--bg-canvas, #faf8f3);
+    color: var(--ink-primary, #1c1b18);
   }
   .user-discovery .user-topbar {
     position: sticky;
     top: 0;
 
-    border: 0;
+    border-bottom: 1px solid var(--border-hairline, #e4dfd4);
     height: 80px;
     padding: 0 var(--user-gutter);
     gap: 16px;
-    box-shadow: 0 1px #1c1b191a;
-    color: #1c1b19;
-    background: #faf8f5f5;
-    backdrop-filter: blur(14px);
+    box-shadow: none;
+    color: var(--ink-primary, #1c1b18);
+    background: rgb(250 248 243 / 0.96);
     transition:
-      background-color 0.3s,
-      color 0.3s;
+      background-color 180ms ease-out,
+      border-color 180ms ease-out,
+      color 180ms ease-out;
   }
   .home-shell .user-topbar {
     margin-bottom: -80px;
   }
   .home-shell .user-topbar[data-solid="false"] {
-    background: linear-gradient(#0d2017d1, #0d20176b 65%, transparent);
-    color: #faf8f5;
-    backdrop-filter: none;
+    background: linear-gradient(rgb(18 43 34 / 0.8), transparent);
+    border-bottom-color: transparent;
+    color: var(--bg-canvas, #faf8f3);
     box-shadow: none;
   }
   .home-nav {

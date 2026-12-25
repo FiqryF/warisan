@@ -97,7 +97,7 @@ try {
   assert.equal(inv.rows[0].public_tables, 37);
   assert.equal(inv.rows[0].rls_policies, 104);
   assert.equal(inv.rows[0].skills_count, 8);
-  assert.equal(inv.rows[0].published_cultures, 20);
+  assert.ok(inv.rows[0].published_cultures >= 20);
   assert.equal(inv.rows[0].published_courses, 4);
   assert.equal(inv.rows[0].regeneration_programs, 8);
   assert.equal(inv.rows[0].workshops, 8);

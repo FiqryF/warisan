@@ -71,7 +71,7 @@ for (const user of [false, true]) {
         await expect(page).toHaveURL(/\/beranda$/);
         await expect(
           page.getByText(/Halo, Rani Uji — selamat datang kembali/),
-        ).toBeVisible();
+        ).toHaveCount(0);
         await expect(
           page
             .locator(".home-explore")
@@ -125,7 +125,7 @@ for (const user of [false, true]) {
         const landing = page.locator(".stitch-landing");
         await expect(landing).toHaveCSS(
           "background-color",
-          "rgb(255, 255, 255)",
+          "rgb(250, 248, 243)",
         );
         await expect(landing).toHaveCSS("background-image", "none");
         await expect(page.locator(".stitch-hero")).toHaveCSS(
@@ -144,7 +144,7 @@ for (const user of [false, true]) {
         );
         await expect(page.locator(".stitch-footer")).toHaveCSS(
           "background-color",
-          "rgb(13, 32, 23)",
+          "rgb(18, 43, 34)",
         );
       }
 
@@ -341,7 +341,7 @@ for (const user of [false, true]) {
             ).toBe(1);
             await expect(page.locator("#arsip .stitch-heading")).toHaveCSS(
               "font-family",
-              '"Plus Jakarta Sans", sans-serif',
+              /Fraunces/,
             );
           }
           if (user && desktop)
@@ -627,43 +627,17 @@ test("landing workshop filters and carousel track the visible preview", async ({
   }
 });
 
-test("the landing chat opens a compact panel with space around it", async ({
+test("the landing page does not render the floating bottom-right chat button", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(
     page.getByRole("heading", { name: "Kenali Budaya Lebih Dekat." }),
   ).toHaveCount(0);
-
-  const launcher = page.getByRole("button", { name: "Buka Asisten Budaya AI" });
-  const chat = page.getByRole("dialog", { name: "Asisten Budaya AI" });
-  const close = chat.getByRole("button", { name: "Tutup Asisten Budaya AI" });
-
-  for (const viewport of [viewports[0], viewports[4]]) {
-    await page.setViewportSize(viewport);
-    await expect(launcher).toHaveCSS("position", "fixed");
-    await launcher.focus();
-    await page.keyboard.press("Enter");
-    await expect(chat).toBeVisible();
-    await expect(close).toBeFocused();
-    const panel = await chat.boundingBox();
-    if (!panel) throw new Error("Expected a visible chat panel");
-    expect(panel.width).toBeLessThan(viewport.width);
-    expect(panel.height).toBeLessThanOrEqual(viewport.height * 0.72);
-    expect(panel.x).toBeGreaterThanOrEqual(12);
-    expect(panel.y).toBeGreaterThanOrEqual(12);
-    expect(viewport.width - panel.x - panel.width).toBeGreaterThanOrEqual(12);
-    expect(viewport.height - panel.y - panel.height).toBeGreaterThanOrEqual(12);
-    await chat.getByRole("button", { name: "Apa arti hatur nuhun?" }).click();
-    await expect(chat.getByText(/berarti terima kasih/)).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(chat).toBeHidden();
-    await expect(launcher).toBeFocused();
-  }
-
-  await launcher.click();
-  await close.click();
-  await expect(chat).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Buka Asisten Budaya AI" }),
+  ).toHaveCount(0);
+  await expect(page.locator(".cultural-chat-launcher")).toHaveCount(0);
 });
 
 test("discovery reflows enlarged text and allows opt-in touch dragging", async ({
@@ -727,7 +701,6 @@ test("sidebar, search, account, mobile navigation and logout work", async ({
     ["Program Regenerasi", "/regenerasi"],
     ["Katalog Workshop", "/workshop"],
     ["Pembelajaran Bahasa Daerah", "/belajar-bahasa"],
-    ["Asisten Budaya AI", "/asisten-budaya"],
     ["Aktivitas Saya", "/aktivitas"],
     ["Portofolio", "/profil/portofolio"],
     ["Tersimpan", "/tersimpan"],
@@ -753,6 +726,18 @@ test("sidebar, search, account, mobile navigation and logout work", async ({
   await expect(page).toHaveURL(/\/profil$/);
   await page.goForward();
   await expect(page).toHaveURL(/\/beranda$/);
+  await sidebar.getByRole("button", { name: "Asisten Budaya AI" }).click();
+  const aiPopup = page.getByRole("dialog", { name: "Asisten Budaya AI" });
+  await expect(aiPopup).toBeVisible();
+  await expect(page).toHaveURL(/\/beranda$/);
+  const aiPopupBox = await aiPopup.boundingBox();
+  expect(aiPopupBox).not.toBeNull();
+  expect(aiPopupBox!.width).toBeLessThan(700);
+  expect(aiPopupBox!.height).toBeLessThan(800);
+  await aiPopup
+    .getByRole("button", { name: "Tutup popup Asisten Budaya AI" })
+    .click();
+  await expect(aiPopup).toBeHidden();
   const map = await openMap(page);
   await map.getByRole("button", { name: "Candi Borobudur" }).click();
   await expect(
@@ -872,7 +857,10 @@ test("sidebar, search, account, mobile navigation and logout work", async ({
   const learnButton = mobile.getByRole("button", { name: "Belajar" });
   await learnButton.click();
   const learn = page.getByRole("dialog", { name: "Belajar" });
-  await expect(learn.getByRole("link")).toHaveCount(3);
+  await expect(learn.getByRole("link")).toHaveCount(2);
+  await expect(
+    learn.getByRole("button", { name: "Asisten Budaya AI" }),
+  ).toBeVisible();
   await page.screenshot({
     path: info.outputPath("dashboard-belajar-390.png"),
     animations: "disabled",
@@ -916,12 +904,12 @@ for (const viewport of [viewports[1], viewports[4]]) {
       const locationTitle = card.getByRole("heading", { name: "Kampung Naga" });
       await expect(locationTitle).toHaveCSS(
         "font-family",
-        '"Plus Jakarta Sans", sans-serif',
+        /Plus Jakarta Sans/,
       );
       await expect(locationTitle).toHaveCSS("font-weight", "650");
       await expect(
         card.locator(".cultural-location-description:visible"),
-      ).toHaveCSS("font-family", "Inter, sans-serif");
+      ).toHaveCSS("font-family", /Plus Jakarta Sans/);
       const cardBounds = await card.boundingBox();
       expect(cardBounds?.width).toBeLessThanOrEqual(296);
       expect(surface?.width).toBe(viewport.width);
@@ -957,7 +945,7 @@ for (const viewport of [viewports[1], viewports[4]]) {
       ).toHaveCount(0);
       await expect(
         section.getByRole("heading", { level: 2 }).locator("em"),
-      ).toHaveCSS("color", "rgb(27, 67, 50)");
+      ).toHaveCSS("color", "rgb(26, 58, 46)");
       await map.focus();
       await expect(map).toBeFocused();
       const geometry = map.locator("path").first();
@@ -1032,15 +1020,7 @@ for (const viewport of [viewports[1], viewports[4]]) {
         path: info.outputPath("peta-terpilih-" + viewport.width + ".png"),
         animations: "disabled",
       });
-      await section
-        .getByRole("button", { name: "Tampilkan detail jalan" })
-        .click();
-      await expect(
-        section.getByText(/Sebagian peta tidak tersedia/),
-      ).toBeVisible();
-      await expect(
-        section.getByRole("link", { name: "© OpenStreetMap contributors" }),
-      ).toBeVisible();
+      await expect(map).toHaveAttribute("data-tiles", "false");
       await expect(
         section.getByRole("heading", { name: "Candi Borobudur" }),
       ).toBeVisible();
@@ -1128,7 +1108,7 @@ for (const [kind, code] of [
       }
       await expect(page).toHaveURL(/\/beranda$/);
       await expect(
-        page.getByText(/Halo, Rani Uji — selamat datang kembali/),
+        page.getByRole("heading", { name: /Merawat cerita/ }),
       ).toBeVisible();
     },
   );
@@ -1168,18 +1148,20 @@ test("desktop home connects navigation, nearby culture, courses and search", asy
   for (const sample of [
     nav.getByRole("link").first(),
     page.locator(".home-strip input"),
-
-    page.locator(".home-courses .stitch-mono").first(),
   ]) {
     await expect(sample).toHaveCSS("font-family", /Plus Jakarta Sans/);
   }
+  await expect(page.locator(".home-courses .stitch-mono").first()).toHaveCSS(
+    "font-family",
+    /Sometype Mono/,
+  );
   await expect(page.locator(".home-explore h2")).toHaveCSS(
     "font-family",
     /Fraunces/,
   );
   await expect(page.locator(".user-stage")).toHaveCSS(
     "background-color",
-    "rgb(250, 248, 245)",
+    "rgb(250, 248, 243)",
   );
   await expect(header).toHaveAttribute("data-solid", "false");
   await page.waitForLoadState("networkidle");

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, MapPin, Star } from "lucide-react";
 import { requirePageAccount } from "@/features/auth/server/account";
+import { BackButton } from "@/components/ui/back-button";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { listPublicPractitioners } from "@/features/partners/server/service";
 import { PARTNER_TYPE_LABELS } from "@/features/partners/schemas";
@@ -35,6 +36,9 @@ export default async function PelakuBudayaPage({
       tabIndex={-1}
       className="user-content user-feature-page"
     >
+      <div>
+        <BackButton fallbackHref="/beranda" label="Kembali" />
+      </div>
       <header className="user-feature-heading">
         <h1 className="stitch-display">Pelaku Budaya Terverifikasi</h1>
         <p className="stitch-intro">
@@ -45,7 +49,7 @@ export default async function PelakuBudayaPage({
 
       <form
         method="get"
-        className="grid gap-3 rounded-2xl border border-border bg-surface-sage p-4 sm:grid-cols-4"
+        className="grid gap-3 rounded-lg border border-border bg-card p-4 sm:grid-cols-4"
       >
         <input
           type="search"

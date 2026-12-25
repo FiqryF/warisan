@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
+import { BackButton } from "@/components/ui/back-button";
 import { Badge, Card } from "@/components/ui/surfaces";
 import {
   formatRupiah,
@@ -48,7 +49,10 @@ export default async function WorkshopTicketPage({ params }: TicketPageProps) {
       tabIndex={-1}
       className="user-content mx-auto grid w-full max-w-2xl gap-6"
     >
-      <header className="grid gap-2">
+      <div>
+        <BackButton fallbackHref="/workshop" label="Kembali" />
+      </div>
+      <header className="grid gap-2 border-b border-border pb-4">
         <div className="flex flex-wrap items-center gap-2">
           <Badge className={getTicketStatusTone(ticket.status)}>
             {formatTicketStatusLabel(ticket.status)}
@@ -58,7 +62,7 @@ export default async function WorkshopTicketPage({ params }: TicketPageProps) {
             <Badge>Pembayaran Simulasi — Midtrans Sandbox</Badge>
           )}
         </div>
-        <h1 className="stitch-display text-3xl font-extrabold text-primary">
+        <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground">
           E-Tiket Workshop Budaya
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -67,8 +71,8 @@ export default async function WorkshopTicketPage({ params }: TicketPageProps) {
         </p>
       </header>
 
-      <Card className="grid min-w-0 gap-5 bg-surface-sage p-4 sm:p-6">
-        <div className="flex min-w-0 flex-col items-center gap-3 rounded-2xl border border-border bg-white p-4 text-center sm:p-6">
+      <Card className="grid min-w-0 gap-5 rounded-lg border-border bg-card p-4 sm:p-6">
+        <div className="flex min-w-0 flex-col items-center gap-3 rounded-lg border border-border bg-[var(--bg-canvas)] p-4 text-center sm:p-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(ticket.qr_svg)}`}

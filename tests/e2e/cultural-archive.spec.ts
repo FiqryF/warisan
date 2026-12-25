@@ -243,7 +243,7 @@ test("archive fits five viewports and keeps the User shell", async ({
   await homeSearch.clear();
   await homeSearch.blur();
   await expect(
-    homeMap.locator(".leaflet-overlay-pane path").first(),
+    homeMap.locator(".leaflet-tile-pane img.leaflet-tile").first(),
   ).toBeVisible();
   await homeMap.screenshot({
     path: info.outputPath("user-peta-beranda.png"),

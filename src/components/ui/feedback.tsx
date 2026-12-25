@@ -76,7 +76,10 @@ export function Skeleton({ className, ...props }: ComponentProps<"div">) {
     <div
       {...props}
       aria-hidden="true"
-      className={cn("rounded-lg bg-muted motion-safe:animate-pulse", className)}
+      className={cn(
+        "rounded-md bg-[var(--bg-subtle)] motion-safe:animate-pulse",
+        className,
+      )}
     />
   );
 }
@@ -89,8 +92,8 @@ export function EmptyState({
   children?: ReactNode;
 }>) {
   return (
-    <div className="grid gap-2 rounded-xl border border-border p-6 text-center">
-      <h2 className="text-small-heading">{title}</h2>
+    <div className="grid gap-2 rounded-lg border border-border bg-card p-6 text-center">
+      <h2 className="text-small-heading text-foreground">{title}</h2>
       {children}
     </div>
   );

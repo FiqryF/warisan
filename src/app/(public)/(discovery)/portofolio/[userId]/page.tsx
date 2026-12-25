@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BackButton } from "@/components/ui/back-button";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { formatSkillLevelLabel } from "@/features/portfolio/engine";
 import { uuidSchema } from "@/features/portfolio/schemas";
@@ -57,7 +58,10 @@ export default async function PublicPortfolioPage({
       tabIndex={-1}
       className="stitch-frame grid gap-6 pb-16 pt-28"
     >
-      <header className="grid gap-4 rounded-2xl border border-border bg-surface-sage p-6">
+      <div>
+        <BackButton fallbackHref="/" label="Kembali" />
+      </div>
+      <header className="grid gap-4 rounded-lg border border-border bg-card p-6">
         <div className="flex flex-wrap items-center gap-2">
           <Badge className="bg-primary text-primary-foreground">
             Portofolio Publik WARISAN

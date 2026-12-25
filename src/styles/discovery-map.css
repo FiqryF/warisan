@@ -2,9 +2,9 @@
   .cultural-map {
     display: grid;
     gap: 0.85rem;
-    border: 1px solid var(--border);
-    border-radius: 1rem;
-    background: var(--background);
+    border: 1px solid var(--border-hairline, #e4dfd4);
+    border-radius: 8px;
+    background: var(--bg-surface, #ffffff);
     padding: clamp(0.75rem, 2vw, 1rem);
   }
   .cultural-map-layout {
@@ -32,11 +32,11 @@
   }
   .cultural-surface,
   .cultural-map-placeholder {
-    height: clamp(15rem, 37vw, 25rem);
+    height: clamp(19rem, 40vw, 26rem);
     isolation: isolate;
-    border: 1px solid var(--border-strong);
-    border-radius: 0.75rem;
-    background: #d9e5e1;
+    border: 1px solid var(--border-hairline, #e4dfd4);
+    border-radius: 8px;
+    background: var(--bg-canvas, #faf8f3);
   }
   .cultural-surface:focus-visible {
     outline: 2px solid var(--ring);
@@ -606,9 +606,17 @@
   }
   .stitch-map-landing .cultural-map-caption {
     bottom: 100px;
+    border-radius: 8px;
+    background: rgb(255 255 255 / 0.92);
+    padding: 3px 8px;
+    backdrop-filter: blur(6px);
   }
   .stitch-map-landing .cultural-map-actions {
     bottom: 24px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.92);
+    padding: 4px 12px;
+    backdrop-filter: blur(6px);
   }
   .stitch-map-landing .cultural-map-details {
     position: relative;

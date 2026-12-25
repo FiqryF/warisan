@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BackButton } from "@/components/ui/back-button";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { listUserBookmarks } from "@/features/bookmarks/server/service";
@@ -17,6 +18,9 @@ export default async function TersimpanPage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
+      <div>
+        <BackButton fallbackHref="/beranda" label="Kembali" />
+      </div>
       <header className="user-feature-heading">
         <h1 className="stitch-display">Tersimpan</h1>
         <p className="stitch-intro">

@@ -4,9 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import {
-  Award,
   Bell,
-  Bookmark,
   Camera,
   CheckCircle2,
   CreditCard,
@@ -363,31 +361,6 @@ export function ProfileWorkspace({
             <span className="font-display text-lg font-extrabold text-primary">
               {overview.stats.regeneration_applications_count} regenerasi ·{" "}
               {overview.stats.workshop_bookings_count} workshop
-            </span>
-          </Link>
-          <Link
-            href={userRoutes.portofolio.href}
-            className="ui-focus grid gap-1 rounded-2xl border border-border bg-background p-4 hover:border-primary"
-          >
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <Award size={14} aria-hidden="true" />
-              Portofolio Kompetensi
-            </span>
-            <span className="font-display text-lg font-extrabold text-primary">
-              {overview.stats.verified_skills_count} tervalidasi ·{" "}
-              {overview.stats.cultural_works_count} karya
-            </span>
-          </Link>
-          <Link
-            href={userRoutes.tersimpan.href}
-            className="ui-focus grid gap-1 rounded-2xl border border-border bg-background p-4 hover:border-primary"
-          >
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <Bookmark size={14} aria-hidden="true" />
-              Koleksi Saya (Tersimpan)
-            </span>
-            <span className="font-display text-lg font-extrabold text-primary">
-              {overview.stats.bookmarks_count} item tersimpan
             </span>
           </Link>
           <Link

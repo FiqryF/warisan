@@ -6,36 +6,48 @@
 
 :root {
   color-scheme: light;
+  --bg-canvas: #faf8f3;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2efe7;
+  --ink-primary: #1c1b18;
+  --ink-secondary: #645e55;
+  --border-hairline: #e4dfd4;
+  --accent-forest: #1a3a2e;
+  --accent-forest-hover: #122b22;
+  --accent-terracotta: #b85032;
+  --badge-xp-bg: #f4e1d6;
+  --badge-xp-text: #8c3a1e;
+
   --background: #ffffff;
-  --foreground: #191c1c;
+  --foreground: #1c1b18;
   --card: #ffffff;
-  --card-foreground: #191c1c;
+  --card-foreground: #1c1b18;
   --popover: #ffffff;
-  --popover-foreground: #191c1c;
-  --primary: #1b4332;
+  --popover-foreground: #1c1b18;
+  --primary: #1a3a2e;
   --primary-foreground: #ffffff;
-  --primary-hover: #0e3727;
-  --secondary: #ebf3ec;
-  --secondary-foreground: #1b4332;
-  --surface-sage: #f2f6f4;
-  --surface-warm: #f7f9f8;
-  --muted: #eff1f0;
-  --muted-foreground: #5c5f5e;
-  --accent: #d97706;
-  --accent-foreground: #191c1c;
-  --accent-container: #ffede3;
+  --primary-hover: #122b22;
+  --secondary: #f2efe7;
+  --secondary-foreground: #1a3a2e;
+  --surface-sage: #f2efe7;
+  --surface-warm: #faf8f3;
+  --muted: #f2efe7;
+  --muted-foreground: #645e55;
+  --accent: #b85032;
+  --accent-foreground: #ffffff;
+  --accent-container: #f4e1d6;
   --destructive: #ba1a1a;
   --destructive-foreground: #ffffff;
-  --success: #1b4332;
-  --warning: #b36100;
+  --success: #1a3a2e;
+  --warning: #8c3a1e;
   --info: #245d71;
-  --border: #e5e7eb;
-  --border-strong: #c1c8c2;
-  --input: #737d75;
-  --ring: #1b4332;
-  --disabled: #eff1f0;
-  --disabled-foreground: #5c5f5e;
-  --radius: 0.75rem;
+  --border: #e4dfd4;
+  --border-strong: #cfc8ba;
+  --input: #9a9387;
+  --ring: #1a3a2e;
+  --disabled: #f2efe7;
+  --disabled-foreground: #645e55;
+  --radius: 0.5rem;
 }
 
 @theme inline {
@@ -68,8 +80,10 @@
   --color-ring: var(--ring);
   --color-disabled: var(--disabled);
   --color-disabled-foreground: var(--disabled-foreground);
-  --font-body: var(--warisan-inter, sans-serif);
-  --font-display: var(--warisan-jakarta, sans-serif);
+  --font-body: "Plus Jakarta Sans", Inter, sans-serif;
+  --font-display: Fraunces, Georgia, serif;
+  --font-serif: Fraunces, Georgia, serif;
+  --font-mono: "Sometype Mono", ui-monospace, monospace;
   --radius-sm: calc(var(--radius) - 0.375rem);
   --radius-md: calc(var(--radius) - 0.25rem);
   --radius-lg: var(--radius);

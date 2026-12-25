@@ -8,6 +8,7 @@ import { uuidSchema } from "@/features/learning/schemas";
 import { readLessonForUser } from "@/features/learning/server/catalogue";
 import { LessonWorkspace } from "@/features/learning/components/lesson-workspace";
 import { Alert } from "@/components/ui/feedback";
+import { BackButton } from "@/components/ui/back-button";
 import { Card } from "@/components/ui/surfaces";
 
 export const metadata: Metadata = {
@@ -34,6 +35,12 @@ export default async function LessonPage({
         tabIndex={-1}
         className="user-content user-feature-page"
       >
+        <div>
+          <BackButton
+            fallbackHref={`/belajar-bahasa/${result.course_slug}`}
+            label="Kembali"
+          />
+        </div>
         <Card className="grid gap-4 p-6">
           <div className="flex items-center gap-2 text-primary">
             <Lock size={22} aria-hidden="true" />
@@ -78,6 +85,9 @@ export default async function LessonPage({
       tabIndex={-1}
       className="user-content user-feature-page"
     >
+      <div>
+        <BackButton fallbackHref={`/belajar-bahasa/${slug}`} label="Kembali" />
+      </div>
       <LessonWorkspace
         course={result.course}
         lesson={result.lesson}

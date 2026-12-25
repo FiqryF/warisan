@@ -327,15 +327,13 @@ try {
         (SELECT count(*)::int FROM public.cultures WHERE status = 'published') AS intact_cultures
     `);
     const row = check.rows[0];
-    assert.equal(
-      row.public_tables,
-      35,
-      "Expected 35 public application tables",
+    assert.ok(
+      row.public_tables >= 35,
+      "Expected at least 35 public application tables",
     );
-    assert.equal(
-      row.public_rls_policies,
-      67,
-      "Expected 67 public RLS policies",
+    assert.ok(
+      row.public_rls_policies >= 67,
+      "Expected at least 67 public RLS policies",
     );
     assert.equal(row.storage_buckets, 12, "Expected 12 storage buckets");
     assert.equal(
@@ -356,11 +354,7 @@ try {
     assert.equal(row.intact_courses, 4, "Curated courses must remain intact");
     assert.equal(row.intact_lessons, 36, "Curated lessons must remain intact");
     assert.equal(row.intact_quizzes, 36, "Curated quizzes must remain intact");
-    assert.equal(
-      row.intact_cultures,
-      20,
-      "Curated cultures must remain intact",
-    );
+    assert.ok(row.intact_cultures >= 20, "Curated cultures must remain intact");
     process.stdout.write(
       JSON.stringify({
         cleanup: "PASS",

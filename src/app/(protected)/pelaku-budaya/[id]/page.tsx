@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  MapPin,
-  Star,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, MapPin, Star } from "lucide-react";
+import { BackButton } from "@/components/ui/back-button";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { readPublicPractitioner } from "@/features/partners/server/service";
@@ -33,16 +28,10 @@ export default async function PelakuBudayaDetailPage({
     >
       <div className="grid gap-6">
         <div>
-          <Link
-            href="/pelaku-budaya"
-            className="ui-focus inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            <span>Kembali ke Direktori Pelaku Budaya</span>
-          </Link>
+          <BackButton fallbackHref="/pelaku-budaya" label="Kembali" />
         </div>
 
-        <header className="grid gap-3 rounded-2xl border border-border bg-surface-sage p-5 sm:p-6">
+        <header className="grid gap-3 rounded-lg border border-border bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
             <Badge className="bg-primary text-primary-foreground">
               <CheckCircle2 size={13} aria-hidden="true" className="mr-1" />

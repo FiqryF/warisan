@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, CreditCard, Ticket } from "lucide-react";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
+import { BackButton } from "@/components/ui/back-button";
 import { Badge, Card } from "@/components/ui/surfaces";
 import {
   formatBookingStatusLabel,
@@ -40,6 +41,9 @@ export default async function TransaksiPage({
       tabIndex={-1}
       className="user-content user-feature-page"
     >
+      <div>
+        <BackButton fallbackHref="/beranda" label="Kembali" />
+      </div>
       <header className="user-feature-heading">
         <h1 className="stitch-display">Riwayat Transaksi</h1>
         <p className="stitch-intro">
@@ -50,7 +54,7 @@ export default async function TransaksiPage({
 
       <form
         method="get"
-        className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface-sage p-4"
+        className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-4"
       >
         <select
           name="status"

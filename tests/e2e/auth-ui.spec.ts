@@ -253,7 +253,10 @@ for (const [route, title] of [
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBe(width);
+      const back = page.getByRole("button", { name: "Kembali" });
       const brand = page.getByRole("link", { name: "WARISAN", exact: true });
+      await page.keyboard.press("Tab");
+      await expect(back).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(brand).toBeFocused();
       await expect(brand).toHaveCSS("outline-style", "solid");

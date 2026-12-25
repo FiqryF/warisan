@@ -29,6 +29,7 @@ import {
   DiscoveryLink,
   DiscoveryPhoto,
 } from "@/components/shared/discovery-ui";
+import { OpenAssistantPopupButton } from "@/features/cultural-ai/components/assistant-popup";
 import { userRoutes } from "@/config/user-navigation";
 import {
   regenerationPreview,
@@ -485,9 +486,6 @@ export default async function UserHomepage() {
           aria-label="Ringkasan perjalanan budaya"
         >
           <header className="user-welcome grid gap-1.5">
-            <p className="home-greeting hidden lg:flex">
-              Halo, {name || "Pelestari"} — selamat datang kembali
-            </p>
             <p className="user-editorial-eyebrow">Ekosistem Budaya Nusantara</p>
             <h1 className="stitch-display">
               <span className="lg:hidden">
@@ -723,28 +721,12 @@ export default async function UserHomepage() {
         >
           <h2 id="user-assistant-title">Asisten Budaya AI</h2>
           <p>Apa bedanya angklung dan calung?</p>
-          <DiscoveryLink href={userRoutes.asisten.href} variant="outline">
+          <OpenAssistantPopupButton className="stitch-button stitch-button-outline ui-focus">
             Buka Asisten Budaya
-          </DiscoveryLink>
+          </OpenAssistantPopupButton>
         </section>
       </div>
       <div className="user-discovery-grid user-personal-preview">
-        <section
-          className="user-personal-card"
-          aria-labelledby="user-activity-title"
-        >
-          <h2 id="user-activity-title">Aktivitas Saya</h2>
-          <p className="lg:hidden">
-            Mulai dari budaya atau bahasa yang ingin kamu pelajari.
-          </p>
-          <p className="hidden lg:block">
-            {totalXp} XP · {streakDays} hari beruntun · {verifiedSkills}{" "}
-            keterampilan · {culturalWorks} karya budaya
-          </p>
-          <DiscoveryLink href={userRoutes.aktivitas.href} variant="text">
-            Buka Aktivitas Saya
-          </DiscoveryLink>
-        </section>
         <section
           className="user-personal-card"
           aria-labelledby="user-portfolio-title"

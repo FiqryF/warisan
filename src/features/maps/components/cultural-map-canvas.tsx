@@ -73,9 +73,7 @@ export function CulturalMapCanvas({
   const markerFocus = useRef<string>(null);
   const [instance, setInstance] = useState<MapInstance>();
   const [failed, setFailed] = useState(false);
-  const [basemapFailed, setBasemapFailed] = useState(false);
   const [tileFailed, setTileFailed] = useState(false);
-  const [tilesEnabled, setTilesEnabled] = useState(false);
   const [touchPan, setTouchPan] = useState(false);
   const [mapZoom, setMapZoom] = useState(zoom);
   const select = useEffectEvent((id: string) => onSelect(id));
@@ -155,7 +153,7 @@ export function CulturalMapCanvas({
           })
           .addTo(map);
       } catch {
-        if (!request.signal.aborted) setBasemapFailed(true);
+        // GeoJSON fallback is optional when OpenStreetMap tiles are active.
       }
     }
 
@@ -293,7 +291,7 @@ export function CulturalMapCanvas({
   ]);
 
   useEffect(() => {
-    if (!instance || !tilesEnabled) return;
+    if (!instance) return;
     const { map, leaflet } = instance;
     const layer = leaflet.tileLayer(tileUrl, {
       referrerPolicy: "strict-origin-when-cross-origin",
@@ -304,7 +302,7 @@ export function CulturalMapCanvas({
     return () => {
       layer.remove();
     };
-  }, [instance, tilesEnabled]);
+  }, [instance]);
 
   function changeTouchPan() {
     if (!instance) return;
@@ -345,26 +343,11 @@ export function CulturalMapCanvas({
     };
   }, [instance, touchPan]);
 
-  function enableTiles() {
-    setTileFailed(false);
-    setTilesEnabled(!tilesEnabled || tileFailed);
-    if (tileFailed) {
-      instance?.map.eachLayer((layer) => {
-        if (instance && layer instanceof instance.leaflet.TileLayer)
-          layer.redraw();
-      });
-    }
-  }
-
   function reset() {
     if (!instance) return;
     if (overview) setOverview(instance.map);
     else instance.map.setView([latitude, longitude], zoom, { animate: false });
   }
-
-  let tileAction = "Tampilkan detail jalan";
-  if (tileFailed) tileAction = "Muat ulang detail peta";
-  else if (tilesEnabled) tileAction = "Sembunyikan detail jalan";
 
   return (
     <div className="cultural-viewport">
@@ -372,9 +355,8 @@ export function CulturalMapCanvas({
         id="peta-interaktif"
         ref={container}
         className="cultural-surface"
-        data-tiles={tilesEnabled && !tileFailed}
+        data-tiles={!tileFailed}
         aria-label="Peta interaktif lokasi budaya"
-        aria-describedby="cultural-map-help"
       />
       {!instance && (
         <output className="cultural-loading">
@@ -402,56 +384,18 @@ export function CulturalMapCanvas({
           </IconButton>
         </div>
       )}
-      <div className="cultural-map-caption">
-        <a
-          href="https://www.naturalearthdata.com/"
-          className="underline underline-offset-2"
-        >
-          Natural Earth
-        </a>
-        {tilesEnabled && (
-          <>
-            {" "}
-            ·{" "}
-            <a
-              href="https://www.openstreetmap.org/copyright"
-              className="underline underline-offset-2"
-            >
-              © OpenStreetMap contributors
-            </a>
-          </>
-        )}
-      </div>
-      <div className="cultural-map-actions">
-        <p id="cultural-map-help" className="text-xs text-muted-foreground">
-          Tarik peta dengan mouse atau gunakan tombol panah saat peta berfokus.
-        </p>
-        {instance && (
-          <div className="flex flex-wrap gap-x-4">
-            <button
-              type="button"
-              className="ui-focus min-h-11 text-sm font-semibold text-primary underline underline-offset-4 touch-map-toggle"
-              aria-pressed={touchPan}
-              onClick={changeTouchPan}
-            >
-              Geser peta
-            </button>
-            <button
-              type="button"
-              className="ui-focus min-h-11 text-sm font-semibold text-primary underline underline-offset-4"
-              aria-pressed={tilesEnabled}
-              onClick={enableTiles}
-            >
-              {tileAction}
-            </button>
-          </div>
-        )}
-        {(tileFailed || basemapFailed) && (
-          <output className="block text-sm text-muted-foreground">
-            Sebagian peta tidak tersedia. Pilihan lokasi tetap dapat digunakan.
-          </output>
-        )}
-      </div>
+      {instance && (
+        <div className="cultural-map-actions">
+          <button
+            type="button"
+            className="ui-focus min-h-11 text-sm font-semibold text-primary underline underline-offset-4 touch-map-toggle"
+            aria-pressed={touchPan}
+            onClick={changeTouchPan}
+          >
+            Geser peta
+          </button>
+        </div>
+      )}
     </div>
   );
 }

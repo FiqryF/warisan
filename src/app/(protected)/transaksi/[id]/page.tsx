@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Ticket } from "lucide-react";
+import { Ticket } from "lucide-react";
+import { BackButton } from "@/components/ui/back-button";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { Badge, Card } from "@/components/ui/surfaces";
@@ -32,13 +33,7 @@ export default async function TransaksiDetailPage({
     >
       <div className="grid gap-6">
         <div>
-          <Link
-            href="/transaksi"
-            className="ui-focus inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            <span>Kembali ke Riwayat Transaksi</span>
-          </Link>
+          <BackButton fallbackHref="/transaksi" label="Kembali" />
         </div>
 
         <header className="grid gap-2">
@@ -61,7 +56,7 @@ export default async function TransaksiDetailPage({
           </p>
         </header>
 
-        <Card className="grid gap-4 bg-surface-sage p-5 sm:p-6">
+        <Card className="grid gap-4 rounded-lg border-border bg-card p-5 sm:p-6">
           <dl className="grid gap-3 sm:grid-cols-2">
             <div>
               <dt className="text-xs font-semibold text-muted-foreground">

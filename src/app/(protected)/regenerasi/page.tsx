@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
+import { BackButton } from "@/components/ui/back-button";
 import { EmptyState, ErrorState } from "@/components/ui/feedback";
 import { Badge, Card } from "@/components/ui/surfaces";
 import {
@@ -96,6 +97,9 @@ export default async function RegenerationCatalogPage({
       tabIndex={-1}
       className="user-content user-feature-page user-catalog-page"
     >
+      <div>
+        <BackButton fallbackHref="/beranda" label="Kembali" />
+      </div>
       <UserCatalogCover
         title="Program Regenerasi"
         description="Belajar bersama mentor budaya, dokumentasikan praktik, dan ajukan hasilnya untuk penilaian kompetensi."

@@ -8,14 +8,14 @@
 @media (min-width: 64rem) {
   .home-shell {
     --serif: Fraunces, Georgia, serif;
-    --forest: #133124;
+    --forest: var(--accent-forest, #1a3a2e);
     --clay: #9a3918;
-    --ivory: #faf8f5;
-    --ink: #1c1b19;
-    --muted: #4f4a42;
+    --ivory: var(--bg-canvas, #faf8f3);
+    --ink: var(--ink-primary, #1c1b18);
+    --muted: var(--ink-secondary, #645e55);
     --gutter: max(40px, 50% - 600px);
     --stitch-body-font: var(--stitch-display-font);
-    --stitch-mono-font: var(--stitch-display-font);
+    --stitch-mono-font: "Sometype Mono", ui-monospace, monospace;
   }
   .home-shell .user-home {
     display: flex;

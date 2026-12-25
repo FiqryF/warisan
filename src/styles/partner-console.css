@@ -1,21 +1,32 @@
 .partner-console {
-  --foreground: #1c3027;
-  --muted-foreground: #506358;
-  --border: #d8e0d7;
-  --secondary: #e8f0e6;
-  --surface-sage: #edf3eb;
-  --surface-warm: #f8f9f5;
-  --stitch-body-font: var(--stitch-display-font);
-  --stitch-mono-font: var(--stitch-display-font);
-  background: #f4f6f1;
+  --background: #ffffff;
+  --card: #ffffff;
+  --foreground: #1c1b18;
+  --muted-foreground: #5c574f;
+  --primary: #1a3a2e;
+  --primary-hover: #122b22;
+  --border: #e2ddd2;
+  --border-strong: #c8c1b4;
+  --secondary: #f2efe7;
+  --surface-sage: #f2efe7;
+  --surface-warm: #faf8f3;
+  --stitch-display-font: "Plus Jakarta Sans", Inter, sans-serif;
+  --stitch-body-font: "Plus Jakarta Sans", Inter, sans-serif;
+  --stitch-mono-font: "Sometype Mono", ui-monospace, monospace;
+  background: #f7f6f2;
+  color: var(--foreground);
+  font-family: var(--stitch-body-font);
   padding-block-end: 0;
 }
 
 .partner-console .user-topbar[data-solid="true"] {
   position: sticky;
   inset: 0 0 auto;
-  min-height: 60px;
-  padding-inline: clamp(12px, 3vw, 36px);
+  min-height: 64px;
+  padding-inline: clamp(16px, 3vw, 36px);
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
 }
 
 .partner-console .user-content {
@@ -44,6 +55,7 @@
 
 .partner-console main table {
   width: 100%;
+  border-collapse: collapse;
 }
 
 .partner-console main :is(input, select, textarea) {
@@ -54,6 +66,23 @@
 .partner-console main th {
   background: var(--surface-sage);
   color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+
+.partner-console main tbody tr {
+  transition: background-color 140ms ease-out;
+}
+
+.partner-console main tbody tr:hover {
+  background: var(--surface-warm);
+}
+
+.partner-console main td {
+  font-variant-numeric: tabular-nums;
 }
 
 .partner-icon-button {
@@ -121,8 +150,10 @@ html:has(.partner-navigation-sheet[open]) {
 .partner-console
   :is(.user-sidebar, .partner-navigation-sheet)
   .stitch-side-link[aria-current="page"] {
-  border-inline-start-color: #36734d;
-  font-weight: 750;
+  border-inline-start-color: var(--primary);
+  background: var(--surface-sage);
+  color: var(--primary);
+  font-weight: 700;
 }
 
 .partner-section-header {
@@ -282,7 +313,10 @@ html:has(.partner-navigation-sheet[open]) {
 }
 
 .partner-metric strong {
-  font-size: 1.25rem;
+  font-family: var(--stitch-mono-font);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 

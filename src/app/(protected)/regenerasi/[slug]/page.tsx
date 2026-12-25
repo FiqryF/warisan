@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowLeft,
   ArrowRight,
   Calendar,
   ExternalLink,
@@ -10,6 +9,7 @@ import {
   ShieldAlert,
   Users,
 } from "lucide-react";
+import { BackButton } from "@/components/ui/back-button";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { priorityLabels } from "@/features/exploration/queries";
@@ -70,16 +70,10 @@ export default async function RegenerationDetailPage({
     >
       <div className="grid gap-6">
         <div>
-          <Link
-            href="/regenerasi"
-            className="ui-focus inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            Kembali ke Katalog Program Regenerasi
-          </Link>
+          <BackButton fallbackHref="/regenerasi" label="Kembali" />
         </div>
 
-        <header className="grid gap-4 rounded-2xl border border-border bg-surface-sage p-5 sm:p-6">
+        <header className="grid gap-4 rounded-lg border border-border bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
             {program.demo_label && (
               <Badge className="bg-primary text-primary-foreground">

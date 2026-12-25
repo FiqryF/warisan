@@ -529,7 +529,9 @@ test.describe.serial("Phase 7.8 — Program Regenerasi & Mentorship E2E", () => 
     });
 
     await page.goto("/aktivitas");
-    await expect(page.getByText("Pewaris Nada Angklung").first()).toBeVisible();
+    await expect(
+      page.getByRole("main").getByText("Pewaris Nada Angklung").first(),
+    ).toBeVisible();
 
     // 12. Cultural Archive Detail Integration (Screenshot 18)
     await page.goto("/arsip-budaya/angklung");

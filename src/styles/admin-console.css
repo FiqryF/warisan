@@ -1,17 +1,26 @@
 .admin-console {
-  --admin-ink: #182b24;
-  --admin-canvas: #f2f5f3;
-  --admin-sidebar: #102f26;
+  --admin-ink: #1c1b18;
+  --admin-canvas: #f6f5f1;
+  --admin-sidebar: #122b22;
   --admin-highlight: #d6eddf;
-  --admin-chart-fill: #267a5b;
-  --border: #d7e1da;
-  --border-strong: #a9baaf;
+  --admin-chart-fill: #1a3a2e;
+  --background: #ffffff;
+  --card: #ffffff;
+  --primary: #1a3a2e;
+  --primary-hover: #122b22;
+  --border: #e2ddd2;
+  --border-strong: #c8c1b4;
   --foreground: var(--admin-ink);
-  --muted-foreground: #50645a;
-  --surface-sage: #edf4ef;
-  --stitch-body-font: var(--stitch-display-font);
-  --stitch-mono-font: var(--stitch-display-font);
+  --muted-foreground: #5c574f;
+  --secondary: #f2efe7;
+  --surface-sage: #f2efe7;
+  --surface-warm: #faf8f3;
+  --stitch-display-font: "Plus Jakarta Sans", Inter, sans-serif;
+  --stitch-body-font: "Plus Jakarta Sans", Inter, sans-serif;
+  --stitch-mono-font: "Sometype Mono", ui-monospace, monospace;
   background: var(--admin-canvas);
+  color: var(--foreground);
+  font-family: var(--stitch-body-font);
   padding-block-end: 0;
 }
 
@@ -76,10 +85,11 @@ html:has(.admin-navigation-sheet[open]) {
 .admin-console .user-topbar[data-solid="true"] {
   position: sticky;
   inset: 0 0 auto;
-  min-height: 60px;
+  min-height: 64px;
   border-bottom: 1px solid var(--border);
   padding-inline: clamp(16px, 3vw, 36px);
   background: var(--background);
+  box-shadow: none;
 }
 
 .admin-breadcrumb {
@@ -127,20 +137,39 @@ html:has(.admin-navigation-sheet[open]) {
 }
 
 .admin-console main :is(.rounded-xl, .rounded-2xl) {
-  border-radius: 9px;
+  border-radius: 8px;
 }
 
 .admin-console main dd {
+  font-family: var(--stitch-mono-font);
   font-variant-numeric: tabular-nums;
 }
 
 .admin-console main table {
   width: 100%;
+  border-collapse: collapse;
 }
 
 .admin-console main th {
   background: var(--surface-sage);
   color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-console main tbody tr {
+  transition: background-color 140ms ease-out;
+}
+
+.admin-console main tbody tr:hover {
+  background: var(--surface-warm);
+}
+
+.admin-console main td {
+  font-variant-numeric: tabular-nums;
 }
 
 .admin-overview-header {
@@ -278,9 +307,9 @@ html:has(.admin-navigation-sheet[open]) {
   grid-column: 1 / -1;
   grid-row: 2;
   overflow: hidden;
-  height: 10px;
-  border-radius: 3px;
-  background: #e3ebe6;
+  height: 8px;
+  border-radius: 9999px;
+  background: #e9e4d9;
 }
 
 .admin-bar-track > span {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BackButton } from "@/components/ui/back-button";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { PortfolioWorkspace } from "@/features/portfolio/components/portfolio-workspace";
@@ -19,7 +20,10 @@ export default async function PersonalPortfolioPage() {
   if (!result.ok) {
     return (
       <main id="main-content" tabIndex={-1} className="user-content grid gap-4">
-        <h1 className="stitch-display text-2xl font-extrabold text-primary">
+        <div>
+          <BackButton fallbackHref="/profil" label="Kembali" />
+        </div>
+        <h1 className="font-serif text-2xl font-medium text-foreground">
           Portofolio Keterampilan Budaya
         </h1>
         <p role="alert" className="text-sm text-destructive">
@@ -37,6 +41,9 @@ export default async function PersonalPortfolioPage() {
 
   return (
     <main id="main-content" tabIndex={-1} className="user-content grid gap-6">
+      <div>
+        <BackButton fallbackHref="/profil" label="Kembali" />
+      </div>
       <PortfolioWorkspace initialPortfolio={result.data} />
     </main>
   );

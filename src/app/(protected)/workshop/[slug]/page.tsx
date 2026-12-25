@@ -5,6 +5,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
+import { BackButton } from "@/components/ui/back-button";
 import { Badge, Card } from "@/components/ui/surfaces";
 import { WorkshopSessionBooking } from "@/features/experiences/components/workshop-session-booking";
 import { formatRupiah } from "@/features/experiences/engine";
@@ -77,17 +78,23 @@ export default async function WorkshopDetailPage({
 
   return (
     <main id="main-content" tabIndex={-1} className="user-content grid gap-6">
-      <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
+      <nav
+        aria-label="Breadcrumb"
+        className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground"
+      >
+        <BackButton fallbackHref="/workshop" label="Kembali" />
+        <span aria-hidden="true">/</span>
         <Link
           href="/workshop"
           className="ui-focus font-semibold text-primary underline"
         >
           Katalog Workshop
-        </Link>{" "}
-        / <span>{workshop.title}</span>
+        </Link>
+        <span aria-hidden="true">/</span>
+        <span>{workshop.title}</span>
       </nav>
 
-      <header className="grid gap-6 rounded-2xl border border-border bg-surface-sage p-6 lg:grid-cols-12">
+      <header className="grid gap-6 rounded-lg border border-border bg-card p-6 lg:grid-cols-12">
         <div className="grid gap-3 lg:col-span-7">
           <div className="flex flex-wrap items-center gap-2">
             <Badge className="bg-primary text-primary-foreground">

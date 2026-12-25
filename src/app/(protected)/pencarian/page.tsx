@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BackButton } from "@/components/ui/back-button";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { globalSearchQuerySchema } from "@/features/search/schemas";
 import { runGlobalSearch } from "@/features/search/server/service";
@@ -38,6 +39,9 @@ export default async function PencarianPage({
       tabIndex={-1}
       className="user-content user-feature-page"
     >
+      <div>
+        <BackButton fallbackHref="/beranda" label="Kembali" />
+      </div>
       <header className="user-feature-heading">
         <h1 className="stitch-display">Pencarian Budaya &amp; Kegiatan</h1>
         <p className="stitch-intro">
