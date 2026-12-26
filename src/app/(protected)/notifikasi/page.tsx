@@ -29,7 +29,7 @@ export default async function NotifikasiPage() {
         <h1 className="stitch-display">Notifikasi</h1>
         <p className="stitch-intro">
           Pantau pembaruan reservasi Workshop, status pembayaran Midtrans
-          Sandbox, Program Regenerasi, dan pengajuan Mitra Budaya Anda.
+          program regenerasi, dan pengajuan Mitra Budaya Anda.
         </p>
       </header>
 

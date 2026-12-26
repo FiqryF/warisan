@@ -72,6 +72,7 @@ const transactions = new Map();
 const midtransPayments = new Map();
 const workshopTickets = new Map();
 const midtransProviderState = new Map();
+const fixtureStatusChecks = new Map();
 
 function json(body, status = 200) {
   return globalThis.Response.json(body, { status });
@@ -356,6 +357,12 @@ function applyReconciledBookingStatus(booking, tx, effStatus, ticket, body) {
     booking.status = "confirmed";
     return issueFixtureTicketIfMissing(booking, ticket, body);
   }
+  if (effStatus === "refunded" && tx.paid_at) {
+    tx.status = "refunded";
+    booking.status = "cancelled";
+    if (ticket?.status === "valid") ticket.status = "cancelled";
+    return ticket;
+  }
   if (effStatus === "review_required") {
     tx.status = "review_required";
     return ticket;
@@ -392,7 +399,11 @@ function handleReconcileMidtransRpc(body) {
     );
   }
 
-  if (effStatus === "confirmed" && booking.status !== "awaiting_payment") {
+  if (
+    effStatus === "confirmed" &&
+    tx.status !== "confirmed" &&
+    booking.status !== "awaiting_payment"
+  ) {
     effStatus = "review_required";
     effException = effException ?? "late_payment_after_expiry";
   }
@@ -405,6 +416,10 @@ function handleReconcileMidtransRpc(body) {
   mp.exception_code = effException ?? mp.exception_code;
   mp.notification_count += 1;
   mp.last_synced_at = new Date().toISOString();
+  mp.refunded_idr = Math.max(
+    mp.refunded_idr ?? 0,
+    body.p_redacted_payload?.verified_refund_idr ?? 0,
+  );
 
   const existingTicket = findTicketForBooking(booking.id);
   const ticket = applyReconciledBookingStatus(
@@ -521,7 +536,15 @@ export function midtransFixture(url, init) {
         existing.transaction_status = action;
         return json(existing);
       }
-      // When webhook/sync queries status, return current provider state
+      const check = (fixtureStatusChecks.get(orderId) ?? 0) + 1;
+      fixtureStatusChecks.set(orderId, check);
+      if (existing.transaction_status === "pending" && check === 2) {
+        existing.transaction_status = "settlement";
+      }
+      if (existing.transaction_status === "settlement" && check === 4) {
+        existing.transaction_status = "partial_refund";
+        existing.refund_amount = "10000.00";
+      }
       return json(existing);
     }
   }
@@ -572,7 +595,76 @@ function handleMidtransPaymentsRest(url, method, init, single) {
   );
 }
 
+// Models the response of the financial RPC. PostgreSQL allocation is tested separately.
+function handleRevenueReportRpc({ p_owner_id, p_since, p_status }) {
+  const rows = Array.from(midtransPayments.values(), (payment) => {
+    const tx = transactions.get(payment.transaction_id);
+    const booking = bookings.get(payment.booking_id);
+    const workshop = workshopById.get(
+      sessionById.get(booking.session_id).program_id,
+    );
+    const commission = Math.round(tx.amount / 10);
+    return {
+      id: tx.id,
+      title: workshop.title,
+      owner: partnerOwnerByPartnerId.get(workshop.partner_id),
+      partner_name: partnerNameById.get(workshop.partner_id),
+      status: tx.status,
+      gross: String(tx.amount),
+      commission: String(commission),
+      partner: String(tx.amount - commission),
+      commission_bps: 1000,
+      refund: String(payment.refunded_idr ?? 0),
+      recognized_at: tx.paid_at,
+      created_at: tx.created_at,
+    };
+  }).filter((row) => !p_owner_id || row.owner === p_owner_id);
+
+  function totals(earned) {
+    return earned.reduce(
+      (sum, row) => {
+        const gross = Number(row.gross);
+        const refund = Number(row.refund);
+        const platform = Number(row.commission) - Math.round(refund / 10);
+        return {
+          gross: sum.gross + gross,
+          refunds: sum.refunds + refund,
+          commission: sum.commission + platform,
+          partner: sum.partner + gross - refund - platform,
+        };
+      },
+      { gross: 0, refunds: 0, commission: 0, partner: 0 },
+    );
+  }
+
+  const balance = totals(rows.filter((row) => row.recognized_at));
+  const filtered = rows.filter((row) => !p_status || row.status === p_status);
+  const recognized = filtered.filter(
+    (row) => row.recognized_at && (!p_since || row.recognized_at >= p_since),
+  );
+  const period = totals(recognized);
+  return json({
+    gross: String(period.gross),
+    refunds: String(period.refunds),
+    commission: String(period.commission),
+    partner: String(period.partner),
+    platform_balance: String(balance.commission),
+    partner_balance: String(balance.partner),
+    months: recognized.length
+      ? [
+          {
+            month: recognized[0].recognized_at.slice(0, 7),
+            platform: String(period.commission),
+            partner: String(period.partner),
+          },
+        ]
+      : [],
+    history: filtered.filter((row) => !p_since || row.created_at >= p_since),
+  });
+}
+
 const workshopRpcHandlers = new Map([
+  ["/rest/v1/rpc/warisan_workshop_revenue_report", handleRevenueReportRpc],
   ["/rest/v1/rpc/warisan_reserve_workshop_booking", handleReserveBookingRpc],
   ["/rest/v1/rpc/warisan_issue_workshop_ticket", handleIssueTicketRpc],
   ["/rest/v1/rpc/warisan_init_midtrans_payment", handleInitMidtransRpc],

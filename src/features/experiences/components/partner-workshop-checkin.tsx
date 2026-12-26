@@ -2,7 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import jsQR from "jsqr";
-import { Badge, Card } from "@/components/ui/surfaces";
+import {
+  Camera,
+  CheckCircle2,
+  QrCode,
+  Search,
+  TicketCheck,
+  UsersRound,
+  Wallet,
+} from "lucide-react";
 import {
   formatBookingStatusLabel,
   formatRupiah,
@@ -10,6 +18,12 @@ import {
   formatWorkshopDateTime,
 } from "@/features/experiences/engine";
 import type { PartnerWorkshopSessionView } from "@/features/experiences/server/catalogue";
+import {
+  PartnerEmptyPanel,
+  PartnerFeedbackBanner,
+  PartnerStatCard,
+  PartnerStatusBadge,
+} from "@/features/partner-dashboard/components/partner-ui";
 
 interface PartnerWorkshopCheckinBoardProps {
   readonly initialSessions: PartnerWorkshopSessionView[];
@@ -23,6 +37,7 @@ export function PartnerWorkshopCheckinBoard({
     initialSessions[0]?.session_id ?? "",
   );
   const [manualCode, setManualCode] = useState("");
+  const [participantQuery, setParticipantQuery] = useState("");
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -131,7 +146,7 @@ export function PartnerWorkshopCheckinBoard({
     setFeedback(null);
     if (!navigator.mediaDevices?.getUserMedia) {
       setCameraError(
-        "Perangkat atau browser tidak mendukung akses kamera. Gunakan input kode tiket manual di bawah.",
+        "Perangkat atau browser tidak mendukung akses kamera. Gunakan input kode tiket manual.",
       );
       return;
     }
@@ -208,27 +223,45 @@ export function PartnerWorkshopCheckinBoard({
 
   if (sessions.length === 0) {
     return (
-      <Card className="grid gap-2 bg-surface-sage p-6">
-        <h2 className="font-display text-lg font-bold text-primary">
-          Belum Ada Sesi Workshop Terdaftar
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Akun Mitra Budaya Anda belum memiliki sesi workshop terpublikasi untuk
-          check-in kehadiran.
-        </p>
-      </Card>
+      <PartnerEmptyPanel
+        icon={<QrCode size={20} />}
+        title="Belum Ada Sesi Workshop Terjadwal"
+        description="Buat draf workshop di bawah dan tambahkan minimal satu jadwal sesi agar peserta dapat melakukan reservasi dan check-in."
+      />
     );
   }
 
+  const filteredParticipants =
+    selectedSession?.participants.filter((p) => {
+      const q = participantQuery.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        p.participant_name.toLowerCase().includes(q) ||
+        (p.ticket_code ?? "").toLowerCase().includes(q)
+      );
+    }) ?? [];
+
+  const attendancePct =
+    selectedSession && selectedSession.confirmed_count > 0
+      ? Math.min(
+          100,
+          Math.round(
+            (selectedSession.checked_in_count /
+              selectedSession.confirmed_count) *
+              100,
+          ),
+        )
+      : 0;
+
   return (
-    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
-      <Card className="grid gap-4 bg-surface-sage p-5">
-        <div className="grid gap-2">
+    <div className="grid min-w-0 gap-4">
+      <div className="partner-panel partner-panel-body">
+        <div className="partner-field">
           <label
             htmlFor="partner-workshop-session"
-            className="text-xs font-semibold text-foreground"
+            className="partner-field-label"
           >
-            Pilih Sesi Workshop Milik Anda
+            Pilih Sesi Workshop untuk Check-in
           </label>
           <select
             id="partner-workshop-session"
@@ -237,7 +270,7 @@ export function PartnerWorkshopCheckinBoard({
               setSelectedSessionId(event.target.value);
               setFeedback(null);
             }}
-            className="ui-focus min-h-11 w-full min-w-0 truncate rounded-xl border border-border bg-background px-3 text-sm"
+            className="partner-select"
           >
             {sessions.map((session) => (
               <option key={session.session_id} value={session.session_id}>
@@ -250,60 +283,85 @@ export function PartnerWorkshopCheckinBoard({
         </div>
 
         {selectedSession && (
-          <dl className="grid gap-3 rounded-xl border border-border bg-background/80 p-4 sm:grid-cols-4">
-            <div>
-              <dt className="stitch-mono text-xs text-muted-foreground">
-                Kapasitas
-              </dt>
-              <dd className="font-display text-lg font-bold text-primary">
-                {selectedSession.capacity} kursi
-              </dd>
+          <div className="grid gap-3">
+            <div className="partner-kpi-grid">
+              <PartnerStatCard
+                label="Kapasitas Kursi"
+                value={`${selectedSession.capacity}`}
+                hint="Total kuota sesi"
+                icon={<UsersRound size={16} />}
+                tone="slate"
+              />
+              <PartnerStatCard
+                label="Terkonfirmasi"
+                value={`${selectedSession.confirmed_count}`}
+                hint="Reservasi sah"
+                icon={<CheckCircle2 size={16} />}
+                tone="emerald"
+              />
+              <PartnerStatCard
+                label="Sudah Check-in"
+                value={`${selectedSession.checked_in_count}`}
+                hint={`${attendancePct}% dari terkonfirmasi`}
+                icon={<TicketCheck size={16} />}
+                tone="terracotta"
+              />
+              <PartnerStatCard
+                label="Tarif Sesi"
+                value={
+                  selectedSession.price === 0
+                    ? "Gratis"
+                    : formatRupiah(selectedSession.price)
+                }
+                hint="Per peserta"
+                icon={<Wallet size={16} />}
+                tone="amber"
+              />
             </div>
-            <div>
-              <dt className="stitch-mono text-xs text-muted-foreground">
-                Terkonfirmasi
-              </dt>
-              <dd className="font-display text-lg font-bold text-primary">
-                {selectedSession.confirmed_count}
-              </dd>
-            </div>
-            <div>
-              <dt className="stitch-mono text-xs text-muted-foreground">
-                Sudah Check-in
-              </dt>
-              <dd className="font-display text-lg font-bold text-emerald-700">
-                {selectedSession.checked_in_count}
-              </dd>
-            </div>
-            <div>
-              <dt className="stitch-mono text-xs text-muted-foreground">
-                Tarif Sesi
-              </dt>
-              <dd className="font-display text-lg font-bold text-primary">
-                {formatRupiah(selectedSession.price)}
-              </dd>
-            </div>
-          </dl>
-        )}
-      </Card>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card className="grid gap-4 bg-surface-sage p-5">
-          <h2 className="font-display text-lg font-bold text-primary">
-            Pindai QR E-Tiket (Kamera)
-          </h2>
-          <p className="text-xs text-muted-foreground">
+            <div className="grid gap-1.5">
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>Progres kehadiran sesi</span>
+                <span className="partner-mono font-semibold text-foreground">
+                  {selectedSession.checked_in_count}/
+                  {selectedSession.confirmed_count} hadir ({attendancePct}%)
+                </span>
+              </div>
+              <div className="partner-progress-track">
+                <span
+                  className="partner-progress-fill"
+                  style={{ width: `${attendancePct}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="partner-panel partner-panel-body">
+          <div className="flex items-center gap-2">
+            <span className="partner-kpi-icon" aria-hidden="true">
+              <Camera size={16} />
+            </span>
+            <div>
+              <h2>Pindai QR E-Tiket</h2>
+              <p className="text-xs text-muted-foreground">
+                Buka kamera perangkat untuk memindai kode QR peserta.
+              </p>
+            </div>
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Jendela check-in dibuka 2 jam sebelum sesi dimulai hingga 1 jam
-            setelah sesi selesai (DD-017). Setiap tiket hanya berlaku satu kali
-            check-in.
+            setelah sesi selesai. Setiap tiket hanya berlaku satu kali check-in.
           </p>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2">
             {cameraActive ? (
               <button
                 type="button"
                 onClick={stopCamera}
-                className="ui-focus inline-flex min-h-11 items-center rounded-full border border-destructive/40 px-5 text-sm font-semibold text-destructive"
+                className="ui-focus partner-btn-danger"
               >
                 Hentikan Kamera
               </button>
@@ -311,7 +369,7 @@ export function PartnerWorkshopCheckinBoard({
               <button
                 type="button"
                 onClick={startCameraScanner}
-                className="ui-focus inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+                className="ui-focus partner-btn-primary"
               >
                 Aktifkan Pemindai QR Kamera
               </button>
@@ -319,7 +377,7 @@ export function PartnerWorkshopCheckinBoard({
           </div>
 
           {cameraActive && (
-            <div className="overflow-hidden rounded-xl border border-border bg-black">
+            <div className="overflow-hidden rounded-lg border border-border bg-black">
               <video
                 ref={videoRef}
                 muted
@@ -331,42 +389,49 @@ export function PartnerWorkshopCheckinBoard({
           )}
 
           {cameraError && (
-            <p
-              role="alert"
-              className="rounded-lg border border-amber-500/40 bg-amber-50 px-3 py-2 text-xs text-amber-950"
-            >
-              {cameraError}
-            </p>
+            <PartnerFeedbackBanner
+              tone="error"
+              message={cameraError}
+              onDismiss={() => setCameraError(null)}
+            />
           )}
-        </Card>
+        </section>
 
-        <Card className="grid gap-4 bg-surface-sage p-5">
-          <h2 className="font-display text-lg font-bold text-primary">
-            Validasi Manual Kode Tiket
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Masukkan kode tiket peserta (format <code>WRS-XXXX-XXXX</code>) atau
-            tempel hasil pindai token QR.
-          </p>
+        <section className="partner-panel partner-panel-body">
+          <div className="flex items-center gap-2">
+            <span className="partner-kpi-icon" aria-hidden="true">
+              <QrCode size={16} />
+            </span>
+            <div>
+              <h2>Periksa kode tiket</h2>
+              <p className="text-xs text-muted-foreground">
+                Alternatif cepat jika kamera tidak tersedia.
+              </p>
+            </div>
+          </div>
 
           <form onSubmit={handleManualSubmit} className="grid gap-3">
-            <label className="grid gap-1">
-              <span className="text-xs font-semibold text-foreground">
-                Kode Tiket / Token QR
-              </span>
+            <div className="partner-field">
+              <label
+                htmlFor="manual-ticket-input"
+                className="partner-field-label"
+              >
+                Kode tiket atau hasil pindai QR
+              </label>
               <input
+                id="manual-ticket-input"
                 type="text"
                 value={manualCode}
                 onChange={(event) => setManualCode(event.target.value)}
                 placeholder="WRS-ABCD-1234"
                 required
-                className="ui-focus min-h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 font-mono text-sm"
+                className="partner-input partner-mono"
               />
-            </label>
+            </div>
             <button
               type="submit"
               disabled={submitting || !manualCode.trim()}
-              className="ui-focus inline-flex min-h-11 w-fit items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
+              className="ui-focus partner-btn-primary"
             >
               {submitting
                 ? "Memvalidasi Tiket..."
@@ -375,68 +440,126 @@ export function PartnerWorkshopCheckinBoard({
           </form>
 
           {feedback && (
-            <output
-              className={`block rounded-xl border px-4 py-3 text-sm font-medium ${
-                feedback.kind === "success"
-                  ? "border-emerald-600/40 bg-emerald-50 text-emerald-950"
-                  : "border-destructive/40 bg-destructive/10 text-destructive"
-              }`}
-            >
-              {feedback.message}
-            </output>
+            <PartnerFeedbackBanner
+              tone={feedback.kind}
+              message={feedback.message}
+              onDismiss={() => setFeedback(null)}
+            />
           )}
-        </Card>
+        </section>
       </div>
 
       {selectedSession && (
-        <Card className="grid grid-cols-[minmax(0,1fr)] gap-3 bg-surface-sage p-5">
-          <h2 className="font-display text-lg font-bold text-primary">
-            Daftar Peserta Sesi ({selectedSession.participants.length})
-          </h2>
-          {selectedSession.participants.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Belum ada peserta yang melakukan reservasi pada sesi ini.
+        <section className="partner-panel partner-panel-body">
+          <header className="partner-section-header">
+            <h2>Daftar Peserta Sesi ({selectedSession.participants.length})</h2>
+            {selectedSession.participants.length > 0 && (
+              <div className="relative w-full sm:w-64">
+                <Search
+                  size={14}
+                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  aria-label="Cari peserta sesi"
+                  value={participantQuery}
+                  onChange={(e) => setParticipantQuery(e.target.value)}
+                  placeholder="Cari nama atau kode tiket..."
+                  className="partner-input pl-9"
+                />
+              </div>
+            )}
+          </header>
+
+          {filteredParticipants.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-border bg-surface-warm/60 px-4 py-6 text-center text-sm text-muted-foreground">
+              {selectedSession.participants.length === 0
+                ? "Belum ada peserta yang melakukan reservasi pada sesi ini."
+                : "Tidak ada peserta yang cocok dengan pencarian Anda."}
             </p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[540px] border-collapse text-left text-sm">
-                <thead>
-                  <tr className="border-b border-border text-xs text-muted-foreground">
-                    <th className="py-2 pr-3">Peserta</th>
-                    <th className="py-2 pr-3">Status Reservasi</th>
-                    <th className="py-2 pr-3">Kode Tiket</th>
-                    <th className="py-2">Kehadiran</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {selectedSession.participants.map((p) => (
-                    <tr
-                      key={p.booking_id}
-                      className="border-b border-border/60"
-                    >
-                      <td className="py-2.5 pr-3 font-medium">
+            <>
+              <div className="partner-table-wrap hidden sm:block">
+                <table className="partner-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Peserta</th>
+                      <th scope="col">Status Reservasi</th>
+                      <th scope="col">Kode Tiket</th>
+                      <th scope="col">Kehadiran</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredParticipants.map((p) => (
+                      <tr key={p.booking_id}>
+                        <td className="font-semibold text-foreground">
+                          {p.participant_name}
+                        </td>
+                        <td>
+                          <PartnerStatusBadge
+                            status={p.booking_status}
+                            labelOverride={formatBookingStatusLabel(
+                              p.booking_status,
+                            )}
+                          />
+                        </td>
+                        <td className="partner-mono text-xs">
+                          {p.ticket_code ?? "—"}
+                        </td>
+                        <td>
+                          {p.ticket_status ? (
+                            <PartnerStatusBadge
+                              status={p.ticket_status}
+                              labelOverride={formatTicketStatusLabel(
+                                p.ticket_status,
+                              )}
+                            />
+                          ) : (
+                            <span className="text-xs text-muted-foreground">
+                              Belum terbit
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <ul className="grid gap-2.5 sm:hidden" role="list">
+                {filteredParticipants.map((p) => (
+                  <li
+                    key={p.booking_id}
+                    className="grid gap-2 rounded-lg border border-border bg-surface-warm/50 p-3.5 text-sm"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-semibold text-foreground">
                         {p.participant_name}
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        <Badge>
-                          {formatBookingStatusLabel(p.booking_status)}
-                        </Badge>
-                      </td>
-                      <td className="stitch-mono py-2.5 pr-3 text-xs">
-                        {p.ticket_code ?? "—"}
-                      </td>
-                      <td className="py-2.5 text-xs">
+                      </span>
+                      <PartnerStatusBadge
+                        status={p.booking_status}
+                        labelOverride={formatBookingStatusLabel(
+                          p.booking_status,
+                        )}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <span className="partner-mono">
+                        {p.ticket_code ?? "Belum terbit"}
+                      </span>
+                      <span>
                         {p.ticket_status
                           ? formatTicketStatusLabel(p.ticket_status)
-                          : "Belum terbit"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                          : "—"}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
-        </Card>
+        </section>
       )}
     </div>
   );

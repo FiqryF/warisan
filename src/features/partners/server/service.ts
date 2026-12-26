@@ -1,4 +1,8 @@
 import "server-only";
+import {
+  catalogueName,
+  catalogueSummary,
+} from "@/features/discovery/catalogue-copy";
 import { createHash, randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database.generated";
@@ -60,7 +64,8 @@ function extractPublicPartnerMeta(
 }
 
 function stripDemoTag(raw: string): string {
-  return raw.replaceAll(/<!--[\s\S]*?-->/g, "").trim();
+  const text = raw.replaceAll(/<!--[\s\S]*?-->/g, "").trim();
+  return /^Profil mentor demonstrasi/i.test(text) ? "" : text;
 }
 
 export async function listPublicPractitioners(
@@ -174,7 +179,7 @@ export async function listPublicPractitioners(
     const revSum = ratingSumByPartner.get(p.id) ?? 0;
     return {
       id: p.id,
-      name: p.name,
+      name: catalogueName(p.name),
       type: p.type,
       type_label: PARTNER_TYPE_LABELS[p.type] ?? p.type,
       description: stripDemoTag(p.description ?? ""),
@@ -355,7 +360,9 @@ export async function readPublicPractitioner(
         id: p.id,
         slug: parsed.meta.slug,
         title: p.title,
-        summary: parsed.summary || stripDemoTag(p.description).slice(0, 180),
+        summary: catalogueSummary(
+          parsed.summary || stripDemoTag(p.description),
+        ).slice(0, 180),
         duration_weeks: parsed.meta.duration_weeks ?? 6,
         region: parsed.meta.region ?? meta.region,
         is_demo: meta.is_demo,
@@ -370,7 +377,9 @@ export async function readPublicPractitioner(
         id: p.id,
         slug: parsed.meta.slug,
         title: p.title,
-        summary: parsed.summary || stripDemoTag(p.description).slice(0, 180),
+        summary: catalogueSummary(
+          parsed.summary || stripDemoTag(p.description),
+        ).slice(0, 180),
         price: Number(parsed.meta.price ?? 0),
         region: parsed.meta.region ?? meta.region,
         is_demo: meta.is_demo,
@@ -389,7 +398,7 @@ export async function readPublicPractitioner(
 
   return {
     id: partner.id,
-    name: partner.name,
+    name: catalogueName(partner.name),
     type: partner.type,
     type_label: PARTNER_TYPE_LABELS[partner.type] ?? partner.type,
     description: stripDemoTag(partner.description ?? ""),

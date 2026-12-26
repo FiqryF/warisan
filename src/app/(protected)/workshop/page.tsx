@@ -1,4 +1,4 @@
-import { userCataloguePhoto } from "@/features/discovery/user-catalogue-photos";
+import { assignUniqueCataloguePhotos } from "@/features/discovery/user-catalogue-photos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -21,7 +21,7 @@ import {
 export const metadata: Metadata = {
   title: "Katalog Workshop | WARISAN",
   description:
-    "Temukan dan reservasi pengalaman workshop budaya Nusantara secara terstruktur dengan pembayaran simulasi Midtrans Sandbox dan e-tiket QR.",
+    "Temukan workshop budaya Nusantara, pilih sesi, dan simpan e-tiket kehadiran.",
 };
 
 interface WorkshopCatalogPageProps {
@@ -79,11 +79,7 @@ export default async function WorkshopCatalogPage({
         title="Katalog Workshop Nusantara"
         description="Ikuti sesi praktik bersama pelaku budaya. Pilih jadwal, reservasi tempat, dan gunakan e-tiket untuk check-in."
         photo="/images/discovery/home-canting.webp"
-      >
-        <Badge className="border border-amber-300/40 bg-amber-400/15 text-amber-100">
-          Pembayaran Simulasi — Midtrans Sandbox
-        </Badge>
-      </UserCatalogCover>
+      />
 
       {activeBookings.length > 0 && (
         <section
@@ -283,8 +279,8 @@ export default async function WorkshopCatalogPage({
           aria-label="Daftar workshop budaya"
           className="user-catalog-gallery grid gap-7 md:grid-cols-2"
         >
-          {catalog.items.map((workshop) => {
-            const photo = workshop.photo ?? userCataloguePhoto(workshop.slug);
+          {assignUniqueCataloguePhotos(catalog.items).map((workshop) => {
+            const photo = workshop.resolvedPhoto;
             return (
               <article
                 key={workshop.id}
@@ -315,7 +311,6 @@ export default async function WorkshopCatalogPage({
                     <Badge className="bg-primary text-primary-foreground">
                       {formatRupiah(workshop.price)}
                     </Badge>
-                    <Badge>{workshop.demo_label}</Badge>
                   </div>
 
                   <div className="grid gap-1">
@@ -362,12 +357,6 @@ export default async function WorkshopCatalogPage({
                       </dd>
                     </div>
                   </dl>
-
-                  {workshop.payment_notice && (
-                    <p className="stitch-mono text-[11px] text-muted-foreground">
-                      {workshop.payment_notice}
-                    </p>
-                  )}
 
                   <div className="pt-1">
                     <Link

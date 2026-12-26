@@ -463,7 +463,6 @@ export async function CultureDetailContent({
                   className="grid gap-3 rounded-xl border border-border bg-surface-warm p-6"
                 >
                   <p className="text-xs font-medium text-muted-foreground">
-                    {program.demo_label ? `${program.demo_label} Ã‚· ` : ""}
                     {program.region} Ã‚· {program.duration_weeks} minggu Ã‚·{" "}
                     {program.milestone_count} milestone
                   </p>

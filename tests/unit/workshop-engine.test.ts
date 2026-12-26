@@ -20,6 +20,7 @@ import {
   computeMidtransWebhookSignature,
   deriveOpaqueQrToken,
   generateTicketCode,
+  getPublicMidtransClientConfig,
   hashOpaqueQrToken,
   parseMidtransServerConfig,
   redactMidtransPayload,
@@ -67,6 +68,36 @@ describe("Midtrans Sandbox config, signature, and status mapping", () => {
     if (!res.ready) {
       expect(res.reason).toBe("PRODUCTION_BLOCKED");
     }
+  });
+
+  it("keeps payment controls unavailable in Production or without a valid Sandbox setup", () => {
+    const settings = {
+      MIDTRANS_SERVER_KEY: "test-server-key",
+      MIDTRANS_SIGNATURE_SECRET_KEY: "test-signature-key",
+      NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: "test-client-key",
+      MIDTRANS_NOTIFICATION_URL:
+        "https://example.invalid/api/v1/payments/midtrans/webhook",
+    };
+    expect(getPublicMidtransClientConfig(settings)).toMatchObject({
+      sandbox_only: true,
+      can_start_payment: true,
+    });
+    expect(
+      getPublicMidtransClientConfig({
+        ...settings,
+        MIDTRANS_NOTIFICATION_URL: undefined,
+      }),
+    ).toMatchObject({ can_start_payment: false });
+    expect(
+      getPublicMidtransClientConfig({
+        ...settings,
+        MIDTRANS_IS_PRODUCTION: "true",
+      }),
+    ).toMatchObject({
+      sandbox_only: false,
+      can_start_payment: false,
+      client_key: null,
+    });
   });
 
   it("validates HTTPS notification URL and rejects localhost/http", () => {

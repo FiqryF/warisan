@@ -9,6 +9,7 @@ import {
   slugifyTitle,
   validateSessionCapacityUpdate,
 } from "@/features/partner-dashboard/schemas";
+import { buildPartnerActivityTrend } from "@/features/partner-dashboard/statistics-trend";
 
 const VALID_UUID = "11111111-1111-4111-8111-111111111111";
 
@@ -185,6 +186,62 @@ describe("Phase 7.13 — Partner Dashboard unit tests", () => {
       expect(slugifyTitle("Batik Tulis & Pewarna Alam!", "abcdef1234")).toBe(
         "batik-tulis-pewarna-alam-abcdef",
       );
+    });
+  });
+
+  describe("Activity trend aggregation (WIB buckets)", () => {
+    it("produces 6 monthly WIB buckets for period=all and skips invalid dates", () => {
+      const nowMs = Date.parse("2026-12-26T10:00:00.000Z");
+      const trend = buildPartnerActivityTrend({
+        period: "all",
+        nowMs,
+        applicationDates: [
+          "2026-12-05T03:00:00.000Z",
+          "2026-11-30T18:00:00.000Z", // 1 Des 2026 01:00 WIB -> bucket Des 26
+          "invalid-date",
+          null,
+        ],
+        bookingDates: ["2026-10-12T04:00:00.000Z"],
+        milestoneDates: ["2026-12-10T04:00:00.000Z"],
+        validationDates: ["2026-12-20T04:00:00.000Z"],
+      });
+
+      expect(trend).toHaveLength(6);
+      expect(trend[5]?.label).toMatch(/Des 26/i);
+      expect(trend[5]).toMatchObject({
+        applications: 2,
+        bookings: 0,
+        milestones: 1,
+        validations: 1,
+        total: 4,
+      });
+      expect(trend[3]?.bookings).toBe(1);
+      expect(trend[3]?.total).toBe(1);
+    });
+
+    it("produces 6 rolling span buckets for 30d and 90d periods", () => {
+      const nowMs = Date.parse("2026-12-26T10:00:00.000Z");
+      const trend30 = buildPartnerActivityTrend({
+        period: "30d",
+        nowMs,
+        applicationDates: ["2026-12-25T10:00:00.000Z"],
+        bookingDates: ["2026-12-20T10:00:00.000Z"],
+        milestoneDates: [],
+        validationDates: ["2026-01-01T00:00:00.000Z"], // outside 30d window
+      });
+      expect(trend30).toHaveLength(6);
+      expect(trend30.reduce((sum, pt) => sum + pt.total, 0)).toBe(2);
+
+      const trend90 = buildPartnerActivityTrend({
+        period: "90d",
+        nowMs,
+        applicationDates: ["2026-10-10T10:00:00.000Z"],
+        bookingDates: [],
+        milestoneDates: [],
+        validationDates: [],
+      });
+      expect(trend90).toHaveLength(6);
+      expect(trend90.reduce((sum, pt) => sum + pt.total, 0)).toBe(1);
     });
   });
 });

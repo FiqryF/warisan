@@ -17,19 +17,19 @@ export default async function AdminKnowledgeBasePage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <div className="grid gap-6">
-        <header className="grid gap-1">
-          <h1 className="font-display text-2xl font-extrabold text-primary sm:text-3xl">
-            Pengelolaan AI Knowledge Base (RAG)
-          </h1>
-          <p className="max-w-3xl text-sm text-muted-foreground">
+      <header className="admin-page-header">
+        <div className="admin-page-header-copy">
+          <p className="admin-eyebrow">AI &amp; Pengetahuan</p>
+          <h1>Pengelolaan AI Knowledge Base (RAG)</h1>
+          <p>
             Kelola kandidat sumber pengetahuan, persetujuan publikasi, ingestion
-            idempoten ke `pgvector` (768 dimensi), serta penonaktifan sumber
-            agar dikecualikan dari retrieval Asisten Budaya AI.
+            idempoten ke <code className="admin-code-chip">pgvector</code> (768
+            dimensi), serta penonaktifan sumber agar dikecualikan dari retrieval
+            Asisten Budaya AI.
           </p>
-        </header>
-        <AdminKnowledgeManager initialItems={items} />
-      </div>
+        </div>
+      </header>
+      <AdminKnowledgeManager initialItems={items} />
     </main>
   );
 }

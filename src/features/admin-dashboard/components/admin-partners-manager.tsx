@@ -1,9 +1,18 @@
 "use client";
 
-import { useState, type SubmitEvent } from "react";
-import { CheckCircle2, FileText, ShieldAlert } from "lucide-react";
-import { Badge, Card } from "@/components/ui/surfaces";
+import { useMemo, useState, type SubmitEvent } from "react";
+import { FileText, RotateCcw, ShieldAlert } from "lucide-react";
 import { EmptyState } from "@/components/ui/feedback";
+import { PARTNER_STATUS_LABELS } from "@/features/partners/schemas";
+import { cn } from "@/lib/utils/cn";
+import {
+  AdminConfirmDialog,
+  AdminFeedbackBanner,
+  AdminPagination,
+  AdminSortButton,
+  ariaSortValue,
+  type SortDirection,
+} from "./admin-ui";
 
 interface AdminPartnerItem {
   readonly partner_id: string;
@@ -24,10 +33,39 @@ interface AdminPartnerItem {
   } | null;
 }
 
+type SortKey = "name" | "region" | "partner_status";
+
+function partnerBadgeClass(status: string): string {
+  if (status === "verified") return "admin-badge-success";
+  if (status === "pending") return "admin-badge-gold";
+  if (status === "rejected" || status === "suspended")
+    return "admin-badge-danger";
+  return "admin-badge-neutral";
+}
+
+function formatPartnerLabel(status: string, fallback?: string): string {
+  return PARTNER_STATUS_LABELS[status] ?? fallback ?? status;
+}
+
+const STATUS_TABS = [
+  { value: "all", label: "Semua" },
+  { value: "pending", label: "Menunggu Verifikasi" },
+  { value: "verified", label: "Terverifikasi" },
+  { value: "rejected", label: "Ditolak" },
+  { value: "suspended", label: "Ditangguhkan" },
+] as const;
+
 export function AdminPartnersManager({
   initialItems,
 }: Readonly<{ initialItems: readonly AdminPartnerItem[] }>) {
   const [items, setItems] = useState<AdminPartnerItem[]>([...initialItems]);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [sortKey, setSortKey] = useState<SortKey>("partner_status");
+  const [sortDir, setSortDir] = useState<SortDirection>("asc");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
   const [selected, setSelected] = useState<AdminPartnerItem | null>(null);
   const [decision, setDecision] = useState<"approve" | "reject" | "suspend">(
     "approve",
@@ -35,25 +73,85 @@ export function AdminPartnersManager({
   const [reason, setReason] = useState("");
   const [reauthPassword, setReauthPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [docBusyId, setDocBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const pendingItems = items.filter((p) => p.partner_status === "pending");
+  const hasFilters = search.trim().length > 0 || statusFilter !== "all";
+
+  function countForTab(val: string): number {
+    if (val === "all") return items.length;
+    return items.filter((p) => p.partner_status === val).length;
+  }
+
+  function toggleSort(key: SortKey) {
+    if (sortKey === key) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir("asc");
+    }
+    setPage(1);
+  }
+
+  const sorted = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = items.filter((p) => {
+      if (statusFilter !== "all" && p.partner_status !== statusFilter)
+        return false;
+      if (!q) return true;
+      return (
+        (p.name ?? "").toLowerCase().includes(q) ||
+        (p.owner_name ?? "").toLowerCase().includes(q) ||
+        (p.region ?? "").toLowerCase().includes(q) ||
+        (p.expertise ?? "").toLowerCase().includes(q)
+      );
+    });
+    const mult = sortDir === "asc" ? 1 : -1;
+    const statusOrder: Record<string, number> = {
+      pending: 0,
+      verified: 1,
+      suspended: 2,
+      rejected: 3,
+    };
+    return [...list].sort((a, b) => {
+      if (sortKey === "partner_status") {
+        return (
+          ((statusOrder[a.partner_status] ?? 9) -
+            (statusOrder[b.partner_status] ?? 9)) *
+          mult
+        );
+      }
+      return (a[sortKey] ?? "").localeCompare(b[sortKey] ?? "", "id") * mult;
+    });
+  }, [items, search, statusFilter, sortKey, sortDir]);
+
+  const paged = sorted.slice((page - 1) * pageSize, page * pageSize);
+
   async function handleOpenDoc(verificationId: string) {
     setErrorMsg(null);
-    const res = await fetch(
-      `/api/v1/admin/verifications/${verificationId}/decision`,
-      { cache: "no-store" },
-    );
-    const json = (await res.json().catch(() => null)) as {
-      success?: boolean;
-      data?: { signed_url: string };
-      error?: { message?: string };
-    } | null;
-    if (!res.ok || !json?.success || !json.data?.signed_url) {
-      setErrorMsg(json?.error?.message ?? "Dokumen privat gagal dibuka.");
-      return;
+    setDocBusyId(verificationId);
+    try {
+      const res = await fetch(
+        `/api/v1/admin/verifications/${verificationId}/decision`,
+        { cache: "no-store" },
+      );
+      const json = (await res.json().catch(() => null)) as {
+        success?: boolean;
+        data?: { signed_url: string };
+        error?: { message?: string };
+      } | null;
+      if (!res.ok || !json?.success || !json.data?.signed_url) {
+        setErrorMsg(json?.error?.message ?? "Dokumen privat gagal dibuka.");
+        return;
+      }
+      globalThis.open(json.data.signed_url, "_blank", "noopener,noreferrer");
+    } catch {
+      setErrorMsg("Gangguan jaringan saat membuka tautan dokumen.");
+    } finally {
+      setDocBusyId(null);
     }
-    globalThis.open(json.data.signed_url, "_blank", "noopener,noreferrer");
   }
 
   async function handleDecision(e: SubmitEvent<HTMLFormElement>) {
@@ -86,13 +184,14 @@ export function AdminPartnersManager({
       }
       const nextP = json.data.partner_status;
       const nextV = json.data.verification_status;
+      const nextLabel = formatPartnerLabel(nextP);
       setItems((prev) =>
         prev.map((p) =>
           p.partner_id === selected.partner_id
             ? {
                 ...p,
                 partner_status: nextP,
-                partner_status_label: nextP,
+                partner_status_label: nextLabel,
                 latest_verification: p.latest_verification
                   ? { ...p.latest_verification, status: nextV }
                   : null,
@@ -101,7 +200,7 @@ export function AdminPartnersManager({
         ),
       );
       setNotice(
-        `Keputusan atomik "${decision}" untuk "${selected.name}" berhasil disimpan, audit tercatat, dan notifikasi dikirim.`,
+        `Status mitra "${selected.name}" diperbarui menjadi ${nextLabel}, audit tercatat, dan notifikasi telah dikirim.`,
       );
       setSelected(null);
       setReason("");
@@ -115,79 +214,362 @@ export function AdminPartnersManager({
 
   return (
     <div className="grid gap-5">
-      {errorMsg && (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+      {pendingItems.length > 0 && (
+        <section
+          aria-label="Antrean prioritas verifikasi mitra"
+          className="admin-panel-gold grid gap-3 p-4 sm:p-5"
         >
-          {errorMsg}
-        </p>
-      )}
-      {notice && (
-        <output className="flex items-center gap-2 rounded-lg border border-primary/30 bg-surface-sage p-3 text-sm text-primary">
-          <CheckCircle2 size={16} aria-hidden="true" />
-          <span>{notice}</span>
-        </output>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="admin-section-title text-[#7a5610]">
+              {pendingItems.length} pengajuan menunggu keputusan verifikasi
+            </h2>
+            <span className="admin-badge admin-badge-gold">Prioritas</span>
+          </div>
+          <ul className="grid gap-2">
+            {pendingItems.slice(0, 3).map((p) => (
+              <li
+                key={p.partner_id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#e6d19a] bg-white px-4 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="font-semibold text-primary">{p.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Pemohon: {p.owner_name} · {p.region} · {p.expertise}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {p.latest_verification?.has_document && (
+                    <button
+                      type="button"
+                      disabled={docBusyId === p.latest_verification.id}
+                      onClick={() =>
+                        void handleOpenDoc(p.latest_verification!.id)
+                      }
+                      className="ui-focus admin-outline-link"
+                    >
+                      <FileText size={13} aria-hidden="true" />
+                      {docBusyId === p.latest_verification.id
+                        ? "Membuka..."
+                        : "Dokumen (60 dtk)"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorMsg(null);
+                      setNotice(null);
+                      setReason("");
+                      setReauthPassword("");
+                      setSelected(p);
+                      setDecision("approve");
+                    }}
+                    className="ui-focus admin-btn-primary"
+                  >
+                    Tinjau &amp; Putuskan
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
-      {selected?.latest_verification && (
-        <Card className="grid gap-4 border-primary/40 bg-surface-sage p-5">
-          <div className="flex items-center gap-2 text-primary">
-            <ShieldAlert size={18} aria-hidden="true" />
-            <h2 className="font-display text-base font-bold">
-              Keputusan Verifikasi Mitra: {selected.name}
-            </h2>
+      <div role="group" aria-label="Filter status mitra" className="admin-tabs">
+        {STATUS_TABS.map((tab) => (
+          <button
+            key={tab.value}
+            type="button"
+            className="ui-focus admin-tab"
+            aria-pressed={statusFilter === tab.value}
+            onClick={() => {
+              setStatusFilter(tab.value);
+              setPage(1);
+            }}
+          >
+            <span>{tab.label}</span>
+            <span className="admin-tab-count">{countForTab(tab.value)}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="admin-toolbar">
+        <label htmlFor="admin-partner-search" className="sr-only">
+          Cari mitra, pemohon, wilayah, atau keahlian
+        </label>
+        <input
+          id="admin-partner-search"
+          type="search"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+          placeholder="Cari nama mitra, pemohon, wilayah, atau keahlian..."
+          className="admin-input min-w-0 flex-1 basis-56"
+        />
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearch("");
+              setStatusFilter("all");
+              setPage(1);
+            }}
+            className="ui-focus admin-outline-link"
+          >
+            <RotateCcw size={14} aria-hidden="true" />
+            Atur ulang
+          </button>
+        )}
+      </div>
+
+      <AdminFeedbackBanner
+        error={errorMsg}
+        notice={notice}
+        onDismissError={() => setErrorMsg(null)}
+        onDismissNotice={() => setNotice(null)}
+      />
+
+      {sorted.length === 0 ? (
+        <EmptyState title="Belum ada data mitra atau pengajuan">
+          <p className="text-sm text-muted-foreground">
+            {hasFilters
+              ? "Ubah kata kunci atau filter status untuk melihat data lainnya."
+              : "Pengajuan Mitra Budaya dari pengguna akan tampil pada antrean ini."}
+          </p>
+        </EmptyState>
+      ) : (
+        <>
+          <div className="admin-table-wrap">
+            <table
+              className="admin-table min-w-[50rem]"
+              aria-label="Direktori mitra budaya"
+            >
+              <thead>
+                <tr>
+                  <th aria-sort={ariaSortValue(sortKey === "name", sortDir)}>
+                    <AdminSortButton
+                      label="Mitra & Pemohon"
+                      active={sortKey === "name"}
+                      direction={sortDir}
+                      onClick={() => toggleSort("name")}
+                    />
+                  </th>
+                  <th aria-sort={ariaSortValue(sortKey === "region", sortDir)}>
+                    <AdminSortButton
+                      label="Jenis & Wilayah"
+                      active={sortKey === "region"}
+                      direction={sortDir}
+                      onClick={() => toggleSort("region")}
+                    />
+                  </th>
+                  <th>Keahlian</th>
+                  <th
+                    aria-sort={ariaSortValue(
+                      sortKey === "partner_status",
+                      sortDir,
+                    )}
+                  >
+                    <AdminSortButton
+                      label="Status"
+                      active={sortKey === "partner_status"}
+                      direction={sortDir}
+                      onClick={() => toggleSort("partner_status")}
+                    />
+                  </th>
+                  <th>Dokumen</th>
+                  <th className="text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paged.map((p) => {
+                  const canReviewPending =
+                    p.latest_verification?.status === "pending";
+                  const canSuspend =
+                    Boolean(p.latest_verification) &&
+                    p.partner_status === "verified" &&
+                    !canReviewPending;
+
+                  return (
+                    <tr key={p.partner_id}>
+                      <td>
+                        <div className="grid gap-0.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-semibold text-primary">
+                              {p.name}
+                            </span>
+                            {p.is_demo && (
+                              <span className="admin-badge admin-badge-neutral">
+                                Data uji
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-xs text-muted-foreground">
+                            Pemohon: {p.owner_name}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="text-xs">
+                        <span className="block font-medium text-foreground">
+                          {p.type}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {p.region}
+                        </span>
+                      </td>
+                      <td className="text-xs text-foreground">{p.expertise}</td>
+                      <td>
+                        <span
+                          className={cn(
+                            "admin-badge",
+                            partnerBadgeClass(p.partner_status),
+                          )}
+                        >
+                          {formatPartnerLabel(
+                            p.partner_status,
+                            p.partner_status_label,
+                          )}
+                        </span>
+                      </td>
+                      <td>
+                        {p.latest_verification?.has_document ? (
+                          <button
+                            type="button"
+                            disabled={docBusyId === p.latest_verification.id}
+                            onClick={() =>
+                              void handleOpenDoc(p.latest_verification!.id)
+                            }
+                            className="ui-focus admin-text-link text-xs"
+                          >
+                            <FileText size={13} aria-hidden="true" />
+                            {docBusyId === p.latest_verification.id
+                              ? "Membuka..."
+                              : "Tinjau (60 dtk)"}
+                          </button>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">
+                            Tanpa berkas
+                          </span>
+                        )}
+                      </td>
+                      <td className="text-right">
+                        {canReviewPending ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setErrorMsg(null);
+                              setNotice(null);
+                              setReason("");
+                              setReauthPassword("");
+                              setSelected(p);
+                              setDecision("approve");
+                            }}
+                            className="ui-focus admin-btn-primary"
+                          >
+                            Putuskan
+                          </button>
+                        ) : canSuspend ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setErrorMsg(null);
+                              setNotice(null);
+                              setReason("");
+                              setReauthPassword("");
+                              setSelected(p);
+                              setDecision("suspend");
+                            }}
+                            className="ui-focus admin-btn-danger"
+                          >
+                            Tangguhkan
+                          </button>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">
+                            Selesai
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-          <form onSubmit={(e) => void handleDecision(e)} className="grid gap-3">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="grid gap-1">
-                <label htmlFor="partner-dec" className="text-xs font-semibold">
-                  Keputusan
-                </label>
-                <select
-                  id="partner-dec"
-                  value={decision}
-                  onChange={(e) =>
-                    setDecision(
-                      e.target.value as "approve" | "reject" | "suspend",
-                    )
-                  }
-                  className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-                >
-                  {selected.latest_verification.status === "pending" && (
-                    <>
-                      <option value="approve">
-                        Setujui &amp; Promosikan ke Partner Terverifikasi
-                      </option>
-                      <option value="reject">Tolak Pengajuan</option>
-                    </>
-                  )}
-                  {selected.partner_status === "verified" && (
-                    <option value="suspend">Tangguhkan Mitra</option>
-                  )}
-                </select>
-              </div>
-              <div className="grid gap-1">
-                <label
-                  htmlFor="partner-reauth"
-                  className="text-xs font-semibold"
-                >
-                  Konfirmasi Kata Sandi Admin (Reauthentication)
-                </label>
-                <input
-                  id="partner-reauth"
-                  type="password"
-                  required
-                  minLength={6}
-                  value={reauthPassword}
-                  onChange={(e) => setReauthPassword(e.target.value)}
-                  className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-                />
-              </div>
+          <AdminPagination
+            total={sorted.length}
+            page={page}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+            itemLabel="mitra"
+          />
+        </>
+      )}
+
+      <AdminConfirmDialog
+        open={Boolean(selected?.latest_verification)}
+        onClose={() => {
+          setSelected(null);
+          setReason("");
+          setReauthPassword("");
+        }}
+        tone={decision === "approve" ? "default" : "danger"}
+        title={
+          selected ? `Keputusan Mitra: ${selected.name}` : "Keputusan Mitra"
+        }
+        description="Keputusan atomik mencatat peninjau, waktu WIB, audit log, dan mengirim notifikasi ke pemohon."
+      >
+        {selected?.latest_verification && (
+          <form
+            onSubmit={(e) => void handleDecision(e)}
+            className="grid gap-3.5"
+          >
+            {selected.description && (
+              <p className="rounded-lg bg-surface-warm p-3 text-xs leading-5 text-foreground">
+                {selected.description}
+              </p>
+            )}
+            <div className="flex items-start gap-2 rounded-lg border border-[#e6d19a] bg-[#fbf4e4] p-3 text-xs text-[#7a5610]">
+              <ShieldAlert
+                size={15}
+                className="mt-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              <span>
+                Konfirmasi ulang kata sandi Admin diperlukan untuk tindakan
+                verifikasi atau penangguhan mitra.
+              </span>
+            </div>
+            <div className="grid gap-1">
+              <label htmlFor="partner-dec" className="text-xs font-semibold">
+                Keputusan
+              </label>
+              <select
+                id="partner-dec"
+                value={decision}
+                onChange={(e) =>
+                  setDecision(
+                    e.target.value as "approve" | "reject" | "suspend",
+                  )
+                }
+                className="admin-input w-full"
+              >
+                {selected.latest_verification.status === "pending" && (
+                  <>
+                    <option value="approve">
+                      Setujui &amp; Promosikan ke Partner Terverifikasi
+                    </option>
+                    <option value="reject">Tolak Pengajuan</option>
+                  </>
+                )}
+                {selected.partner_status === "verified" && (
+                  <option value="suspend">Tangguhkan Mitra</option>
+                )}
+              </select>
             </div>
             <div className="grid gap-1">
               <label htmlFor="partner-reason" className="text-xs font-semibold">
-                Alasan Keputusan (dikirim ke pemohon &amp; dicatat di audit log)
+                Alasan Keputusan (min. 5 karakter)
               </label>
               <input
                 id="partner-reason"
@@ -195,103 +577,60 @@ export function AdminPartnersManager({
                 minLength={5}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
+                placeholder="Catatan keputusan untuk pemohon & audit log..."
+                className="admin-input w-full"
               />
             </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="submit"
-                disabled={busy}
-                className="ui-focus min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+            <div className="grid gap-1">
+              <label htmlFor="partner-reauth" className="text-xs font-semibold">
+                Konfirmasi Kata Sandi Admin
+              </label>
+              <input
+                id="partner-reauth"
+                type="password"
+                required
+                minLength={6}
+                autoComplete="current-password"
+                value={reauthPassword}
+                onChange={(e) => setReauthPassword(e.target.value)}
+                className="admin-input w-full"
+              />
+            </div>
+            {errorMsg && (
+              <p
+                role="alert"
+                className="rounded-md bg-[#fdeceb] px-3 py-2 text-xs font-medium text-[#8f1d18]"
               >
-                {busy ? "Memproses..." : "Simpan Keputusan Atomik"}
-              </button>
+                {errorMsg}
+              </p>
+            )}
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setSelected(null)}
-                className="ui-focus min-h-11 rounded-full border border-border bg-background px-5 text-sm font-semibold"
+                onClick={() => {
+                  setSelected(null);
+                  setReason("");
+                  setReauthPassword("");
+                }}
+                className="ui-focus admin-outline-link"
               >
                 Batal
               </button>
+              <button
+                type="submit"
+                disabled={busy}
+                className={
+                  decision === "approve"
+                    ? "ui-focus admin-btn-primary"
+                    : "ui-focus admin-btn-danger-solid"
+                }
+              >
+                {busy ? "Memproses..." : "Simpan Keputusan"}
+              </button>
             </div>
           </form>
-        </Card>
-      )}
-
-      {items.length === 0 ? (
-        <EmptyState title="Belum ada data mitra atau pengajuan">
-          <p>
-            Pengajuan Mitra Budaya dari pengguna akan tampil pada antrean ini.
-          </p>
-        </EmptyState>
-      ) : (
-        <ul className="grid gap-3">
-          {items.map((p) => (
-            <li key={p.partner_id}>
-              <Card className="grid gap-2 bg-background p-4">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge className="bg-surface-sage text-primary">
-                        {p.partner_status_label}
-                      </Badge>
-                      {p.is_demo && (
-                        <Badge className="border border-border bg-background text-muted-foreground">
-                          Mitra Demonstrasi
-                        </Badge>
-                      )}
-                      <span className="stitch-mono text-xs text-muted-foreground">
-                        {p.type} · {p.region} · {p.expertise}
-                      </span>
-                    </div>
-                    <h3 className="mt-1 font-display text-base font-bold text-primary">
-                      {p.name}
-                    </h3>
-                    <p className="text-xs text-muted-foreground">
-                      Pemohon: {p.owner_name}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {p.latest_verification?.has_document && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void handleOpenDoc(p.latest_verification!.id)
-                        }
-                        className="ui-focus inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-foreground hover:border-primary"
-                      >
-                        <FileText size={13} aria-hidden="true" />
-                        Tinjau Dokumen (60 dtk)
-                      </button>
-                    )}
-                    {p.latest_verification && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelected(p);
-                          setDecision(
-                            p.latest_verification?.status === "pending"
-                              ? "approve"
-                              : "suspend",
-                          );
-                        }}
-                        className="ui-focus min-h-10 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground"
-                      >
-                        {p.latest_verification.status === "pending"
-                          ? "Tinjau & Putuskan"
-                          : "Kelola Status"}
-                      </button>
-                    )}
-                  </div>
-                </div>
-                {p.description && (
-                  <p className="text-xs text-foreground">{p.description}</p>
-                )}
-              </Card>
-            </li>
-          ))}
-        </ul>
-      )}
+        )}
+      </AdminConfirmDialog>
     </div>
   );
 }

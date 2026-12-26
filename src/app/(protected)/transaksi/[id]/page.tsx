@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PaymentModeNotice } from "@/features/experiences/components/payment-mode-notice";
 import { notFound } from "next/navigation";
 import { Ticket } from "lucide-react";
 import { BackButton } from "@/components/ui/back-button";
@@ -48,11 +49,9 @@ export default async function TransaksiDetailPage({
             </Badge>
           </div>
           <h1 className="stitch-display">{detail.workshop_title}</h1>
-          <p className="stitch-intro">
-            Status pembayaran diverifikasi langsung oleh server WARISAN melalui
-            Midtrans Sandbox / database reservasi.
-          </p>
         </header>
+
+        {!detail.is_free && <PaymentModeNotice context="receipt" />}
 
         <Card className="grid gap-4 rounded-lg border-border bg-card p-5 sm:p-6">
           <dl className="grid gap-3 sm:grid-cols-2">

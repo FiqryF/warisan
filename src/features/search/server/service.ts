@@ -1,4 +1,5 @@
 import "server-only";
+import { catalogueSummary } from "@/features/discovery/catalogue-copy";
 import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
 import { listPublicPractitioners } from "@/features/partners/server/service";
 import { extractProgramMeta } from "@/features/regeneration/engine";
@@ -146,10 +147,9 @@ export async function runGlobalSearch(
         parsed.meta.region ??
         partnerRegionById.get(p.partner_id) ??
         "Indonesia";
-      const summary = (parsed.summary || stripCommentMeta(p.description)).slice(
-        0,
-        180,
-      );
+      const summary = catalogueSummary(
+        parsed.summary || stripCommentMeta(p.description),
+      ).slice(0, 180);
       const rel = computeTextRelevance(q, p.title, `${summary} ${region}`);
       if (q && rel === 0) continue;
       allItems.push({
@@ -173,10 +173,9 @@ export async function runGlobalSearch(
         parsed.meta.region ??
         partnerRegionById.get(p.partner_id) ??
         "Indonesia";
-      const summary = (parsed.summary || stripCommentMeta(p.description)).slice(
-        0,
-        180,
-      );
+      const summary = catalogueSummary(
+        parsed.summary || stripCommentMeta(p.description),
+      ).slice(0, 180);
       const rel = computeTextRelevance(q, p.title, `${summary} ${region}`);
       if (q && rel === 0) continue;
       allItems.push({

@@ -1,4 +1,9 @@
 import "server-only";
+import {
+  catalogueName,
+  catalogueRequirements,
+  catalogueSummary,
+} from "@/features/discovery/catalogue-copy";
 import { randomUUID } from "node:crypto";
 import { cache } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -434,7 +439,7 @@ const loadAllPublishedWorkshopsUncached = async (
       id: prog.id,
       slug: meta.slug,
       title: prog.title,
-      summary,
+      summary: catalogueSummary(summary),
       category: meta.category,
       region: meta.region,
       duration_hours: meta.duration_hours,
@@ -458,7 +463,7 @@ const loadAllPublishedWorkshopsUncached = async (
       },
       organizer: {
         id: partner.id,
-        organization_name: partner.name,
+        organization_name: catalogueName(partner.name),
         verification_status: partner.status,
         is_demo_partner: partner.name.toLowerCase().includes("demo"),
       },
@@ -467,7 +472,7 @@ const loadAllPublishedWorkshopsUncached = async (
       available_sessions: availableSessions.length,
       total_remaining_seats: totalRemaining,
       activities: meta.activities,
-      requirements: meta.requirements,
+      requirements: catalogueRequirements(meta.requirements),
       expected_outcome: meta.expected_outcome,
       safety_note: meta.safety_note,
       sources: meta.sources,
@@ -1098,7 +1103,7 @@ export async function initializeWorkshopPaymentForUser(params: {
     return {
       ok: false,
       code,
-      message: configResult.message,
+      message: "Pembayaran sementara tidak tersedia.",
       status: 503,
     };
   }
@@ -1110,8 +1115,7 @@ export async function initializeWorkshopPaymentForUser(params: {
     return {
       ok: false,
       code: "PAYMENT_WEBHOOK_REQUIRED",
-      message:
-        "MIDTRANS_NOTIFICATION_URL (HTTPS publik via Cloudflare Tunnel) belum dikonfigurasi pada server Development. Konfigurasikan URL notifikasi per-transaksi agar merchant shared tidak terdampak.",
+      message: "Pembayaran sementara tidak tersedia. Coba lagi nanti.",
       status: 503,
     };
   }
@@ -1190,7 +1194,7 @@ export async function initializeWorkshopPaymentForUser(params: {
         reused: false,
       },
     };
-  } catch (err) {
+  } catch {
     // Timeout / network failure recovery: verify authoritative status before failing
     const recovered = await transport
       .fetchTransactionStatus(orderId, configResult.config)
@@ -1198,14 +1202,10 @@ export async function initializeWorkshopPaymentForUser(params: {
     if (recovered) {
       await reconcileOrderWithMidtransStatus(orderId, recovered);
     }
-    const detail =
-      err instanceof Error
-        ? err.message
-        : "Gagal menghubungi Midtrans Snap Sandbox.";
     return {
       ok: false,
       code: "PAYMENT_PROVIDER_ERROR",
-      message: detail,
+      message: "Pembayaran belum dapat dimulai. Coba lagi.",
       status: 502,
     };
   }
@@ -1215,7 +1215,7 @@ function notifyPaymentReconciliation(
   userId: string,
   bookingId: string,
   orderId: string,
-  internalTxStatus: TransactionStatus,
+  internalTxStatus: string,
 ) {
   if (internalTxStatus === "confirmed") {
     void createSystemNotification({
@@ -1264,24 +1264,26 @@ async function reconcileOrderWithMidtransStatus(
   handled: boolean;
   reconciled_status: string | null;
   exception_code: string | null;
-}> {
+} | null> {
   const admin = createPrivilegedSupabaseClient();
-  const { data: paymentRow } = await admin
+  const { data: paymentRow, error: paymentError } = await admin
     .from("midtrans_payments")
     .select("booking_id, transaction_id")
     .eq("provider_order_id", orderId)
     .maybeSingle();
 
+  if (paymentError || statusResponse.order_id !== orderId) return null;
   if (!paymentRow) {
     return { handled: false, reconciled_status: null, exception_code: null };
   }
 
-  const { data: bookingRow } = await admin
+  const { data: bookingRow, error: bookingError } = await admin
     .from("bookings")
     .select("id, user_id, total_price")
     .eq("id", paymentRow.booking_id)
     .maybeSingle();
 
+  if (bookingError) return null;
   if (!bookingRow) {
     return { handled: false, reconciled_status: null, exception_code: null };
   }
@@ -1311,14 +1313,37 @@ async function reconcileOrderWithMidtransStatus(
     ? hashOpaqueQrToken(deriveOpaqueQrToken(bookingRow.id, ticketCode))
     : null;
 
-  const redactedPayload = redactMidtransPayload(statusResponse.raw) as Json;
+  const providerStatus = statusResponse.transaction_status.trim().toLowerCase();
+  const payload = redactMidtransPayload(statusResponse.raw);
+  if (internalTxStatus === "refunded") {
+    const reported = statusResponse.raw.refund_amount;
+    // Midtrans Status API reports a cumulative amount for partial refunds.
+    const cumulative =
+      reported === undefined &&
+      (providerStatus === "refund" || providerStatus === "chargeback")
+        ? expectedAmount
+        : typeof reported === "string" && /^\d+(?:\.0{1,2})?$/.test(reported)
+          ? Number(reported)
+          : NaN;
+    if (
+      !Number.isSafeInteger(cumulative) ||
+      cumulative <= 0 ||
+      cumulative > expectedAmount
+    ) {
+      return null;
+    }
+    payload.verified_refund_idr = cumulative;
+  }
 
-  const { data: rpcResult } = await admin.rpc(
+  const { data: rpcResult, error: rpcError } = await admin.rpc(
     "warisan_reconcile_midtrans_payment",
     {
       p_order_id: orderId,
       p_provider_transaction_id: statusResponse.transaction_id ?? "",
-      p_provider_status: statusResponse.transaction_status,
+      p_provider_status:
+        mapped.exceptionCode === "unknown_provider_status"
+          ? "unknown"
+          : providerStatus,
       p_fraud_status: (statusResponse.fraud_status ??
         null) as unknown as string,
       p_payment_type: (statusResponse.payment_type ??
@@ -1326,35 +1351,35 @@ async function reconcileOrderWithMidtransStatus(
       p_gross_amount_raw: statusResponse.gross_amount,
       p_internal_tx_status: internalTxStatus,
       p_exception_code: (exceptionCode ?? null) as unknown as string,
-      p_redacted_payload: redactedPayload,
+      p_redacted_payload: payload as Json,
       ...(ticketCode ? { p_ticket_code: ticketCode } : {}),
       ...(qrTokenHash ? { p_qr_token_hash: qrTokenHash } : {}),
     },
   );
 
-  const firstRow = Array.isArray(rpcResult) ? rpcResult[0] : rpcResult;
-  const resultRecord =
-    typeof firstRow === "object" && firstRow !== null
-      ? (firstRow as Record<string, unknown>)
-      : {};
+  const result = rpcResult?.[0];
+  if (rpcError || !result) return null;
 
   notifyPaymentReconciliation(
     bookingRow.user_id,
     bookingRow.id,
     orderId,
-    internalTxStatus,
+    result.transaction_status,
   );
 
   return {
     handled: true,
-    reconciled_status:
-      typeof resultRecord.transaction_status === "string"
-        ? resultRecord.transaction_status
-        : internalTxStatus,
-    exception_code:
-      typeof resultRecord.exception_code === "string"
-        ? resultRecord.exception_code
-        : exceptionCode,
+    reconciled_status: result.transaction_status,
+    exception_code: result.exception_code,
+  };
+}
+
+function paymentReconciliationUnavailable(): WorkshopServiceError {
+  return {
+    ok: false,
+    code: "SERVICE_UNAVAILABLE",
+    message: "Hasil verifikasi pembayaran belum dapat dicatat. Coba lagi.",
+    status: 503,
   };
 }
 
@@ -1378,7 +1403,7 @@ export async function handleMidtransWebhookNotification(
         configResult.reason === "PRODUCTION_BLOCKED"
           ? "PAYMENT_PRODUCTION_BLOCKED"
           : "PAYMENT_NOT_CONFIGURED",
-      message: configResult.message,
+      message: "Pembayaran sementara tidak tersedia.",
       status: 503,
     };
   }
@@ -1466,6 +1491,8 @@ export async function handleMidtransWebhookNotification(
     authoritative,
   );
 
+  if (!outcome) return paymentReconciliationUnavailable();
+
   return {
     ok: true,
     data: {
@@ -1515,10 +1542,11 @@ export async function syncBookingPaymentStatusForUser(
     .catch(() => null);
 
   if (statusResponse) {
-    await reconcileOrderWithMidtransStatus(
+    const outcome = await reconcileOrderWithMidtransStatus(
       booking.transaction.provider_order_id,
       statusResponse,
     );
+    if (!outcome) return paymentReconciliationUnavailable();
   }
 
   const refreshed = await readUserWorkshopBookingById(
@@ -1956,7 +1984,7 @@ export async function readUserWorkshopSummary(
 ) {
   const [bookings, featured] = await Promise.all([
     listUserWorkshopBookings(userClient, userId),
-    readPublicLandingWorkshops(4),
+    readPublicLandingWorkshops(),
   ]);
 
   const activeBookings = bookings.filter(

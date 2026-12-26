@@ -15,7 +15,7 @@ export default async function AdminUsersPage() {
   const admin = createPrivilegedSupabaseClient();
   const data = await listAdminUsers(
     { client, admin, profile, email },
-    { page: 1, pageSize: 50 },
+    { page: 1, pageSize: 100 },
   );
 
   return (
@@ -24,19 +24,18 @@ export default async function AdminUsersPage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <div className="grid gap-6">
-        <header className="grid gap-1">
-          <h1 className="font-display text-2xl font-extrabold text-primary sm:text-3xl">
-            Pengelolaan Pengguna
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Direktori akun dan kontrol status aktif/tangguhkan/nonaktifkan
-            dengan verifikasi ulang kata sandi Admin dan perlindungan Admin
-            resmi.
+      <header className="admin-page-header">
+        <div className="admin-page-header-copy">
+          <p className="admin-eyebrow">Manajemen Pengguna</p>
+          <h1>Pengelolaan Pengguna</h1>
+          <p>
+            Direktori akun dan kontrol status aktif, penangguhan, atau nonaktif
+            dengan verifikasi ulang kata sandi Admin serta perlindungan akun
+            Admin resmi.
           </p>
-        </header>
-        <AdminUsersManager initialItems={data.items} />
-      </div>
+        </div>
+      </header>
+      <AdminUsersManager initialItems={data.items} />
     </main>
   );
 }

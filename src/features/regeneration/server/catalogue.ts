@@ -1,4 +1,9 @@
 import "server-only";
+import {
+  catalogueName,
+  catalogueRequirements,
+  catalogueSummary,
+} from "@/features/discovery/catalogue-copy";
 import { privateUrlLifetime } from "@/features/auth/server/session";
 import { cache } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -220,12 +225,13 @@ async function loadAllPublishedRegenerationPrograms(): Promise<
       id: row.id,
       slug: meta.slug,
       title: row.title,
-      summary,
+      summary: catalogueSummary(summary),
       category: meta.category,
       region: meta.region,
       format: meta.format,
       duration_weeks: meta.duration_weeks,
       demo_label: meta.demo_label,
+      ...(meta.photo ? { photo: meta.photo, photo_alt: meta.photo_alt } : {}),
       capacity: row.capacity,
       occupied_seats: cap.occupied_seats,
       remaining_seats: cap.remaining_seats,
@@ -245,19 +251,24 @@ async function loadAllPublishedRegenerationPrograms(): Promise<
       },
       mentor: {
         partner_id: row.partner.id,
-        display_name: mentorMeta.display_name ?? row.partner.name,
-        partner_name: row.partner.name,
+        display_name: catalogueName(
+          mentorMeta.display_name ?? row.partner.name,
+        ),
+        partner_name: catalogueName(row.partner.name),
         expertise: mentorMeta.expertise ?? meta.category,
         region: mentorMeta.region ?? meta.region,
         is_demo: mentorMeta.is_demo,
         verified: row.partner.status === "verified",
       },
       objectives: meta.objectives,
-      requirements: meta.requirements,
+      requirements: catalogueRequirements(meta.requirements),
       expected_outcome: meta.expected_outcome,
       safety_note: meta.safety_note,
       sources: meta.sources,
-      mentor_bio: mentorBio,
+      mentor_bio:
+        mentorMeta.is_demo && /^Profil mentor demonstrasi/i.test(mentorBio)
+          ? ""
+          : mentorBio,
       milestones,
       skills: skillsByCulture.get(row.culture_id) ?? [],
     };
@@ -275,6 +286,9 @@ function toProgramSummary(program: HydratedProgram): PublicProgramSummary {
     format: program.format,
     duration_weeks: program.duration_weeks,
     demo_label: program.demo_label,
+    ...(program.photo
+      ? { photo: program.photo, photo_alt: program.photo_alt }
+      : {}),
     capacity: program.capacity,
     occupied_seats: program.occupied_seats,
     remaining_seats: program.remaining_seats,
@@ -546,7 +560,7 @@ export async function readUserRegenerationSummary(
 ) {
   const [applications, catalog] = await Promise.all([
     listApplicationsForUser(userClient, userId),
-    listPublishedRegenerationPrograms({ page: 1, page_size: 4 }),
+    listPublishedRegenerationPrograms({ page: 1, page_size: 12 }),
   ]);
 
   const activeParticipant =

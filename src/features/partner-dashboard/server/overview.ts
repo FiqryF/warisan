@@ -12,6 +12,10 @@ import {
   formatSafePaymentMethod,
 } from "@/features/transactions/schemas";
 import { computePublishedRatingAggregate } from "@/features/reviews/schemas";
+import {
+  buildPartnerActivityTrend,
+  type PartnerActivityTrendPoint,
+} from "../statistics-trend";
 
 export interface PartnerOverviewData {
   readonly partner: {
@@ -102,6 +106,17 @@ export interface PartnerStatisticsData {
     readonly label: string;
     readonly count: number;
   }[];
+  readonly activity_trend: readonly PartnerActivityTrendPoint[];
+  readonly activities_breakdown: readonly {
+    readonly label: string;
+    readonly type: "regeneration" | "experience";
+    readonly count: number;
+  }[];
+  readonly content_assets: {
+    readonly cultures_count: number;
+    readonly courses_count: number;
+    readonly published_programs_count: number;
+  };
 }
 
 async function resolvePartnerForUser(
@@ -492,13 +507,16 @@ export async function readPartnerStatisticsData(
   if (!partner) return null;
 
   const cutoff = cutoffIsoForPeriod(period);
-  const [programsRes, txData] = await Promise.all([
-    admin
-      .from("programs")
-      .select("id, type, status")
-      .eq("partner_id", partner.id),
-    readPartnerTransactionsData(userId, { period }),
-  ]);
+  const [ownedCultureIds, ownedCourseIds, programsRes, txData] =
+    await Promise.all([
+      listPartnerOwnedEntityIds(admin, userId, "culture"),
+      listPartnerOwnedEntityIds(admin, userId, "course"),
+      admin
+        .from("programs")
+        .select("id, title, type, status")
+        .eq("partner_id", partner.id),
+      readPartnerTransactionsData(userId, { period }),
+    ]);
 
   const programs = programsRes.data ?? [];
   const regenIds = programs
@@ -512,7 +530,7 @@ export async function readPartnerStatisticsData(
     regenIds.length > 0
       ? admin
           .from("program_applications")
-          .select("id, user_id, status, created_at")
+          .select("id, program_id, user_id, status, created_at")
           .in("program_id", regenIds)
       : null;
   if (appsQuery && cutoff) appsQuery = appsQuery.gte("created_at", cutoff);
@@ -522,20 +540,24 @@ export async function readPartnerStatisticsData(
     workshopIds.length > 0
       ? admin
           .from("program_sessions")
-          .select("id")
+          .select("id, program_id")
           .in("program_id", workshopIds)
       : Promise.resolve({ data: [] }),
   ]);
 
   const apps = appsRes.data ?? [];
   const appIds = apps.map((a) => a.id);
-  const wsSessionIds = (wsSessionsRes.data ?? []).map((s) => s.id);
+  const wsSessions = wsSessionsRes.data ?? [];
+  const wsSessionIds = wsSessions.map((s) => s.id);
+  const wsProgramBySessionId = new Map(
+    wsSessions.map((s) => [s.id, s.program_id]),
+  );
 
   let wsBookingsQuery =
     wsSessionIds.length > 0
       ? admin
           .from("bookings")
-          .select("id, status, created_at")
+          .select("id, session_id, status, created_at")
           .in("session_id", wsSessionIds)
       : null;
   if (wsBookingsQuery && cutoff) {
@@ -547,7 +569,7 @@ export async function readPartnerStatisticsData(
     appIds.length > 0
       ? admin
           .from("milestone_progress")
-          .select("id, status")
+          .select("id, status, reviewed_at, created_at")
           .in("application_id", appIds)
           .eq("status", "approved")
       : Promise.resolve({ data: [] }),
@@ -576,7 +598,7 @@ export async function readPartnerStatisticsData(
     evalIds.length > 0
       ? admin
           .from("skill_validations")
-          .select("id, evaluation_id, skill_id")
+          .select("id, evaluation_id, skill_id, validated_at, created_at")
           .in("evaluation_id", evalIds)
           .eq("status", "valid")
       : Promise.resolve({ data: [] }),
@@ -621,6 +643,42 @@ export async function readPartnerStatisticsData(
 
   const ratingAgg = computePublishedRatingAggregate(reviewsRes.data ?? []);
 
+  const activityTrend = buildPartnerActivityTrend({
+    period,
+    applicationDates: apps.map((a) => a.created_at),
+    bookingDates: wsBookings.map((b) => b.created_at),
+    milestoneDates: (msProgRes.data ?? []).map(
+      (m) => m.reviewed_at ?? m.created_at,
+    ),
+    validationDates: validations.map((v) => v.validated_at ?? v.created_at),
+  });
+
+  const participationByProgramId = new Map<string, number>();
+  for (const app of apps) {
+    participationByProgramId.set(
+      app.program_id,
+      (participationByProgramId.get(app.program_id) ?? 0) + 1,
+    );
+  }
+  for (const bk of confirmedOrDoneWs) {
+    const programId = wsProgramBySessionId.get(bk.session_id);
+    if (!programId) continue;
+    participationByProgramId.set(
+      programId,
+      (participationByProgramId.get(programId) ?? 0) + 1,
+    );
+  }
+
+  const activitiesBreakdown = programs
+    .filter((p) => p.type === "regeneration" || p.type === "experience")
+    .map((p) => ({
+      label: p.title,
+      type: p.type as "regeneration" | "experience",
+      count: participationByProgramId.get(p.id) ?? 0,
+    }))
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "id"))
+    .slice(0, 8);
+
   return {
     period,
     operational: {
@@ -662,5 +720,13 @@ export async function readPartnerStatisticsData(
         ).length,
       },
     ],
+    activity_trend: activityTrend,
+    activities_breakdown: activitiesBreakdown,
+    content_assets: {
+      cultures_count: ownedCultureIds.length,
+      courses_count: ownedCourseIds.length,
+      published_programs_count: programs.filter((p) => p.status === "published")
+        .length,
+    },
   };
 }

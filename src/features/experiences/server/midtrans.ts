@@ -126,12 +126,13 @@ export function getPublicMidtransClientConfig(
   const isProdRaw = (env.MIDTRANS_IS_PRODUCTION ?? "false")
     .trim()
     .toLowerCase();
-  const clientKey = env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY?.trim() || null;
+  const serverConfig = parseMidtransServerConfig(env);
   return {
     sandbox_only: isProdRaw === "false",
     snap_script_url: MIDTRANS_SANDBOX_SNAP_SCRIPT_URL,
-    client_key: isProdRaw === "false" ? clientKey : null,
-    webhook_override_configured: Boolean(env.MIDTRANS_NOTIFICATION_URL?.trim()),
+    client_key: serverConfig.ready ? serverConfig.config.clientKey : null,
+    can_start_payment:
+      serverConfig.ready && serverConfig.webhookOverrideConfigured,
   };
 }
 

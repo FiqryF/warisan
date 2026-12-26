@@ -17,31 +17,33 @@ export default async function AdminReviewsPage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <div className="grid gap-6">
-        <header className="grid gap-1">
-          <h1 className="font-display text-2xl font-extrabold text-primary sm:text-3xl">
-            Moderasi Ulasan &amp; Laporan Pengguna
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Terbitkan, tolak, atau arsipkan ulasan peserta tanpa mengubah isi
-            ulasan. Hanya ulasan terbit (`published`) dari kehadiran selesai
-            yang masuk ke rata-rata rating publik.
+      <header className="admin-page-header">
+        <div className="admin-page-header-copy">
+          <p className="admin-eyebrow">Manajemen Konten</p>
+          <h1>Moderasi Ulasan &amp; Laporan Pengguna</h1>
+          <p>
+            Terbitkan, tolak, atau arsipkan ulasan peserta tanpa mengubah teks
+            asli pengguna. Hanya ulasan terbit dari kehadiran selesai yang
+            dihitung dalam rating publik.
           </p>
-        </header>
-        <AdminModerationBoard
-          endpoint="/api/v1/admin/reviews"
-          mode="review"
-          emptyTitle="Belum ada ulasan pada filter ini"
-          initialItems={items.map((r) => ({
-            id: r.id,
-            title: `${r.program_title} — ★ ${r.rating}/5 oleh ${r.reviewer_name}`,
-            subtitle: r.comment,
-            status: r.status,
-            status_label: r.status_label,
-            meta: `Status booking: ${r.booking_status} · ${r.created_at.slice(0, 10)}`,
-          }))}
-        />
-      </div>
+        </div>
+      </header>
+      <AdminModerationBoard
+        endpoint="/api/v1/admin/reviews"
+        mode="review"
+        layout="reviews"
+        emptyTitle="Belum ada ulasan pada filter ini"
+        initialItems={items.map((r) => ({
+          id: r.id,
+          title: r.program_title,
+          subtitle: r.comment,
+          status: r.status,
+          status_label: r.status_label,
+          rating: r.rating,
+          dateLabel: r.created_at.slice(0, 10),
+          meta: `Oleh ${r.reviewer_name} · Status booking: ${r.booking_status}`,
+        }))}
+      />
     </main>
   );
 }

@@ -20,6 +20,7 @@ export default async function RegisterPage({
     <AuthShell
       title="Daftar Akun"
       description="Mulai langkah melestarikan budaya Nusantara"
+      backHref="/"
     >
       {account.state === "unavailable" && (
         <Alert tone="warning" role="status">

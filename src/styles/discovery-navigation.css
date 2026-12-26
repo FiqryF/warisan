@@ -5,6 +5,8 @@
     z-index: 40;
     color: white;
     background: linear-gradient(#191c1c44, transparent);
+    background-repeat: no-repeat;
+    border-bottom: 0;
   }
   .stitch-public-header[data-solid="true"],
   .user-topbar[data-solid="true"] {
@@ -156,6 +158,7 @@
     min-height: 64px;
     padding-inline: 16px;
     background: linear-gradient(#191c1c44, transparent);
+    background-repeat: no-repeat;
   }
   .stitch-user-controls {
     display: flex;

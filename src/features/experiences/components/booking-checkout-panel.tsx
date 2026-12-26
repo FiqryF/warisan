@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { PaymentModeNotice } from "./payment-mode-notice";
 import { Badge, Card } from "@/components/ui/surfaces";
 import {
   formatBookingStatusLabel,
@@ -33,7 +34,7 @@ interface BookingCheckoutPanelProps {
   readonly midtransClientKey: string | null;
   readonly snapScriptUrl: string;
   readonly sandboxOnly: boolean;
-  readonly webhookOverrideConfigured: boolean;
+  readonly canStartPayment: boolean;
 }
 
 function getBookingToneClass(
@@ -51,11 +52,11 @@ function getBookingToneClass(
 function describeBookingTransactionLabel(
   booking: UserWorkshopBookingView,
 ): string {
-  if (booking.is_free) return "Gratis (tanpa Midtrans)";
+  if (booking.is_free) return "Gratis";
   if (booking.transaction) {
     return formatTransactionStatusLabel(booking.transaction.status);
   }
-  return "Belum diinisialisasi";
+  return "Belum dibayar";
 }
 
 export function BookingCheckoutPanel({
@@ -63,7 +64,7 @@ export function BookingCheckoutPanel({
   midtransClientKey,
   snapScriptUrl,
   sandboxOnly,
-  webhookOverrideConfigured,
+  canStartPayment,
 }: BookingCheckoutPanelProps) {
   const [booking, setBooking] = useState(initialBooking);
   const [busyAction, setBusyAction] = useState<
@@ -80,7 +81,7 @@ export function BookingCheckoutPanel({
     (booking.status === "awaiting_payment" || booking.status === "pending");
 
   useEffect(() => {
-    if (!needsMidtransPayment || !sandboxOnly || !midtransClientKey) return;
+    if (!needsMidtransPayment || !canStartPayment || !midtransClientKey) return;
     if (document.querySelector(`script[src="${snapScriptUrl}"]`)) return;
 
     const script = document.createElement("script");
@@ -88,7 +89,7 @@ export function BookingCheckoutPanel({
     script.async = true;
     script.dataset.clientKey = midtransClientKey;
     document.head.appendChild(script);
-  }, [needsMidtransPayment, sandboxOnly, midtransClientKey, snapScriptUrl]);
+  }, [needsMidtransPayment, canStartPayment, midtransClientKey, snapScriptUrl]);
 
   async function runServerSync(advisoryNotice?: string) {
     setBusyAction("sync");
@@ -116,16 +117,12 @@ export function BookingCheckoutPanel({
 
       setBooking(json.data.booking);
       if (json.data.booking.status === "confirmed") {
-        setStatusMessage(
-          "Pembayaran terverifikasi oleh server. E-tiket Anda sudah terbit.",
-        );
+        setStatusMessage("Pembayaran terkonfirmasi. E-tiket sudah tersedia.");
       } else if (json.data.booking.transaction?.status === "review_required") {
-        setStatusMessage(
-          "Pembayaran tercatat dan ditandai Perlu Rekonsiliasi oleh sistem.",
-        );
+        setStatusMessage("Pembayaran perlu diperiksa. E-tiket belum tersedia.");
       } else {
         setStatusMessage(
-          `Status terkini dari server: ${formatBookingStatusLabel(json.data.booking.status)}.`,
+          `Status reservasi: ${formatBookingStatusLabel(json.data.booking.status)}.`,
         );
       }
     } catch {
@@ -136,7 +133,7 @@ export function BookingCheckoutPanel({
   }
 
   async function handleStartPayment() {
-    if (busyAction) return;
+    if (busyAction || !canStartPayment) return;
     setBusyAction("pay");
     setErrorMessage(null);
     setStatusMessage(null);
@@ -156,8 +153,7 @@ export function BookingCheckoutPanel({
 
       if (!response.ok || !json?.success || !json.data?.snap_token) {
         setErrorMessage(
-          json?.error?.message ??
-            "Gagal memulai sesi pembayaran Midtrans Sandbox.",
+          json?.error?.message ?? "Pembayaran belum dapat dimulai. Coba lagi.",
         );
         return;
       }
@@ -169,35 +165,31 @@ export function BookingCheckoutPanel({
 
       const token = json.data.snap_token;
       if (globalThis.window?.snap?.pay) {
-        setStatusMessage(
-          "Jendela Midtrans Snap Sandbox terbuka. Status akhir tetap diverifikasi oleh server.",
-        );
+        setStatusMessage("Selesaikan pembayaran di jendela yang terbuka.");
         globalThis.window.snap.pay(token, {
           onSuccess: () => {
             void runServerSync(
-              "Pembayaran dikirim. Memverifikasi status otoritatif dari server...",
+              "Pembayaran dikirim. Memeriksa status pembayaran…",
             );
           },
           onPending: () => {
             void runServerSync(
-              "Instruksi pembayaran dibuat. Memeriksa status dari server...",
+              "Instruksi pembayaran dibuat. Memeriksa status pembayaran…",
             );
           },
           onError: () => {
             void runServerSync(
-              "Pembayaran belum berhasil. Memeriksa status terbaru dari server...",
+              "Pembayaran belum berhasil. Memeriksa status terbaru…",
             );
           },
           onClose: () => {
             void runServerSync(
-              "Jendela pembayaran ditutup. Memeriksa status terbaru dari server...",
+              "Jendela pembayaran ditutup. Memeriksa status terbaru…",
             );
           },
         });
       } else if (json.data.snap_redirect_url) {
-        setStatusMessage(
-          "Snap popup belum siap. Gunakan tombol Buka Halaman Pembayaran Midtrans Sandbox di bawah.",
-        );
+        setStatusMessage("Buka halaman pembayaran melalui tautan di bawah.");
       }
     } catch {
       setErrorMessage("Terjadi gangguan jaringan saat memulai checkout.");
@@ -248,10 +240,6 @@ export function BookingCheckoutPanel({
             <Badge className={getBookingToneClass(booking.status)}>
               {formatBookingStatusLabel(booking.status)}
             </Badge>
-            <Badge>{booking.demo_label}</Badge>
-            {!booking.is_free && (
-              <Badge>Pembayaran Simulasi — Midtrans Sandbox</Badge>
-            )}
           </div>
           <span className="stitch-mono text-xs text-muted-foreground">
             ID Reservasi: {booking.id.slice(0, 8)}
@@ -267,6 +255,10 @@ export function BookingCheckoutPanel({
           </p>
         </div>
 
+        {!booking.is_free && (
+          <PaymentModeNotice context="checkout" sandbox={sandboxOnly} />
+        )}
+
         <dl className="grid gap-3 rounded-xl border border-border bg-background/80 p-4 sm:grid-cols-2">
           <div>
             <dt className="stitch-mono text-xs text-muted-foreground">
@@ -278,7 +270,7 @@ export function BookingCheckoutPanel({
           </div>
           <div>
             <dt className="stitch-mono text-xs text-muted-foreground">
-              Lokasi Ilustratif
+              Lokasi sesi
             </dt>
             <dd className="text-sm font-semibold text-foreground">
               {booking.location_name ??
@@ -307,22 +299,17 @@ export function BookingCheckoutPanel({
                 Batas Penahanan Kursi (15 Menit)
               </dt>
               <dd className="text-xs text-muted-foreground">
-                {formatWorkshopDateTime(booking.expires_at)}. Pelepasan kursi
-                dan konfirmasi akhir hanya ditetapkan setelah verifikasi status
-                otoritatif di server.
+                {formatWorkshopDateTime(booking.expires_at)}
               </dd>
             </div>
           )}
           {booking.transaction?.provider_order_id && (
             <div className="sm:col-span-2">
               <dt className="stitch-mono text-xs text-muted-foreground">
-                Order ID Midtrans Sandbox
+                Referensi pembayaran
               </dt>
               <dd className="stitch-mono text-xs font-semibold text-foreground">
                 {booking.transaction.provider_order_id}
-                {booking.transaction.payment_type
-                  ? ` · Metode: ${booking.transaction.payment_type}`
-                  : ""}
               </dd>
             </div>
           )}
@@ -333,31 +320,18 @@ export function BookingCheckoutPanel({
             role="alert"
             className="rounded-xl border border-amber-500/40 bg-amber-50 p-4 text-sm text-amber-950"
           >
-            <p className="font-semibold">Transaksi Memerlukan Rekonsiliasi</p>
-            <p className="mt-1 text-xs">
-              <span>
-                Pembayaran Anda tetap dicatat aman oleh sistem (kode:{" "}
-              </span>
-              <code>
-                {booking.transaction.exception_code ?? "review_required"}
-              </code>
-              <span>
-                ), namun tiket tidak diterbitkan otomatis agar tidak terjadi
-                overbooking. Hubungi pengelola untuk tindak lanjut.
-              </span>
+            <p className="font-semibold">Pembayaran perlu diperiksa</p>
+            <p className="mt-1">
+              E-tiket belum tersedia. Hubungi pengelola jika Anda sudah
+              membayar.
             </p>
           </div>
         )}
 
-        {needsMidtransPayment && !webhookOverrideConfigured && (
-          <output className="block rounded-xl border border-amber-500/40 bg-amber-50 p-4 text-xs text-amber-950">
-            <span>Mode Development lokal: URL webhook HTTPS publik (</span>
-            <code>MIDTRANS_NOTIFICATION_URL</code>
-            <span>
-              ) belum aktif di server sehingga inisialisasi live Midtrans
-              Sandbox ditahan demi isolasi merchant shared.
-            </span>
-          </output>
+        {needsMidtransPayment && sandboxOnly && !canStartPayment && (
+          <p role="status" className="text-sm text-muted-foreground">
+            Pembayaran sementara tidak tersedia. Coba lagi nanti.
+          </p>
         )}
 
         {statusMessage && (
@@ -385,7 +359,7 @@ export function BookingCheckoutPanel({
             </Link>
           )}
 
-          {needsMidtransPayment && (
+          {needsMidtransPayment && canStartPayment && (
             <button
               type="button"
               disabled={busyAction !== null}
@@ -393,12 +367,12 @@ export function BookingCheckoutPanel({
               className="ui-focus inline-flex min-h-11 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
             >
               {busyAction === "pay"
-                ? "Menyiapkan Midtrans Snap..."
-                : "Bayar Sekarang (Midtrans Sandbox)"}
+                ? "Menyiapkan pembayaran…"
+                : "Bayar sekarang"}
             </button>
           )}
 
-          {needsMidtransPayment && fallbackRedirectUrl && (
+          {needsMidtransPayment && canStartPayment && fallbackRedirectUrl && (
             <a
               href={fallbackRedirectUrl}
               target="_blank"
@@ -409,18 +383,20 @@ export function BookingCheckoutPanel({
             </a>
           )}
 
-          {!booking.is_free && booking.transaction?.provider_order_id && (
-            <button
-              type="button"
-              disabled={busyAction !== null}
-              onClick={() => runServerSync()}
-              className="ui-focus inline-flex min-h-11 items-center rounded-full border border-border bg-background px-5 text-sm font-semibold text-foreground hover:bg-muted disabled:opacity-50"
-            >
-              {busyAction === "sync"
-                ? "Memeriksa Status..."
-                : "Periksa Status Pembayaran"}
-            </button>
-          )}
+          {sandboxOnly &&
+            !booking.is_free &&
+            booking.transaction?.provider_order_id && (
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={() => runServerSync()}
+                className="ui-focus inline-flex min-h-11 items-center rounded-full border border-border bg-background px-5 text-sm font-semibold text-foreground hover:bg-muted disabled:opacity-50"
+              >
+                {busyAction === "sync"
+                  ? "Memeriksa Status..."
+                  : "Periksa Status Pembayaran"}
+              </button>
+            )}
 
           {needsMidtransPayment && (
             <button
@@ -441,7 +417,7 @@ export function BookingCheckoutPanel({
             Status E-Tiket:{" "}
             <strong>{formatTicketStatusLabel(booking.ticket.status)}</strong>.
             {!booking.is_free &&
-              " Kebijakan Development (DD-017): transaksi berbayar yang sudah lunas tidak memiliki pembatalan/refund otomatis."}
+              " Untuk pertanyaan tentang pembayaran, hubungi penyelenggara."}
           </p>
         )}
       </Card>

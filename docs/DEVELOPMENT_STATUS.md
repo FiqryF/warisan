@@ -1,5 +1,11 @@
 # Status pengembangan WARISAN
 
+Penyempurnaan antarmuka memakai istilah yang sama pada katalog, profil pelaku budaya, reservasi, dan laporan. Keterangan pembayaran uji muncul pada checkout, rincian transaksi, dan ringkasan saldo. Penanda data uji tetap tersimpan. Rilis publik menggunakan proyek Supabase terpisah dan tidak membawa seed Development. Pengaturan Production tetap memblokir pembayaran langsung. Verifikasi lokal mencakup build, 30 tes Vitest terarah, dan 9 skenario browser untuk Arsip Budaya, Workshop, Regenerasi, Mitra, dan Admin. Tes responsif peta memeriksa garis batas cadangan ketika permintaan ubin gagal.
+
+Supabase Development memuat demonstrasi Mitra Bandung dengan 4 program regenerasi, 6 workshop, 22 jadwal mendatang, dan 14 milestone. Publikasi melewati status draft, tinjauan, dan terbit dengan audit operasional. Preflight ulang menambah 0 program dan API katalog serta pencarian lokal menampilkan semua judul. Skrip menerima target melalui `WARISAN_DEMO_PARTNER_EMAIL` dan `WARISAN_DEMO_PARTNER_ID` serta membatasi koneksi ke proyek Development. [Seed demonstrasi](../scripts/seed-partner-bandung-demo.mjs)
+
+Pembagian pendapatan workshop Sandbox tersedia di working tree untuk verifikasi lokal. Hasil dan batas pengujian tercatat di [Revenue Sharing](REVENUE_SHARING.md).
+
 Dasbor Mitra mengutamakan jadwal dan tindak lanjut peserta. Navigasi memakai sidebar desktop serta menu samping mobile. Jumlah konten dan kegiatan tampil dalam satu baris ringkasan dengan tautan pengelolaan.
 
 Alur pengajuan Mitra Budaya dari Profil diperbaiki dan diuji pada Supabase Development. Uji meliputi dokumen privat opsional, pengajuan paralel, pemulihan antrean yang terputus, keputusan Admin, akses Mitra, notifikasi, dan sesi kedaluwarsa. [Alur dan hasil verifikasi](architecture/PARTNER_VERIFICATION_WORKFLOW.md).

@@ -51,6 +51,7 @@ export function UserCultureMap({
         categories={[...new Set(locations.map(({ category }) => category))]}
         mode="user"
         landingStyle
+        cluster
         heading={
           <DiscoveryHeading
             title={
@@ -91,25 +92,27 @@ export function UserArchivePreview({
       </div>
       <div className="user-preview-gallery">
         {!locations.length && <p>Belum ada pilihan arsip yang tersedia.</p>}
-        {locations.map(({ id, name, region, photo, detailHref }) => (
-          <Link
-            key={id}
-            href={detailHref ?? userRoutes.arsip.href}
-            className="ui-focus user-gallery-item"
-          >
-            <div className="user-preview-photo">
-              {photo && (
-                <DiscoveryPhoto
-                  src={photo}
-                  alt=""
-                  sizes="(min-width: 768px) 48vw, 90vw"
-                />
-              )}
-            </div>
-            <h3>{name}</h3>
-            <p>{region}</p>
-          </Link>
-        ))}
+        {locations
+          .slice(0, 4)
+          .map(({ id, name, region, photo, detailHref }) => (
+            <Link
+              key={id}
+              href={detailHref ?? userRoutes.arsip.href}
+              className="ui-focus user-gallery-item"
+            >
+              <div className="user-preview-photo">
+                {photo && (
+                  <DiscoveryPhoto
+                    src={photo}
+                    alt=""
+                    sizes="(min-width: 768px) 48vw, 90vw"
+                  />
+                )}
+              </div>
+              <h3>{name}</h3>
+              <p>{region}</p>
+            </Link>
+          ))}
       </div>
     </section>
   );

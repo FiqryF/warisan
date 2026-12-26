@@ -12,10 +12,16 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+
 export interface PartnerRouteItem {
   readonly label: string;
   readonly href: string;
   readonly icon: LucideIcon;
+}
+
+export interface PartnerRouteGroup {
+  readonly title: string;
+  readonly routes: readonly PartnerRouteItem[];
 }
 
 export const partnerRoutes = {
@@ -76,6 +82,35 @@ export const partnerRoutes = {
   },
 } as const satisfies Record<string, PartnerRouteItem>;
 
+export const partnerRouteGroups: readonly PartnerRouteGroup[] = [
+  {
+    title: "Utama",
+    routes: [partnerRoutes.ringkasan],
+  },
+  {
+    title: "Kegiatan & Peserta",
+    routes: [
+      partnerRoutes.regenerasi,
+      partnerRoutes.workshop,
+      partnerRoutes.peserta,
+      partnerRoutes.evaluasi,
+    ],
+  },
+  {
+    title: "Konten & Pelestarian",
+    routes: [partnerRoutes.kontenBudaya, partnerRoutes.pembelajaran],
+  },
+  {
+    title: "Keuangan & Akun",
+    routes: [
+      partnerRoutes.transaksi,
+      partnerRoutes.statistik,
+      partnerRoutes.profil,
+      partnerRoutes.notifikasi,
+    ],
+  },
+];
+
 export const partnerPrimaryRoutes: readonly PartnerRouteItem[] = [
   partnerRoutes.ringkasan,
   partnerRoutes.kontenBudaya,
@@ -96,7 +131,7 @@ export const partnerAccountRoutes: readonly PartnerRouteItem[] = [
 export function currentPartnerRoute(
   pathname: string,
 ): PartnerRouteItem | undefined {
-  const all = [...partnerPrimaryRoutes, ...partnerAccountRoutes];
+  const all = partnerRouteGroups.flatMap((group) => group.routes);
   if (pathname === "/mitra") return partnerRoutes.ringkasan;
   return all.find(
     (route) =>

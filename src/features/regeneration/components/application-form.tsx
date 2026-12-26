@@ -119,12 +119,14 @@ function UnavailableEnrollmentAlert({
 export function ApplicationForm({
   programId,
   programTitle,
+  preview = false,
   enrollmentState,
   remainingSeats,
   existingApplication,
 }: Readonly<{
   programId: string;
   programTitle: string;
+  readonly preview?: boolean;
   enrollmentState: "open" | "full" | "closed" | "upcoming";
   remainingSeats: number | null;
   existingApplication: {
@@ -157,9 +159,9 @@ export function ApplicationForm({
       );
       return;
     }
-    if (!availabilityConfirmed || !demoAcknowledged) {
+    if (!availabilityConfirmed || (preview && !demoAcknowledged)) {
       setError(
-        "Konfirmasi ketersediaan waktu dan pernyataan program demonstrasi wajib dicentang.",
+        "Centang pernyataan yang diperlukan untuk melanjutkan pendaftaran.",
       );
       return;
     }
@@ -357,19 +359,20 @@ export function ApplicationForm({
               praktik sesuai jadwal program.
             </span>
           </label>
-          <label className="flex items-start gap-2.5 text-sm text-foreground">
-            <input
-              type="checkbox"
-              checked={demoAcknowledged}
-              onChange={(e) => setDemoAcknowledged(e.target.checked)}
-              className="ui-focus mt-1 size-4 accent-primary"
-            />
-            <span>
-              Saya memahami bahwa ini adalah{" "}
-              <strong>Program Demonstrasi</strong> pengembangan WARISAN dan
-              bukan perjanjian pendampingan operasional nyata.
-            </span>
-          </label>
+          {preview && (
+            <label className="flex items-start gap-2.5 text-sm text-foreground">
+              <input
+                type="checkbox"
+                checked={demoAcknowledged}
+                onChange={(e) => setDemoAcknowledged(e.target.checked)}
+                className="ui-focus mt-1 size-4 accent-primary"
+              />
+              <span>
+                Saya memahami bahwa pendaftaran ini untuk simulasi dan jadwal
+                tatap muka belum dikonfirmasi.
+              </span>
+            </label>
+          )}
           <div>
             <Button type="submit" pending={pending}>
               Kirim Pendaftaran Program

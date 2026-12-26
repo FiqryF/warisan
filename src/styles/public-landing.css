@@ -30,7 +30,9 @@
 
 .stitch-landing .stitch-public-header[data-solid="false"] {
   background: linear-gradient(rgb(18 43 34 / 0.8), transparent);
-  border-bottom: 1px solid transparent;
+  background-repeat: no-repeat;
+  border-bottom: 0;
+  box-shadow: none;
   transition:
     background-color 180ms ease-out,
     border-color 180ms ease-out,
@@ -41,6 +43,7 @@
   background: rgb(250 248 243 / 0.95);
   color: var(--landing-forest);
   border-bottom: 1px solid var(--border-hairline, #e4dfd4);
+  box-shadow: none;
 }
 
 .stitch-landing .stitch-public-desktop-menu {
@@ -185,9 +188,13 @@
   max-width: none;
   padding-inline: var(--landing-gutter);
   background: var(--landing-forest);
-  border-top: 1px solid #122b22;
-  border-bottom: 1px solid #122b22;
+  border-top: 0;
+  border-bottom: 0;
   color: var(--landing-ivory);
+}
+
+.discovery-public .stitch-learning {
+  display: block;
 }
 
 .discovery-public .stitch-learning .stitch-heading,
@@ -198,7 +205,7 @@
 .discovery-public
   .stitch-learning
   :is(.stitch-heading em, .stitch-language-intro .stitch-eyebrow) {
-  color: #f0dec2;
+  color: #f5d08a;
 }
 
 .discovery-public .stitch-language-choices {

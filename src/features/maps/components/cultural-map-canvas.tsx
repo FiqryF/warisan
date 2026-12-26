@@ -18,10 +18,6 @@ type MapInstance = { map: LeafletMap; leaflet: Leaflet; points: LayerGroup };
 
 function setOverview(map: LeafletMap) {
   const width = map.getSize().x;
-  if (width < 640) {
-    map.setView([-12, 116], 4.25, { animate: false });
-    return;
-  }
   const wide = width >= 1024;
   map.fitBounds(nusantaraBounds, {
     paddingTopLeft: wide ? [72, 52] : [16, 28],
@@ -186,28 +182,28 @@ export function CulturalMapCanvas({
     if (!instance) return;
     const markers = new Map<string, Marker>();
     const { map, leaflet, points } = instance;
-    const groups: CulturalLocation[][] = [];
+    const groups = new Map<string, CulturalLocation[]>();
     for (const location of locations) {
       const point = map.project([...location.coordinates], mapZoom);
-      const group =
-        cluster && mapZoom < 16
-          ? groups.find(
-              ([first]) =>
-                map
-                  .project([...first.coordinates], mapZoom)
-                  .distanceTo(point) <= 60,
-            )
-          : undefined;
+      const key = !cluster
+        ? location.id
+        : mapZoom < 16
+          ? `${Math.floor(point.x / 60)}:${Math.floor(point.y / 60)}`
+          : location.coordinates.join(",");
+      const group = groups.get(key);
       if (group) group.push(location);
-      else groups.push([location]);
+      else groups.set(key, [location]);
     }
-    for (const group of groups) {
+    for (const group of groups.values()) {
       const [location] = group;
       if (group.length > 1) {
         const bounds = leaflet.latLngBounds(
           group.map(({ coordinates }) => [...coordinates]),
         );
-        const title = `${group.length} lokasi budaya, perbesar peta`;
+        const samePoint = bounds.getSouthWest().equals(bounds.getNorthEast());
+        const title = samePoint
+          ? `${group.length} lokasi budaya pada titik ini`
+          : `${group.length} lokasi budaya, perbesar peta`;
         const marker = leaflet.marker(bounds.getCenter(), {
           title,
           alt: title,
@@ -217,15 +213,35 @@ export function CulturalMapCanvas({
             iconSize: [34, 34],
           }),
         });
-        marker
-          .on("click", () =>
+        marker.addTo(points);
+        if (samePoint) {
+          const list = document.createElement("ul");
+          list.className = "grid max-h-56 list-none gap-1 overflow-y-auto";
+          for (const place of group) {
+            const item = document.createElement("li");
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "ui-focus text-left underline";
+            button.textContent = place.name;
+            button.onclick = () => {
+              select(place.id);
+              marker.closePopup();
+            };
+            item.append(button);
+            list.append(item);
+          }
+          marker.bindPopup(list);
+          for (const place of group) markers.set(place.id, marker);
+        } else {
+          marker.on("click", () =>
             map.fitBounds(bounds, {
               padding: [48, 48],
               maxZoom: 16,
               animate: false,
             }),
-          )
-          .addTo(points);
+          );
+          for (const place of group) markers.set(place.id, marker);
+        }
         continue;
       }
       const isSelected = location.id === selected;

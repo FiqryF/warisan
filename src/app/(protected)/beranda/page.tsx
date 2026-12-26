@@ -1,6 +1,10 @@
-import { userCataloguePhoto } from "@/features/discovery/user-catalogue-photos";
+import {
+  assignUniqueCataloguePhotos,
+  userCataloguePhoto,
+} from "@/features/discovery/user-catalogue-photos";
 import { HomeDetail } from "@/features/discovery/components/home-detail";
 import { HomePractice } from "@/features/discovery/components/home-practice";
+import { ProgramSwipeRail } from "@/features/discovery/components/program-swipe-rail";
 import { readPublicLandingLanguages } from "@/features/learning/server/catalogue";
 import Link from "next/link";
 import { BadgeCheck, Compass, MapPin } from "lucide-react";
@@ -32,7 +36,6 @@ import {
 import { OpenAssistantPopupButton } from "@/features/cultural-ai/components/assistant-popup";
 import { userRoutes } from "@/config/user-navigation";
 import {
-  regenerationPreview,
   UserArchivePreview,
   UserCultureMap,
 } from "@/features/discovery/components/user-discovery-previews";
@@ -54,7 +57,15 @@ type PortfolioPreviewResult = Awaited<
 
 function WorkshopPreviewBody({
   summary,
-}: Readonly<{ summary: WorkshopSummaryResult | null }>) {
+  featuredWorkshops,
+}: Readonly<{
+  summary: WorkshopSummaryResult | null;
+  featuredWorkshops: ReadonlyArray<
+    WorkshopSummaryResult["featured_workshops"][number] & {
+      resolvedPhoto: string;
+    }
+  >;
+}>) {
   if (summary === null) {
     return (
       <output className="stitch-intro block">
@@ -63,14 +74,10 @@ function WorkshopPreviewBody({
     );
   }
 
-  const featured = summary.featured_workshops.slice(0, 4).map((item) => ({
-    ...item,
-    photo: userCataloguePhoto(item.slug, item.photo ?? ""),
-  }));
   const latestBooking = summary.recent_bookings[0] ?? null;
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-6">
       {latestBooking && (
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--border-hairline)] border-l-2 border-l-[var(--accent-forest)] bg-[var(--bg-surface)] px-5 py-4">
           <div className="grid min-w-0 gap-1.5">
@@ -110,50 +117,77 @@ function WorkshopPreviewBody({
         </div>
       )}
 
-      <div className="user-workshop-list">
-        {featured.map((item) => (
-          <article key={item.id}>
-            {item.photo && (
-              <div className="user-preview-photo">
-                <DiscoveryPhoto
-                  src={item.photo}
-                  alt=""
-                  sizes="(min-width:1024px) 45vw, 160px"
-                />
-              </div>
-            )}
-            <div>
-              <div className="workshop-heading">
-                <HomeDetail
-                  title={item.title}
-                  description={item.summary}
-                  meta={item.region + " · " + formatRupiah(item.price)}
-                  action="Lihat jadwal"
-                  photo={item.photo}
-                  href={"/workshop/" + item.slug}
-                  className="ui-focus"
+      {featuredWorkshops.length === 0 ? (
+        <p className="stitch-intro">
+          Belum ada workshop yang dipublikasikan saat ini.
+        </p>
+      ) : (
+        <div className="user-workshop-list home-workshop-grid">
+          {featuredWorkshops.map((item) => (
+            <article key={item.id} className="home-workshop-card">
+              <div className="home-card-media">
+                {item.resolvedPhoto && (
+                  <DiscoveryPhoto
+                    src={item.resolvedPhoto}
+                    alt=""
+                    sizes="(min-width:1024px) 45vw, 92vw"
+                  />
+                )}
+                <span className="home-card-category">{item.category}</span>
+                <span
+                  className={
+                    item.price === 0
+                      ? "home-card-price home-card-price-free"
+                      : "home-card-price"
+                  }
                 >
-                  <h3>{item.title}</h3>
-                </HomeDetail>
-                <span className="hidden lg:block text-sm font-bold">
                   {formatRupiah(item.price)}
                 </span>
               </div>
-              <p className="stitch-mono">
-                {item.region}
-                <span className="lg:hidden"> · {formatRupiah(item.price)}</span>
-              </p>
-              <p className="lg:hidden">{item.summary}</p>
-              <p className="hidden lg:block">
-                {item.total_remaining_seats > 0
-                  ? "Tersisa " + item.total_remaining_seats + " tempat"
-                  : "Belum ada kuota"}{" "}
-                · {item.demo_label}
-              </p>
-            </div>
-          </article>
-        ))}
-      </div>
+              <div className="home-card-body">
+                <p className="home-card-meta">
+                  <MapPin size={14} aria-hidden="true" />
+                  <span>
+                    {item.region} · {item.duration_hours} jam
+                  </span>
+                </p>
+                <h3>
+                  <HomeDetail
+                    title={item.title}
+                    description={item.summary}
+                    meta={item.region + " · " + formatRupiah(item.price)}
+                    action="Lihat jadwal"
+                    photo={item.resolvedPhoto}
+                    href={"/workshop/" + item.slug}
+                    className="home-card-title-link ui-focus"
+                  >
+                    {item.title}
+                  </HomeDetail>
+                </h3>
+                <p className="home-card-summary">{item.summary}</p>
+                <div className="home-card-footer">
+                  <span className="home-card-quota">
+                    {item.total_remaining_seats > 0
+                      ? `Tersisa ${item.total_remaining_seats} tempat`
+                      : "Belum ada kuota"}
+                  </span>
+                  <HomeDetail
+                    title={item.title}
+                    description={item.summary}
+                    meta={item.region + " · " + formatRupiah(item.price)}
+                    action="Lihat jadwal"
+                    photo={item.resolvedPhoto}
+                    href={"/workshop/" + item.slug}
+                    className="home-pill ui-focus"
+                  >
+                    Lihat Jadwal
+                  </HomeDetail>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -168,16 +202,10 @@ function resolveContinueLearningHref(
   return `${userRoutes.belajar.href}/${activeCourse.language.slug}`;
 }
 
-function RegenerationPreviewBody({
+function RegenerationStatusBanner({
   summary,
 }: Readonly<{ summary: RegenerationSummaryResult | null }>) {
-  if (summary === null) {
-    return (
-      <output className="stitch-intro block">
-        Ringkasan Program Regenerasi sementara tidak tersedia.
-      </output>
-    );
-  }
+  if (!summary) return null;
 
   const activeRegeneration = summary.active_participant;
   if (activeRegeneration) {
@@ -185,104 +213,97 @@ function RegenerationPreviewBody({
       ? ` Tahap aktif: ${activeRegeneration.progress.next_milestone_title}.`
       : "";
     return (
-      <article>
-        <p className="stitch-mono">
-          {activeRegeneration.program?.region ?? "Program Aktif"} ·{" "}
-          {APPLICATION_STATUS_LABELS[activeRegeneration.status]}
-        </p>
-        <h3>{activeRegeneration.program?.title ?? "Program Regenerasi"}</h3>
-        <p>
-          Progres milestone: {activeRegeneration.progress.approved_count} dari{" "}
-          {activeRegeneration.progress.total_count} disetujui (
-          {activeRegeneration.progress.progress_percent}%).{nextLabel}
-        </p>
-        <progress
-          aria-label="Progres milestone Program Regenerasi"
-          value={activeRegeneration.progress.progress_percent}
-          max={100}
-          className="h-2 w-full overflow-hidden rounded-full accent-primary"
-        />
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--border-hairline)] border-l-2 border-l-[var(--accent-forest)] bg-[var(--bg-surface)] px-5 py-4">
+        <div className="grid min-w-0 flex-1 gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-secondary)]">
+              Pendampingan Aktif
+            </span>
+            <span className="inline-flex items-center rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--ink-primary)]">
+              {APPLICATION_STATUS_LABELS[activeRegeneration.status]}
+            </span>
+          </div>
+          <p className="font-serif text-lg font-medium tracking-tight text-[var(--ink-primary)]">
+            {activeRegeneration.program?.title ?? "Program Regenerasi"}
+          </p>
+          <p className="text-xs text-[var(--ink-secondary)]">
+            Progres milestone: {activeRegeneration.progress.approved_count} dari{" "}
+            {activeRegeneration.progress.total_count} disetujui (
+            {activeRegeneration.progress.progress_percent}%).{nextLabel}
+          </p>
+          <progress
+            aria-label="Progres milestone Program Regenerasi"
+            value={activeRegeneration.progress.progress_percent}
+            max={100}
+            className="h-2 w-full max-w-md overflow-hidden rounded-full accent-primary"
+          />
+        </div>
         <DiscoveryLink
           href={`${userRoutes.regenerasi.href}/aplikasi/${activeRegeneration.id}`}
         >
           Lanjutkan Pendampingan
         </DiscoveryLink>
-      </article>
+      </div>
     );
   }
 
   const pendingRegeneration = summary.pending_application;
   if (pendingRegeneration) {
     return (
-      <article>
-        <p className="stitch-mono">
-          Status Pendaftaran ·{" "}
-          {APPLICATION_STATUS_LABELS[pendingRegeneration.status]}
-        </p>
-        <h3>{pendingRegeneration.program?.title ?? "Program Regenerasi"}</h3>
-        <p>
-          Pendaftaranmu telah tercatat dan menunggu tinjauan mentor sebelum
-          akses milestone dibuka.
-        </p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--border-hairline)] border-l-2 border-l-[var(--accent-terracotta)] bg-[var(--bg-surface)] px-5 py-4">
+        <div className="grid min-w-0 gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-secondary)]">
+              Status Pendaftaran
+            </span>
+            <span className="inline-flex items-center rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--ink-primary)]">
+              {APPLICATION_STATUS_LABELS[pendingRegeneration.status]}
+            </span>
+          </div>
+          <p className="font-serif text-lg font-medium tracking-tight text-[var(--ink-primary)]">
+            {pendingRegeneration.program?.title ?? "Program Regenerasi"}
+          </p>
+          <p className="text-xs text-[var(--ink-secondary)]">
+            Pendaftaranmu telah tercatat dan menunggu tinjauan mentor sebelum
+            akses milestone dibuka.
+          </p>
+        </div>
         <DiscoveryLink
           href={`${userRoutes.regenerasi.href}/aplikasi/${pendingRegeneration.id}`}
         >
           Lihat Status Pendaftaran
         </DiscoveryLink>
-      </article>
+      </div>
     );
   }
 
   const completedRegeneration = summary.completed_application;
   if (completedRegeneration) {
     return (
-      <article>
-        <p className="stitch-mono">Program Selesai · 100%</p>
-        <h3>{completedRegeneration.program?.title ?? "Program Regenerasi"}</h3>
-        <p>
-          Seluruh milestone dan evaluasi kompetensi mentor telah dituntaskan.
-        </p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--border-hairline)] border-l-2 border-l-[var(--accent-forest)] bg-[var(--bg-surface)] px-5 py-4">
+        <div className="grid min-w-0 gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-secondary)]">
+              Program Selesai · 100%
+            </span>
+          </div>
+          <p className="font-serif text-lg font-medium tracking-tight text-[var(--ink-primary)]">
+            {completedRegeneration.program?.title ?? "Program Regenerasi"}
+          </p>
+          <p className="text-xs text-[var(--ink-secondary)]">
+            Seluruh milestone dan evaluasi kompetensi mentor telah dituntaskan.
+          </p>
+        </div>
         <DiscoveryLink
           href={`${userRoutes.regenerasi.href}/aplikasi/${completedRegeneration.id}`}
         >
           Lihat Hasil Pendampingan
         </DiscoveryLink>
-      </article>
+      </div>
     );
   }
 
-  const featuredProgram = summary.featured_programs[0] ?? null;
-  if (featuredProgram) {
-    return (
-      <article>
-        <div className="user-preview-photo">
-          <DiscoveryPhoto
-            src={userCataloguePhoto(
-              featuredProgram.slug,
-              regenerationPreview.photo,
-            )}
-            alt=""
-            sizes="(min-width: 1024px) 35vw, 90vw"
-          />
-        </div>
-        <p className="stitch-mono">
-          {featuredProgram.region} · {featuredProgram.duration_weeks} minggu ·{" "}
-          {featuredProgram.demo_label ?? "Terbuka"}
-        </p>
-        <h3>{featuredProgram.title}</h3>
-        <p>
-          {featuredProgram.summary} Tersedia {summary.total_programs} program
-          regenerasi demonstrasi berbasis database.
-        </p>
-      </article>
-    );
-  }
-
-  return (
-    <p className="stitch-intro">
-      Belum ada program regenerasi yang dipublikasikan saat ini.
-    </p>
-  );
+  return null;
 }
 
 function LearningPreviewBody({
@@ -416,6 +437,16 @@ export default async function UserHomepage() {
   const streakDays = learningOverview?.gamification.streak.current_streak ?? 0;
   const verifiedSkills = portfolioPreview?.stats.verified_skills_count ?? 0;
   const culturalWorks = portfolioPreview?.stats.cultural_works_count ?? 0;
+
+  const usedHomePhotoFamilies = new Set<string>();
+  const featuredPrograms = assignUniqueCataloguePhotos(
+    regenerationSummary?.featured_programs ?? [],
+    usedHomePhotoFamilies,
+  );
+  const featuredWorkshops = assignUniqueCataloguePhotos(
+    workshopSummary?.featured_workshops ?? [],
+    usedHomePhotoFamilies,
+  );
 
   return (
     <main id="main-content" tabIndex={-1} className="user-content user-home">
@@ -590,58 +621,91 @@ export default async function UserHomepage() {
               Lihat Semua Program
             </DiscoveryLink>
           </div>
-          <div className="home-programs">
-            <div className="home-program-lead">
-              <RegenerationPreviewBody summary={regenerationSummary} />
-            </div>
-            {regenerationSummary?.featured_programs
-              .slice(1, 3)
-              .map((program) => (
-                <article key={program.slug} className="home-mentor hidden">
-                  <div className="mentor-image relative">
-                    {userCataloguePhoto(program.slug, "") && (
-                      <DiscoveryPhoto
-                        src={userCataloguePhoto(program.slug, "")}
-                        alt=""
-                        sizes="30vw"
-                      />
-                    )}
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#ebf3ec] font-bold text-primary">
-                      {program.mentor.display_name.charAt(0)}
-                    </span>
-                    <div>
-                      <strong>{program.mentor.display_name}</strong>
-                      <p className="text-xs">{program.region}</p>
-                    </div>
-                  </div>
-                  {program.mentor.verified && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-                      <BadgeCheck size={15} />
-                      Mitra terverifikasi
-                    </span>
-                  )}
-                  <h3>{program.title}</h3>
-                  <p>{program.summary}</p>
-                  <p className="stitch-mono">
-                    {program.duration_weeks} minggu · {program.milestone_count}{" "}
-                    tahap
-                  </p>
-                  <HomeDetail
-                    title={program.title}
-                    description={program.summary}
-                    photo={userCataloguePhoto(program.slug, "")}
-                    meta={program.region}
-                    href={"/regenerasi/" + program.slug}
-                    className="home-pill ui-focus"
-                    action="Buka program"
-                  >
-                    Lihat Program
-                  </HomeDetail>
-                </article>
-              ))}
-          </div>
+          {regenerationSummary === null ? (
+            <output className="stitch-intro block">
+              Ringkasan Program Regenerasi sementara tidak tersedia.
+            </output>
+          ) : (
+            <>
+              <RegenerationStatusBanner summary={regenerationSummary} />
+              {featuredPrograms.length === 0 ? (
+                <p className="stitch-intro">
+                  Belum ada program regenerasi yang dipublikasikan saat ini.
+                </p>
+              ) : (
+                <ProgramSwipeRail itemCount={featuredPrograms.length}>
+                  {featuredPrograms.map((program) => (
+                    <article key={program.slug} className="home-program-card">
+                      <div className="home-card-media">
+                        {program.resolvedPhoto && (
+                          <DiscoveryPhoto
+                            src={program.resolvedPhoto}
+                            alt=""
+                            sizes="(min-width: 1024px) 32vw, (min-width: 768px) 48vw, 85vw"
+                          />
+                        )}
+                        <span className="home-card-category">
+                          {program.category}
+                        </span>
+                      </div>
+                      <div className="home-card-body">
+                        <div className="flex items-center gap-3">
+                          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#ebf3ec] text-sm font-bold text-primary">
+                            {program.mentor.display_name.charAt(0)}
+                          </span>
+                          <div className="min-w-0">
+                            <strong className="block truncate text-sm font-semibold text-[var(--ink-primary)]">
+                              {program.mentor.display_name}
+                            </strong>
+                            <p className="truncate text-xs text-[var(--ink-secondary)]">
+                              {program.region}
+                            </p>
+                          </div>
+                        </div>
+                        {program.mentor.verified && (
+                          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#ebf3ec] px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                            <BadgeCheck size={13} aria-hidden="true" />
+                            Mitra terverifikasi
+                          </span>
+                        )}
+                        <h3>
+                          <HomeDetail
+                            title={program.title}
+                            description={program.summary}
+                            photo={program.resolvedPhoto}
+                            meta={program.region}
+                            href={"/regenerasi/" + program.slug}
+                            className="home-card-title-link ui-focus"
+                            action="Buka program"
+                          >
+                            {program.title}
+                          </HomeDetail>
+                        </h3>
+                        <p className="home-card-summary">{program.summary}</p>
+                        <div className="home-card-footer">
+                          <span className="home-card-quota stitch-mono tabular-nums">
+                            {program.duration_weeks} minggu ·{" "}
+                            {program.milestone_count} tahap
+                          </span>
+                          <HomeDetail
+                            title={program.title}
+                            description={program.summary}
+                            photo={program.resolvedPhoto}
+                            meta={program.region}
+                            href={"/regenerasi/" + program.slug}
+                            className="home-pill ui-focus"
+                            action="Buka program"
+                          >
+                            Lihat Program
+                          </HomeDetail>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </ProgramSwipeRail>
+              )}
+            </>
+          )}
         </section>
         <section
           id="katalog-workshop"
@@ -659,7 +723,10 @@ export default async function UserHomepage() {
               Lihat Semua Workshop
             </DiscoveryLink>
           </div>
-          <WorkshopPreviewBody summary={workshopSummary} />
+          <WorkshopPreviewBody
+            summary={workshopSummary}
+            featuredWorkshops={featuredWorkshops}
+          />
         </section>
       </div>
       <div className="user-discovery-grid">

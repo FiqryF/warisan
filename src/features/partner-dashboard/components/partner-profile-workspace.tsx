@@ -2,13 +2,13 @@
 
 import { useState, type SubmitEvent } from "react";
 import Link from "next/link";
-import { CheckCircle2, ExternalLink, ShieldCheck } from "lucide-react";
-import { Badge, Card } from "@/components/ui/surfaces";
+import { ExternalLink, ShieldCheck } from "lucide-react";
 import {
   PARTNER_STATUS_LABELS,
   PARTNER_TYPES,
   PARTNER_TYPE_LABELS,
 } from "@/features/partners/schemas";
+import { PartnerFeedbackBanner, PartnerStatusBadge } from "./partner-ui";
 
 interface PartnerProfileWorkspaceProps {
   readonly initialData: {
@@ -59,6 +59,15 @@ export function PartnerProfileWorkspace({
   const [notice, setNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const initials =
+    name
+      .trim()
+      .split(/\s+/u)
+      .slice(0, 2)
+      .map((part) => Array.from(part)[0] ?? "")
+      .join("")
+      .toLocaleUpperCase("id") || "M";
+
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setSaving(true);
@@ -99,164 +108,138 @@ export function PartnerProfileWorkspace({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <Card className="grid gap-5 bg-background p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-bold text-primary">
-            Informasi Profil Publik Mitra
-          </h2>
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <section className="partner-panel partner-panel-body">
+        {/* Identity Header */}
+        <div className="partner-profile-hero">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <span
+              className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#a84627] text-base font-bold text-white"
+              aria-hidden="true"
+            >
+              {initials}
+            </span>
+            <div className="grid min-w-0 gap-0.5">
+              <h2 className="truncate font-display text-lg font-semibold text-[#faf8f3]">
+                {name || "Profil Mitra"}
+              </h2>
+              <p className="text-xs text-[#c7d9d0]">
+                {PARTNER_TYPE_LABELS[type] ?? type} · {region || "Indonesia"}
+              </p>
+            </div>
+          </div>
           <Link
             href={`/pelaku-budaya/${partner.id}`}
-            className="ui-focus inline-flex items-center gap-1.5 text-xs font-semibold text-primary underline"
+            className="ui-focus partner-hero-btn-ghost"
           >
             Pratinjau Halaman Publik
             <ExternalLink size={13} aria-hidden="true" />
           </Link>
         </div>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="grid gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="grid gap-1.5">
+        <form onSubmit={(e) => void handleSubmit(e)} className="grid gap-5">
+          <div className="partner-form-section">
+            <p className="partner-form-section-title">
+              1. Identitas Lembaga &amp; Pelaku Budaya
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="partner-field">
+                <label htmlFor="partner-name" className="partner-field-label">
+                  Nama Pelaku Budaya / Organisasi
+                </label>
+                <input
+                  id="partner-name"
+                  type="text"
+                  required
+                  minLength={3}
+                  maxLength={150}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="partner-input"
+                />
+              </div>
+              <div className="partner-field">
+                <label htmlFor="partner-type" className="partner-field-label">
+                  Jenis Mitra
+                </label>
+                <select
+                  id="partner-type"
+                  value={type}
+                  onChange={(e) => setType(e.target.value)}
+                  className="partner-select"
+                >
+                  {PARTNER_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {PARTNER_TYPE_LABELS[t] ?? t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="partner-field">
+                <label
+                  htmlFor="partner-community"
+                  className="partner-field-label"
+                >
+                  Komunitas / Sanggar (Opsional)
+                </label>
+                <input
+                  id="partner-community"
+                  type="text"
+                  maxLength={150}
+                  value={communityName}
+                  onChange={(e) => setCommunityName(e.target.value)}
+                  className="partner-input"
+                />
+              </div>
+              <div className="partner-field">
+                <label
+                  htmlFor="partner-expertise"
+                  className="partner-field-label"
+                >
+                  Bidang Keahlian Budaya
+                </label>
+                <input
+                  id="partner-expertise"
+                  type="text"
+                  required
+                  minLength={3}
+                  maxLength={150}
+                  value={expertise}
+                  onChange={(e) => setExpertise(e.target.value)}
+                  className="partner-input"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="partner-form-section">
+            <p className="partner-form-section-title">
+              2. Narasi &amp; Rekam Jejak
+            </p>
+            <div className="partner-field">
               <label
-                htmlFor="partner-name"
-                className="text-sm font-semibold text-foreground"
+                htmlFor="partner-description"
+                className="partner-field-label"
               >
-                Nama Pelaku Budaya / Organisasi
+                Deskripsi Singkat &amp; Misi Pelestarian
               </label>
-              <input
-                id="partner-name"
-                type="text"
+              <textarea
+                id="partner-description"
                 required
-                minLength={3}
-                maxLength={150}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
+                minLength={20}
+                maxLength={2000}
+                rows={4}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="partner-textarea"
               />
             </div>
-
-            <div className="grid gap-1.5">
-              <label
-                htmlFor="partner-type"
-                className="text-sm font-semibold text-foreground"
-              >
-                Jenis Mitra
-              </label>
-              <select
-                id="partner-type"
-                value={type}
-                onChange={(e) => setType(e.target.value)}
-                className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-              >
-                {PARTNER_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {PARTNER_TYPE_LABELS[t] ?? t}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="grid gap-1.5">
-              <label
-                htmlFor="partner-region"
-                className="text-sm font-semibold text-foreground"
-              >
-                Wilayah Utama
-              </label>
-              <input
-                id="partner-region"
-                type="text"
-                required
-                minLength={2}
-                maxLength={100}
-                value={region}
-                onChange={(e) => setRegion(e.target.value)}
-                className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-              />
-            </div>
-
-            <div className="grid gap-1.5">
-              <label
-                htmlFor="partner-expertise"
-                className="text-sm font-semibold text-foreground"
-              >
-                Bidang Keahlian Budaya
-              </label>
-              <input
-                id="partner-expertise"
-                type="text"
-                required
-                minLength={3}
-                maxLength={150}
-                value={expertise}
-                onChange={(e) => setExpertise(e.target.value)}
-                className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-1.5">
-            <label
-              htmlFor="partner-description"
-              className="text-sm font-semibold text-foreground"
-            >
-              Deskripsi Singkat &amp; Misi Pelestarian
-            </label>
-            <textarea
-              id="partner-description"
-              required
-              minLength={20}
-              maxLength={2000}
-              rows={4}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="ui-focus rounded-lg border border-input bg-background p-3 text-sm"
-            />
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="grid gap-1.5">
-              <label
-                htmlFor="partner-community"
-                className="text-sm font-semibold text-foreground"
-              >
-                Komunitas / Sanggar (Opsional)
-              </label>
-              <input
-                id="partner-community"
-                type="text"
-                maxLength={150}
-                value={communityName}
-                onChange={(e) => setCommunityName(e.target.value)}
-                className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-              />
-            </div>
-
-            <div className="grid gap-1.5">
-              <label
-                htmlFor="partner-public-location"
-                className="text-sm font-semibold text-foreground"
-              >
-                Lokasi Publik (Opsional)
-              </label>
-              <input
-                id="partner-public-location"
-                type="text"
-                maxLength={200}
-                value={publicLocation}
-                onChange={(e) => setPublicLocation(e.target.value)}
-                className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="grid gap-1.5">
+            <div className="partner-field">
               <label
                 htmlFor="partner-experience"
-                className="text-sm font-semibold text-foreground"
+                className="partner-field-label"
               >
                 Ringkasan Pengalaman (Opsional)
               </label>
@@ -266,14 +249,52 @@ export function PartnerProfileWorkspace({
                 maxLength={500}
                 value={experienceSummary}
                 onChange={(e) => setExperienceSummary(e.target.value)}
-                className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
+                className="partner-input"
               />
             </div>
+          </div>
 
-            <div className="grid gap-1.5">
+          <div className="partner-form-section">
+            <p className="partner-form-section-title">
+              3. Lokasi &amp; Kontak Publik
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="partner-field">
+                <label htmlFor="partner-region" className="partner-field-label">
+                  Wilayah Utama
+                </label>
+                <input
+                  id="partner-region"
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={100}
+                  value={region}
+                  onChange={(e) => setRegion(e.target.value)}
+                  className="partner-input"
+                />
+              </div>
+              <div className="partner-field">
+                <label
+                  htmlFor="partner-public-location"
+                  className="partner-field-label"
+                >
+                  Alamat / Lokasi Publik (Opsional)
+                </label>
+                <input
+                  id="partner-public-location"
+                  type="text"
+                  maxLength={200}
+                  value={publicLocation}
+                  onChange={(e) => setPublicLocation(e.target.value)}
+                  className="partner-input"
+                />
+              </div>
+            </div>
+            <div className="partner-field">
               <label
                 htmlFor="partner-public-contact"
-                className="text-sm font-semibold text-foreground"
+                className="partner-field-label"
               >
                 Kontak Publik Resmi (Opsional)
               </label>
@@ -284,94 +305,90 @@ export function PartnerProfileWorkspace({
                 value={publicContact}
                 onChange={(e) => setPublicContact(e.target.value)}
                 placeholder="Situs web atau media sosial resmi"
-                className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
+                className="partner-input"
               />
             </div>
           </div>
 
           {errorMsg && (
-            <p
-              role="alert"
-              className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
-            >
-              {errorMsg}
-            </p>
+            <PartnerFeedbackBanner
+              tone="error"
+              message={errorMsg}
+              onDismiss={() => setErrorMsg(null)}
+            />
           )}
           {notice && (
-            <output className="flex items-center gap-2 rounded-lg border border-primary/30 bg-surface-sage p-3 text-sm text-primary">
-              <CheckCircle2 size={16} aria-hidden="true" />
-              <span>{notice}</span>
-            </output>
+            <PartnerFeedbackBanner
+              tone="success"
+              message={notice}
+              onDismiss={() => setNotice(null)}
+            />
           )}
 
-          <div>
+          <div className="border-t border-border pt-4">
             <button
               type="submit"
               disabled={saving}
-              className="ui-focus inline-flex min-h-11 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground hover:opacity-95 disabled:opacity-50"
+              className="ui-focus partner-btn-primary"
             >
               {saving ? "Menyimpan..." : "Simpan Perubahan Profil"}
             </button>
           </div>
         </form>
-      </Card>
+      </section>
 
-      <aside className="grid content-start gap-4">
-        <Card className="grid gap-3 bg-surface-sage p-5">
+      <aside className="grid content-start gap-4 lg:sticky lg:top-20">
+        <div className="partner-panel partner-panel-body">
           <div className="flex items-center gap-2 text-primary">
             <ShieldCheck size={18} aria-hidden="true" />
-            <h2 className="font-display text-base font-bold">
-              Status Verifikasi Mitra
-            </h2>
+            <h2>Status Verifikasi Mitra</h2>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge className="bg-primary text-primary-foreground">
-              {PARTNER_STATUS_LABELS[partner.status] ?? partner.status}
-            </Badge>
-            {partner.is_demo && (
-              <Badge className="border border-border bg-background text-primary">
-                Mitra Demonstrasi
-              </Badge>
-            )}
-          </div>
-          <p className="text-xs leading-5 text-muted-foreground">
-            Status verifikasi dan peran akun dikelola secara eksklusif oleh
-            Admin WARISAN. Mitra tidak dapat mengubah status verifikasi atau
-            menghapus riwayat audit secara mandiri.
+          <PartnerStatusBadge
+            status={partner.status}
+            labelOverride={
+              PARTNER_STATUS_LABELS[partner.status] ?? partner.status
+            }
+          />
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Status verifikasi dan hak akses mitra dikelola secara eksklusif oleh
+            Admin WARISAN untuk menjaga kredibilitas ekosistem budaya.
           </p>
 
-          {verifications.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              Belum ada catatan dokumen verifikasi tambahan.
+          <div className="grid gap-2 border-t border-border pt-3">
+            <p className="partner-mono text-[10.5px] font-semibold tracking-wider text-muted-foreground uppercase">
+              Riwayat Verifikasi
             </p>
-          ) : (
-            <ul className="grid gap-2 pt-1">
-              {verifications.map((v) => (
-                <li
-                  key={v.id}
-                  className="rounded-lg border border-border bg-background p-3 text-xs"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-primary">
-                      Status: {v.status}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {v.has_document
-                        ? "Dokumen privat tersimpan"
-                        : "Tanpa lampiran"}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-muted-foreground">
-                    Diajukan: {v.created_at.slice(0, 10)}
-                    {v.reviewed_at
-                      ? ` · Ditinjau: ${v.reviewed_at.slice(0, 10)}`
-                      : ""}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
+            {verifications.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                Belum ada catatan dokumen verifikasi tambahan.
+              </p>
+            ) : (
+              <ul className="grid gap-2" role="list">
+                {verifications.map((v) => (
+                  <li
+                    key={v.id}
+                    className="rounded-lg border border-border bg-surface-warm/70 p-3 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <PartnerStatusBadge status={v.status} />
+                      <span className="text-[11px] text-muted-foreground">
+                        {v.has_document
+                          ? "Lampiran tersimpan"
+                          : "Tanpa lampiran"}
+                      </span>
+                    </div>
+                    <p className="partner-mono mt-1.5 text-[11px] text-muted-foreground">
+                      Diajukan: {v.created_at.slice(0, 10)}
+                      {v.reviewed_at
+                        ? ` · Ditinjau: ${v.reviewed_at.slice(0, 10)}`
+                        : ""}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
       </aside>
     </div>
   );

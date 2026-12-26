@@ -772,7 +772,7 @@ export function AssistantWorkspace({
               className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs text-amber-950"
             >
               {usage.unavailable_reason ??
-                "Layanan AI sementara belum tersedia di server."}
+                "Asisten Budaya sementara tidak tersedia."}
             </p>
           )}
         </div>
@@ -840,7 +840,7 @@ export function AssistantWorkspace({
               />
               <p>
                 {usage.unavailable_reason ??
-                  "Layanan AI sementara belum tersedia di server."}
+                  "Asisten Budaya sementara tidak tersedia."}
               </p>
             </div>
           )}

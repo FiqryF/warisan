@@ -84,6 +84,13 @@ export function extractProgramMeta(
       region: nonEmptyString(meta.region, "Indonesia"),
       format,
       duration_weeks: durationWeeks,
+      ...(typeof meta.photo === "string" &&
+      /^\/images\/discovery\/[a-z0-9-]+\.webp$/.test(meta.photo)
+        ? {
+            photo: meta.photo,
+            photo_alt: typeof meta.photo_alt === "string" ? meta.photo_alt : "",
+          }
+        : {}),
       demo_label: nonEmptyString(meta.demo_label, "") || null,
       enrollment_opens_at: optionalString(meta.enrollment_opens_at),
       enrollment_closes_at: optionalString(meta.enrollment_closes_at),

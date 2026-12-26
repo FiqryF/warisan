@@ -3,6 +3,7 @@ import { requirePageAccount } from "@/features/auth/server/account";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { listUserNotifications } from "@/features/notifications/server/service";
 import { NotificationsWorkspace } from "@/features/notifications/components/notifications-workspace";
+import { PartnerPageHeader } from "@/features/partner-dashboard/components/partner-ui";
 
 export const metadata: Metadata = {
   title: "Notifikasi Mitra | WARISAN",
@@ -32,22 +33,16 @@ export default async function PartnerNotificationsPage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <div className="grid gap-6">
-        <header className="grid gap-1">
-          <h1 className="font-display text-2xl font-extrabold text-primary sm:text-3xl">
-            Notifikasi Mitra
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Pantau pemberitahuan pendaftaran peserta, aktivitas workshop, dan
-            pembaruan status verifikasi mitra Anda.
-          </p>
-        </header>
+      <PartnerPageHeader
+        eyebrow="Pusat Pemberitahuan"
+        title="Notifikasi Mitra"
+        description="Pantau pemberitahuan pendaftaran peserta, aktivitas workshop, dan pembaruan status verifikasi mitra Anda."
+      />
 
-        <NotificationsWorkspace
-          initialItems={initial.items}
-          initialUnreadCount={initial.unread_count}
-        />
-      </div>
+      <NotificationsWorkspace
+        initialItems={initial.items}
+        initialUnreadCount={initial.unread_count}
+      />
     </main>
   );
 }

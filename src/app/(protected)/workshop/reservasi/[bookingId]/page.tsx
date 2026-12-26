@@ -41,8 +41,8 @@ export default async function WorkshopBookingPage({
           Checkout &amp; Status Reservasi
         </h1>
         <p className="text-sm text-muted-foreground">
-          Tinjau ringkasan reservasi, selesaikan pembayaran simulasi Midtrans
-          Sandbox jika berbayar, atau buka e-tiket QR setelah terkonfirmasi.
+          Periksa jadwal, kelola pembayaran, dan buka e-tiket setelah reservasi
+          terkonfirmasi.
         </p>
       </header>
 
@@ -51,7 +51,7 @@ export default async function WorkshopBookingPage({
         midtransClientKey={midtransPublic.client_key}
         snapScriptUrl={midtransPublic.snap_script_url}
         sandboxOnly={midtransPublic.sandbox_only}
-        webhookOverrideConfigured={midtransPublic.webhook_override_configured}
+        canStartPayment={midtransPublic.can_start_payment}
       />
     </main>
   );

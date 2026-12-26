@@ -182,8 +182,14 @@ export function cultureFixture(url) {
               },
             })),
       );
+    points.sort(
+      (a, b) =>
+        a.location_name.localeCompare(b.location_name, "id") ||
+        a.id.localeCompare(b.id),
+    );
+    const offset = Number(params.get("offset") ?? 0);
     return globalThis.Response.json(
-      points.slice(0, Number(params.get("limit") ?? 501)),
+      points.slice(offset, offset + Number(params.get("limit") ?? 501)),
     );
   }
 

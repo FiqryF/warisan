@@ -35,6 +35,7 @@ export function mapLocations(
     id: properties.id,
     name: properties.name,
     region: regionName(properties),
+    province: properties.province,
     coordinates: [geometry.coordinates[1], geometry.coordinates[0]],
     category: properties.category.slug,
     categoryLabel: properties.category.name,

@@ -513,7 +513,7 @@ export function ExerciseSession({
       <Card className="flex items-center gap-3 p-6">
         <Spinner />
         <p className="text-sm font-semibold text-primary">
-          Menyiapkan sesi latihan dari server…
+          Menyiapkan latihan…
         </p>
       </Card>
     );
@@ -805,7 +805,7 @@ export function ExerciseSession({
       };
       if (!res.ok || !body.success || !body.data) {
         throw new Error(
-          body.error?.message ?? "Gagal memeriksa jawaban di server.",
+          body.error?.message ?? "Jawaban belum dapat diperiksa. Coba lagi.",
         );
       }
       setChecks((prev) => ({ ...prev, [exercise.id]: body.data! }));

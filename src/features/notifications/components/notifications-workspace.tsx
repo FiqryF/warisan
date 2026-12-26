@@ -137,8 +137,8 @@ export function NotificationsWorkspace({
           </p>
           <p className="max-w-md text-sm text-muted-foreground">
             Notifikasi otomatis muncul saat Anda mendaftar Program Regenerasi,
-            memesan Workshop, menyelesaikan pembayaran Sandbox, atau mengajukan
-            Mitra Budaya.
+            memesan Workshop, menyelesaikan pembayaran, atau mengajukan Mitra
+            Budaya.
           </p>
         </Card>
       ) : (

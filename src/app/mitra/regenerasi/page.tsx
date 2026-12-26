@@ -7,13 +7,19 @@ import { listPartnerApplications } from "@/features/regeneration/server/catalogu
 import { PartnerReviewBoard } from "@/features/regeneration/components/partner-review-board";
 import { listPartnerProgramsByType } from "@/features/partner-dashboard/server/programs";
 import { PartnerProgramsManager } from "@/features/partner-dashboard/components/partner-programs-manager";
+import { PartnerPageHeader } from "@/features/partner-dashboard/components/partner-ui";
 
 export const metadata: Metadata = {
   title: "Kelola Program Regenerasi | Mitra WARISAN",
 };
 
-export default async function PartnerRegenerationPage() {
+export default async function PartnerRegenerationPage({
+  searchParams,
+}: Readonly<{
+  searchParams: Promise<{ buat?: string }>;
+}>) {
   const { profile } = await requirePageAccount("partner");
+  const sp = await searchParams;
   const client = await createRequestSupabaseClient();
   const admin = createPrivilegedSupabaseClient();
 
@@ -44,34 +50,29 @@ export default async function PartnerRegenerationPage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <div className="grid gap-6">
-        <header className="grid gap-2">
-          <h1 className="font-display text-2xl font-extrabold text-primary sm:text-3xl">
-            Tinjauan Program Regenerasi
-          </h1>
-          <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-            Kelola kurikulum, milestone, seleksi pendaftaran, tinjauan bukti
-            praktik, dan evaluasi kompetensi pada Program Regenerasi milik Anda.
-          </p>
-        </header>
+      <PartnerPageHeader
+        eyebrow="Pembelajaran Berkelanjutan"
+        title="Program Regenerasi"
+        description="Kelola kurikulum, milestone, seleksi peserta, tinjauan bukti praktik, dan evaluasi kompetensi dalam program pendampingan budaya Anda."
+      />
 
-        {unavailable || !data ? (
-          <ErrorState title="Data regenerasi mitra sementara tidak tersedia">
-            <p>Muat ulang halaman untuk mencoba mengambil data kembali.</p>
-          </ErrorState>
-        ) : (
-          <PartnerReviewBoard
-            programs={data.programs}
-            applications={data.applications}
-          />
-        )}
+      <PartnerProgramsManager
+        mode="regeneration"
+        initialItems={managed.items}
+        cultures={managed.cultures}
+        defaultCreateOpen={sp.buat === "1"}
+      />
 
-        <PartnerProgramsManager
-          mode="regeneration"
-          initialItems={managed.items}
-          cultures={managed.cultures}
+      {unavailable || !data ? (
+        <ErrorState title="Data regenerasi mitra sementara tidak tersedia">
+          <p>Muat ulang halaman untuk mencoba mengambil data kembali.</p>
+        </ErrorState>
+      ) : (
+        <PartnerReviewBoard
+          programs={data.programs}
+          applications={data.applications}
         />
-      </div>
+      )}
     </main>
   );
 }

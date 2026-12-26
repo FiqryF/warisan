@@ -45,8 +45,8 @@ export default async function TransaksiPage({
       <header className="user-feature-heading">
         <h1 className="stitch-display">Riwayat Transaksi</h1>
         <p className="stitch-intro">
-          Pantau seluruh transaksi Workshop gratis maupun berbayar (Midtrans
-          Sandbox) beserta akses e-tiket kehadiran milik Anda.
+          Lihat pembayaran workshop dan buka e-tiket dari riwayat reservasi
+          Anda.
         </p>
       </header>
 
@@ -77,7 +77,7 @@ export default async function TransaksiPage({
         >
           <option value="all">Gratis &amp; Berbayar</option>
           <option value="free">Gratis</option>
-          <option value="paid">Berbayar (Midtrans Sandbox)</option>
+          <option value="paid">Berbayar</option>
         </select>
         <button
           type="submit"
@@ -94,8 +94,8 @@ export default async function TransaksiPage({
             Belum ada riwayat transaksi
           </h2>
           <p className="max-w-md text-sm text-muted-foreground">
-            Transaksi reservasi Workshop gratis maupun simulasi Midtrans Sandbox
-            Anda akan tercatat otomatis di halaman ini.
+            Transaksi reservasi Workshop gratis maupun berbayar Anda akan
+            tercatat otomatis di halaman ini.
           </p>
           <Link
             href="/workshop"

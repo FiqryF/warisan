@@ -6,18 +6,24 @@ import { parseEnv } from "node:util";
 import { URL } from "node:url";
 import pg from "pg";
 import { categories, records } from "../supabase/seed/culture-preview.mjs";
+import { expansionRecords } from "../supabase/seed/culture-expansion.mjs";
 import {
   previewId,
   validatePreview,
 } from "../supabase/seed/validate-culture-preview.mjs";
 
 const mode = process.argv[2];
+const expansion = process.argv[3] === "--expansion";
+const selectedRecords = expansion ? expansionRecords : records;
 assert.ok(
-  process.argv.length === 3 &&
+  (process.argv.length === 3 || (process.argv.length === 4 && expansion)) &&
     ["--validate", "--preflight", "--apply-development"].includes(mode),
   "Choose --validate, --preflight or --apply-development",
 );
-const dataset = validatePreview(records, categories);
+const dataset = validatePreview(
+  expansion ? [...records, ...expansionRecords] : records,
+  categories,
+);
 if (mode === "--validate") {
   process.stdout.write(JSON.stringify(dataset, null, 2) + "\n");
   process.exit(0);
@@ -139,8 +145,8 @@ try {
   const candidates = await client.query(
     "SELECT id, slug, name FROM public.cultures WHERE lower(name) = ANY($1::text[]) OR slug = ANY($2::text[])",
     [
-      records.map(({ name }) => name.toLowerCase()),
-      records.map(({ slug }) => slug),
+      selectedRecords.map(({ name }) => name.toLowerCase()),
+      selectedRecords.map(({ slug }) => slug),
     ],
   );
   for (const row of candidates.rows)
@@ -155,7 +161,7 @@ try {
       name,
       slug,
     });
-  for (const item of records) {
+  for (const item of selectedRecords) {
     const id = previewId("culture", item.slug);
     await insert(
       "cultures",
@@ -217,7 +223,9 @@ try {
             license,
             license_url: licenseUrl,
             source_url: url,
-            seed: "phase-7.6-editorial-v1",
+            seed: expansion
+              ? "cultural-expansion-2026-12"
+              : "phase-7.6-editorial-v1",
           },
           access_level: "public",
         },
@@ -233,7 +241,7 @@ try {
         mode,
         dataset,
         before: inventory.rows[0],
-        cultures: records.map(({ slug }) => ({
+        cultures: selectedRecords.map(({ slug }) => ({
           slug,
           id: previewId("culture", slug),
         })),

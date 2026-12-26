@@ -1,5 +1,7 @@
+import { assignUniqueCataloguePhotos } from "@/features/discovery/user-catalogue-photos";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DiscoveryPhoto } from "@/components/shared/discovery-ui";
 import { UserCatalogCover } from "@/features/discovery/components/user-catalog-cover";
 import { Calendar, Compass, Filter, MapPin, Users } from "lucide-react";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
@@ -95,9 +97,7 @@ export default async function RegenerationCatalogPage({
         title="Program Regenerasi"
         description="Belajar bersama mentor budaya, dokumentasikan praktik, dan ajukan hasilnya untuk penilaian kompetensi."
         photo="/images/discovery/home-wayang.webp"
-      >
-        <p>Program bertanda Demonstrasi merupakan pratinjau WARISAN.</p>
-      </UserCatalogCover>
+      ></UserCatalogCover>
 
       {unavailable || !catalog ? (
         <ErrorState title="Katalog Program Regenerasi sementara tidak tersedia">
@@ -254,7 +254,7 @@ export default async function RegenerationCatalogPage({
                     defaultValue={query.sort}
                     className="ui-focus min-h-11 w-full min-w-0 rounded-lg border border-border-strong bg-background px-3 text-sm font-normal text-foreground"
                   >
-                    <option value="title">Nama AÃ¢â‚¬“Z</option>
+                    <option value="title">Nama A–Z</option>
                     <option value="duration_asc">Durasi Terpendek</option>
                     <option value="duration_desc">Durasi Terpanjang</option>
                     <option value="spots_desc">Sisa Kuota Terbanyak</option>
@@ -319,18 +319,22 @@ export default async function RegenerationCatalogPage({
               </EmptyState>
             ) : (
               <div className="grid gap-4 md:grid-cols-2">
-                {catalog.items.map((program) => (
+                {assignUniqueCataloguePhotos(catalog.items).map((program) => (
                   <Card
                     key={program.id}
                     className="editorial-card flex flex-col justify-between gap-4 p-5 sm:p-6"
                   >
                     <div className="grid gap-2.5">
+                      {program.resolvedPhoto && (
+                        <div className="relative aspect-video overflow-hidden rounded-md">
+                          <DiscoveryPhoto
+                            src={program.resolvedPhoto}
+                            alt={program.photo_alt ?? ""}
+                            sizes="(min-width: 768px) 33vw, 90vw"
+                          />
+                        </div>
+                      )}
                       <div className="flex flex-wrap items-center gap-2">
-                        {program.demo_label && (
-                          <Badge className="bg-secondary text-primary">
-                            {program.demo_label}
-                          </Badge>
-                        )}
                         <Badge
                           className={
                             program.enrollment_state === "open"
@@ -362,7 +366,7 @@ export default async function RegenerationCatalogPage({
                           />
                           <dt className="sr-only">Wilayah</dt>
                           <dd>
-                            {program.region} Ã‚·{" "}
+                            {program.region} ·{" "}
                             {PROGRAM_FORMAT_LABELS[program.format]}
                           </dd>
                         </div>
@@ -374,7 +378,7 @@ export default async function RegenerationCatalogPage({
                           />
                           <dt className="sr-only">Durasi dan milestone</dt>
                           <dd>
-                            {program.duration_weeks} minggu Ã‚·{" "}
+                            {program.duration_weeks} minggu ·{" "}
                             {program.milestone_count} milestone terstruktur
                           </dd>
                         </div>

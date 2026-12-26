@@ -55,10 +55,6 @@ export default async function WorkshopTicketPage({ params }: TicketPageProps) {
           <Badge className={getTicketStatusTone(ticket.status)}>
             {formatTicketStatusLabel(ticket.status)}
           </Badge>
-          <Badge>{ticket.workshop.demo_label}</Badge>
-          {!ticket.workshop.is_free && (
-            <Badge>Pembayaran Simulasi — Midtrans Sandbox</Badge>
-          )}
         </div>
         <h1 className="font-serif text-3xl font-medium tracking-tight text-foreground">
           E-Tiket Workshop Budaya
@@ -128,7 +124,7 @@ export default async function WorkshopTicketPage({ params }: TicketPageProps) {
           </div>
           <div>
             <dt className="stitch-mono text-xs text-muted-foreground">
-              Lokasi Ilustratif
+              Lokasi sesi
             </dt>
             <dd className="text-sm font-semibold text-foreground">
               {ticket.workshop.location_name ??
@@ -156,8 +152,8 @@ export default async function WorkshopTicketPage({ params }: TicketPageProps) {
         </dl>
 
         <p className="text-xs text-muted-foreground">
-          Jendela check-in (DD-017): dibuka 2 jam sebelum sesi dimulai hingga 1
-          jam setelah sesi selesai. Tiket tidak dapat dipindahtangankan.
+          Check-in dibuka 2 jam sebelum sesi dimulai hingga 1 jam setelah sesi
+          selesai. Tiket tidak dapat dipindahtangankan.
         </p>
       </Card>
 

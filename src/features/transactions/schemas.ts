@@ -11,7 +11,7 @@ export const TRANSACTION_STATUS_LABELS: Record<string, string> = {
 };
 
 export const PAYMENT_METHOD_LABELS: Record<string, string> = {
-  midtrans_snap: "Midtrans Snap Sandbox",
+  midtrans_snap: "Midtrans",
   bank_transfer: "Transfer Bank (Sandbox)",
   qris: "QRIS (Sandbox)",
   gopay: "GoPay (Sandbox)",

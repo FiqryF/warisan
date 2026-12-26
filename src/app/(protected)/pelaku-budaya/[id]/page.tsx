@@ -33,9 +33,7 @@ export default async function PelakuBudayaDetailPage({
           <div className="flex flex-wrap items-center gap-2">
             <Badge className="bg-primary text-primary-foreground">
               <CheckCircle2 size={13} aria-hidden="true" className="mr-1" />
-              {partner.is_demo
-                ? "Mitra Demonstrasi (Pengembangan)"
-                : "Mitra Terverifikasi"}
+              {"Mitra Terverifikasi"}
             </Badge>
             <Badge>{partner.type_label}</Badge>
             {partner.average_rating !== null ? (

@@ -1,10 +1,18 @@
 "use client";
 
-import { useState, type SubmitEvent } from "react";
-import { CheckCircle2, ShieldAlert } from "lucide-react";
-import { Badge, Card } from "@/components/ui/surfaces";
+import { useMemo, useState, type SubmitEvent } from "react";
+import { RotateCcw, Shield, ShieldAlert } from "lucide-react";
 import { EmptyState } from "@/components/ui/feedback";
-import type { AccountStatus } from "../schemas";
+import { cn } from "@/lib/utils/cn";
+import { ACCOUNT_STATUS_LABELS, type AccountStatus } from "../schemas";
+import {
+  AdminConfirmDialog,
+  AdminFeedbackBanner,
+  AdminPagination,
+  AdminSortButton,
+  ariaSortValue,
+  type SortDirection,
+} from "./admin-ui";
 
 interface AdminUserItem {
   readonly id: string;
@@ -18,6 +26,50 @@ interface AdminUserItem {
   readonly created_at: string;
 }
 
+type SortKey = "full_name" | "role" | "account_status" | "created_at";
+
+const ROLE_LABELS: Record<string, string> = {
+  admin: "Administrator",
+  partner: "Mitra Budaya",
+  user: "Pengguna",
+};
+
+const dateFormat = new Intl.DateTimeFormat("id-ID", {
+  dateStyle: "medium",
+  timeZone: "Asia/Jakarta",
+});
+
+function statusBadgeClass(status: string): string {
+  if (status === "active") return "admin-badge-success";
+  if (status === "suspended") return "admin-badge-warning";
+  return "admin-badge-danger";
+}
+
+function roleBadgeClass(role: string): string {
+  if (role === "admin") return "admin-badge-gold";
+  if (role === "partner") return "admin-badge-success";
+  return "admin-badge-neutral";
+}
+
+function formatDateSafe(value: string): string {
+  if (!value) return "—";
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime())
+    ? value.slice(0, 10)
+    : dateFormat.format(parsed);
+}
+
+function initialsOf(name: string): string {
+  return (
+    (name ?? "")
+      .trim()
+      .split(/\s+/u)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("") || "U"
+  );
+}
+
 export function AdminUsersManager({
   initialItems,
 }: Readonly<{ initialItems: readonly AdminUserItem[] }>) {
@@ -25,6 +77,10 @@ export function AdminUsersManager({
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [sortKey, setSortKey] = useState<SortKey>("created_at");
+  const [sortDir, setSortDir] = useState<SortDirection>("desc");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const [selectedUser, setSelectedUser] = useState<AdminUserItem | null>(null);
   const [nextStatus, setNextStatus] = useState<AccountStatus>("suspended");
@@ -34,16 +90,46 @@ export function AdminUsersManager({
   const [notice, setNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const filtered = items.filter((u) => {
-    if (roleFilter !== "all" && u.role !== roleFilter) return false;
-    if (statusFilter !== "all" && u.account_status !== statusFilter)
-      return false;
+  const activeCount = items.filter((u) => u.account_status === "active").length;
+  const partnerCount = items.filter((u) => u.role === "partner").length;
+  const restrictedCount = items.filter(
+    (u) => u.account_status !== "active",
+  ).length;
+  const hasFilters =
+    search.trim().length > 0 || roleFilter !== "all" || statusFilter !== "all";
+
+  function toggleSort(key: SortKey) {
+    if (sortKey === key) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir("asc");
+    }
+    setPage(1);
+  }
+
+  const sorted = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      u.full_name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
-    );
-  });
+    const list = items.filter((u) => {
+      if (roleFilter !== "all" && u.role !== roleFilter) return false;
+      if (statusFilter !== "all" && u.account_status !== statusFilter)
+        return false;
+      if (!q) return true;
+      return (
+        (u.full_name ?? "").toLowerCase().includes(q) ||
+        (u.email ?? "").toLowerCase().includes(q)
+      );
+    });
+    const mult = sortDir === "asc" ? 1 : -1;
+    return [...list].sort((a, b) => {
+      if (sortKey === "created_at") {
+        return (a.created_at ?? "").localeCompare(b.created_at ?? "") * mult;
+      }
+      return (a[sortKey] ?? "").localeCompare(b[sortKey] ?? "", "id") * mult;
+    });
+  }, [items, search, roleFilter, statusFilter, sortKey, sortDir]);
+
+  const paged = sorted.slice((page - 1) * pageSize, page * pageSize);
 
   async function handleStatusSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -69,13 +155,20 @@ export function AdminUsersManager({
         setErrorMsg(json?.error?.message ?? "Status akun gagal diperbarui.");
         return;
       }
+      const nextLabel = ACCOUNT_STATUS_LABELS[nextStatus] ?? nextStatus;
       setItems((prev) =>
         prev.map((u) =>
-          u.id === selectedUser.id ? { ...u, account_status: nextStatus } : u,
+          u.id === selectedUser.id
+            ? {
+                ...u,
+                account_status: nextStatus,
+                account_status_label: nextLabel,
+              }
+            : u,
         ),
       );
       setNotice(
-        `Status akun "${selectedUser.full_name}" berhasil diperbarui menjadi ${nextStatus} dan tercatat di audit log.`,
+        `Status akun "${selectedUser.full_name}" berhasil diperbarui menjadi ${nextLabel} dan tercatat di audit log.`,
       );
       setSelectedUser(null);
       setReason("");
@@ -89,7 +182,26 @@ export function AdminUsersManager({
 
   return (
     <div className="grid gap-5">
-      <div className="flex flex-wrap items-center gap-2">
+      <dl className="admin-kpi-strip" aria-label="Ringkasan direktori pengguna">
+        <div className="admin-kpi-card">
+          <dt>Total akun</dt>
+          <dd>{items.length}</dd>
+        </div>
+        <div className="admin-kpi-card">
+          <dt>Akun aktif</dt>
+          <dd>{activeCount}</dd>
+        </div>
+        <div className="admin-kpi-card">
+          <dt>Akun mitra</dt>
+          <dd>{partnerCount}</dd>
+        </div>
+        <div className="admin-kpi-card">
+          <dt>Dibatasi</dt>
+          <dd>{restrictedCount}</dd>
+        </div>
+      </dl>
+
+      <div className="admin-toolbar">
         <label htmlFor="admin-user-search" className="sr-only">
           Cari nama atau email pengguna
         </label>
@@ -97,9 +209,12 @@ export function AdminUsersManager({
           id="admin-user-search"
           type="search"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
           placeholder="Cari nama atau email..."
-          className="ui-focus min-h-11 min-w-0 flex-1 basis-56 rounded-lg border border-input bg-background px-3 text-sm"
+          className="admin-input min-w-0 flex-1 basis-56"
         />
         <label htmlFor="admin-user-role" className="sr-only">
           Filter peran
@@ -107,13 +222,16 @@ export function AdminUsersManager({
         <select
           id="admin-user-role"
           value={roleFilter}
-          onChange={(e) => setRoleFilter(e.target.value)}
-          className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
+          onChange={(e) => {
+            setRoleFilter(e.target.value);
+            setPage(1);
+          }}
+          className="admin-input"
         >
           <option value="all">Semua Peran</option>
-          <option value="user">User</option>
-          <option value="partner">Partner</option>
-          <option value="admin">Admin</option>
+          <option value="user">Pengguna (User)</option>
+          <option value="partner">Mitra Budaya (Partner)</option>
+          <option value="admin">Administrator (Admin)</option>
         </select>
         <label htmlFor="admin-user-status" className="sr-only">
           Filter status akun
@@ -121,180 +239,323 @@ export function AdminUsersManager({
         <select
           id="admin-user-status"
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
+          className="admin-input"
         >
           <option value="all">Semua Status</option>
           <option value="active">Aktif</option>
           <option value="suspended">Ditangguhkan</option>
           <option value="deactivated">Dinonaktifkan</option>
         </select>
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearch("");
+              setRoleFilter("all");
+              setStatusFilter("all");
+              setPage(1);
+            }}
+            className="ui-focus admin-outline-link"
+          >
+            <RotateCcw size={14} aria-hidden="true" />
+            Atur ulang
+          </button>
+        )}
       </div>
 
-      {errorMsg && (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
-        >
-          {errorMsg}
-        </p>
-      )}
-      {notice && (
-        <output className="flex items-center gap-2 rounded-lg border border-primary/30 bg-surface-sage p-3 text-sm text-primary">
-          <CheckCircle2 size={16} aria-hidden="true" />
-          <span>{notice}</span>
-        </output>
+      <AdminFeedbackBanner
+        error={errorMsg}
+        notice={notice}
+        onDismissError={() => setErrorMsg(null)}
+        onDismissNotice={() => setNotice(null)}
+      />
+
+      {sorted.length === 0 ? (
+        <EmptyState title="Tidak ada pengguna yang cocok">
+          <p className="text-sm text-muted-foreground">
+            Ubah kata kunci atau filter peran/status untuk melihat data lain.
+          </p>
+        </EmptyState>
+      ) : (
+        <>
+          <div className="admin-table-wrap">
+            <table
+              className="admin-table min-w-[46rem]"
+              aria-label="Direktori pengguna platform"
+            >
+              <thead>
+                <tr>
+                  <th
+                    aria-sort={ariaSortValue(sortKey === "full_name", sortDir)}
+                  >
+                    <AdminSortButton
+                      label="Pengguna"
+                      active={sortKey === "full_name"}
+                      direction={sortDir}
+                      onClick={() => toggleSort("full_name")}
+                    />
+                  </th>
+                  <th aria-sort={ariaSortValue(sortKey === "role", sortDir)}>
+                    <AdminSortButton
+                      label="Peran"
+                      active={sortKey === "role"}
+                      direction={sortDir}
+                      onClick={() => toggleSort("role")}
+                    />
+                  </th>
+                  <th
+                    aria-sort={ariaSortValue(
+                      sortKey === "account_status",
+                      sortDir,
+                    )}
+                  >
+                    <AdminSortButton
+                      label="Status"
+                      active={sortKey === "account_status"}
+                      direction={sortDir}
+                      onClick={() => toggleSort("account_status")}
+                    />
+                  </th>
+                  <th
+                    aria-sort={ariaSortValue(sortKey === "created_at", sortDir)}
+                  >
+                    <AdminSortButton
+                      label="Bergabung"
+                      active={sortKey === "created_at"}
+                      direction={sortDir}
+                      onClick={() => toggleSort("created_at")}
+                    />
+                  </th>
+                  <th className="text-right">Tindakan</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paged.map((u) => (
+                  <tr key={u.id}>
+                    <td>
+                      <div className="flex items-center gap-3">
+                        <span className="admin-row-avatar" aria-hidden="true">
+                          {initialsOf(u.full_name)}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-semibold text-primary">
+                              {u.full_name}
+                            </span>
+                            {u.is_official_admin && (
+                              <span className="admin-badge admin-badge-gold">
+                                <Shield size={11} aria-hidden="true" />
+                                Admin Resmi
+                              </span>
+                            )}
+                          </div>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {u.email}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="grid gap-1">
+                        {u.role ? (
+                          <span
+                            className={cn(
+                              "admin-badge",
+                              roleBadgeClass(u.role),
+                            )}
+                          >
+                            {ROLE_LABELS[u.role] ?? u.role}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">
+                            —
+                          </span>
+                        )}
+                        {u.partner_status && (
+                          <span className="text-[11px] text-muted-foreground">
+                            Mitra: {u.partner_status}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      {u.account_status ? (
+                        <span
+                          className={cn(
+                            "admin-badge",
+                            statusBadgeClass(u.account_status),
+                          )}
+                        >
+                          {ACCOUNT_STATUS_LABELS[u.account_status] ??
+                            u.account_status_label ??
+                            u.account_status}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </td>
+                    <td className="stitch-mono text-xs text-muted-foreground whitespace-nowrap">
+                      {formatDateSafe(u.created_at)}
+                    </td>
+                    <td className="text-right">
+                      {u.is_official_admin ? (
+                        <span className="text-xs text-muted-foreground">
+                          Terlindungi
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setErrorMsg(null);
+                            setNotice(null);
+                            setReason("");
+                            setReauthPassword("");
+                            setSelectedUser(u);
+                            setNextStatus(
+                              u.account_status === "active"
+                                ? "suspended"
+                                : "active",
+                            );
+                          }}
+                          className="ui-focus admin-outline-link"
+                        >
+                          Kelola Status
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <AdminPagination
+            total={sorted.length}
+            page={page}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+            itemLabel="pengguna"
+          />
+        </>
       )}
 
-      {selectedUser && (
-        <Card className="grid gap-4 border-primary/40 bg-surface-sage p-5">
-          <div className="flex items-center gap-2 text-primary">
-            <ShieldAlert size={18} aria-hidden="true" />
-            <h2 className="font-display text-base font-bold">
-              Tindakan Sensitif: Ubah Status Akun &quot;{selectedUser.full_name}
-              &quot;
-            </h2>
-          </div>
+      <AdminConfirmDialog
+        open={Boolean(selectedUser)}
+        onClose={() => {
+          setSelectedUser(null);
+          setReason("");
+          setReauthPassword("");
+        }}
+        tone={nextStatus === "deactivated" ? "danger" : "warning"}
+        title={
+          selectedUser
+            ? `Ubah Status Akun: ${selectedUser.full_name}`
+            : "Ubah Status Akun"
+        }
+        description="Tindakan sensitif memerlukan alasan administratif dan konfirmasi ulang kata sandi Admin."
+      >
+        {selectedUser && (
           <form
             onSubmit={(e) => void handleStatusSubmit(e)}
-            className="grid gap-3"
+            className="grid gap-3.5"
           >
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="grid gap-1">
-                <label
-                  htmlFor="target-status"
-                  className="text-xs font-semibold"
-                >
-                  Status Baru
-                </label>
-                <select
-                  id="target-status"
-                  value={nextStatus}
-                  onChange={(e) =>
-                    setNextStatus(e.target.value as AccountStatus)
-                  }
-                  className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-                >
-                  <option value="active">Aktif (active)</option>
-                  <option value="suspended">Tangguhkan (suspended)</option>
-                  <option value="deactivated">Nonaktifkan (deactivated)</option>
-                </select>
-              </div>
-              <div className="grid gap-1">
-                <label
-                  htmlFor="admin-reauth-pw"
-                  className="text-xs font-semibold"
-                >
-                  Konfirmasi Kata Sandi Admin (Reauthentication)
-                </label>
-                <input
-                  id="admin-reauth-pw"
-                  type="password"
-                  required
-                  minLength={6}
-                  value={reauthPassword}
-                  onChange={(e) => setReauthPassword(e.target.value)}
-                  className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-                />
-              </div>
+            <div className="flex items-start gap-2.5 rounded-lg border border-[#e6d19a] bg-[#fbf4e4] p-3 text-xs text-[#7a5610]">
+              <ShieldAlert
+                size={16}
+                className="mt-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              <span>
+                Perubahan status <strong>{selectedUser.email}</strong> dicatat
+                permanen di audit log dan mengirimkan notifikasi ke pengguna.
+              </span>
+            </div>
+            <div className="grid gap-1">
+              <label htmlFor="target-status" className="text-xs font-semibold">
+                Status Baru
+              </label>
+              <select
+                id="target-status"
+                value={nextStatus}
+                onChange={(e) => setNextStatus(e.target.value as AccountStatus)}
+                className="admin-input w-full"
+              >
+                <option value="active">Aktif</option>
+                <option value="suspended">Ditangguhkan</option>
+                <option value="deactivated">Dinonaktifkan</option>
+              </select>
             </div>
             <div className="grid gap-1">
               <label htmlFor="status-reason" className="text-xs font-semibold">
-                Alasan Administratif (wajib untuk audit log)
+                Alasan Administratif (min. 5 karakter)
               </label>
               <input
                 id="status-reason"
                 required
                 minLength={5}
+                placeholder="Contoh: Penangguhan sementara atas permintaan pemilik akun..."
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
+                className="admin-input w-full"
               />
             </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="submit"
-                disabled={busy}
-                className="ui-focus min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+            <div className="grid gap-1">
+              <label
+                htmlFor="admin-reauth-pw"
+                className="text-xs font-semibold"
               >
-                {busy ? "Memproses..." : "Konfirmasi Perubahan Status"}
-              </button>
+                Konfirmasi Kata Sandi Admin
+              </label>
+              <input
+                id="admin-reauth-pw"
+                type="password"
+                required
+                minLength={6}
+                autoComplete="current-password"
+                value={reauthPassword}
+                onChange={(e) => setReauthPassword(e.target.value)}
+                className="admin-input w-full"
+              />
+            </div>
+            {errorMsg && (
+              <p
+                role="alert"
+                className="rounded-md bg-[#fdeceb] px-3 py-2 text-xs font-medium text-[#8f1d18]"
+              >
+                {errorMsg}
+              </p>
+            )}
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setSelectedUser(null)}
-                className="ui-focus min-h-11 rounded-full border border-border bg-background px-5 text-sm font-semibold"
+                onClick={() => {
+                  setSelectedUser(null);
+                  setReason("");
+                  setReauthPassword("");
+                }}
+                className="ui-focus admin-outline-link"
               >
                 Batal
               </button>
+              <button
+                type="submit"
+                disabled={busy}
+                className={
+                  nextStatus === "deactivated"
+                    ? "ui-focus admin-btn-danger-solid"
+                    : "ui-focus admin-btn-primary"
+                }
+              >
+                {busy ? "Memproses..." : "Konfirmasi Perubahan"}
+              </button>
             </div>
           </form>
-        </Card>
-      )}
-
-      {filtered.length === 0 ? (
-        <EmptyState title="Tidak ada pengguna yang cocok">
-          <p>
-            Ubah kata kunci atau filter peran/status untuk melihat data lain.
-          </p>
-        </EmptyState>
-      ) : (
-        <ul
-          className="admin-records rounded-xl border border-border bg-background"
-          role="list"
-          aria-label="Direktori pengguna"
-        >
-          {filtered.map((u) => (
-            <li
-              key={u.id}
-              className="flex flex-wrap items-center justify-between gap-3 p-4"
-            >
-              <div className="grid min-w-0 gap-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-display text-base font-bold text-primary">
-                    {u.full_name}
-                  </span>
-                  {u.role && (
-                    <Badge className="bg-surface-sage text-primary">
-                      {u.role}
-                    </Badge>
-                  )}
-                  {u.account_status && (
-                    <Badge className="border border-border bg-background text-foreground">
-                      {u.account_status_label || u.account_status}
-                    </Badge>
-                  )}
-                  {u.is_official_admin && (
-                    <Badge className="bg-primary text-primary-foreground">
-                      Admin Resmi Terlindungi
-                    </Badge>
-                  )}
-                </div>
-                <p className="break-words text-xs text-muted-foreground">
-                  {u.email} · Bergabung{" "}
-                  {(u.created_at ?? "").slice(0, 10) || "—"}
-                  {u.partner_status
-                    ? ` · Status Mitra: ${u.partner_status}`
-                    : ""}
-                </p>
-              </div>
-              {!u.is_official_admin && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedUser(u);
-                    setNextStatus(
-                      u.account_status === "active" ? "suspended" : "active",
-                    );
-                  }}
-                  className="ui-focus admin-outline-link"
-                >
-                  Kelola Status
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+        )}
+      </AdminConfirmDialog>
     </div>
   );
 }

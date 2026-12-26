@@ -16,7 +16,7 @@ const angklungWorkshop = workshopPreviewsSeed[0];
 const samanWorkshop = workshopPreviewsSeed[3];
 
 type LoginVariant =
-  "applicant" | "applicant2" | "mentor-angklung" | "mentor-batik";
+  "applicant" | "applicant2" | "mentor-angklung" | "mentor-batik" | "admin";
 
 async function loginAs(page: Page, variant: LoginVariant) {
   await page.goto("/masuk");
@@ -27,7 +27,9 @@ async function loginAs(page: Page, variant: LoginVariant) {
     .getByLabel("Kata sandi", { exact: true })
     .fill("LocalFixturePassword!");
   await page.getByRole("button", { name: "Masuk", exact: true }).click();
-  if (variant.startsWith("mentor-")) {
+  if (variant === "admin") {
+    await expect(page).toHaveURL(/\/admin$/);
+  } else if (variant.startsWith("mentor-")) {
     await expect(page).toHaveURL(/\/mitra$/);
   } else {
     await expect(page).toHaveURL(/\/beranda$/);
@@ -105,7 +107,9 @@ test.describe
     await expect(page.getByText("Menampilkan 8 dari 8 workshop")).toBeVisible();
     await expect(page.getByText("Bermain Angklung Bersama")).toBeVisible();
     await expect(page.getByText("Pengenalan Tari Saman")).toBeVisible();
-    await expect(page.getByText("Workshop Demonstrasi").first()).toBeVisible();
+    await expect(
+      page.getByText("Workshop Demonstrasi", { exact: true }),
+    ).toHaveCount(0);
     await assertNoHorizontalOverflow(page);
     await assertAccessible(page);
     await page.screenshot({
@@ -139,7 +143,10 @@ test.describe
       .click();
     await expect(page).toHaveURL(/\/workshop\/reservasi\/[0-9a-f-]+$/);
     await expect(page.getByText("Terkonfirmasi").first()).toBeVisible();
-    await expect(page.getByText("Gratis (tanpa Midtrans)")).toBeVisible();
+    await expect(
+      page.getByText("Gratis", { exact: true }).first(),
+    ).toBeVisible();
+    await expect(page.getByText(/Mode pengujian/)).toHaveCount(0);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "05-booking-free-confirmed.png"),
       fullPage: true,
@@ -170,8 +177,8 @@ test.describe
       page.getByRole("heading", { level: 1, name: angklungWorkshop.title }),
     ).toBeVisible();
     await expect(
-      page.getByText("Pembayaran Simulasi — Midtrans Sandbox").first(),
-    ).toBeVisible();
+      page.getByText("Pembayaran Simulasi", { exact: false }),
+    ).toHaveCount(0);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "07-workshop-detail-paid.png"),
       fullPage: true,
@@ -180,6 +187,9 @@ test.describe
     await page.getByRole("button", { name: "Lanjut ke Checkout" }).click();
     await expect(page).toHaveURL(/\/workshop\/reservasi\/([0-9a-f-]+)$/);
     const paidBookingId = page.url().split("/").at(-1)!;
+    await expect(
+      page.getByText("Mode pengujian. Pembayaran ini tidak memindahkan uang."),
+    ).toBeVisible();
     await expect(page.getByText("Menunggu Pembayaran").first()).toBeVisible();
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "08-checkout-awaiting-payment.png"),
@@ -259,6 +269,35 @@ test.describe
     expect(crossRead.status()).toBe(404);
     await ctx2.close();
 
+    // The fixture Status API advances pending → paid → paid → partial refund.
+    const reconcile = async (expectedStatus: string) => {
+      const outcome = await page.request.post(
+        "/api/v1/payments/midtrans/webhook",
+        {
+          data: {
+            order_id: orderId,
+            status_code: "200",
+            gross_amount: "50000.00",
+            signature_key: signWebhook(orderId, "200", "50000.00"),
+          },
+        },
+      );
+      expect(outcome.status()).toBe(200);
+      expect((await outcome.json()).data.reconciled_status).toBe(
+        expectedStatus,
+      );
+    };
+
+    await reconcile("pending");
+    await reconcile("confirmed");
+    await reconcile("confirmed");
+    const paidBooking = await page.request.get(
+      `/api/v1/bookings/${paidBookingId}`,
+    );
+    expect(paidBooking.status()).toBe(200);
+    const paid = (await paidBooking.json()).data.booking;
+    expect(paid.ticket.ticket_code).toMatch(/^WRS-/);
+
     // 6. Aktivitas Saya & Cultural Archive integration checks
     await page.goto("/aktivitas");
     await expect(
@@ -303,6 +342,57 @@ test.describe
     });
     const partnerPage = await partnerCtx.newPage();
     await loginAs(partnerPage, "mentor-angklung");
+
+    await partnerPage.goto("/mitra/transaksi");
+    const partnerBalance = partnerPage
+      .getByRole("definition")
+      .filter({ hasText: /^Rp45\.000$/ });
+    await expect(partnerBalance.first()).toBeVisible();
+    await expect(
+      partnerPage.getByRole("row", { name: /Bermain Angklung Bersama/ }),
+    ).toContainText("Rp5.000");
+    await expect(
+      partnerPage.getByRole("heading", { name: /Grafik pendapatan/ }),
+    ).toBeVisible();
+    await assertNoHorizontalOverflow(partnerPage);
+    await assertAccessible(partnerPage);
+
+    await reconcile("refunded");
+    await reconcile("refunded");
+    await partnerPage.reload();
+    await expect(
+      partnerPage
+        .getByRole("definition")
+        .filter({ hasText: /^Rp36\.000$/ })
+        .first(),
+    ).toBeVisible();
+    await expect(
+      partnerPage.getByRole("row", { name: /Bermain Angklung Bersama/ }),
+    ).toContainText("Rp10.000");
+
+    await partnerPage.getByLabel("Status pembayaran").selectOption("pending");
+    await partnerPage.getByRole("button", { name: "Terapkan filter" }).click();
+    await expect(
+      partnerPage.getByText("Tidak ada pembayaran workshop untuk filter ini."),
+    ).toBeVisible();
+    await expect(
+      partnerPage.getByRole("definition").filter({ hasText: /^Rp36\.000$/ }),
+    ).toBeVisible();
+
+    const adminCtx = await browser.newContext({ baseURL: origin });
+    const adminPage = await adminCtx.newPage();
+    await loginAs(adminPage, "admin");
+    await adminPage.goto("/admin/transaksi");
+    await expect(
+      adminPage
+        .getByRole("definition")
+        .filter({ hasText: /^Rp4\.000$/ })
+        .first(),
+    ).toBeVisible();
+    await expect(
+      adminPage.getByRole("row", { name: /Bermain Angklung Bersama/ }),
+    ).toContainText("Rp10.000");
+    await adminCtx.close();
 
     await partnerPage.goto("/mitra/workshop");
     await expect(

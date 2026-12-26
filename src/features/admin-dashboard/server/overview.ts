@@ -3,6 +3,79 @@ import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
 import { computeAdminFinancialSummary } from "../schemas";
 import { resolveAiRuntimeConfig } from "@/lib/ai/config";
 
+export interface AdminHeaderAlerts {
+  readonly pending_partners: number;
+  readonly pending_cultures: number;
+  readonly pending_courses: number;
+  readonly pending_programs: number;
+  readonly pending_reviews: number;
+  readonly transactions_needs_review: number;
+  readonly total_alerts: number;
+}
+
+export const EMPTY_ADMIN_HEADER_ALERTS: AdminHeaderAlerts = {
+  pending_partners: 0,
+  pending_cultures: 0,
+  pending_courses: 0,
+  pending_programs: 0,
+  pending_reviews: 0,
+  transactions_needs_review: 0,
+  total_alerts: 0,
+};
+
+export async function readAdminHeaderAlerts(): Promise<AdminHeaderAlerts> {
+  const admin = createPrivilegedSupabaseClient();
+  const [partners, cultures, courses, programs, reviews, txs] =
+    await Promise.all([
+      admin
+        .from("partner_verifications")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "pending"),
+      admin
+        .from("cultures")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "pending_review"),
+      admin
+        .from("courses")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "pending_review"),
+      admin
+        .from("programs")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "pending_review"),
+      admin
+        .from("reviews")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "pending"),
+      admin
+        .from("transactions")
+        .select("id", { count: "exact", head: true })
+        .in("status", ["under_review", "review_required"]),
+    ]);
+
+  const pending_partners = partners.count ?? 0;
+  const pending_cultures = cultures.count ?? 0;
+  const pending_courses = courses.count ?? 0;
+  const pending_programs = programs.count ?? 0;
+  const pending_reviews = reviews.count ?? 0;
+  const transactions_needs_review = txs.count ?? 0;
+  return {
+    pending_partners,
+    pending_cultures,
+    pending_courses,
+    pending_programs,
+    pending_reviews,
+    transactions_needs_review,
+    total_alerts:
+      pending_partners +
+      pending_cultures +
+      pending_courses +
+      pending_programs +
+      pending_reviews +
+      transactions_needs_review,
+  };
+}
+
 export async function readAdminOverviewData() {
   const admin = createPrivilegedSupabaseClient();
 
@@ -226,7 +299,7 @@ export async function readAdminPlatformStatistics(
     admin.from("culture_sources").select("id, verification_status"),
     admin.from("regeneration_needs").select("id, priority_level, status"),
     admin.from("courses").select("id, status"),
-    admin.from("learning_progress").select("id, user_id, status"),
+    admin.from("learning_progress").select("id, user_id, status, created_at"),
     admin.from("programs").select("id, type, status"),
     cutoff
       ? admin
@@ -321,8 +394,150 @@ export async function readAdminPlatformStatistics(
   const aiSuccessRate =
     aiLogs.length > 0 ? Math.round((aiCompleted / aiLogs.length) * 100) : 0;
 
+  // Real role composition from profiles (handles partial/missing role safely)
+  const roleBuckets = {
+    user: 0,
+    partner: 0,
+    admin: 0,
+    other: 0,
+  };
+  for (const p of profiles) {
+    if (p.role === "user") roleBuckets.user += 1;
+    else if (p.role === "partner") roleBuckets.partner += 1;
+    else if (p.role === "admin") roleBuckets.admin += 1;
+    else roleBuckets.other += 1;
+  }
+  const usersByRole = [
+    { label: "Pengguna", count: roleBuckets.user, color: "#1a3a2e" },
+    { label: "Mitra Budaya", count: roleBuckets.partner, color: "#b4821a" },
+    { label: "Administrator", count: roleBuckets.admin, color: "#2d6a4f" },
+    ...(roleBuckets.other > 0
+      ? [{ label: "Lainnya", count: roleBuckets.other, color: "#6b9e86" }]
+      : []),
+  ];
+
+  // Real 6-bucket chronological activity trend in Asia/Jakarta (WIB)
+  const nowMs = Date.now();
+  const shortDayFmt = new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "short",
+    timeZone: "Asia/Jakarta",
+  });
+  const shortMonthFmt = new Intl.DateTimeFormat("id-ID", {
+    month: "short",
+    year: "2-digit",
+    timeZone: "Asia/Jakarta",
+  });
+  const trendBuckets: {
+    label: string;
+    startMs: number;
+    endMs: number;
+    users: number;
+    learning: number;
+    ai: number;
+    activities: number;
+    total: number;
+  }[] = [];
+
+  if (period === "30d" || period === "90d") {
+    const daysPerBucket = period === "30d" ? 5 : 15;
+    const spanMs = daysPerBucket * 86_400_000;
+    const endAnchor = nowMs + 1;
+    for (let i = 5; i >= 0; i--) {
+      const endMs = endAnchor - i * spanMs;
+      const startMs = endMs - spanMs;
+      trendBuckets.push({
+        label: shortDayFmt.format(new Date(endMs - 1)),
+        startMs,
+        endMs,
+        users: 0,
+        learning: 0,
+        ai: 0,
+        activities: 0,
+        total: 0,
+      });
+    }
+  } else {
+    const nowDate = new Date(nowMs);
+    const wibYear = Number(
+      new Intl.DateTimeFormat("en-US", {
+        year: "numeric",
+        timeZone: "Asia/Jakarta",
+      }).format(nowDate),
+    );
+    const wibMonth = Number(
+      new Intl.DateTimeFormat("en-US", {
+        month: "numeric",
+        timeZone: "Asia/Jakarta",
+      }).format(nowDate),
+    );
+    for (let i = 5; i >= 0; i--) {
+      const mStart = new Date(Date.UTC(wibYear, wibMonth - 1 - i, 1, -7, 0, 0));
+      const mEnd = new Date(Date.UTC(wibYear, wibMonth - i, 1, -7, 0, 0));
+      trendBuckets.push({
+        label: shortMonthFmt.format(new Date(mStart.getTime() + 86_400_000)),
+        startMs: mStart.getTime(),
+        endMs: mEnd.getTime(),
+        users: 0,
+        learning: 0,
+        ai: 0,
+        activities: 0,
+        total: 0,
+      });
+    }
+  }
+
+  function addToBucket(
+    isoValue: string | null | undefined,
+    field: "users" | "learning" | "ai" | "activities",
+  ) {
+    if (!isoValue) return;
+    const ts = Date.parse(isoValue);
+    if (Number.isNaN(ts)) return;
+    const bucket = trendBuckets.find((b) => ts >= b.startMs && ts < b.endMs);
+    if (bucket) {
+      bucket[field] += 1;
+      bucket.total += 1;
+    }
+  }
+
+  for (const p of profiles) {
+    addToBucket((p as { created_at?: string | null }).created_at, "users");
+  }
+  for (const lp of progress) {
+    addToBucket((lp as { created_at?: string | null }).created_at, "learning");
+  }
+  for (const log of aiLogs) {
+    addToBucket((log as { created_at?: string | null }).created_at, "ai");
+  }
+  for (const app of apps) {
+    addToBucket(
+      (app as { created_at?: string | null }).created_at,
+      "activities",
+    );
+  }
+  for (const bk of bookings) {
+    addToBucket(
+      (bk as { created_at?: string | null }).created_at,
+      "activities",
+    );
+  }
+
+  const activityTrend = trendBuckets.map(
+    ({ label, users, learning, ai, activities, total }) => ({
+      label,
+      users,
+      learning,
+      ai,
+      activities,
+      total,
+    }),
+  );
+
   return {
     period,
+    users_by_role: usersByRole,
+    activity_trend: activityTrend,
     users_and_partners: {
       total_users: profiles.length,
       active_users: profiles.filter((p) => p.account_status === "active")
@@ -353,6 +568,7 @@ export async function readAdminPlatformStatistics(
       ).length,
       learners_count: distinctLearners,
       completed_lessons_count: completedLessons.length,
+      total_progress_records: progress.length,
       completion_rate:
         progress.length > 0
           ? Math.round((completedLessons.length / progress.length) * 100)
@@ -389,6 +605,7 @@ export async function readAdminPlatformStatistics(
     },
     ai: {
       total_requests: aiLogs.length,
+      completed_requests: aiCompleted,
       success_rate: aiSuccessRate,
       helpful_feedback: aiLogs.filter((l) => l.feedback_rating === 1).length,
       needs_improvement_feedback: aiLogs.filter((l) => l.feedback_rating === -1)

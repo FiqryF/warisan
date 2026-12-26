@@ -185,10 +185,12 @@ test.describe.serial("Phase 7.13 — Partner Dashboard E2E", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: /Transaksi & Penghasilan Mitra/i,
+        name: /Transaksi dan pendapatan Mitra/i,
       }),
     ).toBeVisible();
-    await expect(page.getByText(/Midtrans Snap Sandbox/i)).toBeVisible();
+    await expect(
+      page.getByText(/Saldo merupakan dana simulasi/i),
+    ).toBeVisible();
     await assertNoHorizontalOverflow(page);
     await assertAccessible(page);
     await page.screenshot({

@@ -49,6 +49,13 @@
   border-bottom: 1px solid var(--border-hairline, #e4dfd4);
 }
 
+.user-discovery.hero-header-shell .user-topbar[data-solid="false"] {
+  background: linear-gradient(rgb(18 43 34 / 0.8), transparent);
+  background-repeat: no-repeat;
+  border-bottom: 0;
+  box-shadow: none;
+}
+
 .user-discovery:not(.home-shell) .user-content {
   gap: clamp(20px, 3.6vw, 44px);
   max-width: 1280px;
@@ -242,7 +249,8 @@
   }
   .hero-header-shell .user-topbar[data-solid="false"] {
     background: linear-gradient(rgb(18 43 34 / 0.8), transparent);
-    border-bottom-color: transparent;
+    background-repeat: no-repeat;
+    border-bottom: 0;
     color: var(--bg-canvas, #faf8f3);
     box-shadow: none;
   }

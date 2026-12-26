@@ -296,8 +296,8 @@ export function ProfileWorkspace({
               Perbarui Informasi Profil
             </h2>
             <p className="text-xs leading-5 text-[var(--ink-secondary)]">
-              Peran dan status akun dikelola secara aman oleh server. Anda hanya
-              dapat memperbarui informasi profil milik Anda sendiri.
+              Perbarui nama, foto, dan informasi yang Anda tampilkan pada
+              profil.
             </p>
           </div>
 

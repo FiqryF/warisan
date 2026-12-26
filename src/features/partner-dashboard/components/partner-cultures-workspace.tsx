@@ -1,9 +1,14 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
-import { CheckCircle2, MapPin, Plus, Send } from "lucide-react";
-import { Badge, Card } from "@/components/ui/surfaces";
-import { EmptyState } from "@/components/ui/feedback";
+import { Compass, MapPin, Plus, Search, Send } from "lucide-react";
+import {
+  PartnerConfirmDialog,
+  PartnerEmptyPanel,
+  PartnerFeedbackBanner,
+  PartnerPagination,
+  PartnerStatusBadge,
+} from "./partner-ui";
 
 interface CultureCategoryOption {
   readonly id: string;
@@ -32,6 +37,8 @@ interface PartnerCultureItem {
   } | null;
 }
 
+const PAGE_SIZE = 8;
+
 export function PartnerCulturesWorkspace({
   initialItems,
   categories,
@@ -42,6 +49,7 @@ export function PartnerCulturesWorkspace({
   const [items, setItems] = useState<PartnerCultureItem[]>([...initialItems]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(1);
   const [showForm, setShowForm] = useState(false);
 
   const [name, setName] = useState("");
@@ -58,6 +66,12 @@ export function PartnerCulturesWorkspace({
   const [sourcePublisher, setSourcePublisher] = useState("");
   const [sourceUrl, setSourceUrl] = useState("https://");
 
+  const [pendingAction, setPendingAction] = useState<{
+    id: string;
+    name: string;
+    action: "submit_review" | "archive";
+  } | null>(null);
+
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -71,6 +85,13 @@ export function PartnerCulturesWorkspace({
       item.category_name.toLowerCase().includes(q)
     );
   });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pagedItems = filtered.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
 
   async function refreshList() {
     const res = await fetch("/api/v1/partner/cultures", { cache: "no-store" });
@@ -129,7 +150,7 @@ export function PartnerCulturesWorkspace({
       setSourcePublisher("");
       setSourceUrl("https://");
       setNotice(
-        "Draf konten budaya berhasil dibuat (status: Draf). Draf tidak tampil publik sebelum diajukan dan disetujui Admin.",
+        "Draf konten budaya berhasil disimpan. Ajukan peninjauan agar dapat ditayangkan di Arsip Budaya publik.",
       );
     } catch {
       setErrorMsg("Gangguan jaringan saat menyimpan draf konten budaya.");
@@ -159,39 +180,53 @@ export function PartnerCulturesWorkspace({
       await refreshList();
       setNotice(
         action === "submit_review"
-          ? "Konten diajukan ke antrean moderasi Admin WARISAN."
-          : "Konten berhasil diarsipkan.",
+          ? "Konten budaya berhasil diajukan ke antrean moderasi Admin."
+          : "Konten budaya berhasil diarsipkan.",
       );
     } catch {
       setErrorMsg("Gangguan jaringan saat memperbarui status konten.");
     } finally {
       setBusy(false);
+      setPendingAction(null);
     }
   }
 
   return (
-    <div className="grid gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <label htmlFor="culture-search" className="sr-only">
-            Cari konten budaya
-          </label>
-          <input
-            id="culture-search"
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari nama atau kategori..."
-            className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-          />
+    <div className="grid gap-4">
+      <div className="partner-toolbar">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <div className="relative min-w-0 flex-1 sm:max-w-xs">
+            <Search
+              size={14}
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <label htmlFor="culture-search" className="sr-only">
+              Cari konten budaya
+            </label>
+            <input
+              id="culture-search"
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Cari nama atau kategori..."
+              className="partner-input pl-9"
+            />
+          </div>
           <label htmlFor="culture-status-filter" className="sr-only">
             Filter status konten
           </label>
           <select
             id="culture-status-filter"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            className="partner-select w-auto min-w-[160px]"
           >
             <option value="all">Semua Status</option>
             <option value="draft">Draf</option>
@@ -205,7 +240,7 @@ export function PartnerCulturesWorkspace({
         <button
           type="button"
           onClick={() => setShowForm((v) => !v)}
-          className="ui-focus inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground"
+          className="ui-focus partner-btn-primary"
         >
           <Plus size={16} aria-hidden="true" />
           <span>{showForm ? "Tutup Formulir" : "Buat Draf Budaya"}</span>
@@ -213,296 +248,328 @@ export function PartnerCulturesWorkspace({
       </div>
 
       {errorMsg && (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
-        >
-          {errorMsg}
-        </p>
+        <PartnerFeedbackBanner
+          tone="error"
+          message={errorMsg}
+          onDismiss={() => setErrorMsg(null)}
+        />
       )}
       {notice && (
-        <output className="flex items-center gap-2 rounded-lg border border-primary/30 bg-surface-sage p-3 text-sm text-primary">
-          <CheckCircle2 size={16} aria-hidden="true" />
-          <span>{notice}</span>
-        </output>
+        <PartnerFeedbackBanner
+          tone="success"
+          message={notice}
+          onDismiss={() => setNotice(null)}
+        />
       )}
 
       {showForm && (
-        <Card className="grid gap-4 bg-surface-sage p-5">
-          <h2 className="font-display text-lg font-bold text-primary">
-            Buat Draf Konten Budaya Baru
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Setiap draf baru disimpan sebagai <strong>Draf</strong> privat
-            (tidak tampil di Arsip Budaya, Peta publik, Global Search, maupun
-            AI) hingga diajukan dan disetujui Admin. Status prioritas regenerasi
-            tetap <strong>Belum dinilai (DD-014)</strong>.
-          </p>
-          <form onSubmit={(e) => void handleCreate(e)} className="grid gap-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-1">
-                <label
-                  htmlFor="new-culture-name"
-                  className="text-sm font-semibold"
-                >
-                  Nama Budaya
-                </label>
-                <input
-                  id="new-culture-name"
-                  required
-                  minLength={3}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-                />
-              </div>
-              <div className="grid gap-1">
-                <label
-                  htmlFor="new-culture-cat"
-                  className="text-sm font-semibold"
-                >
-                  Kategori Budaya
-                </label>
-                <select
-                  id="new-culture-cat"
-                  value={categoryId}
-                  onChange={(e) => setCategoryId(e.target.value)}
-                  className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-                >
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+        <div className="partner-panel partner-panel-body">
+          <header className="grid gap-1 border-b border-border pb-3">
+            <h2 className="font-display text-lg font-semibold text-foreground">
+              Buat Draf Konten Budaya Baru
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Draf disimpan secara privat hingga diajukan dan disetujui Admin.
+            </p>
+          </header>
 
-            <div className="grid gap-1">
-              <label
-                htmlFor="new-culture-desc"
-                className="text-sm font-semibold"
-              >
-                Deskripsi Budaya (min. 30 karakter)
-              </label>
-              <textarea
-                id="new-culture-desc"
-                required
-                minLength={30}
-                rows={3}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="ui-focus rounded-lg border border-input bg-background p-3 text-sm"
-              />
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-1">
+          <form onSubmit={(e) => void handleCreate(e)} className="grid gap-5">
+            <div className="partner-form-section">
+              <p className="partner-form-section-title">
+                1. Identitas &amp; Narasi Budaya
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="partner-field">
+                  <label
+                    htmlFor="new-culture-name"
+                    className="partner-field-label"
+                  >
+                    Nama Budaya
+                  </label>
+                  <input
+                    id="new-culture-name"
+                    required
+                    minLength={3}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="partner-input"
+                  />
+                </div>
+                <div className="partner-field">
+                  <label
+                    htmlFor="new-culture-cat"
+                    className="partner-field-label"
+                  >
+                    Kategori Budaya
+                  </label>
+                  <select
+                    id="new-culture-cat"
+                    value={categoryId}
+                    onChange={(e) => setCategoryId(e.target.value)}
+                    className="partner-select"
+                  >
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="partner-field">
                 <label
-                  htmlFor="new-culture-history"
-                  className="text-sm font-semibold"
+                  htmlFor="new-culture-desc"
+                  className="partner-field-label"
                 >
-                  Sejarah Singkat (Opsional)
+                  Deskripsi Budaya (min. 30 karakter)
                 </label>
                 <textarea
-                  id="new-culture-history"
-                  rows={2}
-                  value={history}
-                  onChange={(e) => setHistory(e.target.value)}
-                  className="ui-focus rounded-lg border border-input bg-background p-3 text-sm"
+                  id="new-culture-desc"
+                  required
+                  minLength={30}
+                  rows={3}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="partner-textarea"
                 />
               </div>
-              <div className="grid gap-1">
-                <label
-                  htmlFor="new-culture-phil"
-                  className="text-sm font-semibold"
-                >
-                  Filosofi &amp; Makna (Opsional)
-                </label>
-                <textarea
-                  id="new-culture-phil"
-                  rows={2}
-                  value={philosophy}
-                  onChange={(e) => setPhilosophy(e.target.value)}
-                  className="ui-focus rounded-lg border border-input bg-background p-3 text-sm"
-                />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="partner-field">
+                  <label
+                    htmlFor="new-culture-history"
+                    className="partner-field-label"
+                  >
+                    Sejarah Singkat (Opsional)
+                  </label>
+                  <textarea
+                    id="new-culture-history"
+                    rows={2}
+                    value={history}
+                    onChange={(e) => setHistory(e.target.value)}
+                    className="partner-textarea"
+                  />
+                </div>
+                <div className="partner-field">
+                  <label
+                    htmlFor="new-culture-phil"
+                    className="partner-field-label"
+                  >
+                    Filosofi &amp; Makna (Opsional)
+                  </label>
+                  <textarea
+                    id="new-culture-phil"
+                    rows={2}
+                    value={philosophy}
+                    onChange={(e) => setPhilosophy(e.target.value)}
+                    className="partner-textarea"
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="grid gap-1">
-                <label
-                  htmlFor="new-culture-loc"
-                  className="text-sm font-semibold"
-                >
-                  Nama Lokasi Geografis
-                </label>
-                <input
-                  id="new-culture-loc"
-                  required
-                  value={locationName}
-                  onChange={(e) => setLocationName(e.target.value)}
-                  className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-                />
+            <div className="partner-form-section">
+              <p className="partner-form-section-title">
+                2. Lokasi &amp; Koordinat Geografis
+              </p>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="partner-field">
+                  <label
+                    htmlFor="new-culture-loc"
+                    className="partner-field-label"
+                  >
+                    Nama Lokasi
+                  </label>
+                  <input
+                    id="new-culture-loc"
+                    required
+                    value={locationName}
+                    onChange={(e) => setLocationName(e.target.value)}
+                    className="partner-input"
+                  />
+                </div>
+                <div className="partner-field">
+                  <label
+                    htmlFor="new-culture-prov"
+                    className="partner-field-label"
+                  >
+                    Provinsi
+                  </label>
+                  <input
+                    id="new-culture-prov"
+                    required
+                    value={province}
+                    onChange={(e) => setProvince(e.target.value)}
+                    className="partner-input"
+                  />
+                </div>
+                <div className="partner-field">
+                  <label
+                    htmlFor="new-culture-city"
+                    className="partner-field-label"
+                  >
+                    Kota / Kabupaten
+                  </label>
+                  <input
+                    id="new-culture-city"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    className="partner-input"
+                  />
+                </div>
               </div>
-              <div className="grid gap-1">
-                <label
-                  htmlFor="new-culture-prov"
-                  className="text-sm font-semibold"
-                >
-                  Provinsi
-                </label>
-                <input
-                  id="new-culture-prov"
-                  required
-                  value={province}
-                  onChange={(e) => setProvince(e.target.value)}
-                  className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-                />
-              </div>
-              <div className="grid gap-1">
-                <label
-                  htmlFor="new-culture-city"
-                  className="text-sm font-semibold"
-                >
-                  Kota / Kabupaten
-                </label>
-                <input
-                  id="new-culture-city"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-                />
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-1">
-                <label
-                  htmlFor="new-culture-lat"
-                  className="text-sm font-semibold"
-                >
-                  Lintang / Latitude (-11 s.d. 6)
-                </label>
-                <input
-                  id="new-culture-lat"
-                  type="number"
-                  step="0.000001"
-                  min={-11}
-                  max={6}
-                  required
-                  value={latitude}
-                  onChange={(e) => setLatitude(e.target.value)}
-                  className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-                />
-              </div>
-              <div className="grid gap-1">
-                <label
-                  htmlFor="new-culture-lng"
-                  className="text-sm font-semibold"
-                >
-                  Bujur / Longitude (95 s.d. 141)
-                </label>
-                <input
-                  id="new-culture-lng"
-                  type="number"
-                  step="0.000001"
-                  min={95}
-                  max={141}
-                  required
-                  value={longitude}
-                  onChange={(e) => setLongitude(e.target.value)}
-                  className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-                />
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="grid gap-1">
-                <label
-                  htmlFor="new-culture-src-title"
-                  className="text-sm font-semibold"
-                >
-                  Judul Referensi Sumber
-                </label>
-                <input
-                  id="new-culture-src-title"
-                  required
-                  value={sourceTitle}
-                  onChange={(e) => setSourceTitle(e.target.value)}
-                  className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-                />
-              </div>
-              <div className="grid gap-1">
-                <label
-                  htmlFor="new-culture-src-pub"
-                  className="text-sm font-semibold"
-                >
-                  Penerbit / Lembaga
-                </label>
-                <input
-                  id="new-culture-src-pub"
-                  required
-                  value={sourcePublisher}
-                  onChange={(e) => setSourcePublisher(e.target.value)}
-                  className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-                />
-              </div>
-              <div className="grid gap-1">
-                <label
-                  htmlFor="new-culture-src-url"
-                  className="text-sm font-semibold"
-                >
-                  URL Sumber Rujukan
-                </label>
-                <input
-                  id="new-culture-src-url"
-                  type="url"
-                  required
-                  value={sourceUrl}
-                  onChange={(e) => setSourceUrl(e.target.value)}
-                  className="ui-focus min-h-11 rounded-lg border border-input bg-background px-3 text-sm"
-                />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="partner-field">
+                  <label
+                    htmlFor="new-culture-lat"
+                    className="partner-field-label"
+                  >
+                    Lintang / Latitude (-11 s.d. 6)
+                  </label>
+                  <input
+                    id="new-culture-lat"
+                    type="number"
+                    step="0.000001"
+                    min={-11}
+                    max={6}
+                    required
+                    value={latitude}
+                    onChange={(e) => setLatitude(e.target.value)}
+                    className="partner-input partner-mono"
+                  />
+                </div>
+                <div className="partner-field">
+                  <label
+                    htmlFor="new-culture-lng"
+                    className="partner-field-label"
+                  >
+                    Bujur / Longitude (95 s.d. 141)
+                  </label>
+                  <input
+                    id="new-culture-lng"
+                    type="number"
+                    step="0.000001"
+                    min={95}
+                    max={141}
+                    required
+                    value={longitude}
+                    onChange={(e) => setLongitude(e.target.value)}
+                    className="partner-input partner-mono"
+                  />
+                </div>
               </div>
             </div>
 
-            <div>
+            <div className="partner-form-section">
+              <p className="partner-form-section-title">3. Referensi Sumber</p>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="partner-field">
+                  <label
+                    htmlFor="new-culture-src-title"
+                    className="partner-field-label"
+                  >
+                    Judul Referensi
+                  </label>
+                  <input
+                    id="new-culture-src-title"
+                    required
+                    value={sourceTitle}
+                    onChange={(e) => setSourceTitle(e.target.value)}
+                    className="partner-input"
+                  />
+                </div>
+                <div className="partner-field">
+                  <label
+                    htmlFor="new-culture-src-pub"
+                    className="partner-field-label"
+                  >
+                    Penerbit / Lembaga
+                  </label>
+                  <input
+                    id="new-culture-src-pub"
+                    required
+                    value={sourcePublisher}
+                    onChange={(e) => setSourcePublisher(e.target.value)}
+                    className="partner-input"
+                  />
+                </div>
+                <div className="partner-field">
+                  <label
+                    htmlFor="new-culture-src-url"
+                    className="partner-field-label"
+                  >
+                    URL Sumber Rujukan
+                  </label>
+                  <input
+                    id="new-culture-src-url"
+                    type="url"
+                    required
+                    value={sourceUrl}
+                    onChange={(e) => setSourceUrl(e.target.value)}
+                    className="partner-input"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 border-t border-border pt-4">
               <button
                 type="submit"
                 disabled={busy}
-                className="ui-focus inline-flex min-h-11 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                className="ui-focus partner-btn-primary"
               >
                 {busy ? "Menyimpan..." : "Simpan sebagai Draf"}
               </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setShowForm(false)}
+                className="ui-focus partner-btn-secondary"
+              >
+                Batal
+              </button>
             </div>
           </form>
-        </Card>
+        </div>
       )}
 
-      {filtered.length === 0 ? (
-        <EmptyState title="Belum ada konten budaya milik Anda">
-          <p>
-            Klik <strong>Buat Draf Budaya</strong> untuk menyusun catatan
-            warisan budaya beserta lokasi dan sumber rujukan yang dapat
-            ditelusuri.
-          </p>
-        </EmptyState>
+      {pagedItems.length === 0 ? (
+        <PartnerEmptyPanel
+          icon={<Compass size={20} />}
+          title="Belum ada konten budaya milik Anda"
+          description="Buat draf catatan warisan budaya beserta lokasi dan sumber rujukan yang dapat ditelusuri."
+          action={
+            items.length === 0 && (
+              <button
+                type="button"
+                onClick={() => setShowForm(true)}
+                className="ui-focus partner-btn-primary partner-btn-sm"
+              >
+                <Plus size={14} aria-hidden="true" />
+                Buat Draf Pertama
+              </button>
+            )
+          }
+        />
       ) : (
-        <ul className="grid gap-3">
-          {filtered.map((item) => (
-            <li key={item.id}>
-              <Card className="grid gap-3 bg-background p-4 sm:p-5">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
+        <>
+          <ul className="grid gap-3" role="list">
+            {pagedItems.map((item) => (
+              <li
+                key={item.id}
+                className="partner-panel partner-panel-body gap-3"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="grid min-w-0 gap-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge className="bg-surface-sage text-primary">
-                        {item.status_label}
-                      </Badge>
-                      <span className="stitch-mono text-xs text-muted-foreground">
+                      <PartnerStatusBadge
+                        status={item.status}
+                        labelOverride={item.status_label}
+                      />
+                      <span className="partner-mono text-[11px] text-muted-foreground">
                         {item.category_name} · {item.regeneration_priority}
                       </span>
                     </div>
-                    <h3 className="mt-1 font-display text-lg font-bold text-primary">
+                    <h3 className="font-display text-lg font-semibold text-foreground">
                       {item.name}
                     </h3>
                   </div>
@@ -513,9 +580,13 @@ export function PartnerCulturesWorkspace({
                         type="button"
                         disabled={busy}
                         onClick={() =>
-                          void handleAction(item.id, "submit_review")
+                          setPendingAction({
+                            id: item.id,
+                            name: item.name,
+                            action: "submit_review",
+                          })
                         }
-                        className="ui-focus inline-flex min-h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+                        className="ui-focus partner-btn-primary partner-btn-sm"
                       >
                         <Send size={13} aria-hidden="true" />
                         Ajukan Moderasi
@@ -525,37 +596,84 @@ export function PartnerCulturesWorkspace({
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => void handleAction(item.id, "archive")}
-                        className="ui-focus inline-flex min-h-10 items-center rounded-full border border-border px-4 text-xs font-semibold text-foreground hover:border-primary disabled:opacity-50"
+                        onClick={() =>
+                          setPendingAction({
+                            id: item.id,
+                            name: item.name,
+                            action: "archive",
+                          })
+                        }
+                        className="ui-focus partner-btn-danger partner-btn-sm"
                       >
                         Arsipkan
                       </button>
                     )}
                   </div>
                 </div>
-                <p className="text-sm text-foreground">{item.description}</p>
-                <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {item.description}
+                </p>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-border pt-2.5 text-xs text-muted-foreground">
                   {item.location && (
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin size={13} aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin
+                        size={13}
+                        className="text-primary"
+                        aria-hidden="true"
+                      />
                       {item.location.location_name}, {item.location.province} (
                       {item.location.latitude}, {item.location.longitude})
                     </span>
                   )}
                   {item.source && (
                     <span>
-                      Sumber: <strong>{item.source.title}</strong>
+                      Sumber:{" "}
+                      <strong className="text-foreground">
+                        {item.source.title}
+                      </strong>
                       {item.source.publisher
                         ? ` — ${item.source.publisher}`
                         : ""}
                     </span>
                   )}
                 </div>
-              </Card>
-            </li>
-          ))}
-        </ul>
+              </li>
+            ))}
+          </ul>
+
+          <PartnerPagination
+            page={safePage}
+            totalPages={totalPages}
+            totalItems={filtered.length}
+            onPageChange={setPage}
+          />
+        </>
       )}
+
+      <PartnerConfirmDialog
+        open={Boolean(pendingAction)}
+        title={
+          pendingAction?.action === "archive"
+            ? "Arsipkan konten budaya?"
+            : "Ajukan konten budaya untuk moderasi?"
+        }
+        description={
+          pendingAction?.action === "archive"
+            ? `"${pendingAction.name}" akan diarsipkan dan disembunyikan dari arsip publik.`
+            : `"${pendingAction?.name ?? ""}" akan dikirim ke antrean moderasi Admin WARISAN.`
+        }
+        confirmLabel={
+          pendingAction?.action === "archive" ? "Ya, Arsipkan" : "Ya, Ajukan"
+        }
+        tone={pendingAction?.action === "archive" ? "danger" : "primary"}
+        busy={busy}
+        onCancel={() => setPendingAction(null)}
+        onConfirm={() => {
+          if (pendingAction) {
+            void handleAction(pendingAction.id, pendingAction.action);
+          }
+        }}
+      />
     </div>
   );
 }

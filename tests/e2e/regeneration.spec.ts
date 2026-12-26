@@ -115,7 +115,9 @@ test.describe.serial("Phase 7.8 — Program Regenerasi & Mentorship E2E", () => 
     await expect(page.getByText("Menampilkan 6 dari 8 program")).toBeVisible();
     await expect(page.getByText("Generasi Dalang Muda")).toBeVisible();
     await expect(page.getByText("Jejak Canting Nusantara")).toBeVisible();
-    await expect(page.getByText("Program Demonstrasi").first()).toBeVisible();
+    await expect(
+      page.getByText("Program Demonstrasi", { exact: true }),
+    ).toHaveCount(0);
     await assertNoHorizontalOverflow(page);
     await assertAccessible(page);
     // Screenshot 01 — Desktop Catalog
@@ -151,7 +153,7 @@ test.describe.serial("Phase 7.8 — Program Regenerasi & Mentorship E2E", () => 
       page.getByRole("heading", { level: 1, name: "Pewaris Nada Angklung" }),
     ).toBeVisible();
     await expect(page.getByText("Belum dinilai")).toBeVisible();
-    await expect(page.getByText("Mentor Angklung — Demo")).toBeVisible();
+    await expect(page.getByText("Mentor Angklung")).toBeVisible();
     await assertAccessible(page);
     // Screenshot 04 — Program Detail
     await page.screenshot({
@@ -179,15 +181,17 @@ test.describe.serial("Phase 7.8 — Program Regenerasi & Mentorship E2E", () => 
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Sanggar Demonstrasi Angklung — Demo",
+        name: "Sanggar Angklung",
       }),
     ).toBeVisible();
     await page.goto("/regenerasi/mentor/" + angklungProgram.mentor.partner_id);
     await expect(page).toHaveURL(/\/regenerasi\/mentor\//);
     await expect(
-      page.getByRole("heading", { level: 1, name: "Mentor Angklung — Demo" }),
+      page.getByRole("heading", { level: 1, name: "Mentor Angklung" }),
     ).toBeVisible();
-    await expect(page.getByText("Mentor Demonstrasi").first()).toBeVisible();
+    await expect(
+      page.getByText("Mitra Terverifikasi", { exact: true }),
+    ).toBeVisible();
     await assertAccessible(page);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "05-mentor-profile.png"),
@@ -213,7 +217,7 @@ test.describe.serial("Phase 7.8 — Program Regenerasi & Mentorship E2E", () => 
       .getByLabel(/Saya bersedia mengikuti rangkaian milestone/u)
       .check();
     await page
-      .getByLabel(/Saya memahami bahwa ini adalah Program Demonstrasi/u)
+      .getByLabel(/Saya memahami bahwa pendaftaran ini untuk simulasi/u)
       .check();
     await page
       .getByRole("heading", { name: "Pendaftaran Program" })

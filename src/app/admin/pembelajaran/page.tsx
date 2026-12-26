@@ -26,30 +26,31 @@ export default async function AdminLearningPage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <div className="grid gap-6">
-        <header className="grid gap-1">
-          <h1 className="font-display text-2xl font-extrabold text-primary sm:text-3xl">
-            Moderasi Materi Pembelajaran Bahasa Daerah
-          </h1>
-          <p className="text-sm text-muted-foreground">
+      <header className="admin-page-header">
+        <div className="admin-page-header-copy">
+          <p className="admin-eyebrow">Manajemen Konten</p>
+          <h1>Moderasi Materi Pembelajaran Bahasa Daerah</h1>
+          <p>
             Tinjau dan setujui publikasi kursus, pelajaran, dan kuis tanpa
-            mengubah progres peserta existing maupun mengekspos kunci jawaban.
+            mengubah progres peserta maupun mengekspos kunci jawaban.
           </p>
-        </header>
-        <AdminModerationBoard
-          endpoint="/api/v1/admin/courses"
-          mode="publication"
-          emptyTitle="Belum ada kursus pembelajaran pada filter ini"
-          initialItems={items.map((c) => ({
-            id: c.id,
-            title: c.title,
-            subtitle: (c.description ?? "").slice(0, 180),
-            status: c.status,
-            status_label: c.status_label,
-            meta: `${c.culture_name} · ${c.difficulty} · ${c.lessons_count} pelajaran`,
-          }))}
-        />
-      </div>
+        </div>
+      </header>
+      <AdminModerationBoard
+        endpoint="/api/v1/admin/courses"
+        mode="publication"
+        layout="table"
+        emptyTitle="Belum ada kursus pembelajaran pada filter ini"
+        initialItems={items.map((c) => ({
+          id: c.id,
+          title: c.title,
+          subtitle: (c.description ?? "").slice(0, 180),
+          status: c.status,
+          status_label: c.status_label,
+          category: c.culture_name,
+          meta: `${c.difficulty} · ${c.lessons_count} pelajaran`,
+        }))}
+      />
     </main>
   );
 }

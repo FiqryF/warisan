@@ -44,7 +44,11 @@ export default async function WorkshopDetailPage({
   const client = await createRequestSupabaseClient();
   const workshop = await readPublishedWorkshopByIdOrSlug(slug, client);
   if (!workshop) notFound();
-  const photo = workshop.photo ?? userCataloguePhoto(workshop.slug);
+  const photo = userCataloguePhoto(
+    workshop.slug,
+    workshop.photo ?? "",
+    workshop.title,
+  );
 
   const [userBookings, bookmarkState, reviewsSummary] = await Promise.all([
     listUserWorkshopBookings(client, profile.id).catch(() => []),
@@ -99,10 +103,6 @@ export default async function WorkshopDetailPage({
             <Badge className="bg-primary text-primary-foreground">
               {formatRupiah(workshop.price)}
             </Badge>
-            <Badge>{workshop.demo_label}</Badge>
-            {workshop.payment_notice && (
-              <Badge>{workshop.payment_notice}</Badge>
-            )}
           </div>
           <h1 className="stitch-display text-3xl font-extrabold text-primary">
             {workshop.title}
@@ -154,12 +154,6 @@ export default async function WorkshopDetailPage({
             >
               Pelajari Arsip Budaya: {workshop.culture.name}
             </Link>
-            <span className="stitch-mono text-muted-foreground">
-              Status Prioritas Regenerasi Budaya:{" "}
-              {workshop.culture.regeneration_status === "belum_dinilai"
-                ? "Belum dinilai (DD-014)"
-                : workshop.culture.regeneration_status}
-            </span>
           </div>
         </div>
 
@@ -180,7 +174,6 @@ export default async function WorkshopDetailPage({
       <WorkshopSessionBooking
         workshopTitle={workshop.title}
         isFree={workshop.is_free}
-        paymentNotice={workshop.payment_notice}
         sessions={workshop.sessions}
         existingBookingBySession={existingBookingBySession}
       />

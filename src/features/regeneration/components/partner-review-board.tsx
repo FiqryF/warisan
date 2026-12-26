@@ -7,15 +7,18 @@ import {
   CheckCircle2,
   ExternalLink,
   RotateCcw,
+  Search,
   Users,
   XCircle,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Alert, EmptyState } from "@/components/ui/feedback";
-import { Input } from "@/components/ui/form-controls";
-import { Badge, Card } from "@/components/ui/surfaces";
 import { APPLICATION_STATUS_LABELS } from "../engine";
 import type { ApplicationStatus, MilestoneStatus } from "../schemas";
+import {
+  PartnerConfirmDialog,
+  PartnerEmptyPanel,
+  PartnerFeedbackBanner,
+  PartnerStatusBadge,
+} from "@/features/partner-dashboard/components/partner-ui";
 
 export type PartnerProgramRow = {
   id: string;
@@ -80,6 +83,13 @@ export function PartnerReviewBoard({
 }>) {
   const router = useRouter();
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [programFilter, setProgramFilter] = useState("all");
+  const [confirmReject, setConfirmReject] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
   const [feedbackByProgress, setFeedbackByProgress] = useState<
     Record<string, string>
   >({});
@@ -98,9 +108,27 @@ export function PartnerReviewBoard({
   >({});
   const [banner, setBanner] = useState<{
     tone: "success" | "error";
-    title: string;
     message: string;
   } | null>(null);
+
+  const filteredApps = applications.filter((app) => {
+    if (programFilter !== "all" && app.program_id !== programFilter) {
+      return false;
+    }
+    if (statusFilter === "pending") {
+      if (!["submitted", "under_review"].includes(app.status)) return false;
+    } else if (statusFilter === "active") {
+      if (!["accepted", "in_progress"].includes(app.status)) return false;
+    } else if (statusFilter === "completed") {
+      if (app.status !== "completed") return false;
+    }
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      app.applicant_name.toLowerCase().includes(q) ||
+      app.program_title.toLowerCase().includes(q)
+    );
+  });
 
   async function decideApplication(
     appId: string,
@@ -136,19 +164,18 @@ export function PartnerReviewBoard({
       };
       setBanner({
         tone: "success",
-        title: "Keputusan seleksi tersimpan",
         message: decisionMessages[decision],
       });
       router.refresh();
     } catch (err) {
       setBanner({
         tone: "error",
-        title: "Keputusan seleksi gagal",
         message:
           err instanceof Error ? err.message : "Gagal memproses seleksi.",
       });
     } finally {
       setBusyKey(null);
+      setConfirmReject(null);
     }
   }
 
@@ -160,7 +187,6 @@ export function PartnerReviewBoard({
     if (note.length < 5) {
       setBanner({
         tone: "error",
-        title: "Catatan mentor diperlukan",
         message:
           "Tuliskan umpan balik minimal 5 karakter sebelum menyetujui atau meminta revisi milestone.",
       });
@@ -188,17 +214,15 @@ export function PartnerReviewBoard({
       }
       setBanner({
         tone: "success",
-        title:
+        message:
           decision === "approved"
-            ? "Milestone disetujui"
-            : "Permintaan revisi dikirim",
-        message: "Umpan balik mentor telah tersimpan pada progres peserta.",
+            ? "Milestone disetujui dan umpan balik mentor tersimpan."
+            : "Permintaan revisi dikirim kepada peserta.",
       });
       router.refresh();
     } catch (err) {
       setBanner({
         tone: "error",
-        title: "Tinjauan milestone gagal",
         message:
           err instanceof Error ? err.message : "Gagal memproses tinjauan.",
       });
@@ -245,7 +269,6 @@ export function PartnerReviewBoard({
     ) {
       setBanner({
         tone: "error",
-        title: "Skor tidak valid",
         message: "Skor evaluasi harus berada di antara 0 dan 100.",
       });
       return;
@@ -253,7 +276,6 @@ export function PartnerReviewBoard({
     if (draft.feedback.trim().length < 10) {
       setBanner({
         tone: "error",
-        title: "Umpan balik akhir terlalu singkat",
         message: "Tuliskan umpan balik evaluasi minimal 10 karakter.",
       });
       return;
@@ -292,7 +314,6 @@ export function PartnerReviewBoard({
       }
       setBanner({
         tone: "success",
-        title: "Evaluasi kompetensi tercatat",
         message: draft.mark_completed
           ? "Evaluasi kompetensi tersimpan dan program ditandai selesai."
           : "Evaluasi kompetensi berhasil disimpan.",
@@ -301,7 +322,6 @@ export function PartnerReviewBoard({
     } catch (err) {
       setBanner({
         tone: "error",
-        title: "Evaluasi gagal disimpan",
         message:
           err instanceof Error ? err.message : "Gagal menyimpan evaluasi.",
       });
@@ -311,75 +331,157 @@ export function PartnerReviewBoard({
   }
 
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-6">
       {banner && (
-        <Alert tone={banner.tone}>
-          <p className="font-bold">{banner.title}</p>
-          <p>{banner.message}</p>
-        </Alert>
+        <PartnerFeedbackBanner
+          tone={banner.tone}
+          message={banner.message}
+          onDismiss={() => setBanner(null)}
+        />
       )}
 
-      <section aria-labelledby="program-mitra-heading" className="grid gap-4">
-        <h2
-          id="program-mitra-heading"
-          className="font-display text-xl font-bold text-primary"
-        >
-          Program Regenerasi Anda ({programs.length})
-        </h2>
-        {programs.length === 0 ? (
-          <EmptyState title="Belum ada program regenerasi yang terhubung ke akun Mitra ini">
-            <p>
-              Hanya program yang dimiliki atau ditugaskan kepada akun Mitra
-              terverifikasi yang ditampilkan di sini.
-            </p>
-          </EmptyState>
-        ) : (
-          <div className="grid gap-3 md:grid-cols-2">
-            {programs.map((program) => (
-              <Card key={program.id} className="grid gap-2 bg-surface-sage p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="stitch-mono text-xs text-muted-foreground">
-                    {program.region}
-                  </span>
-                  <Badge className="bg-primary text-primary-foreground">
-                    <Users size={13} aria-hidden="true" className="mr-1" />
-                    {program.capacity !== null
-                      ? `${program.occupied_seats}/${program.capacity} terisi`
-                      : `${program.occupied_seats} peserta`}
-                  </Badge>
+      {programs.length > 0 && (
+        <section aria-labelledby="program-mitra-heading" className="grid gap-3">
+          <h2 id="program-mitra-heading">
+            Ringkasan Program Aktif ({programs.length})
+          </h2>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {programs.map((program) => {
+              const fillPct =
+                program.capacity && program.capacity > 0
+                  ? Math.min(
+                      100,
+                      Math.round(
+                        (program.occupied_seats / program.capacity) * 100,
+                      ),
+                    )
+                  : 0;
+              return (
+                <div
+                  key={program.id}
+                  className="partner-panel partner-panel-body gap-2.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="partner-mono text-[11px] text-muted-foreground">
+                      {program.region}
+                    </span>
+                    <PartnerStatusBadge status={program.status} />
+                  </div>
+                  <h3 className="font-display text-base font-semibold text-foreground">
+                    {program.title}
+                  </h3>
+                  <div className="grid gap-1.5 pt-1 text-xs text-muted-foreground">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1">
+                        <Users size={13} aria-hidden="true" />
+                        {program.capacity !== null
+                          ? `${program.occupied_seats}/${program.capacity} peserta`
+                          : `${program.occupied_seats} peserta`}
+                      </span>
+                      <span className="partner-mono">
+                        {program.milestone_count} milestone
+                      </span>
+                    </div>
+                    {program.capacity !== null && (
+                      <div className="partner-progress-track">
+                        <span
+                          className="partner-progress-fill"
+                          style={{ width: `${fillPct}%` }}
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <h3 className="font-display text-lg font-extrabold text-primary">
-                  {program.title}
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  {program.milestone_count} milestone · Status: {program.status}
-                </p>
-              </Card>
-            ))}
+              );
+            })}
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       <section
         aria-labelledby="tinjauan-peserta-heading"
-        className="grid gap-4"
+        className="grid gap-3.5"
       >
-        <h2
-          id="tinjauan-peserta-heading"
-          className="font-display text-xl font-bold text-primary"
-        >
-          Pendaftaran, Milestone, &amp; Evaluasi Peserta ({applications.length})
-        </h2>
+        <div className="partner-section-header">
+          <h2 id="tinjauan-peserta-heading">
+            Seleksi, Milestone &amp; Evaluasi ({applications.length})
+          </h2>
+        </div>
+
+        {applications.length > 0 && (
+          <div className="partner-toolbar">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              <div className="relative min-w-0 flex-1 sm:max-w-xs">
+                <Search
+                  size={14}
+                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  aria-label="Cari peserta atau program"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Cari nama peserta..."
+                  className="partner-input pl-9"
+                />
+              </div>
+              {programs.length > 1 && (
+                <select
+                  aria-label="Filter program"
+                  value={programFilter}
+                  onChange={(e) => setProgramFilter(e.target.value)}
+                  className="partner-select w-auto min-w-[160px]"
+                >
+                  <option value="all">Semua Program</option>
+                  {programs.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.title}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+            <div
+              className="partner-filter-pills"
+              role="group"
+              aria-label="Filter status pendaftar"
+            >
+              {[
+                ["all", "Semua"],
+                ["pending", "Menunggu Seleksi"],
+                ["active", "Aktif"],
+                ["completed", "Selesai"],
+              ].map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  aria-pressed={statusFilter === val}
+                  onClick={() => setStatusFilter(val)}
+                  className="ui-focus partner-pill-tab"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {applications.length === 0 ? (
-          <EmptyState title="Belum ada pendaftaran peserta">
-            <p>
-              Pendaftaran yang diajukan pengguna pada program Anda akan muncul
-              di sini untuk diseleksi dan didampingi.
-            </p>
-          </EmptyState>
+          <PartnerEmptyPanel
+            icon={<Users size={20} />}
+            title="Belum ada pendaftaran peserta"
+            description="Pendaftaran yang diajukan pengguna pada program regenerasi Anda akan muncul di sini untuk diseleksi dan dievaluasi."
+          />
+        ) : filteredApps.length === 0 ? (
+          <PartnerEmptyPanel
+            icon={<Search size={20} />}
+            title="Tidak ada pendaftar sesuai filter"
+            description="Coba ganti status atau kata kunci pencarian untuk melihat peserta lain."
+          />
         ) : (
-          <div className="grid gap-5">
-            {applications.map((app) => {
+          <div className="grid gap-4">
+            {filteredApps.map((app) => {
               const canDecide = ["submitted", "under_review"].includes(
                 app.status,
               );
@@ -389,70 +491,99 @@ export function PartnerReviewBoard({
                 "completed",
               ].includes(app.status);
               const draft = getEvalDraft(app);
+              const progressPct =
+                app.total_milestones > 0
+                  ? Math.round(
+                      (app.approved_milestones / app.total_milestones) * 100,
+                    )
+                  : 0;
 
               return (
-                <Card
+                <article
                   key={app.id}
-                  className="grid gap-4 border-primary/20 bg-background p-5"
+                  className="partner-panel partner-panel-body"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="grid gap-0.5">
-                      <span className="stitch-mono text-xs text-muted-foreground">
-                        {app.program_title}
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-sage text-sm font-bold text-primary"
+                        aria-hidden="true"
+                      >
+                        {app.applicant_name.trim().charAt(0).toUpperCase() ||
+                          "P"}
                       </span>
-                      <h3 className="font-display text-lg font-extrabold text-primary">
-                        {app.applicant_name}
-                      </h3>
+                      <div className="grid min-w-0 gap-0.5">
+                        <span className="partner-mono truncate text-[11px] text-muted-foreground">
+                          {app.program_title}
+                        </span>
+                        <h3 className="font-display text-lg font-semibold text-foreground">
+                          {app.applicant_name}
+                        </h3>
+                      </div>
                     </div>
-                    <Badge
-                      className={
-                        isParticipant
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-secondary text-primary"
-                      }
-                    >
-                      {APPLICATION_STATUS_LABELS[app.status]}
-                    </Badge>
+                    <PartnerStatusBadge
+                      status={app.status}
+                      labelOverride={APPLICATION_STATUS_LABELS[app.status]}
+                    />
                   </div>
 
                   {app.motivation && (
-                    <div className="rounded-lg border border-border bg-surface-sage p-3.5 text-sm whitespace-pre-line text-foreground">
+                    <div className="rounded-lg border border-border bg-surface-warm/70 p-3.5 text-sm leading-relaxed whitespace-pre-line text-foreground">
                       {app.motivation}
                     </div>
                   )}
 
                   {canDecide && (
-                    <div className="flex flex-wrap gap-2.5 border-t border-border pt-3">
-                      <Button
+                    <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+                      <button
                         type="button"
-                        pending={busyKey === `decide:${app.id}:accepted`}
+                        disabled={busyKey === `decide:${app.id}:accepted`}
                         onClick={() =>
                           void decideApplication(app.id, "accepted")
                         }
+                        className="ui-focus partner-btn-primary partner-btn-sm"
                       >
-                        <CheckCircle2 size={15} aria-hidden="true" />
-                        Terima Peserta
-                      </Button>
-                      <Button
+                        <CheckCircle2 size={14} aria-hidden="true" />
+                        {busyKey === `decide:${app.id}:accepted`
+                          ? "Memproses..."
+                          : "Terima Peserta"}
+                      </button>
+                      <button
                         type="button"
-                        variant="outline"
-                        pending={busyKey === `decide:${app.id}:rejected`}
+                        disabled={busyKey === `decide:${app.id}:rejected`}
                         onClick={() =>
-                          void decideApplication(app.id, "rejected")
+                          setConfirmReject({
+                            id: app.id,
+                            name: app.applicant_name,
+                          })
                         }
+                        className="ui-focus partner-btn-danger partner-btn-sm"
                       >
-                        <XCircle size={15} aria-hidden="true" />
+                        <XCircle size={14} aria-hidden="true" />
                         Tolak Pendaftaran
-                      </Button>
+                      </button>
                     </div>
                   )}
 
                   {isParticipant && (
                     <div className="grid gap-4 border-t border-border pt-4">
-                      <p className="text-sm font-bold text-primary">
-                        Progres Milestone: {app.approved_milestones} /{" "}
-                        {app.total_milestones} disetujui
-                      </p>
+                      <div className="grid gap-1.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <span className="font-semibold text-foreground">
+                            Progres Milestone Peserta
+                          </span>
+                          <span className="partner-mono font-semibold text-primary">
+                            {app.approved_milestones} / {app.total_milestones}{" "}
+                            disetujui ({progressPct}%)
+                          </span>
+                        </div>
+                        <div className="partner-progress-track">
+                          <span
+                            className="partner-progress-fill"
+                            style={{ width: `${progressPct}%` }}
+                          />
+                        </div>
+                      </div>
 
                       {app.milestone_submissions.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
@@ -463,13 +594,13 @@ export function PartnerReviewBoard({
                           {app.milestone_submissions.map((sub) => (
                             <div
                               key={sub.id}
-                              className="grid gap-3 rounded-xl border border-border bg-surface-sage/50 p-4"
+                              className="grid gap-3 rounded-lg border border-border bg-surface-warm/50 p-4"
                             >
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <p className="font-display text-sm font-bold text-primary">
+                                <p className="text-sm font-bold text-foreground">
                                   Tahap {sub.sort_order}: {sub.milestone_title}
                                 </p>
-                                <Badge>{sub.status}</Badge>
+                                <PartnerStatusBadge status={sub.status} />
                               </div>
                               {sub.evidence && (
                                 <div className="grid gap-1.5 text-sm text-foreground">
@@ -487,12 +618,12 @@ export function PartnerReviewBoard({
                                         href={sub.evidence.file_signed_url}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="ui-focus inline-flex items-center gap-1 font-semibold text-primary underline"
+                                        className="ui-focus partner-inline-link"
                                       >
                                         Buka lampiran bukti (
                                         {sub.evidence.file_name ?? "Berkas"})
                                         <ExternalLink
-                                          size={14}
+                                          size={13}
                                           aria-hidden="true"
                                         />
                                       </a>
@@ -508,11 +639,11 @@ export function PartnerReviewBoard({
                               )}
                               {sub.status !== "approved" && (
                                 <div className="grid gap-2.5 border-t border-border pt-3">
-                                  <label className="grid gap-1 text-xs font-bold text-primary">
-                                    <span>
+                                  <label className="partner-field text-xs">
+                                    <span className="partner-field-label">
                                       Umpan balik mentor untuk tahap ini
                                     </span>
-                                    <Input
+                                    <input
                                       value={feedbackByProgress[sub.id] ?? ""}
                                       onChange={(e) =>
                                         setFeedbackByProgress((prev) => ({
@@ -521,37 +652,39 @@ export function PartnerReviewBoard({
                                         }))
                                       }
                                       placeholder="Berikan catatan penguatan atau hal yang perlu diperbaiki..."
+                                      className="partner-input"
                                     />
                                   </label>
                                   <div className="flex flex-wrap gap-2">
-                                    <Button
+                                    <button
                                       type="button"
-                                      pending={
+                                      disabled={
                                         busyKey === `review:${sub.id}:approved`
                                       }
                                       onClick={() =>
                                         void reviewMilestone(sub.id, "approved")
                                       }
+                                      className="ui-focus partner-btn-primary partner-btn-sm"
                                     >
                                       <CheckCircle2
-                                        size={15}
+                                        size={14}
                                         aria-hidden="true"
                                       />
                                       Setujui Milestone
-                                    </Button>
-                                    <Button
+                                    </button>
+                                    <button
                                       type="button"
-                                      variant="outline"
-                                      pending={
+                                      disabled={
                                         busyKey === `review:${sub.id}:rejected`
                                       }
                                       onClick={() =>
                                         void reviewMilestone(sub.id, "rejected")
                                       }
+                                      className="ui-focus partner-btn-secondary partner-btn-sm"
                                     >
-                                      <RotateCcw size={15} aria-hidden="true" />
+                                      <RotateCcw size={14} aria-hidden="true" />
                                       Minta Revisi
-                                    </Button>
+                                    </button>
                                   </div>
                                 </div>
                               )}
@@ -562,17 +695,19 @@ export function PartnerReviewBoard({
 
                       {app.status !== "completed" && (
                         <form
-                          className="grid gap-3 rounded-xl border border-primary/25 bg-background p-4"
+                          className="grid gap-3 rounded-lg border border-border bg-surface-sage/40 p-4"
                           onSubmit={(e) => void submitEvaluation(e, app)}
                         >
-                          <h4 className="flex items-center gap-1.5 font-display text-sm font-bold text-primary">
+                          <h4 className="flex items-center gap-2 text-sm font-bold text-primary">
                             <Award size={16} aria-hidden="true" />
                             Evaluasi Kompetensi Akhir &amp; Penuntasan Program
                           </h4>
                           <div className="grid gap-3 sm:grid-cols-3">
-                            <label className="grid gap-1 text-xs font-bold text-primary">
-                              <span>Skor (0–100)</span>
-                              <Input
+                            <label className="partner-field">
+                              <span className="partner-field-label">
+                                Skor (0–100)
+                              </span>
+                              <input
                                 type="number"
                                 min={0}
                                 max={100}
@@ -582,10 +717,13 @@ export function PartnerReviewBoard({
                                     score: e.target.value,
                                   })
                                 }
+                                className="partner-input partner-mono"
                               />
                             </label>
-                            <label className="grid gap-1 text-xs font-bold text-primary">
-                              <span>Hasil Kompetensi</span>
+                            <label className="partner-field">
+                              <span className="partner-field-label">
+                                Hasil Kompetensi
+                              </span>
                               <select
                                 value={draft.result}
                                 onChange={(e) =>
@@ -594,7 +732,7 @@ export function PartnerReviewBoard({
                                       "competent" | "not_yet_competent",
                                   })
                                 }
-                                className="ui-focus min-h-11 rounded-lg border border-border-strong bg-background px-3 text-sm font-normal text-foreground"
+                                className="partner-select"
                               >
                                 <option value="competent">Kompeten</option>
                                 <option value="not_yet_competent">
@@ -603,8 +741,10 @@ export function PartnerReviewBoard({
                               </select>
                             </label>
                             {app.skills.length > 0 && (
-                              <label className="grid gap-1 text-xs font-bold text-primary">
-                                <span>Validasi Keterampilan</span>
+                              <label className="partner-field">
+                                <span className="partner-field-label">
+                                  Validasi Keterampilan
+                                </span>
                                 <select
                                   value={draft.skill_id}
                                   onChange={(e) =>
@@ -612,7 +752,7 @@ export function PartnerReviewBoard({
                                       skill_id: e.target.value,
                                     })
                                   }
-                                  className="ui-focus min-h-11 rounded-lg border border-border-strong bg-background px-3 text-sm font-normal text-foreground"
+                                  className="partner-select"
                                 >
                                   <option value="">Tanpa validasi skill</option>
                                   {app.skills.map((s) => (
@@ -624,8 +764,10 @@ export function PartnerReviewBoard({
                               </label>
                             )}
                           </div>
-                          <label className="grid gap-1 text-xs font-bold text-primary">
-                            <span>Umpan balik evaluasi akhir *</span>
+                          <label className="partner-field">
+                            <span className="partner-field-label">
+                              Umpan balik evaluasi akhir *
+                            </span>
                             <textarea
                               rows={2}
                               minLength={10}
@@ -636,7 +778,7 @@ export function PartnerReviewBoard({
                                 })
                               }
                               placeholder="Ringkasan capaian kompetensi peserta selama pendampingan..."
-                              className="ui-focus w-full rounded-lg border border-border-strong bg-background px-3 py-2 text-sm font-normal text-foreground"
+                              className="partner-textarea"
                             />
                           </label>
                           <label className="flex items-center gap-2 text-xs text-foreground">
@@ -658,23 +800,43 @@ export function PartnerReviewBoard({
                             </span>
                           </label>
                           <div>
-                            <Button
+                            <button
                               type="submit"
-                              pending={busyKey === `eval:${app.id}`}
+                              disabled={busyKey === `eval:${app.id}`}
+                              className="ui-focus partner-btn-primary partner-btn-sm"
                             >
-                              Simpan Evaluasi Mentor
-                            </Button>
+                              {busyKey === `eval:${app.id}`
+                                ? "Menyimpan..."
+                                : "Simpan Evaluasi Mentor"}
+                            </button>
                           </div>
                         </form>
                       )}
                     </div>
                   )}
-                </Card>
+                </article>
               );
             })}
           </div>
         )}
       </section>
+
+      <PartnerConfirmDialog
+        open={Boolean(confirmReject)}
+        title="Tolak pendaftaran peserta?"
+        description={`Pendaftaran atas nama ${confirmReject?.name ?? ""} akan ditandai belum diterima.`}
+        confirmLabel="Ya, Tolak Pendaftaran"
+        tone="danger"
+        busy={Boolean(
+          confirmReject && busyKey === `decide:${confirmReject.id}:rejected`,
+        )}
+        onCancel={() => setConfirmReject(null)}
+        onConfirm={() => {
+          if (confirmReject) {
+            void decideApplication(confirmReject.id, "rejected");
+          }
+        }}
+      />
     </div>
   );
 }

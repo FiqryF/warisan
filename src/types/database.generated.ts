@@ -1978,6 +1978,10 @@ export type Database = {
           ticket_id: string;
         }[];
       };
+      warisan_workshop_revenue_report: {
+        Args: { p_owner_id?: string; p_since?: string; p_status?: string };
+        Returns: Json;
+      };
       warisan_reconcile_midtrans_payment: {
         Args: {
           p_exception_code: string;

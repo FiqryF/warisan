@@ -21,36 +21,37 @@ export default async function AdminCulturesPage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <div className="grid gap-6">
-        <header className="grid gap-1">
-          <h1 className="font-display text-2xl font-extrabold text-primary sm:text-3xl">
-            Pengelolaan &amp; Moderasi Arsip Budaya
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Verifikasi referensi dan publikasikan catatan budaya serta koordinat
-            publik ke Arsip Budaya, Peta Leaflet, dan Pencarian Global (DD-014
-            dipertahankan).
+      <header className="admin-page-header">
+        <div className="admin-page-header-copy">
+          <p className="admin-eyebrow">Manajemen Konten</p>
+          <h1>Pengelolaan &amp; Moderasi Arsip Budaya</h1>
+          <p>
+            Verifikasi sumber referensi dan publikasikan catatan budaya serta
+            koordinat publik ke Arsip Budaya, Peta Leaflet, dan Pencarian
+            Global.
           </p>
-        </header>
-        <AdminModerationBoard
-          endpoint="/api/v1/admin/cultures"
-          mode="publication"
-          emptyTitle="Belum ada catatan budaya pada filter ini"
-          initialItems={items.map((c) => {
-            const locationText = c.location
-              ? `${c.location.location_name}, ${c.location.province}`
-              : "Tanpa lokasi";
-            return {
-              id: c.id,
-              title: c.name,
-              subtitle: c.description.slice(0, 180),
-              status: c.status,
-              status_label: c.status_label,
-              meta: `${c.category_name} · ${c.sources_count} sumber · ${locationText}`,
-            };
-          })}
-        />
-      </div>
+        </div>
+      </header>
+      <AdminModerationBoard
+        endpoint="/api/v1/admin/cultures"
+        mode="publication"
+        layout="table"
+        emptyTitle="Belum ada catatan budaya pada filter ini"
+        initialItems={items.map((c) => {
+          const locationText = c.location
+            ? `${c.location.location_name}, ${c.location.province}`
+            : "Tanpa lokasi";
+          return {
+            id: c.id,
+            title: c.name,
+            subtitle: c.description.slice(0, 180),
+            status: c.status,
+            status_label: c.status_label,
+            category: c.category_name,
+            meta: `${c.sources_count} sumber · ${locationText}`,
+          };
+        })}
+      />
     </main>
   );
 }

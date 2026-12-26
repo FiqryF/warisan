@@ -39,7 +39,7 @@ export function MapSection({
       <p>
         {user
           ? "Temukan tradisi, kesenian, dan warisan budaya dari berbagai daerah."
-          : "Pilih penanda pada peta untuk mengenal arsitektur tradisional dan kampung adat di Nusantara."}
+          : "Pilih penanda untuk mengenal tradisi, kesenian, dan situs budaya di Nusantara."}
       </p>
     </DiscoveryHeading>
   );
@@ -59,6 +59,8 @@ export function MapSection({
         <CulturalMap
           locations={locations}
           mode={user ? "user" : "public"}
+          cluster
+          categories={[...new Set(locations.map(({ category }) => category))]}
           heading={user ? undefined : heading}
         />
         {unavailable && (
@@ -200,14 +202,13 @@ function mapLandingRegenerationCards(
           : "/images/discovery/batik.webp",
       alt: `Ilustrasi program budaya ${item.title}`,
     };
-    const demoPrefix = item.demo_label ? `${item.demo_label} · ` : "";
     return {
       title: item.title,
       short: item.title,
       discipline: item.category,
       region: item.region,
       duration: `${item.duration_weeks} minggu`,
-      text: `${demoPrefix}${item.summary}`,
+      text: item.summary,
       photo: media.photo,
       alt: media.alt,
     };

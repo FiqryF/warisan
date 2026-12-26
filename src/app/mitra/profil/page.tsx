@@ -4,7 +4,10 @@ import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
 import { readPartnerProfileAndVerification } from "@/features/partner-dashboard/server/content";
 import { PartnerProfileWorkspace } from "@/features/partner-dashboard/components/partner-profile-workspace";
-import { EmptyState } from "@/components/ui/feedback";
+import {
+  PartnerEmptyPanel,
+  PartnerPageHeader,
+} from "@/features/partner-dashboard/components/partner-ui";
 
 export const metadata: Metadata = {
   title: "Profil & Verifikasi Mitra | WARISAN",
@@ -36,27 +39,20 @@ export default async function PartnerProfilePage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <div className="grid gap-6">
-        <header className="grid gap-1">
-          <h1 className="font-display text-2xl font-extrabold text-primary sm:text-3xl">
-            Profil &amp; Verifikasi Mitra
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Perbarui profil publik pelaku budaya dan pantau catatan verifikasi
-            resmi akun mitra Anda.
-          </p>
-        </header>
+      <PartnerPageHeader
+        eyebrow="Identitas & Kredibilitas"
+        title="Profil & Verifikasi Mitra"
+        description="Perbarui profil publik pelaku budaya Anda dan pantau status verifikasi resmi dari Administrator WARISAN."
+      />
 
-        {data ? (
-          <PartnerProfileWorkspace initialData={data} />
-        ) : (
-          <EmptyState title="Data mitra tidak ditemukan">
-            <p>
-              Hubungi administrator WARISAN jika akun mitra Anda belum tertaut.
-            </p>
-          </EmptyState>
-        )}
-      </div>
+      {data ? (
+        <PartnerProfileWorkspace initialData={data} />
+      ) : (
+        <PartnerEmptyPanel
+          title="Data mitra tidak ditemukan"
+          description="Hubungi administrator WARISAN apabila akun mitra Anda belum tertaut dengan profil organisasi."
+        />
+      )}
     </main>
   );
 }

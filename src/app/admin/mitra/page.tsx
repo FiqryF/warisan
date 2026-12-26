@@ -24,18 +24,18 @@ export default async function AdminPartnersPage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <div className="grid gap-6">
-        <header className="grid gap-1">
-          <h1 className="font-display text-2xl font-extrabold text-primary sm:text-3xl">
-            Verifikasi &amp; Pengelolaan Mitra Budaya
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Tinjau dokumen privat pengajuan Mitra Budaya (tautan bertanda tangan
-            60 detik) dan lakukan persetujuan/penolakan atomik dengan audit log.
+      <header className="admin-page-header">
+        <div className="admin-page-header-copy">
+          <p className="admin-eyebrow">Manajemen Pengguna</p>
+          <h1>Verifikasi &amp; Pengelolaan Mitra Budaya</h1>
+          <p>
+            Tinjau dokumen privat pengajuan Mitra Budaya melalui tautan bertanda
+            tangan 60 detik dan tetapkan keputusan atomik lengkap dengan audit
+            log.
           </p>
-        </header>
-        <AdminPartnersManager initialItems={items} />
-      </div>
+        </div>
+      </header>
+      <AdminPartnersManager initialItems={items} />
     </main>
   );
 }

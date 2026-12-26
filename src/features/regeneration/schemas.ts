@@ -153,6 +153,8 @@ export type ProgramSourceRef = {
 };
 
 export type ProgramMeta = {
+  photo?: string;
+  photo_alt?: string;
   slug: string;
   category: string;
   region: string;
@@ -196,6 +198,8 @@ export type StoredEvidencePayload = {
 };
 
 export type PublicProgramSummary = {
+  photo?: string;
+  photo_alt?: string;
   id: string;
   slug: string;
   title: string;

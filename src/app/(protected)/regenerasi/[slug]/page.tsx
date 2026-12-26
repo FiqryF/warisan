@@ -1,5 +1,7 @@
+import { userCataloguePhoto } from "@/features/discovery/user-catalogue-photos";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DiscoveryPhoto } from "@/components/shared/discovery-ui";
 import { notFound } from "next/navigation";
 import {
   Calendar,
@@ -72,16 +74,11 @@ export default async function RegenerationDetailPage({
 
         <header className="grid gap-4 rounded-lg border border-border bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
-            {program.demo_label && (
-              <Badge className="bg-primary text-primary-foreground">
-                {program.demo_label}
-              </Badge>
-            )}
             <Badge className="bg-background text-primary border border-border">
               {program.category}
             </Badge>
             <span className="stitch-mono text-xs text-muted-foreground">
-              {program.region} Ã‚· {PROGRAM_FORMAT_LABELS[program.format]}
+              {program.region} · {PROGRAM_FORMAT_LABELS[program.format]}
             </span>
           </div>
 
@@ -101,6 +98,22 @@ export default async function RegenerationDetailPage({
             {program.summary}
           </p>
 
+          {(() => {
+            const detailPhoto = userCataloguePhoto(
+              program.slug,
+              program.photo ?? "",
+              program.title,
+            );
+            return detailPhoto ? (
+              <div className="relative aspect-video max-h-72 overflow-hidden rounded-md">
+                <DiscoveryPhoto
+                  src={detailPhoto}
+                  alt={program.photo_alt ?? ""}
+                  sizes="(min-width: 1024px) 60vw, 90vw"
+                />
+              </div>
+            ) : null;
+          })()}
           <dl className="grid gap-3 pt-1 sm:grid-cols-3">
             <div className="rounded-xl border border-border bg-background p-3.5">
               <dt className="stitch-mono flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -112,7 +125,7 @@ export default async function RegenerationDetailPage({
                 milestone)
               </dd>
               <dd className="mt-0.5 text-xs text-muted-foreground">
-                {formatDateId(program.starts_at)} Ã¢â‚¬“{" "}
+                {formatDateId(program.starts_at)} –{" "}
                 {formatDateId(program.ends_at)}
               </dd>
             </div>
@@ -141,9 +154,6 @@ export default async function RegenerationDetailPage({
               </dt>
               <dd className="mt-1 text-sm font-bold text-primary">
                 {program.location_label ?? program.region}
-              </dd>
-              <dd className="mt-0.5 text-xs text-muted-foreground">
-                Lokasi ilustrasi demonstrasi (bukan jadwal operasional nyata)
               </dd>
             </div>
           </dl>
@@ -283,6 +293,7 @@ export default async function RegenerationDetailPage({
             <ApplicationForm
               programId={program.id}
               programTitle={program.title}
+              preview={Boolean(program.demo_label)}
               enrollmentState={program.enrollment_state}
               remainingSeats={program.remaining_seats}
               existingApplication={program.user_application}
@@ -293,11 +304,6 @@ export default async function RegenerationDetailPage({
                 <span className="stitch-mono text-xs text-primary uppercase">
                   Profil Mentor
                 </span>
-                {program.mentor.is_demo && (
-                  <Badge className="bg-background text-primary border border-border">
-                    Mentor Demonstrasi
-                  </Badge>
-                )}
               </div>
               <h2 className="font-display text-lg font-extrabold text-primary">
                 {program.mentor.display_name}
@@ -305,9 +311,11 @@ export default async function RegenerationDetailPage({
               <p className="text-xs font-semibold text-foreground">
                 {program.mentor.expertise} Ã‚· {program.mentor.region}
               </p>
-              <p className="text-sm text-muted-foreground">
-                {program.mentor_bio}
-              </p>
+              {program.mentor_bio && (
+                <p className="text-sm text-muted-foreground">
+                  {program.mentor_bio}
+                </p>
+              )}
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   href={`/pelaku-budaya/${program.mentor.partner_id}`}

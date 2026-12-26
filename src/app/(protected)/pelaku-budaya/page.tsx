@@ -117,9 +117,7 @@ export default async function PelakuBudayaPage({
                       aria-hidden="true"
                       className="mr-1"
                     />
-                    {partner.is_demo
-                      ? "Mitra Demonstrasi"
-                      : "Mitra Terverifikasi"}
+                    {"Mitra Terverifikasi"}
                   </Badge>
                   <Badge>{partner.type_label}</Badge>
                 </div>

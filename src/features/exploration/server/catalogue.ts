@@ -199,6 +199,23 @@ export async function cultureDetail(slug: string) {
   };
 }
 
+async function readPages<Row>(
+  request: (
+    from: number,
+    to: number,
+  ) => PromiseLike<{ data: Row[] | null; error: unknown }>,
+) {
+  const pageSize = 200;
+  const rows: Row[] = [];
+  for (let from = 0; ;) {
+    const { data, error } = await request(from, from + pageSize - 1);
+    if (error) throw error;
+    if (!data?.length) return rows;
+    rows.push(...data);
+    from += data.length;
+  }
+}
+
 export async function cultureCategories() {
   const { data, error } = await catalogueClient()
     .from("culture_categories")
@@ -211,15 +228,14 @@ export async function cultureCategories() {
 }
 
 export async function cultureRegions() {
-  const { data, error } = await catalogueClient()
+  const query = catalogueClient()
     .from("culture_locations")
     .select("province,city")
     .eq("status", "published")
     .order("province")
     .order("city")
-    .order("id")
-    .limit(500);
-  if (error) throw error;
+    .order("id");
+  const data = await readPages((from, to) => query.range(from, to));
   const provinces = new Map<string, Set<string>>();
   for (const { province, city } of data) {
     const cities = provinces.get(province) ?? new Set<string>();
@@ -232,11 +248,7 @@ export async function cultureRegions() {
   }));
 }
 
-export async function cultureFeatures(
-  params: CultureMapQuery,
-  limit = 500,
-  featuredSlugs?: readonly string[],
-) {
+export async function cultureFeatures(params: CultureMapQuery) {
   const client = catalogueClient();
   const query = client
     .from("culture_locations")
@@ -264,7 +276,6 @@ export async function cultureFeatures(
       .lte("latitude", north);
   }
   if (params.category) query.eq("culture.category.slug", params.category);
-  if (featuredSlugs?.length) query.in("culture.slug", featuredSlugs);
   if (params.province) query.eq("province", params.province);
   if (params.city) query.eq("city", params.city);
   if (params.search) {
@@ -279,14 +290,18 @@ export async function cultureFeatures(
       referencedTable: "culture",
     });
   }
-  const { data, error } = await query
-    .order("location_name")
-    .order("id")
-    .limit(limit + 1);
-  if (error) throw error;
-  const candidates = data
-    .slice(0, limit)
-    .flatMap(({ latitude, longitude, culture, ...location }) => {
+  query.order("location_name").order("id");
+  const data = await readPages((from, to) => query.range(from, to));
+  const candidates = data.flatMap(
+    ({ latitude, longitude, culture, ...location }) => {
+      if (
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) ||
+        Math.abs(latitude) > 90 ||
+        Math.abs(longitude) > 180 ||
+        (latitude === 0 && longitude === 0)
+      )
+        return [];
       const assessment = publicAssessment(culture.assessments, location.id);
       if (params.priority && assessment.priority !== params.priority) return [];
       const assessmentId =
@@ -316,7 +331,8 @@ export async function cultureFeatures(
           },
         },
       ];
-    });
+    },
+  );
   const scopes = await readRegenerationScopes(
     client,
     candidates.flatMap(({ assessmentId }) =>
@@ -345,7 +361,7 @@ export async function cultureFeatures(
             },
           };
     }),
-    meta: { truncated: data.length > limit },
+    meta: { truncated: false },
   };
 }
 

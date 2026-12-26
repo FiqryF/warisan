@@ -204,6 +204,9 @@ test("dedicated map filters, selection, viewport query, and evidence", async ({
 test("archive fits five viewports and keeps the User shell", async ({
   page,
 }, info) => {
+  await page.route("https://tile.openstreetmap.org/**", (route) =>
+    route.abort(),
+  );
   await page.goto("/masuk");
   await page
     .getByRole("textbox", { name: "Email", exact: true })
@@ -243,7 +246,11 @@ test("archive fits five viewports and keeps the User shell", async ({
   await homeSearch.clear();
   await homeSearch.blur();
   await expect(
-    homeMap.locator(".leaflet-tile-pane img.leaflet-tile").first(),
+    homeMap
+      .locator(
+        '.cultural-surface[data-tiles="false"] .leaflet-overlay-pane path:visible',
+      )
+      .first(),
   ).toBeVisible();
   await homeMap.screenshot({
     path: info.outputPath("user-peta-beranda.png"),

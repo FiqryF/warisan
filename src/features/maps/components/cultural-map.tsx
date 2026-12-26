@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -99,13 +100,30 @@ export function CulturalMap({
   const [visible, setVisible] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
+  const [province, setProvince] = useState("all");
+  const provinces = useMemo(
+    () =>
+      [
+        ...new Set(
+          locations.flatMap((location) =>
+            location.province ? [location.province] : [],
+          ),
+        ),
+      ].sort((a, b) => a.localeCompare(b, "id")),
+    [locations],
+  );
   const [selected, setSelected] = useState(selectedLocation);
-  const filtered = filterCulturalLocations(locations, category, query);
+  const filtered = useMemo(
+    () => filterCulturalLocations(locations, category, query, province),
+    [locations, category, query, province],
+  );
+  const hasFilter =
+    category !== "all" || province !== "all" || query.trim().length > 0;
   const active =
     filtered.find(({ id }) => id === (selectedLocation ?? selected)) ??
     filtered[0];
   const emptyMessage =
-    landingStyle && cluster
+    cluster && !filterControls
       ? "Tidak ada lokasi di area ini. Geser peta atau ubah filter untuk mencari lokasi lain."
       : landingStyle
         ? "Destinasi tidak ditemukan. Coba kata kunci atau kategori lain."
@@ -114,7 +132,10 @@ export function CulturalMap({
     landingStyle && active?.photoTone
       ? { "--location-tone": active.photoTone }
       : undefined;
-  const categoryLabels = getCategoryLabels(locations);
+  const categoryLabels = useMemo(
+    () => getCategoryLabels(locations),
+    [locations],
+  );
   const LocationTitle = heading ? "h3" : "h2";
   useEffect(() => {
     if (!section.current) return;
@@ -137,7 +158,7 @@ export function CulturalMap({
 
   function changeCategory(value: string) {
     setCategory(value);
-    const next = filterCulturalLocations(locations, value, query);
+    const next = filterCulturalLocations(locations, value, query, province);
     if (next.length && !next.some(({ id }) => id === active?.id))
       select(next[0].id);
   }
@@ -183,7 +204,7 @@ export function CulturalMap({
                     <summary
                       className="ui-focus"
                       ref={filterTrigger}
-                      data-active={category !== "all"}
+                      data-active={category !== "all" || province !== "all"}
                       onKeyDown={handleFilterKeyDown}
                     >
                       <ListFilter size={20} aria-hidden="true" />
@@ -216,6 +237,27 @@ export function CulturalMap({
                         </button>
                       ))}
                     </fieldset>
+                    {provinces.length > 0 && (
+                      <label className="grid gap-1 border-t border-border p-3 text-sm font-medium">
+                        Provinsi
+                        <select
+                          className="ui-focus min-h-10 w-full rounded-md border border-border bg-background px-2 text-foreground"
+                          value={province}
+                          onChange={(event) => {
+                            setProvince(event.target.value);
+                            setSelected(undefined);
+                            closeFilterMenu();
+                          }}
+                        >
+                          <option value="all">Semua provinsi</option>
+                          {provinces.map((value) => (
+                            <option key={value} value={value}>
+                              {value}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
                   </details>
                 </>
               ) : (
@@ -253,12 +295,12 @@ export function CulturalMap({
             selected={active?.id}
             locations={filtered}
             onSelect={select}
-            overview={landingStyle && !cluster}
+            overview={landingStyle && filterControls}
             landingStyle={landingStyle}
             onViewportChange={onViewportChange}
             markPriority={markPriority}
             cluster={cluster}
-            followSelection={!cluster || selected === active?.id}
+            followSelection={!cluster || hasFilter || selected === active?.id}
           />
         ) : (
           <div className="cultural-viewport cultural-map-placeholder">
@@ -293,35 +335,30 @@ export function CulturalMap({
               )}
               {landingStyle ? (
                 <div className="cultural-location-summaries">
-                  {(mode === "public" ? locations : [active]).map(
-                    (location) => (
-                      <div
-                        key={location.id}
-                        aria-hidden={location.id !== active.id || undefined}
-                      >
-                        <p className="cultural-location-mobile-category">
+                  {[active].map((location) => (
+                    <div key={location.id}>
+                      <p className="cultural-location-mobile-category">
+                        {categoryLabels.get(location.category) ??
+                          location.category}
+                      </p>
+                      <LocationTitle className="cultural-location-title">
+                        {location.name}
+                      </LocationTitle>
+                      <p className="cultural-location-description">
+                        {location.description}
+                      </p>
+                      <div className="cultural-location-meta">
+                        <p>
                           {categoryLabels.get(location.category) ??
                             location.category}
                         </p>
-                        <LocationTitle className="cultural-location-title">
-                          {location.name}
-                        </LocationTitle>
-                        <p className="cultural-location-description">
-                          {location.description}
+                        <p className="flex items-center gap-1.5">
+                          <MapPin size={14} aria-hidden="true" />
+                          {location.region}
                         </p>
-                        <div className="cultural-location-meta">
-                          <p>
-                            {categoryLabels.get(location.category) ??
-                              location.category}
-                          </p>
-                          <p className="flex items-center gap-1.5">
-                            <MapPin size={14} aria-hidden="true" />
-                            {location.region}
-                          </p>
-                        </div>
                       </div>
-                    ),
-                  )}
+                    </div>
+                  ))}
                 </div>
               ) : (
                 <>
@@ -353,6 +390,14 @@ export function CulturalMap({
                 </a>
               )}
             </div>
+          )}
+          {filterControls && (
+            <p
+              role="status"
+              className="cultural-result-count px-4 pb-3 text-xs"
+            >
+              {filtered.length} lokasi budaya
+            </p>
           )}
           {!active && (
             <p

@@ -32,17 +32,10 @@ export default async function MentorProfilePage({
 
         <header className="grid gap-3 rounded-lg border border-border bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
-            {mentor.is_demo && (
-              <Badge className="bg-primary text-primary-foreground">
-                Mentor Demonstrasi
-              </Badge>
-            )}
             {mentor.verified && (
               <Badge className="bg-background text-primary border border-border">
                 <CheckCircle2 size={14} aria-hidden="true" className="mr-1" />
-                {mentor.is_demo
-                  ? "Terverifikasi (Fixture Pengembangan)"
-                  : "Mitra Terverifikasi"}
+                Mitra Terverifikasi
               </Badge>
             )}
           </div>
@@ -80,11 +73,6 @@ export default async function MentorProfilePage({
               >
                 <div className="grid gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    {program.demo_label && (
-                      <Badge className="bg-secondary text-primary">
-                        {program.demo_label}
-                      </Badge>
-                    )}
                     <span className="stitch-mono text-xs text-muted-foreground">
                       {program.duration_weeks} minggu Ã‚·{" "}
                       {program.milestone_count} milestone

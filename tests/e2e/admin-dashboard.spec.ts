@@ -120,6 +120,15 @@ test.describe.serial("Phase 7.14 — Admin Dashboard E2E", () => {
       page.getByRole("button", { name: "Perluas bilah samping" }),
     ).toHaveAttribute("aria-expanded", "false");
     await page.getByRole("button", { name: "Perluas bilah samping" }).click();
+    const bellSummary = page.locator("summary[aria-label^='Notifikasi admin']");
+    await bellSummary.click();
+    await expect(
+      page.getByRole("region", { name: "Perhatian operasional" }),
+    ).toBeVisible();
+    await bellSummary.click();
+    await expect(
+      page.getByRole("region", { name: "Perhatian operasional" }),
+    ).toBeHidden();
     await expect(
       page
         .getByRole("region", { name: "Konten terbit", exact: true })
@@ -154,6 +163,14 @@ test.describe.serial("Phase 7.14 — Admin Dashboard E2E", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: /Pengelolaan Pengguna/i }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: "Paginasi tabel" }),
+    ).toBeVisible();
+    const sortUserBtn = page.getByRole("button", { name: "Pengguna" });
+    await sortUserBtn.click();
+    await expect(
+      page.getByRole("columnheader", { name: "Pengguna" }),
+    ).toHaveAttribute("aria-sort", "ascending");
     await assertNoHorizontalOverflow(page);
     await assertAccessible(page);
     await page.screenshot({
@@ -238,10 +255,13 @@ test.describe.serial("Phase 7.14 — Admin Dashboard E2E", () => {
     // 4i. Pengawasan Transaksi (/admin/transaksi) — Sandbox transparency banner
     await page.goto("/admin/transaksi");
     await expect(
-      page.getByRole("heading", { level: 1, name: /Pengawasan Transaksi/i }),
+      page.getByRole("heading", {
+        level: 1,
+        name: /Transaksi dan pendapatan platform/i,
+      }),
     ).toBeVisible();
     await expect(
-      page.getByText(/Transparansi Midtrans Snap Sandbox/i),
+      page.getByText(/Saldo merupakan dana simulasi/i),
     ).toBeVisible();
     await assertNoHorizontalOverflow(page);
     await assertAccessible(page);
@@ -255,6 +275,10 @@ test.describe.serial("Phase 7.14 — Admin Dashboard E2E", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: /AI Knowledge Base/i }),
     ).toBeVisible();
+    await page.getByRole("button", { name: "Tambah Kandidat Sumber" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
     await assertNoHorizontalOverflow(page);
     await assertAccessible(page);
     await page.screenshot({
@@ -272,6 +296,10 @@ test.describe.serial("Phase 7.14 — Admin Dashboard E2E", () => {
     ).toBeVisible();
     await assertNoHorizontalOverflow(page);
     await assertAccessible(page);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "09-admin-ai-monitoring.png"),
+      fullPage: true,
+    });
 
     // 4l. Statistik & Dampak Platform (/admin/statistik)
     await sidebar
@@ -319,6 +347,10 @@ test.describe.serial("Phase 7.14 — Admin Dashboard E2E", () => {
     ).toBeVisible();
     await assertNoHorizontalOverflow(page);
     await assertAccessible(page);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "10-admin-pengaturan.png"),
+      fullPage: true,
+    });
 
     // 5. Mobile layout and drawer navigation
     await page.setViewportSize({ width: 390, height: 844 });
@@ -346,6 +378,13 @@ test.describe.serial("Phase 7.14 — Admin Dashboard E2E", () => {
       .click();
     await expect(page).toHaveURL(/\/admin\/statistik$/);
     await expect(mobileNav).toBeHidden();
+    await assertNoHorizontalOverflow(page);
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: /Statistik & Dampak Platform/i,
+      }),
+    ).toBeVisible();
     await assertNoHorizontalOverflow(page);
   });
 });

@@ -6,13 +6,19 @@ import { PartnerWorkshopCheckinBoard } from "@/features/experiences/components/p
 import { listPartnerWorkshopSessions } from "@/features/experiences/server/catalogue";
 import { listPartnerProgramsByType } from "@/features/partner-dashboard/server/programs";
 import { PartnerProgramsManager } from "@/features/partner-dashboard/components/partner-programs-manager";
+import { PartnerPageHeader } from "@/features/partner-dashboard/components/partner-ui";
 
 export const metadata: Metadata = {
   title: "Kelola Workshop & Check-in Mitra | WARISAN",
 };
 
-export default async function PartnerWorkshopCheckinPage() {
+export default async function PartnerWorkshopCheckinPage({
+  searchParams,
+}: Readonly<{
+  searchParams: Promise<{ buat?: string }>;
+}>) {
   const { profile } = await requirePageAccount("partner");
+  const sp = await searchParams;
   const client = await createRequestSupabaseClient();
   const admin = createPrivilegedSupabaseClient();
 
@@ -38,25 +44,20 @@ export default async function PartnerWorkshopCheckinPage() {
       tabIndex={-1}
       className="user-content user-feature-page"
     >
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-        <header className="grid gap-1">
-          <h1 className="stitch-display text-2xl font-extrabold text-primary sm:text-3xl">
-            Check-in Kehadiran Workshop Budaya
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Pilih sesi untuk mencatat kehadiran, atau kelola jadwal dan
-            kapasitas workshop Anda.
-          </p>
-        </header>
+      <PartnerPageHeader
+        eyebrow="Manajemen Acara & Sesi"
+        title="Workshop & Check-in Kehadiran"
+        description="Kelola jadwal sesi, kapasitas kursi, tarif workshop, dan catat kehadiran peserta melalui kode QR atau kode tiket."
+      />
 
-        <PartnerWorkshopCheckinBoard initialSessions={sessions} />
+      <PartnerWorkshopCheckinBoard initialSessions={sessions} />
 
-        <PartnerProgramsManager
-          mode="experience"
-          initialItems={managed.items}
-          cultures={managed.cultures}
-        />
-      </div>
+      <PartnerProgramsManager
+        mode="experience"
+        initialItems={managed.items}
+        cultures={managed.cultures}
+        defaultCreateOpen={sp.buat === "1"}
+      />
     </main>
   );
 }
