@@ -10,9 +10,6 @@
   .user-discovery .user-stage {
     min-width: 0;
   }
-  .user-mobile-search {
-    padding: 12px 16px 0;
-  }
   .user-discovery .user-search > .user-dropdown {
     width: min(25rem, 100%);
     overflow-y: auto;
@@ -21,8 +18,12 @@
   .user-discovery .user-bottom-nav {
     height: auto;
     min-height: calc(64px + env(safe-area-inset-bottom, 0px));
+    background: rgb(250 248 243 / 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-hairline, #e4dfd4);
   }
   .user-discovery .user-bottom-nav :is(a, button) {
+    position: relative;
     display: flex;
     min-width: 0;
     min-height: 64px;
@@ -31,15 +32,27 @@
     justify-content: center;
     gap: 3px;
     padding-inline: 2px;
-    color: var(--muted-foreground);
+    color: var(--ink-secondary, #645e55);
     font: 600 0.75rem/1.3 var(--stitch-display-font);
     letter-spacing: normal;
     text-align: center;
     overflow-wrap: anywhere;
+    transition: color 150ms ease-out;
   }
   .user-discovery .user-bottom-nav [aria-current] {
-    color: var(--primary);
-    background: var(--secondary);
+    color: var(--accent-forest, #1a3a2e);
+    background: transparent;
+  }
+  .user-discovery .user-bottom-nav [aria-current]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+    width: 24px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: var(--accent-terracotta, #b85032);
   }
   .user-discovery .user-bottom-nav :focus-visible {
     outline-offset: -2px;
@@ -49,13 +62,22 @@
     width: min(100%, 34rem);
     max-width: none;
     max-height: calc(100dvh - 12px);
-    padding: 16px 20px calc(20px + env(safe-area-inset-bottom, 0px));
-    border: 1px solid var(--border);
+    padding: 12px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+    border: 1px solid var(--border-hairline, #e4dfd4);
     border-radius: 20px 20px 0 0;
-    background: var(--background);
-    box-shadow: var(--shadow-panel);
+    background: var(--bg-canvas, #faf8f3);
+    box-shadow: 0 -10px 32px rgb(28 27 24 / 0.14);
     overscroll-behavior: contain;
     overflow: auto;
+  }
+  .user-navigation-sheet::before {
+    content: "";
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin: 0 auto 12px;
+    border-radius: 999px;
+    background: #d6cfc2;
   }
   .user-navigation-sheet::backdrop {
     background: #0e372766;
@@ -68,19 +90,24 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-hairline, #e4dfd4);
   }
   .user-navigation-sheet-heading h2 {
-    font: 650 1.25rem/1.25 var(--stitch-display-font);
+    font: 500 1.35rem/1.2 var(--user-serif);
+    letter-spacing: -0.02em;
+    color: var(--ink-primary, #1c1b18);
   }
   .user-navigation-sheet-heading button {
     display: grid;
     place-items: center;
     min-width: 44px;
     min-height: 44px;
+    border: 1px solid var(--border-hairline, #e4dfd4);
     border-radius: 9999px;
-    background: var(--surface-sage);
-    color: var(--primary);
+    background: var(--bg-surface, #ffffff);
+    color: var(--accent-forest, #1a3a2e);
   }
   .user-discovery .user-content {
     gap: clamp(1.875rem, 4vw, 3.75rem);

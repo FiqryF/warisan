@@ -15,7 +15,6 @@ import { PartnerRevenueAreaChart } from "./partner-charts";
 import {
   PartnerEmptyPanel,
   PartnerPagination,
-  PartnerStatCard,
   PartnerStatusBadge,
 } from "./partner-ui";
 
@@ -72,39 +71,65 @@ export function PartnerFinanceWorkspace({
   return (
     <div className="grid gap-5">
       {/* Financial KPIs */}
-      <section
-        aria-label="Ringkasan keuangan mitra"
-        className="partner-kpi-grid"
-      >
-        <PartnerStatCard
-          label="Saldo Mitra Tersedia"
-          value={formatRupiah(report.partner_balance)}
-          hint="Dana simulasi · Seluruh periode"
-          icon={<Wallet size={17} />}
-          tone="hero"
-        />
-        <PartnerStatCard
-          label="Pendapatan Bersih"
-          value={formatRupiah(report.partner)}
-          hint="Setelah komisi dan refund"
-          icon={<TrendingUp size={17} />}
-          tone="emerald"
-        />
-        <PartnerStatCard
-          label="Pendapatan Kotor"
-          value={formatRupiah(report.gross)}
-          hint="Total transaksi terkonfirmasi sebelum refund"
-          icon={<Receipt size={17} />}
-          tone="slate"
-        />
-        <PartnerStatCard
-          label="Komisi Platform"
-          value={formatRupiah(report.commission)}
-          hint={`Total refund: ${formatRupiah(report.refunds)}`}
-          icon={<Percent size={17} />}
-          tone="amber"
-        />
-      </section>
+      <dl aria-label="Ringkasan keuangan mitra" className="partner-kpi-grid">
+        <div className="partner-kpi-card partner-kpi-card-hero">
+          <dt className="partner-kpi-top">
+            <span className="partner-kpi-label">Saldo Mitra Tersedia</span>
+            <span className="partner-kpi-icon" aria-hidden="true">
+              <Wallet size={17} />
+            </span>
+          </dt>
+          <dd className="partner-kpi-value">
+            {formatRupiah(report.partner_balance)}
+          </dd>
+          <dd className="partner-kpi-hint">Dana simulasi · Seluruh periode</dd>
+        </div>
+        <div className="partner-kpi-card">
+          <dt className="partner-kpi-top">
+            <span className="partner-kpi-label">Pendapatan Bersih</span>
+            <span
+              className="partner-kpi-icon partner-kpi-icon-emerald"
+              aria-hidden="true"
+            >
+              <TrendingUp size={17} />
+            </span>
+          </dt>
+          <dd className="partner-kpi-value">{formatRupiah(report.partner)}</dd>
+          <dd className="partner-kpi-hint">Setelah komisi dan refund</dd>
+        </div>
+        <div className="partner-kpi-card">
+          <dt className="partner-kpi-top">
+            <span className="partner-kpi-label">Pendapatan Kotor</span>
+            <span
+              className="partner-kpi-icon partner-kpi-icon-slate"
+              aria-hidden="true"
+            >
+              <Receipt size={17} />
+            </span>
+          </dt>
+          <dd className="partner-kpi-value">{formatRupiah(report.gross)}</dd>
+          <dd className="partner-kpi-hint">
+            Total transaksi terkonfirmasi sebelum refund
+          </dd>
+        </div>
+        <div className="partner-kpi-card">
+          <dt className="partner-kpi-top">
+            <span className="partner-kpi-label">Komisi Platform</span>
+            <span
+              className="partner-kpi-icon partner-kpi-icon-amber"
+              aria-hidden="true"
+            >
+              <Percent size={17} />
+            </span>
+          </dt>
+          <dd className="partner-kpi-value">
+            {formatRupiah(report.commission)}
+          </dd>
+          <dd className="partner-kpi-hint">
+            Total refund: {formatRupiah(report.refunds)}
+          </dd>
+        </div>
+      </dl>
 
       {/* Revenue Chart + Payout Transparency Note */}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -199,7 +224,7 @@ export function PartnerFinanceWorkspace({
         {pagedHistory.length === 0 ? (
           <PartnerEmptyPanel
             icon={<Receipt size={20} />}
-            title="Tidak ada pembayaran workshop untuk filter ini"
+            title="Tidak ada pembayaran workshop untuk filter ini."
             description="Transaksi yang masuk dari reservasi workshop Anda akan tercatat otomatis di sini."
           />
         ) : (

@@ -154,7 +154,7 @@ export function PartnerParticipantsWorkspace({
       {/* Toolbar */}
       <div className="partner-toolbar">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          <div className="relative min-w-0 flex-1 sm:max-w-xs">
+          <div className="relative min-w-0 flex-1 sm:max-w-md">
             <Search
               size={14}
               className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"

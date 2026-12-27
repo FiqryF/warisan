@@ -100,7 +100,24 @@ export function validatePreview(records, categories) {
           secureUrl(row.media.url) &&
           secureUrl(row.media.licenseUrl),
       );
-      assert.match(row.media.license, /^CC BY(?:-SA)? [24]\.0$/);
+      if (row.media.license === "CC0 1.0") {
+        assert.equal(
+          row.media.licenseUrl,
+          "https://creativecommons.org/publicdomain/zero/1.0/",
+        );
+      } else if (row.media.license === "Public Domain Mark 1.0") {
+        assert.equal(
+          row.media.licenseUrl,
+          "https://creativecommons.org/publicdomain/mark/1.0/",
+        );
+      } else {
+        const license = /^CC BY(-SA)? ([234]\.0)$/.exec(row.media.license);
+        assert.ok(license, "Unsupported image license for " + row.slug);
+        assert.equal(
+          row.media.licenseUrl,
+          `https://creativecommons.org/licenses/by${license[1]?.toLowerCase() ?? ""}/${license[2]}/`,
+        );
+      }
     }
   }
   assert.ok(

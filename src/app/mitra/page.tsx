@@ -95,7 +95,7 @@ export default async function PartnerDashboardHomePage() {
               <span className="text-xs font-medium text-[#b8cfc3]">
                 Saldo Tersedia (Dana simulasi)
               </span>
-              <strong className="partner-mono text-2xl font-bold tracking-tight text-[#faf8f3]">
+              <strong className="font-display text-2xl font-bold tracking-tight text-[#faf8f3] tabular-nums">
                 {formatRupiah(report?.partner_balance ?? "0")}
               </strong>
             </div>
@@ -103,7 +103,7 @@ export default async function PartnerDashboardHomePage() {
               <span className="text-xs font-medium text-[#b8cfc3]">
                 Pendapatan Bersih
               </span>
-              <strong className="partner-mono text-2xl font-bold tracking-tight text-[#e5a95c]">
+              <strong className="font-display text-2xl font-bold tracking-tight text-[#e5a95c] tabular-nums">
                 {formatRupiah(
                   report?.partner ??
                     String(overview?.metrics.financial.net_recorded_idr ?? 0),

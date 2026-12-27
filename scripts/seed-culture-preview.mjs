@@ -7,21 +7,58 @@ import { URL } from "node:url";
 import pg from "pg";
 import { categories, records } from "../supabase/seed/culture-preview.mjs";
 import { expansionRecords } from "../supabase/seed/culture-expansion.mjs";
+import { coverageRecords } from "../supabase/seed/culture-province-coverage.mjs";
+import { depthRecords } from "../supabase/seed/culture-province-depth.mjs";
+import { registeredSiteRecords } from "../supabase/seed/culture-registered-sites.mjs";
+import { intangibleRecords } from "../supabase/seed/culture-registered-traditions.mjs";
+import { museumRecords } from "../supabase/seed/culture-registered-museums.mjs";
+import { applyCultureLocationReview } from "../supabase/seed/culture-location-review.mjs";
 import {
   previewId,
   validatePreview,
 } from "../supabase/seed/validate-culture-preview.mjs";
 
 const mode = process.argv[2];
-const expansion = process.argv[3] === "--expansion";
-const selectedRecords = expansion ? expansionRecords : records;
+const scope = process.argv[3];
+const batches = new Map([
+  [undefined, { rows: records, seed: "phase-7.6-editorial-v1" }],
+  [
+    "--expansion",
+    { rows: expansionRecords, seed: "cultural-expansion-2026-12" },
+  ],
+  [
+    "--province-coverage",
+    { rows: coverageRecords, seed: "cultural-province-coverage-2026-12" },
+  ],
+  [
+    "--province-depth",
+    { rows: depthRecords, seed: "cultural-province-depth-2026-12" },
+  ],
+  [
+    "--registered-sites",
+    { rows: registeredSiteRecords, seed: "cultural-registered-sites-2026-12" },
+  ],
+  [
+    "--registered-traditions",
+    { rows: intangibleRecords, seed: "cultural-registered-traditions-2026-12" },
+  ],
+  [
+    "--registered-museums",
+    { rows: museumRecords, seed: "cultural-registered-museums-2026-12" },
+  ],
+]);
+const batch = batches.get(scope);
 assert.ok(
-  (process.argv.length === 3 || (process.argv.length === 4 && expansion)) &&
+  process.argv.length <= 4 &&
+    batch &&
     ["--validate", "--preflight", "--apply-development"].includes(mode),
-  "Choose --validate, --preflight or --apply-development",
+  "Choose --validate, --preflight or --apply-development and an optional batch",
 );
+const selectedRecords = batch.rows.map(applyCultureLocationReview);
 const dataset = validatePreview(
-  expansion ? [...records, ...expansionRecords] : records,
+  [...batches.values()]
+    .slice(0, [...batches.keys()].indexOf(scope) + 1)
+    .flatMap(({ rows }) => rows.map(applyCultureLocationReview)),
   categories,
 );
 if (mode === "--validate") {
@@ -190,7 +227,10 @@ try {
       await insert(
         "culture_locations",
         {
-          id: previewId("location", item.slug + "/" + place.name),
+          id: previewId(
+            "location",
+            item.slug + "/" + (place.seedName ?? place.name),
+          ),
           culture_id: id,
           source_id: previewId(
             "source",
@@ -223,9 +263,7 @@ try {
             license,
             license_url: licenseUrl,
             source_url: url,
-            seed: expansion
-              ? "cultural-expansion-2026-12"
-              : "phase-7.6-editorial-v1",
+            seed: batch.seed,
           },
           access_level: "public",
         },

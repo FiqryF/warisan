@@ -10,7 +10,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { ListFilter, MapPin, Search } from "lucide-react";
+import { ChevronDown, ListFilter, MapPin, Search } from "lucide-react";
 import { DiscoveryPhoto } from "@/components/shared/discovery-ui";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -204,16 +204,13 @@ export function CulturalMap({
                     <summary
                       className="ui-focus"
                       ref={filterTrigger}
+                      aria-label="Filter kategori dan provinsi"
                       data-active={category !== "all" || province !== "all"}
                       onKeyDown={handleFilterKeyDown}
                     >
                       <ListFilter size={20} aria-hidden="true" />
-                      <span className="sr-only">
-                        Filter kategori:{" "}
-                        {category === "all"
-                          ? "Semua lokasi"
-                          : (categoryLabels.get(category) ?? category)}
-                      </span>
+                      <span>Filter</span>
+                      <ChevronDown size={15} aria-hidden="true" />
                     </summary>
                     <fieldset className="cultural-map-filter-options">
                       <legend className="sr-only">
@@ -236,28 +233,45 @@ export function CulturalMap({
                             : (categoryLabels.get(value) ?? value)}
                         </button>
                       ))}
-                    </fieldset>
-                    {provinces.length > 0 && (
-                      <label className="grid gap-1 border-t border-border p-3 text-sm font-medium">
-                        Provinsi
-                        <select
-                          className="ui-focus min-h-10 w-full rounded-md border border-border bg-background px-2 text-foreground"
-                          value={province}
-                          onChange={(event) => {
-                            setProvince(event.target.value);
+                      {provinces.length > 0 && (
+                        <label className="grid gap-1 border-t border-border p-3 text-sm font-medium">
+                          Provinsi
+                          <select
+                            className="ui-focus min-h-10 w-full rounded-md border border-border bg-background px-2 text-foreground"
+                            onKeyDown={handleFilterKeyDown}
+                            value={province}
+                            onChange={(event) => {
+                              setProvince(event.target.value);
+                              setSelected(undefined);
+                              closeFilterMenu();
+                            }}
+                          >
+                            <option value="all">Semua provinsi</option>
+                            {provinces.map((value) => (
+                              <option key={value} value={value}>
+                                {value}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
+                      {hasFilter && (
+                        <button
+                          type="button"
+                          className="ui-focus border-t border-border"
+                          onKeyDown={handleFilterKeyDown}
+                          onClick={() => {
+                            setCategory("all");
+                            setProvince("all");
+                            setQuery("");
                             setSelected(undefined);
                             closeFilterMenu();
                           }}
                         >
-                          <option value="all">Semua provinsi</option>
-                          {provinces.map((value) => (
-                            <option key={value} value={value}>
-                              {value}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    )}
+                          Hapus semua filter
+                        </button>
+                      )}
+                    </fieldset>
                   </details>
                 </>
               ) : (
@@ -300,7 +314,8 @@ export function CulturalMap({
             onViewportChange={onViewportChange}
             markPriority={markPriority}
             cluster={cluster}
-            followSelection={!cluster || hasFilter || selected === active?.id}
+            fitResults={landingStyle && filterControls && hasFilter}
+            followSelection={!cluster || hasFilter}
           />
         ) : (
           <div className="cultural-viewport cultural-map-placeholder">
@@ -313,7 +328,7 @@ export function CulturalMap({
           </output>
           {active && (
             <div className="cultural-location-content">
-              {(!landingStyle || active.photo || mode === "public") && (
+              {(!landingStyle || active.photo) && (
                 <div
                   className={cn(
                     "cultural-location-photo relative overflow-hidden bg-secondary",
@@ -347,6 +362,9 @@ export function CulturalMap({
                       <p className="cultural-location-description">
                         {location.description}
                       </p>
+                      {location.locationLabel && (
+                        <p className="text-xs">{location.locationLabel}</p>
+                      )}
                       <div className="cultural-location-meta">
                         <p>
                           {categoryLabels.get(location.category) ??
@@ -372,6 +390,11 @@ export function CulturalMap({
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">
                     {active.description}
                   </p>
+                  {active.locationLabel && (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      {active.locationLabel}
+                    </p>
+                  )}
                 </>
               )}
               {displayPriority && <LocationPriority location={active} />}
@@ -396,7 +419,9 @@ export function CulturalMap({
               role="status"
               className="cultural-result-count px-4 pb-3 text-xs"
             >
-              {filtered.length} lokasi budaya
+              {hasFilter
+                ? `${filtered.length} dari ${locations.length} lokasi budaya`
+                : `${locations.length} lokasi budaya`}
             </p>
           )}
           {!active && (

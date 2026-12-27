@@ -3,7 +3,10 @@
 import { useMemo, useState, type SubmitEvent } from "react";
 import { FileText, RotateCcw, ShieldAlert } from "lucide-react";
 import { EmptyState } from "@/components/ui/feedback";
-import { PARTNER_STATUS_LABELS } from "@/features/partners/schemas";
+import {
+  PARTNER_STATUS_LABELS,
+  PARTNER_TYPE_LABELS,
+} from "@/features/partners/schemas";
 import { cn } from "@/lib/utils/cn";
 import {
   AdminConfirmDialog,
@@ -411,7 +414,7 @@ export function AdminPartnersManager({
                       </td>
                       <td className="text-xs">
                         <span className="block font-medium text-foreground">
-                          {p.type}
+                          {PARTNER_TYPE_LABELS[p.type] ?? p.type}
                         </span>
                         <span className="text-muted-foreground">
                           {p.region}

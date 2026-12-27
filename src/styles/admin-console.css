@@ -20,8 +20,8 @@
   --admin-gold-tint: #fbf4e4;
   --admin-gold-border: #e6d19a;
   --admin-gold-ink: #7a5610;
-  --admin-serif: Fraunces, Georgia, serif;
-  --admin-sans: "Plus Jakarta Sans", Inter, sans-serif;
+  --admin-display: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  --admin-sans: Inter, "Plus Jakarta Sans", system-ui, sans-serif;
   --admin-mono: "Sometype Mono", ui-monospace, monospace;
 
   /* Override semantic tokens strictly inside admin shell */
@@ -38,7 +38,9 @@
   --surface-sage: var(--admin-emerald-tint);
   --surface-warm: #faf8f3;
   --ring: var(--admin-emerald);
-  --stitch-display-font: var(--admin-serif);
+  --font-display: var(--admin-display);
+  --font-body: var(--admin-sans);
+  --stitch-display-font: var(--admin-display);
   --stitch-body-font: var(--admin-sans);
   --stitch-mono-font: var(--admin-mono);
 
@@ -48,13 +50,19 @@
   padding-block-end: 0;
 }
 
-/* ── Typography aligned with Landing Page ─────────────────────── */
+.admin-console .font-display,
+.admin-dialog .font-display,
+.admin-navigation-sheet .font-display {
+  font-family: var(--admin-display);
+}
+
+/* ── Typography for Governance & Data Console ─────────────────── */
 .admin-console main h1 {
   color: var(--admin-ink);
-  font-family: var(--admin-serif);
-  font-size: clamp(1.625rem, 2.5vw, 2.125rem);
-  font-weight: 600;
-  line-height: 1.18;
+  font-family: var(--admin-display);
+  font-size: clamp(1.5rem, 2.2vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.2;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
@@ -70,10 +78,10 @@
 
 .admin-console .admin-section-title {
   color: var(--primary);
-  font-family: var(--admin-serif);
-  font-size: 1.1875rem;
-  font-weight: 600;
-  line-height: 1.28;
+  font-family: var(--admin-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
   letter-spacing: -0.015em;
 }
 
@@ -274,6 +282,14 @@
   border-right: 1px solid #224436;
   background: #0f291f;
   color: #edf5ef;
+  --admin-display: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  --admin-sans: Inter, "Plus Jakarta Sans", system-ui, sans-serif;
+  --admin-mono: "Sometype Mono", ui-monospace, monospace;
+  --font-display: var(--admin-display);
+  --font-body: var(--admin-sans);
+  --stitch-display-font: var(--admin-display);
+  --stitch-body-font: var(--admin-sans);
+  font-family: var(--admin-sans);
 }
 
 .admin-navigation-sheet::backdrop {
@@ -334,6 +350,7 @@ html:has(.admin-dialog[open]) {
   border-inline-start: 3px solid transparent;
   border-radius: 6px;
   color: #e7f0ea;
+  font-family: var(--admin-sans);
   font-size: 0.8125rem;
   font-weight: 500;
 }
@@ -471,11 +488,11 @@ html:has(.admin-dialog[open]) {
 
 .admin-metric-value {
   color: var(--primary);
-  font-family: var(--admin-serif);
-  font-size: clamp(1.375rem, 2.2vw, 1.875rem);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-family: var(--admin-display);
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -514,10 +531,11 @@ html:has(.admin-dialog[open]) {
 
 .admin-kpi-card dd {
   color: var(--primary);
-  font-family: var(--admin-mono);
+  font-family: var(--admin-display);
   font-size: 1.375rem;
   font-weight: 700;
   line-height: 1.2;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1120,7 +1138,14 @@ html:has(.admin-dialog[open]) {
   background: #ffffff;
   color: #1c1b18;
   box-shadow: 0 24px 60px rgb(15 41 31 / 0.24);
-  font-family: "Plus Jakarta Sans", Inter, sans-serif;
+  --admin-display: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  --admin-sans: Inter, "Plus Jakarta Sans", system-ui, sans-serif;
+  --admin-mono: "Sometype Mono", ui-monospace, monospace;
+  --font-display: var(--admin-display);
+  --font-body: var(--admin-sans);
+  --stitch-display-font: var(--admin-display);
+  --stitch-body-font: var(--admin-sans);
+  font-family: var(--admin-sans);
 }
 
 .admin-dialog-danger {
@@ -1160,10 +1185,11 @@ html:has(.admin-dialog[open]) {
 
 .admin-dialog-title {
   color: #1a3a2e;
-  font-family: Fraunces, Georgia, serif;
-  font-size: 1.2rem;
-  font-weight: 600;
-  line-height: 1.25;
+  font-family: var(--admin-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
 }
 
 .admin-dialog-danger .admin-dialog-title {
@@ -1244,6 +1270,7 @@ html:has(.admin-dialog[open]) {
     border-inline-start: 3px solid transparent;
     border-radius: 6px;
     color: #e6f0ea;
+    font-family: var(--admin-sans);
     font-size: 0.8125rem;
     font-weight: 500;
     transition:

@@ -1,5 +1,3 @@
-import { CulturalMap } from "@/features/maps/components/cultural-map";
-import type { CulturalLocation } from "@/features/maps/preview-locations";
 import { LanguagePreview } from "@/features/learning/components/language-preview";
 import { LandingLanguagePreview } from "@/features/learning/components/landing-language-preview";
 import type { PublicLandingLanguageItem } from "@/features/learning/schemas";
@@ -14,74 +12,6 @@ import {
   DiscoveryLink,
   DiscoveryPhoto,
 } from "./discovery-ui";
-
-export function MapSection({
-  user = false,
-  locations,
-  unavailable,
-}: Readonly<{
-  user?: boolean;
-  locations: readonly CulturalLocation[];
-  unavailable: boolean;
-}>) {
-  const heading = (
-    <DiscoveryHeading
-      title={
-        user ? (
-          "Jelajahi Budaya Nusantara"
-        ) : (
-          <>
-            Jelajahi Budaya dari Berbagai <em>Penjuru Nusantara.</em>
-          </>
-        )
-      }
-    >
-      <p>
-        {user
-          ? "Temukan tradisi, kesenian, dan warisan budaya dari berbagai daerah."
-          : "Pilih penanda untuk mengenal tradisi, kesenian, dan situs budaya di Nusantara."}
-      </p>
-    </DiscoveryHeading>
-  );
-
-  return (
-    <section
-      id="arsip"
-      aria-label="Arsip Budaya dan Peta Interaktif"
-      className={
-        user
-          ? "stitch-map-section stitch-map-user"
-          : "stitch-map-section stitch-map-landing"
-      }
-    >
-      <div className="stitch-map-shell">
-        {user && <div className="stitch-section-top">{heading}</div>}
-        <CulturalMap
-          locations={locations}
-          mode={user ? "user" : "public"}
-          cluster
-          categories={[...new Set(locations.map(({ category }) => category))]}
-          heading={user ? undefined : heading}
-        />
-        {unavailable && (
-          <output className="block">
-            Pratinjau peta sementara tidak tersedia.
-          </output>
-        )}
-        {user && (
-          <nav
-            aria-label="Pilihan jelajah"
-            className="stitch-group-links lg:hidden"
-          >
-            <DiscoveryLink href="#workshop" variant="text">
-              Katalog Workshop
-            </DiscoveryLink>
-          </nav>
-        )}
-      </div>
-    </section>
-  );
-}
 
 const regeneration = [
   {

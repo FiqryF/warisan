@@ -76,7 +76,7 @@ export default async function AdminSettingsPage() {
         >
           <div className="admin-panel-header">
             <h2 id="settings-auth" className="admin-section-title">
-              Akses akun dan pembayaran
+              2. Akses Akun &amp; Pembayaran
             </h2>
             <span className="admin-badge admin-badge-success">Terproteksi</span>
           </div>

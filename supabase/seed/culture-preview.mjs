@@ -276,8 +276,30 @@ export const records = [
     heritage: "ich-representative",
     description:
       "Alat musik bambu yang dibunyikan dengan menggoyangkan rangka. Pemain menggabungkan nada dari beberapa angklung untuk membentuk melodi.",
-    sources: [unesco("Indonesian Angklung", "RL/indonesian-angklung-00393")],
-    locations: [],
+    sources: [
+      unesco("Indonesian Angklung", "RL/indonesian-angklung-00393"),
+      source(
+        "Peta Saung Angklung Udjo",
+        "Mapcarta",
+        "https://mapcarta.com/26229560",
+      ),
+      source(
+        "Saung Angklung Udjo",
+        "Pemerintah Provinsi Jawa Barat",
+        "https://smilingwestjava.jabarprov.go.id/destination/11/",
+      ),
+    ],
+    locations: [
+      site(
+        "Saung Angklung Udjo · lokasi representatif pertunjukan",
+        "Jawa Barat",
+        "Kota Bandung",
+        -6.89778,
+        107.655,
+        1,
+        "city",
+      ),
+    ],
     media: asset(
       "/images/discovery/angklung.webp",
       "Pertunjukan Saung Angklung Udjo",
@@ -294,8 +316,25 @@ export const records = [
     heritage: "ich-representative",
     description:
       "Teknik pewarnaan kain dengan perintang malam. Motif dan pemakaian kain beragam, termasuk untuk keseharian dan upacara.",
-    sources: [unesco("Indonesian Batik", "RL/indonesian-batik-00170")],
-    locations: [],
+    sources: [
+      unesco("Indonesian Batik", "RL/indonesian-batik-00170"),
+      source(
+        "Museum Batik Pekalongan",
+        "Kementerian Kebudayaan RI",
+        "https://museum.kemenbud.go.id/museum/profile/uptd+museum+batik+pekalongan",
+      ),
+    ],
+    locations: [
+      site(
+        "Museum Batik Pekalongan · lokasi representatif pelestarian",
+        "Jawa Tengah",
+        "Kota Pekalongan",
+        -6.878617,
+        109.675473,
+        1,
+        "city",
+      ),
+    ],
     media: asset(
       "/images/discovery/batik.webp",
       "Intergenerational Batik Making in Trusmi Cirebon",
@@ -314,8 +353,23 @@ export const records = [
       "Pertunjukan boneka yang dibawakan dalang. Wayang kulit memanfaatkan bayangan siluet, sedangkan bentuk lain menggunakan boneka kayu tiga dimensi.",
     sources: [
       unesco("Wayang puppet theatre", "RL/wayang-puppet-theatre-00063"),
+      source(
+        "Museum Wayang dan peta lokasi",
+        "Kementerian Kebudayaan RI",
+        "https://museum.kemenbud.go.id/museum/profile/museum+wayang",
+      ),
     ],
-    locations: [],
+    locations: [
+      site(
+        "Museum Wayang Jakarta · lokasi representatif pelestarian",
+        "DKI Jakarta",
+        "Kota Administrasi Jakarta Barat",
+        -6.135107,
+        106.812439,
+        1,
+        "city",
+      ),
+    ],
   },
   {
     slug: "keris",
@@ -324,8 +378,30 @@ export const records = [
     heritage: "ich-representative",
     description:
       "Bilah asimetris yang dibuat melalui keterampilan tempa. Keris memiliki berbagai fungsi sosial dan seremonial di masyarakat Indonesia.",
-    sources: [unesco("Indonesian Kris", "RL/indonesian-kris-00112")],
-    locations: [],
+    sources: [
+      unesco("Indonesian Kris", "RL/indonesian-kris-00112"),
+      source(
+        "Peta Museum Keris Nusantara",
+        "Universitas Muhammadiyah Surakarta",
+        "https://eprints.ums.ac.id/115522/3/BAB%20I.pdf#page=5",
+      ),
+      source(
+        "Museum Keris Nusantara",
+        "Kementerian Kebudayaan RI",
+        "https://museum.kemenbud.go.id/museum/profile/museum+keris+nusantara",
+      ),
+    ],
+    locations: [
+      site(
+        "Museum Keris Nusantara · lokasi representatif pelestarian",
+        "Jawa Tengah",
+        "Kota Surakarta",
+        -7.56903,
+        110.81087,
+        1,
+        "city",
+      ),
+    ],
   },
   {
     slug: "gamelan",
@@ -334,8 +410,30 @@ export const records = [
     heritage: "ich-representative",
     description:
       "Ansambel musik Indonesia dengan seperangkat instrumen yang dimainkan bersama, termasuk berbagai jenis gong dan instrumen bilah.",
-    sources: [unesco("Gamelan", "RL/gamelan-01607")],
-    locations: [],
+    sources: [
+      unesco("Gamelan", "RL/gamelan-01607"),
+      source(
+        "Museum Sonobudoyo dan peta lokasi",
+        "Kementerian Kebudayaan RI",
+        "https://museum.kemenbud.go.id/museum/profile/museum+sonobudoyo",
+      ),
+      source(
+        "Gamelan Mega Mendung Koleksi Museum Sonobudoyo",
+        "Pemerintah Daerah DI Yogyakarta",
+        "https://jogjacagar.jogjaprov.go.id/detail/4012/gamelan-mega-mendung-koleksi-museum-negeri-sonobudoyo",
+      ),
+    ],
+    locations: [
+      site(
+        "Museum Sonobudoyo · lokasi representatif koleksi gamelan",
+        "DI Yogyakarta",
+        "Kota Yogyakarta",
+        -7.802092,
+        110.363922,
+        1,
+        "city",
+      ),
+    ],
   },
   {
     slug: "jamu",
@@ -346,8 +444,28 @@ export const records = [
       "Tradisi meracik minuman herbal dengan bahan tumbuhan dan rempah. Pengetahuan meramu diteruskan melalui keluarga dan lingkungan sekitar.",
     sources: [
       unesco("Jamu wellness culture", "RL/jamu-wellness-culture-01972"),
+      source(
+        "Peta kawasan Nguter",
+        "Mapcarta",
+        "https://mapcarta.com/16217388",
+      ),
+      source(
+        "Sukoharjo Kota Jamu",
+        "Pemerintah Kabupaten Sukoharjo",
+        "https://diskominfo.sukoharjokab.go.id/berita/sukoharjo-kota-jamu-warisan-budaya-nusantara-di-hari-jamu-nasional-ke-17",
+      ),
     ],
-    locations: [],
+    locations: [
+      site(
+        "Nguter · wilayah representatif tradisi jamu",
+        "Jawa Tengah",
+        "Kabupaten Sukoharjo",
+        -7.7375,
+        110.87306,
+        1,
+        "city",
+      ),
+    ],
   },
   {
     slug: "pencak-silat",
@@ -361,8 +479,28 @@ export const records = [
         "Traditions of Pencak Silat",
         "RL/traditions-of-pencak-silat-01391",
       ),
+      source(
+        "Peta Padepokan Pencak Silat TMII",
+        "Near Place",
+        "https://id.near-place.com/padepokan-pencak-silat-tmii-hotel-jakarta-timur-rt4rw3-pinang-ranti",
+      ),
+      source(
+        "Padepokan PB IPSI",
+        "Pengurus Besar Ikatan Pencak Silat Indonesia",
+        "https://pbipsi.com/contact/",
+      ),
     ],
-    locations: [],
+    locations: [
+      site(
+        "Padepokan Pencak Silat TMII · lokasi representatif pelestarian",
+        "DKI Jakarta",
+        "Kota Administrasi Jakarta Timur",
+        -6.295216,
+        106.882085,
+        1,
+        "city",
+      ),
+    ],
   },
   {
     slug: "tari-bali",
@@ -376,8 +514,28 @@ export const records = [
         "Three genres of traditional dance in Bali",
         "RL/three-genres-of-traditional-dance-in-bali-00617",
       ),
+      source(
+        "Peta Taman Werdhi Budaya",
+        "Wikipedia",
+        "https://en.wikipedia.org/wiki/Taman_Werdhi_Budaya_Art_Centre",
+      ),
+      source(
+        "Taman Budaya dan Pesta Kesenian Bali",
+        "Pemerintah Provinsi Bali",
+        "https://disbud.baliprov.go.id/taman-budaya/",
+      ),
     ],
-    locations: [],
+    locations: [
+      site(
+        "Taman Werdhi Budaya · lokasi representatif pentas budaya Bali",
+        "Bali",
+        "Kota Denpasar",
+        -8.654624,
+        115.233957,
+        1,
+        "city",
+      ),
+    ],
   },
   {
     slug: "tari-saman",

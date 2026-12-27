@@ -515,7 +515,7 @@ export function UserDiscoveryLayout({
           <div className="min-w-0 lg:hidden">
             <DiscoveryBrand href={userRoutes.beranda.href} />
           </div>
-          <div className="stitch-top-search hidden lg:block">
+          <div className="stitch-top-search">
             <PreviewSearch />
           </div>
           <div className="stitch-user-controls">
@@ -589,9 +589,6 @@ export function UserDiscoveryLayout({
             </details>
           </div>
         </header>
-        <div className="user-mobile-search lg:hidden">
-          <PreviewSearch />
-        </div>
         {children}
         <AssistantPopup />
         <UserMobileNavigation pathname={pathname} />

@@ -33,8 +33,8 @@
   --partner-ink: #181715;
   --partner-ink-soft: #3f3b35;
   --partner-muted: #58534b;
-  --partner-serif: Fraunces, Georgia, serif;
-  --partner-sans: "Plus Jakarta Sans", Inter, sans-serif;
+  --partner-display: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  --partner-sans: Inter, "Plus Jakarta Sans", system-ui, sans-serif;
   --partner-mono: "Sometype Mono", ui-monospace, monospace;
   --partner-radius: 12px;
   --partner-radius-sm: 8px;
@@ -57,7 +57,9 @@
   --surface-sage: var(--partner-forest-tint);
   --surface-warm: #faf8f3;
   --ring: var(--partner-forest);
-  --stitch-display-font: var(--partner-serif);
+  --font-display: var(--partner-display);
+  --font-body: var(--partner-sans);
+  --stitch-display-font: var(--partner-display);
   --stitch-body-font: var(--partner-sans);
   --stitch-mono-font: var(--partner-mono);
 
@@ -65,6 +67,12 @@
   color: var(--foreground);
   font-family: var(--partner-sans);
   padding-block-end: 0;
+}
+
+.partner-console .font-display,
+.partner-dialog .font-display,
+.partner-navigation-sheet .font-display {
+  font-family: var(--partner-display);
 }
 
 /* ── Page Entrance & Motion ───────────────────────────────────── */
@@ -138,11 +146,11 @@
 
 .partner-console main h1 {
   color: var(--partner-ink);
-  font-family: var(--partner-serif);
+  font-family: var(--partner-display);
   font-size: clamp(1.45rem, 2.15vw, 1.85rem);
-  font-weight: 600;
-  line-height: 1.18;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -390,6 +398,7 @@
   padding: 7px 11px;
   border-inline-start: 3px solid transparent;
   border-radius: 7px;
+  font-family: var(--partner-sans);
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--partner-sidebar-text);
@@ -459,6 +468,14 @@
   color: #faf8f3;
   border-inline-end: 1px solid var(--partner-sidebar-border);
   box-shadow: var(--partner-shadow-md);
+  --partner-display: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  --partner-sans: Inter, "Plus Jakarta Sans", system-ui, sans-serif;
+  --partner-mono: "Sometype Mono", ui-monospace, monospace;
+  --font-display: var(--partner-display);
+  --font-body: var(--partner-sans);
+  --stitch-display-font: var(--partner-display);
+  --stitch-body-font: var(--partner-sans);
+  font-family: var(--partner-sans);
 }
 
 .partner-navigation-sheet .partner-icon-button {
@@ -874,7 +891,7 @@ a.partner-kpi-card:hover {
 
 .partner-kpi-value {
   color: var(--partner-ink);
-  font-family: var(--partner-mono);
+  font-family: var(--partner-display);
   font-size: clamp(1.25rem, 1.8vw, 1.6rem);
   font-weight: 700;
   line-height: 1.18;
@@ -921,10 +938,10 @@ a.partner-metric:hover {
 }
 
 .partner-metric strong {
-  font-family: var(--partner-mono);
+  font-family: var(--partner-display);
   font-size: 1.45rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--partner-ink);
   font-variant-numeric: tabular-nums;
 }
@@ -1414,6 +1431,14 @@ a.partner-metric:hover {
   color: var(--partner-ink);
   padding: 0;
   box-shadow: var(--partner-shadow-md);
+  --partner-display: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  --partner-sans: Inter, "Plus Jakarta Sans", system-ui, sans-serif;
+  --partner-mono: "Sometype Mono", ui-monospace, monospace;
+  --font-display: var(--partner-display);
+  --font-body: var(--partner-sans);
+  --stitch-display-font: var(--partner-display);
+  --stitch-body-font: var(--partner-sans);
+  font-family: var(--partner-sans);
 }
 
 .partner-dialog::backdrop {
@@ -1538,11 +1563,11 @@ a.partner-metric:hover {
 
 .partner-stat-metric-value {
   color: var(--partner-forest);
-  font-family: var(--partner-serif);
-  font-size: clamp(1.375rem, 2.2vw, 1.875rem);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-family: var(--partner-display);
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
 }
 

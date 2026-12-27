@@ -182,6 +182,20 @@ export function cultureFixture(url) {
               },
             })),
       );
+    if (province === "Provinsi uji paginasi") {
+      const parent = fixtureRows[0];
+      for (let index = 0; index <= 405; index++) {
+        points.push({
+          ...parent.locations[0],
+          id: previewId("test-map-pagination", String(index)),
+          location_name: "Lokasi uji " + String(index).padStart(3, "0"),
+          province,
+          latitude: index === 405 ? 0 : -6,
+          longitude: index === 405 ? 0 : 106 + index / 1000,
+          culture: parent,
+        });
+      }
+    }
     points.sort(
       (a, b) =>
         a.location_name.localeCompare(b.location_name, "id") ||

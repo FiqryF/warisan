@@ -59,7 +59,7 @@ export function QuickStrip({
   }, []);
   return (
     <>
-      <section className="home-strip hidden lg:grid" aria-label="Akses cepat">
+      <section className="home-strip" aria-label="Akses cepat">
         <form action="/pencarian" role="search">
           <label className="relative flex w-full items-center">
             <Search
@@ -77,18 +77,20 @@ export function QuickStrip({
               placeholder="Cari budaya, bahasa, atau workshop..."
               className="ui-focus min-h-11 w-full rounded-full border border-border bg-white pr-3 pl-10 text-sm"
             />
-            <kbd className="rounded border border-stone-300 px-1.5 text-xs">
+            <kbd className="hidden rounded border border-stone-300 px-1.5 text-xs lg:inline-flex">
               /
             </kbd>
           </label>
         </form>
         <NearbyCulture locations={locations} />
         <div>
-          <div>
-            <strong>Belajar Budaya</strong>{" "}
-            <b className="ml-2 rounded-full bg-[#f6e2da] px-2 py-0.5 text-xs text-[#9a3918]">
-              {xp} XP
-            </b>
+          <div className="grid gap-1">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 lg:justify-start lg:gap-2">
+              <strong>Belajar Budaya</strong>
+              <b className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-[#f6e2da] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#9a3918]">
+                {xp} XP
+              </b>
+            </div>
             <p>{progress}</p>
           </div>
           <Link href={href} className="home-pill">
@@ -126,7 +128,7 @@ function Exploration({
   return (
     <section
       id="eksplorasi"
-      className="home-explore hidden lg:block"
+      className="home-explore"
       aria-label="Eksplorasi Budaya"
     >
       <div className="user-section-heading">
@@ -174,7 +176,7 @@ function Exploration({
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4 lg:gap-6">
         {matches.slice(0, 4).map((place) => (
           <HomeDetail
             title={place.name}
@@ -183,26 +185,38 @@ function Exploration({
             action="Buka arsip budaya"
             photo={place.photo}
             key={place.id}
-            className="ui-focus home-place"
+            className="ui-focus home-place group flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left shadow-[0_1px_3px_rgb(28_27_24/0.04)] transition-[border-color,box-shadow] duration-200 ease-out hover:border-[#c9c1b2] hover:shadow-[0_12px_28px_-18px_rgba(26,58,46,0.28)]"
             href={place.detailHref}
           >
-            <div className="relative aspect-[4/5] overflow-hidden bg-surface-sage">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-sage lg:aspect-[4/5]">
               {place.photo && (
-                <DiscoveryPhoto src={place.photo} alt="" sizes="24vw" />
+                <DiscoveryPhoto
+                  src={place.photo}
+                  alt=""
+                  sizes="(min-width: 1024px) 24vw, 46vw"
+                />
               )}
-            </div>
-            <div className="grid gap-2 pt-4">
-              <span className="text-xs font-semibold text-[#9a3918]">
+              <span className="absolute top-2.5 left-2.5 max-w-[calc(100%-20px)] truncate rounded-full border border-[var(--border-hairline)] bg-[#faf8f3]/92 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--ink-primary)] backdrop-blur-xs">
                 {place.categoryLabel}
               </span>
-              <h3 className="flex justify-between">
-                {place.name}
-                <ArrowUpRight size={20} />
-              </h3>
-              <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <MapPin size={15} className="shrink-0" />
-                {place.region}
-              </p>
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-2 p-3 sm:p-4">
+              <h3 className="line-clamp-2 min-w-0">{place.name}</h3>
+              <div className="mt-auto flex min-w-0 items-center justify-between gap-1.5 border-t border-[var(--border-hairline)] pt-2.5 text-[11px] text-[var(--ink-secondary)] sm:text-xs">
+                <p className="flex min-w-0 items-center gap-1">
+                  <MapPin
+                    size={12}
+                    className="shrink-0 text-[var(--accent-forest)] sm:size-3.5"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{place.region}</span>
+                </p>
+                <ArrowUpRight
+                  size={14}
+                  className="shrink-0 text-[var(--accent-forest)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:size-4"
+                  aria-hidden="true"
+                />
+              </div>
             </div>
           </HomeDetail>
         ))}
@@ -218,7 +232,7 @@ function Exploration({
 }
 export function HomeFooter() {
   return (
-    <div className="home-footer hidden lg:grid">
+    <div className="home-footer grid">
       <div>
         <DiscoveryBrand href="/beranda" variant="full" inverse />
         <p className="mt-3 max-w-sm">

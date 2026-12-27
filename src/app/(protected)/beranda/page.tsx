@@ -17,6 +17,7 @@ import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { archivePhoto, regionName } from "@/features/exploration/presentation";
 import { listCultures } from "@/features/exploration/server/catalogue";
 import { readCulturePreview } from "@/features/exploration/server/preview";
+import { CulturalMapSection } from "@/features/maps/components/cultural-map-section";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { readUserLearningOverview } from "@/features/learning/server/catalogue";
 import { APPLICATION_STATUS_LABELS } from "@/features/regeneration/engine";
@@ -27,18 +28,11 @@ import {
   formatShortWorkshopDate,
 } from "@/features/experiences/engine";
 import { readUserWorkshopSummary } from "@/features/experiences/server/catalogue";
-import { readUserPortfolioPreview } from "@/features/portfolio/server/catalogue";
 import {
-  DiscoveryIcon,
   DiscoveryLink,
   DiscoveryPhoto,
 } from "@/components/shared/discovery-ui";
-import { OpenAssistantPopupButton } from "@/features/cultural-ai/components/assistant-popup";
 import { userRoutes } from "@/config/user-navigation";
-import {
-  UserArchivePreview,
-  UserCultureMap,
-} from "@/features/discovery/components/user-discovery-previews";
 
 export const metadata: Metadata = { title: "Beranda | WARISAN" };
 
@@ -50,9 +44,6 @@ type RegenerationSummaryResult = Awaited<
 >;
 type WorkshopSummaryResult = Awaited<
   ReturnType<typeof readUserWorkshopSummary>
->;
-type PortfolioPreviewResult = Awaited<
-  ReturnType<typeof readUserPortfolioPreview>
 >;
 
 function WorkshopPreviewBody({
@@ -311,14 +302,17 @@ function LearningPreviewBody({
 }: Readonly<{ overview: LearningOverviewResult | null }>) {
   if (overview === null) {
     return (
-      <>
-        <output className="stitch-intro block">
+      <div className="mt-6 grid justify-items-start gap-3 border-t border-white/20 pt-6">
+        <output className="stitch-intro block text-sm text-[#e4dfd4]">
           Ringkasan pembelajaran bahasa daerah sementara tidak tersedia.
         </output>
-        <DiscoveryLink href={userRoutes.belajar.href}>
+        <Link
+          href={userRoutes.belajar.href}
+          className="ui-focus studio-tactile-btn-honey"
+        >
           Buka Pembelajaran Bahasa
-        </DiscoveryLink>
-      </>
+        </Link>
+      </div>
     );
   }
 
@@ -357,37 +351,44 @@ function LearningPreviewBody({
 
   if (overview.courses.length > 0) {
     return (
-      <>
-        <p className="stitch-mono">
-          {overview.courses.length} bahasa daerah tersedia
-        </p>
-        <p className="stitch-intro">
-          Pilih dari{" "}
-          {overview.courses.map((course) => course.language.name).join(", ")}{" "}
-          untuk mulai belajar kosakata dan percakapan sehari-hari.
-        </p>
-        <DiscoveryLink href={userRoutes.belajar.href}>
+      <div className="mt-5 flex flex-col gap-3 border-t border-white/20 pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="grid gap-1.5">
+          <p className="stitch-mono text-xs uppercase tracking-[0.08em] text-[#f5d08a]">
+            {overview.courses.length} bahasa daerah tersedia
+          </p>
+          <p className="stitch-intro max-w-2xl text-sm leading-6 text-[#e4dfd4]">
+            Pilih dari{" "}
+            {overview.courses.map((course) => course.language.name).join(", ")}{" "}
+            untuk mulai belajar kosakata dan percakapan sehari-hari.
+          </p>
+        </div>
+        <Link
+          href={userRoutes.belajar.href}
+          className="ui-focus studio-tactile-btn-honey shrink-0 self-start sm:self-center"
+        >
           Mulai Belajar
-        </DiscoveryLink>
-      </>
+        </Link>
+      </div>
     );
   }
 
   return (
-    <>
-      <p className="stitch-intro">
+    <div className="mt-6 grid justify-items-start gap-3 border-t border-white/20 pt-6">
+      <p className="stitch-intro text-sm text-[#e4dfd4]">
         Katalog pembelajaran bahasa daerah belum tersedia saat ini.
       </p>
-      <DiscoveryLink href={userRoutes.belajar.href}>
+      <Link
+        href={userRoutes.belajar.href}
+        className="ui-focus studio-tactile-btn-honey"
+      >
         Lihat Pembelajaran Bahasa
-      </DiscoveryLink>
-    </>
+      </Link>
+    </div>
   );
 }
 
 export default async function UserHomepage() {
   const { profile } = await requirePageAccount("user");
-  const name = profile.full_name.trim();
   const client = await createRequestSupabaseClient();
   const [
     { locations, unavailable },
@@ -395,7 +396,6 @@ export default async function UserHomepage() {
     learningOverview,
     regenerationSummary,
     workshopSummary,
-    portfolioPreview,
     practice,
   ] = await Promise.all([
     readCulturePreview("/arsip-budaya"),
@@ -408,9 +408,6 @@ export default async function UserHomepage() {
     ),
     readUserWorkshopSummary(client, profile.id).catch(
       (): WorkshopSummaryResult | null => null,
-    ),
-    readUserPortfolioPreview(client, profile.id).catch(
-      (): PortfolioPreviewResult | null => null,
     ),
     readPublicLandingLanguages(),
   ]);
@@ -435,8 +432,6 @@ export default async function UserHomepage() {
   const continueHref = resolveContinueLearningHref(course ?? null);
   const totalXp = learningOverview?.gamification.total_xp ?? 0;
   const streakDays = learningOverview?.gamification.streak.current_streak ?? 0;
-  const verifiedSkills = portfolioPreview?.stats.verified_skills_count ?? 0;
-  const culturalWorks = portfolioPreview?.stats.cultural_works_count ?? 0;
 
   const usedHomePhotoFamilies = new Set<string>();
   const featuredPrograms = assignUniqueCataloguePhotos(
@@ -454,7 +449,7 @@ export default async function UserHomepage() {
         {featured && (
           <section
             className="user-featured"
-            aria-labelledby="user-featured-title"
+            aria-label="Sorotan budaya Nusantara"
           >
             {featured.photo && (
               <DiscoveryPhoto
@@ -468,20 +463,6 @@ export default async function UserHomepage() {
                 preload
               />
             )}
-            <div className="user-featured-copy">
-              <p className="stitch-mono inline-flex w-fit items-center gap-1.5 rounded-full border border-white/25 bg-black/30 px-3 py-1 text-xs text-white backdrop-blur-sm">
-                <DiscoveryIcon name="location_on" /> {featured.region}
-              </p>
-              <h2 id="user-featured-title">
-                Mengenal <em>{featured.name}.</em>
-              </h2>
-              <DiscoveryLink
-                variant="light"
-                href={featured.detailHref ?? userRoutes.arsip.href}
-              >
-                Jelajahi Budaya
-              </DiscoveryLink>
-            </div>
           </section>
         )}
         <aside
@@ -489,25 +470,18 @@ export default async function UserHomepage() {
           aria-label="Ringkasan perjalanan budaya"
         >
           <header className="user-welcome grid gap-1.5">
-            <p className="user-editorial-eyebrow">Ekosistem Budaya Nusantara</p>
             <h1 className="stitch-display">
-              <span className="lg:hidden">
-                {name ? "Halo, " + name + "!" : "Halo, Pelestari!"}
-              </span>
-              <span className="hidden lg:inline">
+              <span>
                 Merawat cerita
                 <br />
                 <em>budaya Nusantara</em>
               </span>
             </h1>
-            <p className="lg:hidden">
-              Budaya apa yang ingin kamu kenali hari ini?
-            </p>
-            <p className="home-intro hidden lg:block">
+            <p className="home-intro">
               Temukan destinasi adat, pelajari bahasa daerah dari penuturnya,
               dan ikuti workshop langsung bersama pelaku budaya lokal.
             </p>
-            <div className="home-actions hidden lg:flex items-center flex-wrap gap-4">
+            <div className="home-actions flex flex-wrap items-center gap-3 lg:gap-4">
               <Link className="home-pill" href="#arsip">
                 <Compass size={16} /> Jelajahi Peta Budaya
               </Link>
@@ -515,55 +489,13 @@ export default async function UserHomepage() {
                 Lanjutkan Belajar
               </Link>
               {featured?.photo && (
-                <span className="ml-auto flex items-center gap-2 text-sm font-medium">
+                <span className="flex items-center gap-2 text-sm font-medium lg:ml-auto">
                   <MapPin size={16} />
                   {featured.name}, {featured.region}
                 </span>
               )}
             </div>
           </header>
-          <dl className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-2xl border border-border bg-surface-sage/70 p-3.5">
-              <dt className="stitch-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                Total XP
-              </dt>
-              <dd className="mt-1 font-display text-xl font-extrabold text-primary">
-                {totalXp} XP
-              </dd>
-            </div>
-            <div className="rounded-2xl border border-border bg-surface-sage/70 p-3.5">
-              <dt className="stitch-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                Streak (WIB)
-              </dt>
-              <dd className="mt-1 font-display text-xl font-extrabold text-primary">
-                {streakDays} hari
-              </dd>
-            </div>
-            <div className="rounded-2xl border border-border bg-surface-sage/70 p-3.5">
-              <dt className="stitch-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                Kompetensi
-              </dt>
-              <dd className="mt-1 font-display text-xl font-extrabold text-primary">
-                {verifiedSkills}
-              </dd>
-            </div>
-            <div className="rounded-2xl border border-border bg-surface-sage/70 p-3.5">
-              <dt className="stitch-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                Karya Budaya
-              </dt>
-              <dd className="mt-1 font-display text-xl font-extrabold text-primary">
-                {culturalWorks}
-              </dd>
-            </div>
-          </dl>
-          <div className="flex flex-wrap gap-2">
-            <DiscoveryLink href={userRoutes.arsip.href}>
-              Buka Arsip Budaya
-            </DiscoveryLink>
-            <DiscoveryLink href={userRoutes.asisten.href} variant="outline">
-              Tanya Asisten AI
-            </DiscoveryLink>
-          </div>
         </aside>
       </div>
       <QuickStrip
@@ -596,10 +528,11 @@ export default async function UserHomepage() {
         }
       />
 
-      <UserCultureMap locations={locations} unavailable={unavailable} />
-      <div className="lg:hidden">
-        <UserArchivePreview locations={locations} />
-      </div>
+      <CulturalMapSection
+        mode="user"
+        locations={locations}
+        unavailable={unavailable}
+      />
       <div className="user-discovery-grid">
         <section
           id="program-regenerasi"
@@ -609,10 +542,10 @@ export default async function UserHomepage() {
           <div className="user-section-heading flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 id="user-programs-title">Program Regenerasi</h2>
-              <p className="home-title hidden lg:block">
+              <p className="home-title">
                 Belajar langsung bersama <em>mentor</em> budaya
               </p>
-              <p className="mt-3 hidden text-sm text-[var(--ink-secondary)] lg:block">
+              <p className="mt-3 text-sm text-[var(--ink-secondary)]">
                 Bangun portofolio keterampilan seni tradisi bersama mentor
                 terverifikasi.
               </p>
@@ -715,7 +648,7 @@ export default async function UserHomepage() {
           <div className="user-section-heading flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 id="user-workshops-title">Katalog Workshop</h2>
-              <p className="home-title hidden lg:block">
+              <p className="home-title">
                 Sesi praktik bersama <em>pelaku seni</em>
               </p>
             </div>
@@ -753,16 +686,6 @@ export default async function UserHomepage() {
             }
           />
           <LearningPreviewBody overview={learningOverview} />
-        </section>
-        <section
-          className="user-assistant-preview"
-          aria-labelledby="user-assistant-title"
-        >
-          <h2 id="user-assistant-title">Asisten Budaya AI</h2>
-          <p>Apa bedanya angklung dan calung?</p>
-          <OpenAssistantPopupButton className="stitch-button stitch-button-outline ui-focus">
-            Buka Asisten Budaya
-          </OpenAssistantPopupButton>
         </section>
       </div>
       <HomeFooter />

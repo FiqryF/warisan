@@ -1,10 +1,8 @@
 import Link from "next/link";
 import {
-  DiscoveryHeading,
   DiscoveryLink,
   DiscoveryPhoto,
 } from "@/components/shared/discovery-ui";
-import { CulturalMap } from "@/features/maps/components/cultural-map";
 import type { CulturalLocation } from "@/features/maps/preview-locations";
 import { userRoutes } from "@/config/user-navigation";
 
@@ -32,52 +30,6 @@ export const workshopPreviews = [
     description: "Mengenal pola batik tulis dan pewarna alami.",
   },
 ] as const;
-
-export function UserCultureMap({
-  locations,
-  unavailable = false,
-}: Readonly<{
-  locations: readonly CulturalLocation[];
-  unavailable?: boolean;
-}>) {
-  return (
-    <section
-      id="arsip"
-      aria-label="Peta Budaya Nusantara"
-      className="stitch-map-section stitch-map-landing user-culture-map"
-    >
-      <CulturalMap
-        locations={locations}
-        categories={[...new Set(locations.map(({ category }) => category))]}
-        mode="user"
-        landingStyle
-        cluster
-        heading={
-          <DiscoveryHeading
-            title={
-              <>
-                Jelajahi Budaya dari Berbagai <em>Penjuru Nusantara.</em>
-              </>
-            }
-          >
-            <p>Pilih penanda untuk mengenal lokasi budaya di Nusantara.</p>
-          </DiscoveryHeading>
-        }
-      />
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 px-4 lg:px-[var(--user-gutter,40px)]">
-        <p className="font-mono text-xs text-[var(--ink-secondary)]">
-          {locations.length} lokasi budaya terpetakan di Nusantara
-        </p>
-        <DiscoveryLink href={userRoutes.arsip.href + "/peta"} variant="text">
-          Jelajahi Peta Budaya
-        </DiscoveryLink>
-      </div>
-      {unavailable && (
-        <p role="status">Pratinjau peta sementara tidak tersedia.</p>
-      )}
-    </section>
-  );
-}
 
 export function UserArchivePreview({
   locations,

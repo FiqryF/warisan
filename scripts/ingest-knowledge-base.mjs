@@ -1,7 +1,9 @@
-import { createHash } from "node:crypto";
+import assert from "node:assert/strict";
+import { createHash, X509Certificate } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import process from "node:process";
 import { parseEnv } from "node:util";
+import { URL } from "node:url";
 import pg from "pg";
 import { createClient } from "@supabase/supabase-js";
 
@@ -16,7 +18,22 @@ const GEMINI_API_KEY = env.GEMINI_API_KEY?.trim();
 const EMBEDDING_MODEL =
   env.GEMINI_EMBEDDING_MODEL?.trim() || "gemini-embedding-001";
 const EMBEDDING_DIMS = 768;
-const DRY_RUN = process.argv.includes("--dry-run");
+const args = process.argv.slice(2);
+const DRY_RUN = args.includes("--dry-run");
+const slugs = [
+  ...new Set(
+    args
+      .filter((arg) => arg.startsWith("--culture="))
+      .map((arg) => arg.slice(10)),
+  ),
+];
+assert.ok(
+  args.every(
+    (arg) =>
+      arg === "--dry-run" || /^--culture=[a-z0-9]+(?:-[a-z0-9]+)*$/.test(arg),
+  ),
+  "Use --dry-run and optional --culture=slug",
+);
 
 if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
   process.stderr.write(
@@ -161,12 +178,30 @@ function parseMetaComment(raw, prefix) {
   }
 }
 
+async function readCultureSources() {
+  const pageSize = 500;
+  const rows = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await admin
+      .from("culture_sources")
+      .select("culture_id, title, publisher, source_url")
+      .eq("verification_status", "verified")
+      .eq("access_level", "public")
+      .order("id")
+      .range(offset, offset + pageSize - 1);
+
+    if (error) throw new Error("Failed to read verified culture sources");
+    rows.push(...data);
+    if (data.length < pageSize) return rows;
+  }
+}
+
 async function buildCandidates() {
   const [
     culturesRes,
     catsRes,
     locsRes,
-    sourcesRes,
+    sources,
     coursesRes,
     lessonsRes,
     programsRes,
@@ -186,11 +221,7 @@ async function buildCandidates() {
       )
       .eq("status", "published")
       .eq("access_level", "public"),
-    admin
-      .from("culture_sources")
-      .select("culture_id, title, publisher, source_url")
-      .eq("verification_status", "verified")
-      .eq("access_level", "public"),
+    readCultureSources(),
     admin
       .from("courses")
       .select("id, culture_id, title, description, difficulty")
@@ -224,7 +255,7 @@ async function buildCandidates() {
     locsByCulture.set(l.culture_id, arr);
   }
   const srcsByCulture = new Map();
-  for (const s of sourcesRes.data ?? []) {
+  for (const s of sources) {
     const arr = srcsByCulture.get(s.culture_id) ?? [];
     arr.push(s);
     srcsByCulture.set(s.culture_id, arr);
@@ -457,7 +488,18 @@ async function buildCandidates() {
   return docs;
 }
 
-const candidates = await buildCandidates();
+const documents = await buildCandidates();
+const candidates = slugs.length
+  ? documents.filter((doc) =>
+      slugs.some((slug) => doc.external_key === "culture:" + slug),
+    )
+  : documents;
+if (slugs.length)
+  assert.equal(
+    candidates.length,
+    slugs.length,
+    "Each requested culture must be published and readable",
+  );
 
 if (DRY_RUN) {
   const byType = {};
@@ -491,9 +533,28 @@ if (!pgProject || !pgPassword) {
   process.exit(1);
 }
 
+assert.equal(
+  pgProject,
+  "dodcgsuvunvkeihxmtmi",
+  "Live ingestion is restricted to Supabase Development",
+);
+assert.equal(new URL(SUPABASE_URL).origin, `https://${pgProject}.supabase.co`);
+const caResponse = await globalThis.fetch(
+  "https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt",
+  { redirect: "error", signal: globalThis.AbortSignal.timeout(10000) },
+);
+assert.ok(caResponse.ok, "Development CA unavailable");
+const ca = await caResponse.text();
+const cert = new X509Certificate(ca);
+assert.ok(cert.ca && cert.verify(cert.publicKey));
+assert.equal(
+  cert.fingerprint256.replaceAll(":", "").toLowerCase(),
+  "807025ad50d4ed219d2c9c7d299c004f824eb00cf7f65afef607d07b72e6cafa",
+);
+
 const pgClient = new pg.Client({
   connectionString: `postgresql://postgres.${pgProject}:${encodeURIComponent(pgPassword)}@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres`,
-  ssl: { rejectUnauthorized: false },
+  ssl: { ca, rejectUnauthorized: true },
   connectionTimeoutMillis: 10_000,
 });
 await pgClient.connect();

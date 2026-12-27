@@ -1,5 +1,7 @@
 # Status pengembangan WARISAN
 
+Peta Landing dan Beranda berbagi komponen, kontrol, dan sumber data. Audit lokasi di Supabase Development mencatat 401 budaya terbit dengan cakupan lengkap pada 402 titik publik di 38 provinsi. Peninjauan terbaru memindahkan 18 penanda representatif dan mengurangi entri dengan koordinat yang sama dari 68 menjadi 42. [Audit dan pengayaan data budaya](CULTURAL_DATA_EXPANSION.md)
+
 Penyempurnaan antarmuka memakai istilah yang sama pada katalog, profil pelaku budaya, reservasi, dan laporan. Keterangan pembayaran uji muncul pada checkout, rincian transaksi, dan ringkasan saldo. Penanda data uji tetap tersimpan. Rilis publik menggunakan proyek Supabase terpisah dan tidak membawa seed Development. Pengaturan Production tetap memblokir pembayaran langsung. Verifikasi lokal mencakup build, 30 tes Vitest terarah, dan 9 skenario browser untuk Arsip Budaya, Workshop, Regenerasi, Mitra, dan Admin. Tes responsif peta memeriksa garis batas cadangan ketika permintaan ubin gagal.
 
 Supabase Development memuat demonstrasi Mitra Bandung dengan 4 program regenerasi, 6 workshop, 22 jadwal mendatang, dan 14 milestone. Publikasi melewati status draft, tinjauan, dan terbit dengan audit operasional. Preflight ulang menambah 0 program dan API katalog serta pencarian lokal menampilkan semua judul. Skrip menerima target melalui `WARISAN_DEMO_PARTNER_EMAIL` dan `WARISAN_DEMO_PARTNER_ID` serta membatasi koneksi ke proyek Development. [Seed demonstrasi](../scripts/seed-partner-bandung-demo.mjs)

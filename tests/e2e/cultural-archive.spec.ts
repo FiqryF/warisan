@@ -99,6 +99,24 @@ test("public catalogue API validates queries, paginates, and returns GeoJSON", a
   expect(features[0].properties.priority).toBe("unassessed");
 });
 
+test("map pagination includes every valid location beyond the first page", async ({
+  request,
+}) => {
+  const response = await request.get(
+    "/api/v1/maps/cultures?province=Provinsi%20uji%20paginasi",
+  );
+  expect(response.ok()).toBe(true);
+  const result = await response.json();
+  expect(result.meta.truncated).toBe(false);
+  expect(result.features).toHaveLength(405);
+  expect(
+    new Set(result.features.map(({ id }: { id: string }) => id)).size,
+  ).toBe(405);
+  expect(result.features.at(-1).properties.location_name).toBe(
+    "Lokasi uji 404",
+  );
+});
+
 test("archive filters, real navigation, source detail, empty and error UI", async ({
   page,
 }, info) => {
@@ -121,7 +139,9 @@ test("archive filters, real navigation, source detail, empty and error UI", asyn
   await page
     .getByRole("combobox", { name: "Kategori", exact: true })
     .selectOption("architecture");
-  await page.getByLabel("Provinsi", { exact: true }).fill("Jawa Tengah");
+  await page
+    .getByRole("combobox", { name: "Provinsi", exact: true })
+    .fill("Jawa Tengah");
   await page.getByRole("button", { name: "Terapkan filter" }).click();
   await expect(page.getByText("1 catatan budaya")).toBeVisible();
   await picture(page, info, "arsip-filter");
@@ -218,7 +238,7 @@ test("archive fits five viewports and keeps the User shell", async ({
   await expect(page).toHaveURL(/\/beranda$/);
   await expect(
     page
-      .locator(".home-explore")
+      .getByRole("region", { name: "Peta Budaya Nusantara", exact: true })
       .getByRole("heading", { name: "Kampung Naga", exact: true }),
   ).toBeVisible();
   await picture(page, info, "arsip-beranda");
@@ -227,6 +247,21 @@ test("archive fits five viewports and keeps the User shell", async ({
     name: "Peta Budaya Nusantara",
     exact: true,
   });
+  const filters = homeMap.locator(".cultural-map-filter-menu summary");
+  await filters.click();
+  await homeMap
+    .getByRole("combobox", { name: "Provinsi", exact: true })
+    .selectOption("Nusa Tenggara Timur");
+  await expect(
+    homeMap.getByRole("heading", { name: "Kampung Adat Wae Rebo" }),
+  ).toBeVisible();
+  await expect(
+    homeMap.getByRole("link", { name: "Lihat detail budaya" }),
+  ).toHaveAttribute("href", "/arsip-budaya/wae-rebo");
+  await filters.click();
+  await homeMap
+    .getByRole("combobox", { name: "Provinsi", exact: true })
+    .selectOption("all");
   const homeSearch = homeMap.getByRole("searchbox", {
     name: "Cari destinasi budaya",
   });
@@ -288,7 +323,10 @@ test("archive fits five viewports and keeps the User shell", async ({
   await expect(map).toBeVisible();
   const card = page.locator(".user-map-atlas .cultural-map-details");
   await expect(card).toHaveCSS("border-radius", "28px");
-  const province = page.getByLabel("Provinsi", { exact: true });
+  const province = page.getByRole("combobox", {
+    name: "Provinsi",
+    exact: true,
+  });
   const category = page.getByRole("combobox", {
     name: "Kategori",
     exact: true,
@@ -325,10 +363,15 @@ test("archive fits five viewports and keeps the User shell", async ({
   await picture(page, info, "user-peta-mobile");
   await page.goto("/");
   await page.locator("#arsip").scrollIntoViewIfNeeded();
+  const landingMap = page.getByRole("region", {
+    name: "Peta interaktif lokasi budaya",
+  });
   await expect(
-    page
-      .getByRole("region", { name: "Peta interaktif lokasi budaya" })
-      .getByRole("button", { name: "Kampung Naga" }),
+    landingMap.locator(".cultural-marker-cluster").first(),
+  ).toBeVisible();
+  await page.locator("#arsip").getByRole("searchbox").fill("Kampung Naga");
+  await expect(
+    landingMap.getByRole("button", { name: "Kampung Naga" }),
   ).toBeVisible();
   await picture(page, info, "arsip-landing");
 });

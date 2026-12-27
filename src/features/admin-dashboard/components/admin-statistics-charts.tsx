@@ -636,9 +636,9 @@ export function AdminDonutChart({
             y="76"
             textAnchor="middle"
             fill="#1a3a2e"
-            fontSize="24"
-            fontWeight="600"
-            fontFamily="Fraunces, Georgia, serif"
+            fontSize="23"
+            fontWeight="700"
+            fontFamily="Plus Jakarta Sans, Inter, sans-serif"
           >
             {numFmt.format(centerValue)}
           </text>

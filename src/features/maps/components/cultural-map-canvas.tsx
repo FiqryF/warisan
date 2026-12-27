@@ -2,8 +2,8 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { GeoJsonObject } from "geojson";
-import type { LayerGroup, Map as LeafletMap, Marker } from "leaflet";
-import { LocateFixed, Minus, Plus } from "lucide-react";
+import type { LatLng, LayerGroup, Map as LeafletMap, Marker } from "leaflet";
+import { Hand, Maximize, Minus, Plus } from "lucide-react";
 import { IconButton } from "@/components/ui/button";
 import type { CulturalLocation } from "../preview-locations";
 import "leaflet/dist/leaflet.css";
@@ -27,17 +27,41 @@ function setOverview(map: LeafletMap) {
   });
 }
 
-function showSelectedMarker(
+function centerOnMarker(
   map: LeafletMap,
-  marker: Marker,
-  restoreFocus: boolean,
+  position: LatLng,
+  zoom = map.getZoom(),
 ) {
-  map.panInside(marker.getLatLng(), {
-    paddingTopLeft: [28, 28],
-    paddingBottomRight: [76, 36],
-    animate: false,
-  });
-  if (restoreFocus) marker.getElement()?.focus({ preventScroll: true });
+  const target = map.getContainer();
+  const size = map.getSize();
+  const surface = target.getBoundingClientRect();
+  const details = target
+    .closest(".cultural-map-layout")
+    ?.querySelector(".cultural-map-details")
+    ?.getBoundingClientRect();
+  const width =
+    details &&
+    size.x >= 1024 &&
+    details.left >= surface.left &&
+    details.left < surface.right
+      ? details.left - surface.left
+      : size.x;
+  const height =
+    details &&
+    size.x < 1024 &&
+    details.top > surface.top &&
+    details.top < surface.bottom
+      ? details.top - surface.top
+      : size.y;
+  const offset = size.subtract([width, height]).divideBy(2);
+  map.stop();
+  map.setView(
+    map.unproject(map.project(position, zoom).add(offset), zoom),
+    zoom,
+    {
+      animate: false,
+    },
+  );
 }
 
 export function CulturalMapCanvas({
@@ -52,6 +76,7 @@ export function CulturalMapCanvas({
   markPriority = false,
   cluster = false,
   followSelection = true,
+  fitResults = false,
 }: Readonly<{
   locations: readonly CulturalLocation[];
   selected?: string;
@@ -64,6 +89,7 @@ export function CulturalMapCanvas({
   markPriority?: boolean;
   cluster?: boolean;
   followSelection?: boolean;
+  fitResults?: boolean;
 }>) {
   const container = useRef<HTMLDivElement>(null);
   const markerFocus = useRef<string>(null);
@@ -72,6 +98,7 @@ export function CulturalMapCanvas({
   const [tileFailed, setTileFailed] = useState(false);
   const [touchPan, setTouchPan] = useState(false);
   const [mapZoom, setMapZoom] = useState(zoom);
+  const [expanded, setExpanded] = useState<string>();
   const select = useEffectEvent((id: string) => onSelect(id));
   const reportViewport = useEffectEvent((map: LeafletMap) => {
     const bounds = map.getBounds();
@@ -113,6 +140,10 @@ export function CulturalMapCanvas({
         })
         .setView([latitude, longitude], zoom);
       if (overview) setOverview(map);
+      setMapZoom(map.getZoom());
+      const spokes = map.createPane("culture-marker-spokes");
+      spokes.style.zIndex = "450";
+      spokes.style.pointerEvents = "none";
       const points = leaflet.layerGroup().addTo(map);
       let previousWidth = map.getSize().x;
       observer = new ResizeObserver(() => {
@@ -173,10 +204,37 @@ export function CulturalMapCanvas({
       }
     }
     instance.map.on("moveend", changed);
+    function collapse() {
+      setExpanded(undefined);
+    }
+    instance.map.on("click", collapse);
     return () => {
       instance.map.off("moveend", changed);
+      instance.map.off("click", collapse);
     };
   }, [instance]);
+
+  useEffect(() => {
+    if (!instance || !overview) return;
+    if (!fitResults) {
+      setOverview(instance.map);
+      return;
+    }
+    if (locations.length === 0) return;
+    const { map, leaflet } = instance;
+    const bounds = leaflet.latLngBounds(
+      locations.map(({ coordinates }) => [...coordinates]),
+    );
+    map.fitBounds(bounds, {
+      paddingTopLeft: [38, 48],
+      paddingBottomRight: [
+        map.getSize().x >= 1024 ? Math.round(map.getSize().x * 0.28) : 68,
+        44,
+      ],
+      maxZoom: 10,
+      animate: false,
+    });
+  }, [instance, overview, fitResults, locations]);
 
   useEffect(() => {
     if (!instance) return;
@@ -185,65 +243,56 @@ export function CulturalMapCanvas({
     const groups = new Map<string, CulturalLocation[]>();
     for (const location of locations) {
       const point = map.project([...location.coordinates], mapZoom);
-      const key = !cluster
-        ? location.id
-        : mapZoom < 16
-          ? `${Math.floor(point.x / 60)}:${Math.floor(point.y / 60)}`
-          : location.coordinates.join(",");
+      const coordinatesKey = location.coordinates.join(",");
+      const key =
+        coordinatesKey === expanded
+          ? coordinatesKey
+          : !cluster
+            ? location.id
+            : mapZoom < 16
+              ? `${Math.floor(point.x / 76)}:${Math.floor(point.y / 76)}`
+              : coordinatesKey;
       const group = groups.get(key);
       if (group) group.push(location);
       else groups.set(key, [location]);
     }
+    const separated: {
+      locations: CulturalLocation[];
+      center: ReturnType<LeafletMap["project"]>;
+    }[] = [];
+    function mapBounds(group: CulturalLocation[]) {
+      return leaflet.latLngBounds(
+        group.map(({ coordinates }) => [...coordinates]),
+      );
+    }
+    function displayCenter(group: CulturalLocation[]) {
+      const center = map.project(mapBounds(group).getCenter(), mapZoom);
+      return group.length === 1 ? center.subtract([0, 15]) : center;
+    }
+
     for (const group of groups.values()) {
-      const [location] = group;
-      if (group.length > 1) {
-        const bounds = leaflet.latLngBounds(
-          group.map(({ coordinates }) => [...coordinates]),
-        );
-        const samePoint = bounds.getSouthWest().equals(bounds.getNorthEast());
-        const title = samePoint
-          ? `${group.length} lokasi budaya pada titik ini`
-          : `${group.length} lokasi budaya, perbesar peta`;
-        const marker = leaflet.marker(bounds.getCenter(), {
-          title,
-          alt: title,
-          icon: leaflet.divIcon({
-            className: "cultural-marker-cluster",
-            html: String(group.length),
-            iconSize: [34, 34],
-          }),
-        });
-        marker.addTo(points);
-        if (samePoint) {
-          const list = document.createElement("ul");
-          list.className = "grid max-h-56 list-none gap-1 overflow-y-auto";
-          for (const place of group) {
-            const item = document.createElement("li");
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "ui-focus text-left underline";
-            button.textContent = place.name;
-            button.onclick = () => {
-              select(place.id);
-              marker.closePopup();
-            };
-            item.append(button);
-            list.append(item);
-          }
-          marker.bindPopup(list);
-          for (const place of group) markers.set(place.id, marker);
-        } else {
-          marker.on("click", () =>
-            map.fitBounds(bounds, {
-              padding: [48, 48],
-              maxZoom: 16,
-              animate: false,
-            }),
-          );
-          for (const place of group) markers.set(place.id, marker);
+      let center = displayCenter(group);
+      if (
+        cluster &&
+        mapZoom < 16 &&
+        group[0].coordinates.join(",") !== expanded
+      ) {
+        const overlaps = (other: (typeof separated)[number]) =>
+          other.locations[0].coordinates.join(",") !== expanded &&
+          Math.abs(other.center.x - center.x) < 48 &&
+          Math.abs(other.center.y - center.y) < 48;
+        let near = separated.findIndex(overlaps);
+        while (near !== -1) {
+          group.push(...separated[near].locations);
+          separated.splice(near, 1);
+          center = displayCenter(group);
+          near = separated.findIndex(overlaps);
         }
-        continue;
       }
+      separated.push({ locations: group, center });
+    }
+
+    function renderMarker(location: CulturalLocation, position: LatLng) {
       const isSelected = location.id === selected;
       const priority = markPriority
         ? (location.priority ?? "unassessed")
@@ -252,7 +301,7 @@ export function CulturalMapCanvas({
         priority && location.priorityLabel
           ? location.name + " · " + location.priorityLabel
           : location.name;
-      const marker = leaflet.marker([...location.coordinates], {
+      const marker = leaflet.marker(position, {
         title: label,
         alt: label,
         icon: leaflet.divIcon({
@@ -263,8 +312,8 @@ export function CulturalMapCanvas({
           ]
             .filter(Boolean)
             .join(" "),
-          iconSize: overview ? [26, 30] : [28, 28],
-          iconAnchor: overview ? [13, 15] : [14, 14],
+          iconSize: [44, 44],
+          iconAnchor: [22, 37],
         }),
         zIndexOffset: isSelected ? 1_000 : 0,
         riseOnHover: true,
@@ -272,13 +321,17 @@ export function CulturalMapCanvas({
       marker.on("click", () => {
         if (document.activeElement === marker.getElement())
           markerFocus.current = location.id;
+        if (expanded !== location.coordinates.join(",")) setExpanded(undefined);
+        centerOnMarker(map, position);
         select(location.id);
       });
       marker.addTo(points);
+      marker.getElement()?.setAttribute("aria-label", label);
+      if (isSelected) marker.getElement()?.setAttribute("aria-current", "true");
       if (overview && isSelected) {
-        const label = document.createElement("span");
-        label.textContent = location.name;
-        marker.bindTooltip(label, {
+        const text = document.createElement("span");
+        text.textContent = location.name;
+        marker.bindTooltip(text, {
           permanent: true,
           direction: "top",
           offset: [0, -12],
@@ -288,9 +341,95 @@ export function CulturalMapCanvas({
       markers.set(location.id, marker);
     }
 
+    for (const { locations: group } of separated) {
+      const [location] = group;
+      if (group.length > 1) {
+        const bounds = mapBounds(group);
+        const samePoint = bounds.getSouthWest().equals(bounds.getNorthEast());
+        const key = location.coordinates.join(",");
+        if (samePoint && key === expanded) {
+          const anchor = bounds.getCenter();
+          const pixel = map.project(anchor, mapZoom);
+          const radius = Math.max(46, (group.length * 52) / (2 * Math.PI));
+          group.forEach((place, index) => {
+            const angle = (index * 2 * Math.PI) / group.length - Math.PI / 2;
+            const point = map.unproject(
+              pixel.add([Math.cos(angle) * radius, Math.sin(angle) * radius]),
+              mapZoom,
+            );
+            leaflet
+              .polyline([anchor, point], {
+                pane: "culture-marker-spokes",
+                color: "#315d4b",
+                dashArray: "4 3",
+                weight: 2,
+                interactive: false,
+              })
+              .addTo(points);
+            renderMarker(place, point);
+          });
+          continue;
+        }
+        const title = samePoint
+          ? `Buka ${group.length} lokasi budaya pada titik ini`
+          : `Jelajahi ${group.length} lokasi budaya`;
+        const marker = leaflet.marker(bounds.getCenter(), {
+          title,
+          alt: title,
+          icon: leaflet.divIcon({
+            className:
+              "cultural-marker-cluster" +
+              (group.some(({ id }) => id === selected)
+                ? " cultural-marker-cluster-selected"
+                : ""),
+            html: String(group.length),
+            iconSize: [44, 44],
+          }),
+        });
+        marker.addTo(points);
+        marker.getElement()?.setAttribute("aria-label", title);
+        if (samePoint) {
+          marker.on("click", () => {
+            if (document.activeElement === marker.getElement())
+              markerFocus.current = group.some(({ id }) => id === selected)
+                ? (selected ?? location.id)
+                : location.id;
+            setExpanded(key);
+            centerOnMarker(
+              map,
+              bounds.getCenter(),
+              Math.max(12, map.getZoom()),
+            );
+          });
+          for (const place of group) markers.set(place.id, marker);
+        } else {
+          marker.on("click", () => {
+            setExpanded(undefined);
+            map.fitBounds(bounds, {
+              padding: [48, 48],
+              maxZoom: 16,
+              animate: false,
+            });
+          });
+          for (const place of group) markers.set(place.id, marker);
+        }
+        continue;
+      }
+      renderMarker(location, leaflet.latLng([...location.coordinates]));
+    }
+
     const active = selected ? markers.get(selected) : undefined;
-    if (active && followSelection)
-      showSelectedMarker(map, active, markerFocus.current === selected);
+    if (active && followSelection && !expanded)
+      map.panInside(active.getLatLng(), {
+        paddingTopLeft: [28, 28],
+        paddingBottomRight: [76, 36],
+        animate: false,
+      });
+    if (markerFocus.current)
+      markers
+        .get(markerFocus.current)
+        ?.getElement()
+        ?.focus({ preventScroll: true });
     markerFocus.current = null;
     return () => {
       points.clearLayers();
@@ -304,6 +443,7 @@ export function CulturalMapCanvas({
     cluster,
     mapZoom,
     followSelection,
+    expanded,
   ]);
 
   useEffect(() => {
@@ -334,7 +474,9 @@ export function CulturalMapCanvas({
   }
 
   const releaseTouchPan = useEffectEvent((event: KeyboardEvent) => {
-    if (event.key === "Escape" && touchPan) changeTouchPan();
+    if (event.key !== "Escape") return;
+    setExpanded(undefined);
+    if (touchPan) changeTouchPan();
   });
 
   useEffect(() => {
@@ -361,6 +503,7 @@ export function CulturalMapCanvas({
 
   function reset() {
     if (!instance) return;
+    setExpanded(undefined);
     if (overview) setOverview(instance.map);
     else instance.map.setView([latitude, longitude], zoom, { animate: false });
   }
@@ -382,21 +525,33 @@ export function CulturalMapCanvas({
         </output>
       )}
       {instance && (
-        <div className="cultural-map-tools">
+        <div
+          className="cultural-map-tools"
+          role="group"
+          aria-label="Kontrol tampilan peta"
+        >
           <IconButton
             aria-label="Perbesar peta"
-            onClick={() => instance.map.zoomIn()}
+            title="Perbesar peta"
+            disabled={mapZoom >= instance.map.getMaxZoom()}
+            onClick={() => instance.map.zoomIn(undefined, { animate: false })}
           >
             <Plus size={18} aria-hidden="true" />
           </IconButton>
           <IconButton
             aria-label="Perkecil peta"
-            onClick={() => instance.map.zoomOut()}
+            title="Perkecil peta"
+            disabled={mapZoom <= instance.map.getMinZoom()}
+            onClick={() => instance.map.zoomOut(undefined, { animate: false })}
           >
             <Minus size={18} aria-hidden="true" />
           </IconButton>
-          <IconButton aria-label="Atur ulang tampilan peta" onClick={reset}>
-            <LocateFixed size={18} aria-hidden="true" />
+          <IconButton
+            aria-label="Atur ulang tampilan peta"
+            title="Tampilkan seluruh Nusantara"
+            onClick={reset}
+          >
+            <Maximize size={17} aria-hidden="true" />
           </IconButton>
         </div>
       )}
@@ -404,11 +559,13 @@ export function CulturalMapCanvas({
         <div className="cultural-map-actions">
           <button
             type="button"
-            className="ui-focus min-h-11 text-sm font-semibold text-primary underline underline-offset-4 touch-map-toggle"
+            className="ui-focus min-h-11 items-center gap-2 text-sm font-semibold text-primary touch-map-toggle"
+            aria-label="Geser peta"
             aria-pressed={touchPan}
             onClick={changeTouchPan}
           >
-            Geser peta
+            <Hand size={16} aria-hidden="true" />
+            {touchPan ? "Selesai menggeser" : "Geser peta"}
           </button>
         </div>
       )}

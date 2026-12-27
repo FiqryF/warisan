@@ -10,6 +10,7 @@ export type CulturalLocation = Readonly<{
   name: string;
   region: string;
   province?: string;
+  locationLabel?: string;
   coordinates: readonly [latitude: number, longitude: number];
   category: string;
   categoryLabel?: string;
@@ -43,6 +44,7 @@ export function filterCulturalLocations(
     const label = [
       location.name,
       location.region,
+      location.locationLabel,
       location.categoryLabel ??
         (Object.hasOwn(culturalCategories, location.category)
           ? culturalCategories[location.category as CulturalCategory]

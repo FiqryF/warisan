@@ -409,11 +409,13 @@ export function MascotCompanionBanner({
   message,
   mood = "happy",
   dark = false,
+  className,
 }: Readonly<{
   id: MascotId;
   message?: string;
   mood?: MascotMood;
   dark?: boolean;
+  className?: string;
 }>) {
   const meta = NUSANTARA_MASCOTS[id];
   return (
@@ -423,6 +425,7 @@ export function MascotCompanionBanner({
         dark
           ? "border-white/20 bg-white/10 text-[#faf8f3]"
           : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)]",
+        className,
       )}
     >
       <NusantaraMascot id={id} mood={mood} size="sm" />

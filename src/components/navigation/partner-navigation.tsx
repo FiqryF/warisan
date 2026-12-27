@@ -335,20 +335,24 @@ export function PartnerDashboardLayout({
             </span>
           </nav>
           <div className="stitch-user-controls">
-            <Link
-              href={`${partnerRoutes.regenerasi.href}?buat=1`}
-              className="ui-focus partner-topbar-secondary hidden xl:inline-flex"
-            >
-              <Plus size={14} aria-hidden="true" />
-              Program
-            </Link>
-            <Link
-              href={`${partnerRoutes.workshop.href}?buat=1`}
-              className="ui-focus partner-topbar-cta hidden xl:inline-flex"
-            >
-              <Plus size={15} aria-hidden="true" />
-              Workshop Baru
-            </Link>
+            {pathname !== partnerRoutes.ringkasan.href && (
+              <>
+                <Link
+                  href={`${partnerRoutes.regenerasi.href}?buat=1`}
+                  className="ui-focus partner-topbar-secondary hidden xl:inline-flex"
+                >
+                  <Plus size={14} aria-hidden="true" />
+                  Program
+                </Link>
+                <Link
+                  href={`${partnerRoutes.workshop.href}?buat=1`}
+                  className="ui-focus partner-topbar-cta hidden xl:inline-flex"
+                >
+                  <Plus size={15} aria-hidden="true" />
+                  Workshop Baru
+                </Link>
+              </>
+            )}
             <NotificationBellMenu inboxHref={partnerRoutes.notifikasi.href} />
             <details className="user-menu user-account">
               <summary className="ui-focus" aria-label="Menu akun mitra">

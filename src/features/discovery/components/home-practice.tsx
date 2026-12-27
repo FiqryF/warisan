@@ -56,10 +56,10 @@ export function HomePractice({
   }
 
   return (
-    <div className="home-practice hidden lg:block">
-      <header className="mb-7 flex flex-wrap items-end justify-between gap-6">
-        <div className="grid gap-2.5">
-          <p className="font-mono text-xs font-semibold tracking-widest uppercase text-[#f5d08a]">
+    <div className="home-practice">
+      <header className="mb-5 flex flex-wrap items-end justify-between gap-4 lg:mb-7 lg:gap-6">
+        <div className="grid gap-2">
+          <p className="hidden font-mono text-xs font-semibold tracking-widest uppercase text-[#f5d08a] lg:block">
             Studio Bahasa WARISAN
           </p>
           <p className="home-title">
@@ -75,16 +75,20 @@ export function HomePractice({
           id={activeMascotId}
           mood={playing ? "cheer" : "happy"}
           dark
+          className="w-full lg:w-auto"
         />
       </header>
 
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-white/20 pb-4">
-        <div className="flex flex-wrap gap-2.5" aria-label="Pilihan bahasa">
+      <div className="mb-5 flex flex-col items-stretch gap-3 border-b border-white/20 pb-4 lg:flex-row lg:items-center lg:justify-between">
+        <div
+          className="flex flex-nowrap gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:gap-2.5 lg:overflow-visible lg:pb-0"
+          aria-label="Pilihan bahasa"
+        >
           {options.map(({ item: optItem, course: optCourse }) => (
             <button
               key={optItem.slug}
               type="button"
-              className="practice-tab ui-focus"
+              className="practice-tab ui-focus shrink-0 whitespace-nowrap"
               aria-pressed={active.item.slug === optItem.slug}
               onClick={() => {
                 setSelected(optItem.slug);
@@ -96,7 +100,7 @@ export function HomePractice({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 lg:gap-2.5">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f5b841] px-3 py-1 font-mono text-xs font-bold tabular-nums text-[#1c1b18]">
             <Sparkles size={13} aria-hidden="true" />
             {xp} XP
@@ -108,7 +112,7 @@ export function HomePractice({
         </div>
       </div>
 
-      <div className="studio-home-spread grid grid-cols-2">
+      <div className="studio-home-spread grid grid-cols-1 lg:grid-cols-2">
         <div className="studio-home-index">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -186,7 +190,7 @@ export function HomePractice({
         </div>
       </div>
 
-      <div className="home-courses mt-6 grid grid-cols-3 gap-4">
+      <div className="home-courses mt-5 gap-3 sm:mt-6 sm:grid sm:grid-cols-3 sm:gap-4">
         {options.map(({ item: cItem, course: cCourse }) => {
           const mId = resolveMascotId(cItem.slug);
           return (

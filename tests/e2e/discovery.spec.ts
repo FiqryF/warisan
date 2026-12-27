@@ -75,7 +75,8 @@ for (const user of [false, true]) {
         await expect(
           page
             .locator(".home-explore")
-            .getByRole("heading", { name: "Kampung Naga", exact: true }),
+            .getByRole("heading", { level: 3 })
+            .first(),
         ).toBeVisible();
       } else {
         await page.goto("/");
@@ -206,19 +207,11 @@ for (const user of [false, true]) {
           if (!user && !desktop) await publicMobileMenu.click();
           const samples = user
             ? [
-                desktop
-                  ? ".user-welcome h1 span.hidden"
-                  : ".user-welcome h1 span",
+                ".user-welcome h1 span",
                 ".user-culture-map .cultural-map-header h2",
-                desktop
-                  ? ".user-welcome .home-intro"
-                  : ".user-welcome .user-editorial-eyebrow",
-                desktop
-                  ? ".home-strip .home-pill"
-                  : ".user-featured-copy .stitch-button",
-                desktop
-                  ? ".user-learning-preview .stitch-mono"
-                  : ".user-featured-copy .stitch-mono",
+                ".user-welcome .home-intro",
+                ".home-strip .home-pill",
+                ".user-learning-preview .stitch-mono",
                 desktop
                   ? ".home-nav nav a"
                   : ".user-bottom-nav a > span:last-child",
@@ -298,24 +291,16 @@ for (const user of [false, true]) {
             await cdp.detach();
             if (!user && !desktop) await publicMobileMenu.click();
           }
-          if (!user || desktop) {
-            await expect(display).toHaveCSS("font-family", /Fraunces/);
-            await expect(display).toHaveCSS("font-weight", "400");
-            const size = Math.max(40, Math.min(84, viewport.width * 0.066));
-            const metrics = await display.evaluate((el) => {
-              const s = getComputedStyle(el);
-              return [s.fontSize, s.lineHeight, s.letterSpacing].map(
-                parseFloat,
-              );
-            });
-            expect(metrics[0]).toBeCloseTo(size, 2);
-            expect(metrics[1]).toBeCloseTo(size * 1.08, 2);
-            expect(metrics[2]).toBeCloseTo(size * -0.02, 2);
-          } else {
-            await expect(display).toHaveCSS("font-family", /Fraunces/);
-            await expect(display).toHaveCSS("font-weight", "400");
-            await expect(display).toHaveCSS("font-size", "32px");
-          }
+          await expect(display).toHaveCSS("font-family", /Fraunces/);
+          await expect(display).toHaveCSS("font-weight", "400");
+          const size = Math.max(40, Math.min(84, viewport.width * 0.066));
+          const metrics = await display.evaluate((el) => {
+            const s = getComputedStyle(el);
+            return [s.fontSize, s.lineHeight, s.letterSpacing].map(parseFloat);
+          });
+          expect(metrics[0]).toBeCloseTo(size, 2);
+          expect(metrics[1]).toBeCloseTo(size * 1.08, 2);
+          expect(metrics[2]).toBeCloseTo(size * -0.02, 2);
           if (!user) {
             await expect(hero).toHaveCSS("mask-image", "none");
             const headings = await page
@@ -669,6 +654,19 @@ test("discovery reflows enlarged text and allows opt-in touch dragging", async (
         document.documentElement.style.removeProperty("font-size");
       });
       const map = await openMap(page);
+      const section = page.locator("#arsip");
+      await expect(
+        section.getByRole("group", { name: "Kontrol tampilan peta" }),
+      ).toBeVisible();
+      await expect(
+        section.getByRole("searchbox", { name: "Cari destinasi budaya" }),
+      ).toBeVisible();
+      const filter = section.getByLabel("Filter kategori dan provinsi");
+      await filter.tap();
+      await expect(
+        section.getByRole("combobox", { name: "Provinsi" }),
+      ).toBeVisible();
+      await filter.tap();
       const toggle = page.getByRole("button", { name: "Geser peta" });
       await expect(toggle).toHaveAttribute("aria-pressed", "false");
       await toggle.tap();
@@ -739,10 +737,12 @@ test("sidebar, search, account, mobile navigation and logout work", async ({
     .click();
   await expect(aiPopup).toBeHidden();
   const map = await openMap(page);
+  await page.locator("#arsip").getByRole("searchbox").fill("Borobudur");
   await map.getByRole("button", { name: "Candi Borobudur" }).click();
   await expect(
     page.locator("#arsip").getByRole("heading", { name: "Candi Borobudur" }),
   ).toBeVisible();
+  await page.locator("#arsip").getByRole("searchbox").fill("Kampung Naga");
   await map.getByRole("button", { name: "Kampung Naga" }).click();
   await page.screenshot({
     path: info.outputPath("dashboard-map-1440.png"),
@@ -908,10 +908,15 @@ for (const viewport of [viewports[1], viewports[4]]) {
         card.locator(".cultural-location-description:visible"),
       ).toHaveCSS("font-family", /Plus Jakarta Sans/);
       const cardBounds = await card.boundingBox();
-      expect(cardBounds?.width).toBeLessThanOrEqual(296);
-      expect(surface?.width).toBe(viewport.width);
+      expect(cardBounds).not.toBeNull();
+      if (viewport.width === 1440) {
+        expect(surface?.width).toBe(viewport.width);
+      } else {
+        expect(surface?.width).toBeGreaterThanOrEqual(viewport.width - 40);
+        expect(surface?.width).toBeLessThan(viewport.width);
+      }
       expect(surface?.height).toBeGreaterThanOrEqual(
-        viewport.width === 1440 ? 736 : 304,
+        viewport.width === 1440 ? 736 : 480,
       );
       const header = await section
         .locator(".cultural-map-header")
@@ -922,20 +927,19 @@ for (const viewport of [viewports[1], viewports[4]]) {
       expect(header).not.toBeNull();
       expect(toolbar).not.toBeNull();
       expect(header!.y + header!.height).toBeLessThanOrEqual(surface!.y);
-      if (viewport.width === 1440)
-        expect(toolbar!.x).toBeGreaterThan(viewport.width / 2);
       if (viewport.width === 1440) {
+        expect(toolbar!.x).toBeGreaterThan(viewport.width / 2);
+        expect(cardBounds!.width).toBeLessThanOrEqual(296);
         expect(cardBounds!.x).toBeGreaterThan(viewport.width / 2);
         expect(
           surface!.y + surface!.height - cardBounds!.y - cardBounds!.height,
         ).toBeCloseTo(24, 0);
       } else {
-        const sectionBounds = await section.boundingBox();
-        expect(sectionBounds!.height + 68).toBeCloseTo(viewport.height, 0);
         expect(cardBounds!.y).toBeGreaterThan(surface!.y);
-        expect(
-          surface!.y + surface!.height - cardBounds!.y - cardBounds!.height,
-        ).toBeCloseTo(40, 0);
+        expect(cardBounds!.y + cardBounds!.height).toBeLessThanOrEqual(
+          surface!.y + surface!.height + 1,
+        );
+        expect(cardBounds!.height).toBeLessThanOrEqual(165);
       }
       await expect(
         section.getByRole("link", { name: "Fokus ke Peta" }),
@@ -968,9 +972,12 @@ for (const viewport of [viewports[1], viewports[4]]) {
       ).toBeVisible();
       await search.fill("tidak tersedia");
       await expect(map.locator(".leaflet-marker-icon")).toHaveCount(0);
-      await expect(card.locator("p")).toHaveText(
-        "Destinasi tidak ditemukan. Coba kata kunci atau kategori lain.",
-      );
+      await expect(
+        card.getByRole("paragraph").filter({
+          hasText:
+            "Destinasi tidak ditemukan. Coba kata kunci atau kategori lain.",
+        }),
+      ).toBeVisible();
       await search.clear();
       const filter = section.locator(".cultural-map-filter-menu summary");
       await filter.press("Enter");
@@ -994,21 +1001,49 @@ for (const viewport of [viewports[1], viewports[4]]) {
       await expect(card).toHaveCSS("--location-tone", "#323f53");
       const selectedBounds = await card.boundingBox();
       expect(selectedBounds?.width).toBe(cardBounds?.width);
-      expect(selectedBounds?.height).toBe(cardBounds?.height);
-      await expect(map.locator(".leaflet-marker-icon")).toHaveCount(1);
+      await expect(
+        section.getByText(/^2 dari \d+ lokasi budaya$/),
+      ).toBeVisible();
+      if (viewport.width === 1440) {
+        await map.getByRole("button", { name: "Candi Borobudur" }).click();
+        const next = map.getByRole("button", {
+          name: "Kompleks Candi Prambanan",
+        });
+        const before = await next.boundingBox();
+        expect(before).not.toBeNull();
+        await next.click();
+        await expect(next).toHaveAttribute("aria-current", "true");
+        await expect
+          .poll(async () => {
+            const after = await next.boundingBox();
+            return after
+              ? Math.hypot(after.x - before!.x, after.y - before!.y)
+              : 0;
+          })
+          .toBeGreaterThan(10);
+        await filter.focus();
+      }
       await expect(filter).toBeFocused();
       await filter.press("Enter");
       await section
-        .getByRole("button", { name: "Semua lokasi", exact: true })
+        .getByRole("button", { name: "Hapus semua filter", exact: true })
         .click();
+      await expect(search).toHaveValue("");
       await expect(
         section.getByText("Daftar lokasi pada peta", { exact: true }),
       ).toHaveCount(0);
       await expect(card.getByRole("button")).toHaveCount(0);
-      await map.getByRole("button", { name: "Kampung Naga" }).click();
+      await search.fill("Kampung Naga");
+      const nagaMarker = map.getByRole("button", { name: "Kampung Naga" });
+      await expect(nagaMarker).toBeVisible();
+      const markerBounds = await nagaMarker.boundingBox();
+      expect(markerBounds?.width).toBeGreaterThanOrEqual(44);
+      expect(markerBounds?.height).toBeGreaterThanOrEqual(44);
+      await nagaMarker.click();
       await expect(
         section.getByRole("heading", { name: "Kampung Naga" }),
       ).toBeVisible();
+      await search.fill("Borobudur");
       await map.getByRole("button", { name: "Candi Borobudur" }).click();
       await expect(
         section.getByRole("heading", { name: "Candi Borobudur" }),

@@ -1,7 +1,6 @@
 import { DiscoveryHero } from "@/components/shared/discovery-ui";
 import {
   LearningSection,
-  MapSection,
   PartnerInvitation,
   RegenerationSection,
   WorkshopSection,
@@ -9,6 +8,7 @@ import {
 import { CulturalUrgency } from "@/components/landing/cultural-urgency";
 import { connection } from "next/server";
 import { readCulturePreview } from "@/features/exploration/server/preview";
+import { CulturalMapSection } from "@/features/maps/components/cultural-map-section";
 import { readPublicLandingLanguages } from "@/features/learning/server/catalogue";
 import { readPublicLandingRegenerationPrograms } from "@/features/regeneration/server/catalogue";
 
@@ -24,7 +24,7 @@ export default async function HomePage() {
     <main id="main-content" tabIndex={-1} className="discovery-public">
       <DiscoveryHero />
       <CulturalUrgency />
-      <MapSection locations={locations} unavailable={unavailable} />
+      <CulturalMapSection locations={locations} unavailable={unavailable} />
       <RegenerationSection programs={regeneration.items} />
       <WorkshopSection />
       <div className="stitch-learning-landing stitch-frame">
