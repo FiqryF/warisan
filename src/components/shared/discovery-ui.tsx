@@ -16,14 +16,20 @@ export function DiscoveryIcon({
   );
 }
 
-export function WarisanMonogram() {
+export function WarisanMonogram({
+  inverse = false,
+}: Readonly<{ inverse?: boolean }>) {
   return (
     <Image
-      src="/images/brand/warisan-monogram.webp"
+      src={
+        inverse
+          ? "/images/brand/monogram-beige.webp"
+          : "/images/brand/monogram-green.webp"
+      }
       className="warisan-monogram"
       alt=""
-      width={26}
-      height={19}
+      width={28}
+      height={20}
       unoptimized
     />
   );
@@ -32,11 +38,13 @@ export function WarisanMonogram() {
 export function DiscoveryBrand({
   href = "/",
   inverse = false,
+  responsiveAuth = false,
   ariaLabel = "WARISAN",
   variant = "compact",
 }: Readonly<{
   href?: string;
   inverse?: boolean;
+  responsiveAuth?: boolean;
   ariaLabel?: string;
   variant?: "compact" | "full" | "wordmark";
 }>) {
@@ -52,23 +60,54 @@ export function DiscoveryBrand({
       )}
     >
       {variant === "full" ? (
-        <Image
-          src="/images/brand/warisan-logo.webp"
-          className="warisan-full-logo"
-          width={112}
-          height={66}
-          alt=""
-          loading="eager"
-          unoptimized
-        />
+        responsiveAuth ? (
+          <>
+            <Image
+              src="/images/brand/logo-stacked-beige.webp"
+              className="warisan-full-logo lg:hidden"
+              width={112}
+              height={60}
+              alt=""
+              loading="eager"
+              unoptimized
+            />
+            <Image
+              src="/images/brand/logo-stacked-green.webp"
+              className="warisan-full-logo hidden lg:block"
+              width={112}
+              height={57}
+              alt=""
+              loading="eager"
+              unoptimized
+            />
+          </>
+        ) : (
+          <Image
+            src={
+              inverse
+                ? "/images/brand/logo-stacked-beige.webp"
+                : "/images/brand/logo-stacked-green.webp"
+            }
+            className="warisan-full-logo"
+            width={112}
+            height={inverse ? 60 : 57}
+            alt=""
+            loading="eager"
+            unoptimized
+          />
+        )
       ) : (
         <span className="warisan-lockup">
-          {variant === "compact" && <WarisanMonogram />}
+          {variant === "compact" && <WarisanMonogram inverse={inverse} />}
           <Image
-            src="/images/brand/warisan-wordmark.webp"
+            src={
+              inverse
+                ? "/images/brand/wordmark-beige.webp"
+                : "/images/brand/wordmark-green.webp"
+            }
             className="warisan-wordmark"
-            width={91}
-            height={13}
+            width={96}
+            height={12}
             alt=""
             unoptimized
           />

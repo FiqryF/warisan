@@ -44,10 +44,11 @@ export function PublicHeader() {
     () => undefined,
   );
   const currentSection = isLanding ? activeSection : undefined;
+  const isDarkHeader = isLanding && !solid;
   return (
     <header className="stitch-public-header" data-solid={!isLanding || solid}>
       <div className="stitch-frame stitch-public-header-inner">
-        <DiscoveryBrand inverse />
+        <DiscoveryBrand inverse={isDarkHeader} />
         <nav
           aria-label="Navigasi publik"
           className="stitch-public-desktop-menu"

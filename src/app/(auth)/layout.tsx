@@ -19,7 +19,7 @@ export default function AuthenticationLayout({
       <div className="auth-brand absolute top-4 left-5 z-20 lg:static lg:col-start-2 lg:row-start-1 lg:mt-6 lg:ml-[max(2rem,calc((100%_-_28rem)/2))] lg:justify-self-start">
         <DiscoveryBrand
           variant="full"
-          inverse
+          responsiveAuth
           ariaLabel="WARISAN, halaman utama"
         />
       </div>

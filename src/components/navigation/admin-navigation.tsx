@@ -83,7 +83,7 @@ function AdminLinks({
           >
             <span className="flex min-w-0 items-center gap-2.5">
               <Icon
-                size={17}
+                size={16}
                 strokeWidth={1.75}
                 className="shrink-0"
                 aria-hidden="true"
@@ -326,10 +326,51 @@ function AdminNotificationsMenu({
   );
 }
 
+function AdminSidebarAccount({
+  name,
+  initials,
+  collapsed,
+  onNavigate,
+}: Readonly<{
+  name: string;
+  initials: string;
+  collapsed?: boolean;
+  onNavigate?: () => void;
+}>) {
+  const displayName = name || "Administrator";
+  return (
+    <Link
+      href={adminRoutes.pengaturan.href}
+      className="ui-focus admin-sidebar-account"
+      title={collapsed ? `${displayName} — Administrator` : undefined}
+      onClick={onNavigate}
+    >
+      <span className="admin-sidebar-avatar" aria-hidden="true">
+        {initials}
+      </span>
+      <span className="admin-sidebar-account-text grid min-w-0 gap-0.5">
+        <span className="truncate text-[13px] font-semibold leading-tight text-[#faf8f3]">
+          {displayName}
+        </span>
+        <span className="truncate text-[11px] leading-tight text-[#94aea2]">
+          Administrator · Sesi 2 jam
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 function AdminMobileNavigation({
   activeHref,
   alerts,
-}: Readonly<{ activeHref?: string; alerts: AdminHeaderAlerts }>) {
+  name,
+  initials,
+}: Readonly<{
+  activeHref?: string;
+  alerts: AdminHeaderAlerts;
+  name: string;
+  initials: string;
+}>) {
   const sheet = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -386,6 +427,11 @@ function AdminMobileNavigation({
             onNavigate={() => sheet.current?.close()}
           />
         </nav>
+        <AdminSidebarAccount
+          name={name}
+          initials={initials}
+          onNavigate={() => sheet.current?.close()}
+        />
       </dialog>
     </div>
   );
@@ -467,15 +513,21 @@ export function AdminDashboardLayout({
             compact={collapsed}
           />
         </nav>
-        <div className="admin-sidebar-footer">
-          <p className="text-[#e5c470]">Konsol Tata Kelola</p>
-          <p>Sesi idle otomatis: 2 jam</p>
-        </div>
+        <AdminSidebarAccount
+          name={name}
+          initials={initials}
+          collapsed={collapsed}
+        />
       </aside>
       <div className="user-stage">
         <header className="user-topbar" data-solid="true">
           <div className="flex min-w-0 items-center gap-2 lg:hidden">
-            <AdminMobileNavigation activeHref={active?.href} alerts={alerts} />
+            <AdminMobileNavigation
+              activeHref={active?.href}
+              alerts={alerts}
+              name={name}
+              initials={initials}
+            />
             <DiscoveryBrand href={adminRoutes.dashboard.href} />
           </div>
           <nav

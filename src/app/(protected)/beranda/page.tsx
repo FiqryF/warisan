@@ -5,7 +5,6 @@ import {
 import { HomeDetail } from "@/features/discovery/components/home-detail";
 import { HomePractice } from "@/features/discovery/components/home-practice";
 import { ProgramSwipeRail } from "@/features/discovery/components/program-swipe-rail";
-import { readPublicLandingLanguages } from "@/features/learning/server/catalogue";
 import Link from "next/link";
 import { BadgeCheck, Compass, MapPin } from "lucide-react";
 import {
@@ -297,96 +296,6 @@ function RegenerationStatusBanner({
   return null;
 }
 
-function LearningPreviewBody({
-  overview,
-}: Readonly<{ overview: LearningOverviewResult | null }>) {
-  if (overview === null) {
-    return (
-      <div className="mt-6 grid justify-items-start gap-3 border-t border-white/20 pt-6">
-        <output className="stitch-intro block text-sm text-[#e4dfd4]">
-          Ringkasan pembelajaran bahasa daerah sementara tidak tersedia.
-        </output>
-        <Link
-          href={userRoutes.belajar.href}
-          className="ui-focus studio-tactile-btn-honey"
-        >
-          Buka Pembelajaran Bahasa
-        </Link>
-      </div>
-    );
-  }
-
-  const activeCourse = overview.active_course;
-  if (activeCourse) {
-    return (
-      <>
-        <p className="stitch-mono mt-6 border-t border-white/20 pt-6 text-xs uppercase tracking-[0.08em] text-[#f5d08a]">
-          {activeCourse.language.name} · {activeCourse.language.region}
-        </p>
-        <p className="stitch-intro text-sm text-[#e4dfd4]">
-          <strong className="mr-2 font-serif text-2xl font-medium italic text-[#faf8f3]">
-            {activeCourse.progress_percent}% selesai
-          </strong>
-          {activeCourse.completed_lessons} dari {activeCourse.total_lessons}{" "}
-          pelajaran selesai · {overview.gamification.total_xp} XP ·{" "}
-          {overview.gamification.streak.current_streak} hari beruntun
-        </p>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
-          <progress
-            aria-label={`Progres ${activeCourse.language.name}`}
-            value={activeCourse.progress_percent}
-            max={100}
-            className="h-2.5 w-full max-w-md overflow-hidden rounded-full bg-white/20 [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-[#f5b841] [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-white/20 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-[#f5b841]"
-          />
-          <Link
-            href={userRoutes.belajar.href}
-            className="ui-focus studio-tactile-btn-honey"
-          >
-            Lanjutkan Belajar
-          </Link>
-        </div>
-      </>
-    );
-  }
-
-  if (overview.courses.length > 0) {
-    return (
-      <div className="mt-5 flex flex-col gap-3 border-t border-white/20 pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="grid gap-1.5">
-          <p className="stitch-mono text-xs uppercase tracking-[0.08em] text-[#f5d08a]">
-            {overview.courses.length} bahasa daerah tersedia
-          </p>
-          <p className="stitch-intro max-w-2xl text-sm leading-6 text-[#e4dfd4]">
-            Pilih dari{" "}
-            {overview.courses.map((course) => course.language.name).join(", ")}{" "}
-            untuk mulai belajar kosakata dan percakapan sehari-hari.
-          </p>
-        </div>
-        <Link
-          href={userRoutes.belajar.href}
-          className="ui-focus studio-tactile-btn-honey shrink-0 self-start sm:self-center"
-        >
-          Mulai Belajar
-        </Link>
-      </div>
-    );
-  }
-
-  return (
-    <div className="mt-6 grid justify-items-start gap-3 border-t border-white/20 pt-6">
-      <p className="stitch-intro text-sm text-[#e4dfd4]">
-        Katalog pembelajaran bahasa daerah belum tersedia saat ini.
-      </p>
-      <Link
-        href={userRoutes.belajar.href}
-        className="ui-focus studio-tactile-btn-honey"
-      >
-        Lihat Pembelajaran Bahasa
-      </Link>
-    </div>
-  );
-}
-
 export default async function UserHomepage() {
   const { profile } = await requirePageAccount("user");
   const client = await createRequestSupabaseClient();
@@ -396,7 +305,6 @@ export default async function UserHomepage() {
     learningOverview,
     regenerationSummary,
     workshopSummary,
-    practice,
   ] = await Promise.all([
     readCulturePreview("/arsip-budaya"),
     listCultures({ sort: "name", page: 1, page_size: 24 }).catch(() => null),
@@ -409,7 +317,6 @@ export default async function UserHomepage() {
     readUserWorkshopSummary(client, profile.id).catch(
       (): WorkshopSummaryResult | null => null,
     ),
-    readPublicLandingLanguages(),
   ]);
   const featured =
     locations.find((place) => place.name === "Kampung Naga") ?? locations[0];
@@ -668,24 +575,27 @@ export default async function UserHomepage() {
           className="user-learning-preview"
           aria-labelledby="user-learning-title"
         >
-          <h2 id="user-learning-title">Pembelajaran Bahasa Daerah</h2>
+          <h2 id="user-learning-title" className="sr-only">
+            Pembelajaran Bahasa Daerah
+          </h2>
           <HomePractice
-            items={practice.items}
             streak={streakDays}
             xp={totalXp}
+            unavailable={learningOverview === null}
             courses={
               learningOverview?.courses.map((item) => ({
                 slug: item.language.slug,
+                name: item.language.name,
                 region: item.language.region,
                 nextLesson: item.next_lesson_title,
                 progress: item.progress_percent,
                 completed: item.completed_lessons,
                 total: item.total_lessons,
+                enrolled: item.enrolled,
                 href: resolveContinueLearningHref(item),
               })) ?? []
             }
           />
-          <LearningPreviewBody overview={learningOverview} />
         </section>
       </div>
       <HomeFooter />

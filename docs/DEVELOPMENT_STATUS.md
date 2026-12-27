@@ -1,6 +1,6 @@
 # Status pengembangan WARISAN
 
-Peta Landing dan Beranda berbagi komponen, kontrol, dan sumber data. Audit lokasi di Supabase Development mencatat 401 budaya terbit dengan cakupan lengkap pada 402 titik publik di 38 provinsi. Peninjauan terbaru memindahkan 18 penanda representatif dan mengurangi entri dengan koordinat yang sama dari 68 menjadi 42. [Audit dan pengayaan data budaya](CULTURAL_DATA_EXPANSION.md)
+Peta Landing, Beranda, dan Arsip memakai penanda bulat dan pengelompokan berdasarkan jarak di layar. Grup bisa dibuka menjadi penanda terpisah pada zoom maksimum. Audit lanjutan di Supabase Development memindahkan empat titik representatif dan mengurangi kelompok berkoordinat identik dari 10 menjadi 6. Katalog memuat 439 budaya terbit dan 440 penanda publik di 38 provinsi. [Audit dan pengayaan data budaya](CULTURAL_DATA_EXPANSION.md)
 
 Penyempurnaan antarmuka memakai istilah yang sama pada katalog, profil pelaku budaya, reservasi, dan laporan. Keterangan pembayaran uji muncul pada checkout, rincian transaksi, dan ringkasan saldo. Penanda data uji tetap tersimpan. Rilis publik menggunakan proyek Supabase terpisah dan tidak membawa seed Development. Pengaturan Production tetap memblokir pembayaran langsung. Verifikasi lokal mencakup build, 30 tes Vitest terarah, dan 9 skenario browser untuk Arsip Budaya, Workshop, Regenerasi, Mitra, dan Admin. Tes responsif peta memeriksa garis batas cadangan ketika permintaan ubin gagal.
 

@@ -1,5 +1,5 @@
 .stitch-landing {
-  --landing-serif: Fraunces, Georgia, serif;
+  --landing-serif: "Newsreader", Georgia, serif;
   --landing-ivory: var(--bg-canvas, #faf8f3);
   --landing-sand: var(--bg-subtle, #f2efe7);
   --landing-forest: var(--accent-forest, #1a3a2e);
@@ -15,9 +15,9 @@
 
 .stitch-landing :is(.stitch-public-header, .stitch-footer),
 .discovery-public {
-  --stitch-display-font: "Plus Jakarta Sans", Inter, sans-serif;
-  --stitch-body-font: "Plus Jakarta Sans", Inter, sans-serif;
-  --stitch-mono-font: "Sometype Mono", ui-monospace, monospace;
+  --stitch-display-font: "Plus Jakarta Sans", sans-serif;
+  --stitch-body-font: "Plus Jakarta Sans", sans-serif;
+  --stitch-mono-font: "Plus Jakarta Sans", sans-serif;
   font-family: var(--stitch-body-font);
 }
 

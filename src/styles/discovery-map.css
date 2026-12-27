@@ -109,38 +109,28 @@
     border-radius: 0.75rem;
   }
   .cultural-pin {
+    --pin-fill: var(--map-priority-color, #194a3c);
     display: grid;
     place-items: center;
     background: transparent;
-    border-radius: 8px;
-  }
-  .cultural-pin::before,
-  .cultural-pin::after {
-    content: "";
-    grid-area: 1 / 1;
+    border-radius: 50%;
   }
   .cultural-pin::before {
+    content: "";
     box-sizing: border-box;
-    width: 27px;
-    height: 27px;
-    transform: translateY(-3px) rotate(-45deg);
-    border: 2px solid white;
-    border-radius: 50% 50% 50% 12%;
-    background: var(--map-priority-color, #174536);
-    box-shadow: -2px 3px 6px #10281f70;
-  }
-  .cultural-pin::after {
-    width: 7px;
-    height: 7px;
-    transform: translateY(-4px);
+    width: 20px;
+    height: 20px;
+    border: 2px solid #fffdf5;
     border-radius: 50%;
-    background: white;
+    background: var(--pin-fill);
+    box-shadow: 0 1px 3px #112e245c;
   }
+  .cultural-pin-selected {
+    --pin-fill: var(--map-priority-color, #853f2c);
+  }
+  .cultural-pin:is(:hover, :focus-visible)::before,
   .cultural-pin-selected::before {
-    background: var(--map-priority-color, #8b4128);
-    box-shadow:
-      0 0 0 3px #152e23,
-      -2px 3px 6px #10281f70;
+    box-shadow: 0 0 0 2px #17362b;
   }
   .cultural-pin-high {
     --map-priority-color: #962e24;
@@ -161,25 +151,24 @@
     border-radius: 50%;
   }
   .cultural-marker-cluster {
+    --cluster-fill: #194a3c;
     display: grid;
     place-items: center;
-    border: 3px solid white;
+    border: 2px solid #fffdf5;
     border-radius: 50%;
-    background: #174536;
-    color: white;
-    font-weight: 700;
-    font-size: 0.9rem;
+    background: var(--cluster-fill);
+    color: #fffdf5;
+    font: 800 1rem/1 var(--font-body);
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
     box-sizing: border-box;
-    box-shadow:
-      0 0 0 1px #174536,
-      0 2px 8px #10281f70;
+    box-shadow: 0 1px 3px #112e245c;
   }
   .cultural-marker-cluster-selected {
-    background: #8b4128;
-    box-shadow:
-      0 0 0 2px #8b4128,
-      0 2px 8px #10281f70;
+    --cluster-fill: #853f2c;
+  }
+  .cultural-marker-cluster:is(:hover, :focus-visible) {
+    box-shadow: 0 0 0 2px #17362b;
   }
   :is(.cultural-pin, .cultural-marker-cluster):focus-visible {
     outline: 3px solid var(--primary-hover);
@@ -434,15 +423,17 @@
   background-position: center;
 }
 .leaflet-container .cultural-map-label {
-  padding: 4px 10px;
-  border: 0;
-  border-radius: 9999px;
-  background: #1b4332;
-  color: white;
+  max-width: min(15rem, 60vw);
+  padding: 5px 10px;
+  border: 1px solid #194a3c;
+  border-radius: 8px;
+  background: #fffdf5;
+  color: #17362b;
   font-weight: 700;
+  white-space: normal;
 }
 .leaflet-container .cultural-map-label::before {
-  border-top-color: #1b4332;
+  border-top-color: #194a3c;
 }
 @media (width < 48rem) {
   .stitch-map-landing.stitch-map-section {

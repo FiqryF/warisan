@@ -221,6 +221,116 @@ test("dedicated map filters, selection, viewport query, and evidence", async ({
   await picture(page, info, "arsip-prioritas");
 });
 
+test("nearby markers zoom and separate without overlapping even at maximum zoom", async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const query = "province=Jawa+Tengah&category=architecture";
+  const catalogue = await request.get("/api/v1/maps/cultures?" + query);
+  expect(catalogue.ok()).toBeTruthy();
+  const geojson = await catalogue.json();
+  const [original] = geojson.features;
+  const [longitude, latitude] = original.geometry.coordinates;
+  await page.route("**/api/v1/maps/cultures?**", (route) =>
+    route.fulfill({
+      json: {
+        ...geojson,
+        features: [
+          original,
+          {
+            ...original,
+            id: "nearby-location",
+            properties: {
+              ...original.properties,
+              id: "nearby-location",
+              name: "Lokasi budaya terdekat",
+            },
+            geometry: {
+              ...original.geometry,
+              coordinates: [longitude, latitude + 0.00001],
+            },
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto("/budaya/peta?" + query);
+  const map = page.getByRole("region", {
+    name: "Peta interaktif lokasi budaya",
+  });
+  const zoomIn = page.getByRole("button", { name: "Perbesar peta" });
+  await zoomIn.click();
+  const group = map.getByRole("button", { name: "Jelajahi 2 lokasi budaya" });
+  await expect(group).toBeVisible();
+  await group.click();
+  await expect(zoomIn).toBeDisabled();
+  const spread = map.getByRole("button", { name: "Pisahkan 2 penanda budaya" });
+  await spread.press("Enter");
+  const first = map.getByRole("button", {
+    name: original.properties.name,
+    exact: true,
+  });
+  const second = map.getByRole("button", { name: "Lokasi budaya terdekat" });
+  await expect(first).toBeFocused();
+  const firstBox = await first.boundingBox();
+  const secondBox = await second.boundingBox();
+  expect(
+    firstBox && secondBox && firstBox.y + firstBox.height < secondBox.y,
+  ).toBeTruthy();
+  await second.click();
+  await expect(second).toHaveAttribute("aria-current", "true");
+  await expect(
+    map.locator(".leaflet-culture-marker-spokes-pane path"),
+  ).toHaveCount(2);
+});
+
+test("Landing and User maps share selectable marker styling", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.route("https://tile.openstreetmap.org/**", (route) =>
+    route.abort(),
+  );
+  await page.goto("/");
+  const map = page.getByRole("region", {
+    name: "Peta interaktif lokasi budaya",
+  });
+  const marker = map.getByRole("button", {
+    name: "Candi Borobudur",
+    exact: true,
+  });
+
+  async function selectBorobudur() {
+    await page
+      .getByRole("searchbox", { name: "Cari destinasi budaya" })
+      .fill("Borobudur");
+    await marker.press("Enter");
+    await expect(marker).toHaveAttribute("aria-current", "true");
+    await expect(marker).toHaveClass(/cultural-pin-selected/);
+  }
+
+  await selectBorobudur();
+  await page.goto("/masuk");
+  await page
+    .getByRole("textbox", { name: "Email", exact: true })
+    .fill("fixture-user@example.invalid");
+  await page
+    .getByLabel("Kata sandi", { exact: true })
+    .fill("LocalFixturePassword!");
+  await page.getByRole("button", { name: "Masuk", exact: true }).click();
+  await expect(page).toHaveURL(/\/beranda$/);
+  await selectBorobudur();
+  await page
+    .getByRole("region", { name: "Peta Budaya Nusantara", exact: true })
+    .getByRole("link", { name: "Jelajahi Peta Budaya", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/arsip-budaya\/peta$/);
+  await expect(
+    map.locator(".cultural-pin, .cultural-marker-cluster").first(),
+  ).toBeAttached();
+});
+
 test("archive fits five viewports and keeps the User shell", async ({
   page,
 }, info) => {

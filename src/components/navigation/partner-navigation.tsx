@@ -62,8 +62,8 @@ function PartnerLinks({
           onClick={onNavigate}
         >
           <Icon
-            size={17}
-            strokeWidth={1.8}
+            size={16}
+            strokeWidth={1.75}
             className="shrink-0"
             aria-hidden="true"
           />
@@ -74,41 +74,41 @@ function PartnerLinks({
   ));
 }
 
-function PartnerIdentityCard({
+function PartnerSidebarAccount({
   displayName,
   initials,
   statusLabel,
-  isVerified,
   typeLabel,
+  collapsed,
+  onNavigate,
 }: Readonly<{
   displayName: string;
   initials: string;
   statusLabel: string;
-  isVerified: boolean;
   typeLabel?: string;
+  collapsed?: boolean;
+  onNavigate?: () => void;
 }>) {
+  const meta = typeLabel ? `${statusLabel} · ${typeLabel}` : statusLabel;
   return (
-    <div className="partner-identity-card" title={displayName}>
-      <span className="partner-identity-avatar" aria-hidden="true">
+    <Link
+      href={partnerRoutes.profil.href}
+      className="ui-focus partner-sidebar-account"
+      title={collapsed ? `${displayName} — ${statusLabel}` : undefined}
+      onClick={onNavigate}
+    >
+      <span className="partner-sidebar-avatar" aria-hidden="true">
         {initials}
       </span>
-      <div className="partner-identity-text grid min-w-0 gap-0.5">
-        <p className="truncate text-xs font-bold text-[#faf8f3]">
+      <span className="partner-sidebar-account-text grid min-w-0 gap-0.5">
+        <span className="truncate text-[13px] font-semibold leading-tight text-[#faf8f3]">
           {displayName}
-        </p>
-        <p
-          className={cn(
-            "partner-identity-status truncate",
-            !isVerified && "partner-identity-status-pending",
-          )}
-        >
-          {statusLabel}
-        </p>
-        {typeLabel && (
-          <p className="truncate text-[10.5px] text-[#9eb8ab]">{typeLabel}</p>
-        )}
-      </div>
-    </div>
+        </span>
+        <span className="truncate text-[11px] leading-tight text-[#94aea2]">
+          {meta}
+        </span>
+      </span>
+    </Link>
   );
 }
 
@@ -117,14 +117,12 @@ function PartnerMobileNavigation({
   displayName,
   initials,
   statusLabel,
-  isVerified,
   typeLabel,
 }: Readonly<{
   activeHref?: string;
   displayName: string;
   initials: string;
   statusLabel: string;
-  isVerified: boolean;
   typeLabel?: string;
 }>) {
   const sheet = useRef<HTMLDialogElement>(null);
@@ -176,20 +174,19 @@ function PartnerMobileNavigation({
             <X size={20} aria-hidden="true" />
           </button>
         </div>
-        <p className="partner-studio-tag mt-2">Studio Mitra</p>
-        <PartnerIdentityCard
-          displayName={displayName}
-          initials={initials}
-          statusLabel={statusLabel}
-          isVerified={isVerified}
-          typeLabel={typeLabel}
-        />
         <nav aria-label="Navigasi mitra mobile">
           <PartnerLinks
             activeHref={activeHref}
             onNavigate={() => sheet.current?.close()}
           />
         </nav>
+        <PartnerSidebarAccount
+          displayName={displayName}
+          initials={initials}
+          statusLabel={statusLabel}
+          typeLabel={typeLabel}
+          onNavigate={() => sheet.current?.close()}
+        />
       </dialog>
     </div>
   );
@@ -279,21 +276,16 @@ export function PartnerDashboardLayout({
             )}
           </button>
         </div>
-        <p className="partner-studio-tag">Studio Mitra</p>
-        <PartnerIdentityCard
-          displayName={displayName}
-          initials={initials}
-          statusLabel={statusLabel}
-          isVerified={isVerified}
-          typeLabel={typeLabel}
-        />
         <nav aria-label="Navigasi mitra desktop" id="partner-sidebar-links">
           <PartnerLinks activeHref={active?.href} collapsed={collapsed} />
         </nav>
-        <div className="partner-sidebar-footer">
-          <p className="font-semibold text-[#faf8f3]">Ruang Pelaku Budaya</p>
-          <p>Kelola kegiatan, peserta, dan dampak pelestarian.</p>
-        </div>
+        <PartnerSidebarAccount
+          displayName={displayName}
+          initials={initials}
+          statusLabel={statusLabel}
+          typeLabel={typeLabel}
+          collapsed={collapsed}
+        />
       </aside>
       <div className="user-stage">
         <header className="user-topbar" data-solid="true">
@@ -303,7 +295,6 @@ export function PartnerDashboardLayout({
               displayName={displayName}
               initials={initials}
               statusLabel={statusLabel}
-              isVerified={isVerified}
               typeLabel={typeLabel}
             />
             <DiscoveryBrand href={partnerRoutes.ringkasan.href} />

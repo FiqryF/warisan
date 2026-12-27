@@ -405,6 +405,7 @@ export function UserDiscoveryLayout({
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
   }, [hasHeroCover]);
+  const isDarkTopbar = hasHeroCover && !scrolled && !showSidebar;
   const active = currentUserRoute(pathname);
   const nameParts = name.trim().split(/\s+/u);
   const shortName = nameParts[0] || "Akun";
@@ -434,7 +435,7 @@ export function UserDiscoveryLayout({
       </a>
       <aside className="user-sidebar" aria-label="Bilah samping pengguna">
         <div className="user-side-brand">
-          <DiscoveryBrand href={userRoutes.beranda.href} />
+          <DiscoveryBrand href={userRoutes.beranda.href} inverse />
           <button
             className="ui-focus stitch-sidebar-toggle"
             type="button"
@@ -502,10 +503,14 @@ export function UserDiscoveryLayout({
               {showSidebar ? (
                 <X size={19} aria-hidden="true" />
               ) : (
-                <WarisanMonogram />
+                <WarisanMonogram inverse={isDarkTopbar} />
               )}
             </button>
-            <DiscoveryBrand href="/beranda" variant="wordmark" />
+            <DiscoveryBrand
+              href="/beranda"
+              variant="wordmark"
+              inverse={isDarkTopbar}
+            />
             {home ? (
               <HomeNavigation />
             ) : (
@@ -513,7 +518,10 @@ export function UserDiscoveryLayout({
             )}
           </div>
           <div className="min-w-0 lg:hidden">
-            <DiscoveryBrand href={userRoutes.beranda.href} />
+            <DiscoveryBrand
+              href={userRoutes.beranda.href}
+              inverse={isDarkTopbar}
+            />
           </div>
           <div className="stitch-top-search">
             <PreviewSearch />

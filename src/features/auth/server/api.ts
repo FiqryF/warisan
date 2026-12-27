@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import type { AuthError } from "@supabase/supabase-js";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
@@ -297,6 +298,23 @@ export async function authApi(request: Request, operation: Operation) {
       if (error && error.name !== "AuthSessionMissingError")
         return fail(503, "SERVICE_UNAVAILABLE");
       await clearRecoveryGrant();
+      const jar = await cookies();
+      const secure =
+        process.env.NEXT_PUBLIC_APP_URL?.startsWith("https:") ?? false;
+      for (const { name } of jar.getAll()) {
+        if (
+          /^sb-[a-z0-9]+-auth-token(?:\.\d+)?$/.test(name) ||
+          name === "sb-warisan-google-code-verifier"
+        ) {
+          jar.set(name, "", {
+            httpOnly: true,
+            maxAge: 0,
+            path: "/",
+            sameSite: "lax",
+            secure,
+          });
+        }
+      }
       return new NextResponse(null, { status: 204, headers });
     }
 

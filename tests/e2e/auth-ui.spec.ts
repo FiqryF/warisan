@@ -103,7 +103,7 @@ for (const [route, title] of [
       const main = page.getByRole("main");
       await expect(main.getByRole("heading", { level: 1 })).toHaveCSS(
         "font-family",
-        /Fraunces/,
+        /Newsreader/,
       );
       await expect(main.locator("header svg")).toHaveCount(0);
       const panel = page.getByRole("region", { name: "Sorotan budaya" });

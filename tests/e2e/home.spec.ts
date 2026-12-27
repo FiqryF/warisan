@@ -19,7 +19,7 @@ test("loads the public WARISAN landing page without runtime errors", async ({
   const footerLogo = page.locator("footer .warisan-full-logo");
   await expect(footerLogo).toHaveAttribute(
     "src",
-    "/images/brand/warisan-logo.webp",
+    "/images/brand/logo-stacked-beige.webp",
   );
   await expect(footerLogo).toHaveJSProperty("naturalWidth", 480);
   const favicon = page.locator('link[rel="icon"][href^="/icon.png"]');

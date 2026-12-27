@@ -5,6 +5,22 @@ import { usePathname } from "next/navigation";
 import { Clock3, ShieldAlert } from "lucide-react";
 
 const signal = "warisan-session";
+export function clearClientAuthState() {
+  try {
+    sessionStorage.clear();
+  } catch {
+    // Ignore storage access errors in restricted browsing contexts.
+  }
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+      const key = localStorage.key(i);
+      if (key?.startsWith("sb-")) localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage access errors in restricted browsing contexts.
+  }
+}
+
 export function notifySession() {
   try {
     localStorage.setItem(signal, crypto.randomUUID());
@@ -117,6 +133,7 @@ export function SessionMonitor({ hasCookie }: { readonly hasCookie: boolean }) {
           setFailed(false);
           if (action === "logout" || privatePage || generation) {
             mask();
+            clearClientAuthState();
             if (action === "logout" || generation) notifySession();
             window.location.replace(
               action === "logout" ? "/masuk" : "/masuk?status=expired",

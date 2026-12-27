@@ -1,9 +1,9 @@
 .user-discovery {
   --user-gutter: max(clamp(16px, 4vw, 40px), 50% - 600px);
-  --user-serif: Fraunces, Georgia, serif;
-  --stitch-display-font: "Plus Jakarta Sans", Inter, sans-serif;
-  --stitch-body-font: "Plus Jakarta Sans", Inter, sans-serif;
-  --stitch-mono-font: "Sometype Mono", ui-monospace, monospace;
+  --user-serif: "Newsreader", Georgia, serif;
+  --stitch-display-font: "Plus Jakarta Sans", sans-serif;
+  --stitch-body-font: "Plus Jakarta Sans", sans-serif;
+  --stitch-mono-font: "Plus Jakarta Sans", sans-serif;
   --warisan-jakarta: "Plus Jakarta Sans";
   --warisan-inter: "Plus Jakarta Sans";
 }
@@ -307,12 +307,19 @@
     flex: none;
   }
   .home-mark {
-    background: #fbf7ec;
-    color: #133124;
+    background: transparent;
+    color: inherit;
     cursor: pointer;
+    transition: background-color 150ms ease-out;
+  }
+  .home-mark:hover {
+    background: rgb(26 58 46 / 0.08);
+  }
+  [data-solid="false"] .home-mark:hover {
+    background: rgb(250 248 243 / 0.14);
   }
   .home-mark .warisan-monogram {
-    width: 22px;
+    width: 26px;
   }
   .home-nav nav {
     margin-inline: auto;

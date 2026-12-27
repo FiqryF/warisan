@@ -9,6 +9,8 @@ import type { CulturalLocation } from "../preview-locations";
 import "leaflet/dist/leaflet.css";
 
 const tileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const markerSize = 44;
+const markerSpacing = markerSize + 4;
 const nusantaraBounds: [[number, number], [number, number]] = [
   [-11.2, 94.7],
   [6.1, 141.2],
@@ -98,7 +100,7 @@ export function CulturalMapCanvas({
   const [tileFailed, setTileFailed] = useState(false);
   const [touchPan, setTouchPan] = useState(false);
   const [mapZoom, setMapZoom] = useState(zoom);
-  const [expanded, setExpanded] = useState<string>();
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>();
   const select = useEffectEvent((id: string) => onSelect(id));
   const reportViewport = useEffectEvent((map: LeafletMap) => {
     const bounds = map.getBounds();
@@ -208,9 +210,11 @@ export function CulturalMapCanvas({
       setExpanded(undefined);
     }
     instance.map.on("click", collapse);
+    instance.map.on("zoomstart", collapse);
     return () => {
       instance.map.off("moveend", changed);
       instance.map.off("click", collapse);
+      instance.map.off("zoomstart", collapse);
     };
   }, [instance]);
 
@@ -240,18 +244,18 @@ export function CulturalMapCanvas({
     if (!instance) return;
     const markers = new Map<string, Marker>();
     const { map, leaflet, points } = instance;
-    const groups = new Map<string, CulturalLocation[]>();
+    const spreadKey = Symbol();
+    const groups = new Map<string | symbol, CulturalLocation[]>();
     for (const location of locations) {
       const point = map.project([...location.coordinates], mapZoom);
       const coordinatesKey = location.coordinates.join(",");
-      const key =
-        coordinatesKey === expanded
-          ? coordinatesKey
-          : !cluster
-            ? location.id
-            : mapZoom < 16
-              ? `${Math.floor(point.x / 76)}:${Math.floor(point.y / 76)}`
-              : coordinatesKey;
+      const key = expanded?.has(location.id)
+        ? spreadKey
+        : !cluster
+          ? location.id
+          : mapZoom < 16
+            ? `${Math.floor(point.x / 76)}:${Math.floor(point.y / 76)}`
+            : coordinatesKey;
       const group = groups.get(key);
       if (group) group.push(location);
       else groups.set(key, [location]);
@@ -259,6 +263,7 @@ export function CulturalMapCanvas({
     const separated: {
       locations: CulturalLocation[];
       center: ReturnType<LeafletMap["project"]>;
+      spread: boolean;
     }[] = [];
     function mapBounds(group: CulturalLocation[]) {
       return leaflet.latLngBounds(
@@ -266,21 +271,17 @@ export function CulturalMapCanvas({
       );
     }
     function displayCenter(group: CulturalLocation[]) {
-      const center = map.project(mapBounds(group).getCenter(), mapZoom);
-      return group.length === 1 ? center.subtract([0, 15]) : center;
+      return map.project(mapBounds(group).getCenter(), mapZoom);
     }
 
-    for (const group of groups.values()) {
+    for (const [key, group] of groups) {
+      const spread = key === spreadKey;
       let center = displayCenter(group);
-      if (
-        cluster &&
-        mapZoom < 16 &&
-        group[0].coordinates.join(",") !== expanded
-      ) {
+      if (cluster && !spread) {
         const overlaps = (other: (typeof separated)[number]) =>
-          other.locations[0].coordinates.join(",") !== expanded &&
-          Math.abs(other.center.x - center.x) < 48 &&
-          Math.abs(other.center.y - center.y) < 48;
+          !other.spread &&
+          Math.abs(other.center.x - center.x) < markerSpacing &&
+          Math.abs(other.center.y - center.y) < markerSpacing;
         let near = separated.findIndex(overlaps);
         while (near !== -1) {
           group.push(...separated[near].locations);
@@ -289,7 +290,7 @@ export function CulturalMapCanvas({
           near = separated.findIndex(overlaps);
         }
       }
-      separated.push({ locations: group, center });
+      separated.push({ locations: group, center, spread });
     }
 
     function renderMarker(location: CulturalLocation, position: LatLng) {
@@ -312,16 +313,15 @@ export function CulturalMapCanvas({
           ]
             .filter(Boolean)
             .join(" "),
-          iconSize: [44, 44],
-          iconAnchor: [22, 37],
+          iconSize: [markerSize, markerSize],
         }),
-        zIndexOffset: isSelected ? 1_000 : 0,
+        zIndexOffset: isSelected ? 1_000 : expanded?.has(location.id) ? 500 : 0,
         riseOnHover: true,
       });
       marker.on("click", () => {
         if (document.activeElement === marker.getElement())
           markerFocus.current = location.id;
-        if (expanded !== location.coordinates.join(",")) setExpanded(undefined);
+        if (!expanded?.has(location.id)) setExpanded(undefined);
         centerOnMarker(map, position);
         select(location.id);
       });
@@ -334,23 +334,24 @@ export function CulturalMapCanvas({
         marker.bindTooltip(text, {
           permanent: true,
           direction: "top",
-          offset: [0, -12],
+          offset: [0, -15],
           className: "cultural-map-label",
         });
       }
       markers.set(location.id, marker);
     }
 
-    for (const { locations: group } of separated) {
+    for (const { locations: group, spread } of separated) {
       const [location] = group;
       if (group.length > 1) {
         const bounds = mapBounds(group);
         const samePoint = bounds.getSouthWest().equals(bounds.getNorthEast());
-        const key = location.coordinates.join(",");
-        if (samePoint && key === expanded) {
-          const anchor = bounds.getCenter();
-          const pixel = map.project(anchor, mapZoom);
-          const radius = Math.max(46, (group.length * 52) / (2 * Math.PI));
+        if (spread) {
+          const pixel = map.project(bounds.getCenter(), mapZoom);
+          const radius = Math.max(
+            46,
+            markerSpacing / (Math.SQRT2 * Math.sin(Math.PI / group.length)),
+          );
           group.forEach((place, index) => {
             const angle = (index * 2 * Math.PI) / group.length - Math.PI / 2;
             const point = map.unproject(
@@ -358,7 +359,7 @@ export function CulturalMapCanvas({
               mapZoom,
             );
             leaflet
-              .polyline([anchor, point], {
+              .polyline([[...place.coordinates], point], {
                 pane: "culture-marker-spokes",
                 color: "#315d4b",
                 dashArray: "4 3",
@@ -370,8 +371,9 @@ export function CulturalMapCanvas({
           });
           continue;
         }
-        const title = samePoint
-          ? `Buka ${group.length} lokasi budaya pada titik ini`
+        const canSpread = samePoint || mapZoom >= map.getMaxZoom();
+        const title = canSpread
+          ? `Pisahkan ${group.length} penanda budaya`
           : `Jelajahi ${group.length} lokasi budaya`;
         const marker = leaflet.marker(bounds.getCenter(), {
           title,
@@ -383,36 +385,31 @@ export function CulturalMapCanvas({
                 ? " cultural-marker-cluster-selected"
                 : ""),
             html: String(group.length),
-            iconSize: [44, 44],
+            iconSize: [markerSize, markerSize],
           }),
         });
         marker.addTo(points);
         marker.getElement()?.setAttribute("aria-label", title);
-        if (samePoint) {
-          marker.on("click", () => {
-            if (document.activeElement === marker.getElement())
-              markerFocus.current = group.some(({ id }) => id === selected)
-                ? (selected ?? location.id)
-                : location.id;
-            setExpanded(key);
-            centerOnMarker(
-              map,
-              bounds.getCenter(),
-              Math.max(12, map.getZoom()),
-            );
-          });
-          for (const place of group) markers.set(place.id, marker);
-        } else {
-          marker.on("click", () => {
-            setExpanded(undefined);
-            map.fitBounds(bounds, {
-              padding: [48, 48],
-              maxZoom: 16,
-              animate: false,
-            });
-          });
-          for (const place of group) markers.set(place.id, marker);
-        }
+        marker.on("click", () => {
+          if (document.activeElement === marker.getElement())
+            markerFocus.current =
+              group.find(({ id }) => id === selected)?.id ?? location.id;
+          if (canSpread) {
+            centerOnMarker(map, bounds.getCenter(), Math.max(12, mapZoom));
+            setExpanded(new Set(group.map(({ id }) => id)));
+            return;
+          }
+          setExpanded(undefined);
+          const nextZoom = Math.min(
+            map.getMaxZoom(),
+            Math.max(
+              mapZoom + 1,
+              map.getBoundsZoom(bounds, false, leaflet.point(120, 120)),
+            ),
+          );
+          centerOnMarker(map, bounds.getCenter(), nextZoom);
+        });
+        for (const place of group) markers.set(place.id, marker);
         continue;
       }
       renderMarker(location, leaflet.latLng([...location.coordinates]));
@@ -432,6 +429,14 @@ export function CulturalMapCanvas({
         ?.focus({ preventScroll: true });
     markerFocus.current = null;
     return () => {
+      if (!markerFocus.current) {
+        for (const [id, marker] of markers) {
+          if (marker.getElement() === document.activeElement) {
+            markerFocus.current = id;
+            break;
+          }
+        }
+      }
       points.clearLayers();
     };
   }, [
@@ -490,6 +495,15 @@ export function CulturalMapCanvas({
     }
 
     function handleKeyDown(event: KeyboardEvent) {
+      if (
+        (event.key === "Enter" || event.key === " ") &&
+        event.target instanceof HTMLElement &&
+        event.target.matches(".cultural-pin, .cultural-marker-cluster")
+      ) {
+        event.preventDefault();
+        event.target.click();
+        return;
+      }
       releaseTouchPan(event);
     }
 

@@ -21,9 +21,9 @@
     --ue-terracotta: var(--accent-terracotta, #b85032);
     --ue-xp-bg: var(--badge-xp-bg, #f4e1d6);
     --ue-xp-text: var(--badge-xp-text, #8c3a1e);
-    --ue-serif: Fraunces, Georgia, serif;
-    --ue-sans: "Plus Jakarta Sans", Inter, sans-serif;
-    --ue-mono: "Sometype Mono", ui-monospace, monospace;
+    --ue-serif: "Newsreader", Georgia, serif;
+    --ue-sans: "Plus Jakarta Sans", sans-serif;
+    --ue-mono: "Plus Jakarta Sans", sans-serif;
     --ue-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
     --background: var(--ue-ground);

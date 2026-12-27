@@ -199,25 +199,108 @@
   background: #ffffff;
 }
 
-/* Beranda Cheerful Bahasa Daerah Section */
+/* Beranda Pembelajaran Bahasa Daerah — Reference Design */
 .home-shell .user-learning-preview {
-  background: #1a3a2e;
+  background: #11241b;
   color: #faf8f3;
-}
-
-.home-shell .user-home .user-learning-preview > :is(h2, p),
-.home-shell .user-home .home-practice .home-title {
-  color: #faf8f3;
-}
-
-.home-shell .home-practice .home-title em {
-  color: #f5d08a;
+  padding: clamp(44px, 6vw, 72px) var(--gutter);
 }
 
 .home-shell .user-learning-preview .home-practice {
   width: 100%;
   max-width: none;
-  margin-bottom: 24px;
+  margin: 0;
+}
+
+.home-practice-welcome {
+  border-radius: 20px;
+  background: #fbf8f0;
+  color: #14261c;
+  padding: clamp(24px, 3.6vw, 40px) clamp(22px, 4vw, 44px);
+}
+
+.home-practice-eyebrow {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5c5951;
+}
+
+.home-shell .user-home .home-practice-heading {
+  margin-top: 12px;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #14261c;
+}
+
+.home-shell .user-home .home-practice-heading em {
+  font-style: italic;
+  font-weight: 500;
+  color: #14261c;
+}
+
+.home-practice-subheading {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(1.35rem, 2.3vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: #faf8f3;
+}
+
+.home-lang-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  border-radius: 14px;
+  border: 1px solid rgb(250 248 243 / 0.1);
+  background: #172e23;
+  padding: 20px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
+}
+
+.home-lang-card:hover {
+  background: #1d382b;
+  border-color: rgb(250 248 243 / 0.22);
+}
+
+.home-lang-meter {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: #284235;
+  overflow: hidden;
+}
+
+.home-lang-meter::-webkit-progress-bar {
+  background: #284235;
+  border-radius: 9999px;
+}
+
+.home-lang-meter::-webkit-progress-value {
+  background: #eeb843;
+  border-radius: 9999px;
+}
+
+.home-lang-meter::-moz-progress-bar {
+  background: #eeb843;
+  border-radius: 9999px;
+}
+
+.home-practice .ui-focus:focus-visible {
+  outline-color: #eeb843;
 }
 
 .practice-tab {
@@ -256,7 +339,8 @@
 }
 
 .practice-tab span {
-  font-family: "Sometype Mono", ui-monospace, monospace;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
   opacity: 0.85;
 }

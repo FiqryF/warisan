@@ -12,6 +12,10 @@ import { depthRecords } from "../supabase/seed/culture-province-depth.mjs";
 import { registeredSiteRecords } from "../supabase/seed/culture-registered-sites.mjs";
 import { intangibleRecords } from "../supabase/seed/culture-registered-traditions.mjs";
 import { museumRecords } from "../supabase/seed/culture-registered-museums.mjs";
+import { livingCultureRecords } from "../supabase/seed/culture-living-provinces.mjs";
+import { livingCultureWaveTwoRecords } from "../supabase/seed/culture-living-provinces-wave2.mjs";
+import { livingCultureWaveThreeRecords } from "../supabase/seed/culture-living-provinces-wave3.mjs";
+import { livingCultureWaveFourRecords } from "../supabase/seed/culture-living-provinces-wave4.mjs";
 import { applyCultureLocationReview } from "../supabase/seed/culture-location-review.mjs";
 import {
   previewId,
@@ -45,6 +49,31 @@ const batches = new Map([
   [
     "--registered-museums",
     { rows: museumRecords, seed: "cultural-registered-museums-2026-12" },
+  ],
+  [
+    "--living-provinces",
+    { rows: livingCultureRecords, seed: "cultural-living-provinces-2026-12" },
+  ],
+  [
+    "--living-provinces-wave2",
+    {
+      rows: livingCultureWaveTwoRecords,
+      seed: "cultural-living-provinces-wave2-2026-12",
+    },
+  ],
+  [
+    "--living-provinces-wave3",
+    {
+      rows: livingCultureWaveThreeRecords,
+      seed: "cultural-living-provinces-wave3-2026-12",
+    },
+  ],
+  [
+    "--living-provinces-wave4",
+    {
+      rows: livingCultureWaveFourRecords,
+      seed: "cultural-living-provinces-wave4-2026-12",
+    },
   ],
 ]);
 const batch = batches.get(scope);

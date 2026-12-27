@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { HomeDetail } from "./home-detail";
 import Link from "next/link";
 
-import { ArrowUpRight, MapPin, Search, Sparkles, Drama } from "lucide-react";
+import { ArrowUpRight, MapPin, Search } from "lucide-react";
 import {
   DiscoveryPhoto,
   DiscoveryLink,
@@ -142,15 +142,17 @@ function Exploration({
           Lihat Semua
         </DiscoveryLink>
       </div>
-      <div className="home-categories">
+      <div
+        className="home-categories"
+        role="group"
+        aria-label="Filter kategori budaya"
+      >
         <button
           type="button"
+          className="ui-focus"
           aria-pressed={!category}
           onClick={() => select("")}
         >
-          <span>
-            <Sparkles size={20} />
-          </span>
           Semua
         </button>
         {categories.map((place) => (
@@ -161,15 +163,6 @@ function Exploration({
             aria-pressed={category === place.category}
             onClick={() => select(place.category)}
           >
-            {place.photo ? (
-              <span>
-                <DiscoveryPhoto src={place.photo} alt="" sizes="52px" />
-              </span>
-            ) : (
-              <span className="grid place-items-center bg-[#ebf3ec] text-primary">
-                <Drama aria-hidden size={26} />
-              </span>
-            )}
             {place.categoryLabel === "Kriya dan keterampilan"
               ? "Kriya"
               : place.categoryLabel}
@@ -185,10 +178,10 @@ function Exploration({
             action="Buka arsip budaya"
             photo={place.photo}
             key={place.id}
-            className="ui-focus home-place group flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left shadow-[0_1px_3px_rgb(28_27_24/0.04)] transition-[border-color,box-shadow] duration-200 ease-out hover:border-[#c9c1b2] hover:shadow-[0_12px_28px_-18px_rgba(26,58,46,0.28)]"
+            className="ui-focus home-place group flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-left shadow-[0_1px_3px_rgb(28_27_24/0.04)] transition-[border-color,box-shadow,transform] duration-200 ease-out hover:border-[#c9c1b2] hover:shadow-[0_12px_28px_-18px_rgba(26,58,46,0.28)] lg:rounded-[12px] lg:hover:-translate-y-0.5 lg:hover:border-[#1a3a2e]/35 lg:hover:shadow-[0_14px_30px_-18px_rgba(26,58,46,0.22)]"
             href={place.detailHref}
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-sage lg:aspect-[4/5]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-sage">
               {place.photo && (
                 <DiscoveryPhoto
                   src={place.photo}
@@ -196,13 +189,21 @@ function Exploration({
                   sizes="(min-width: 1024px) 24vw, 46vw"
                 />
               )}
-              <span className="absolute top-2.5 left-2.5 max-w-[calc(100%-20px)] truncate rounded-full border border-[var(--border-hairline)] bg-[#faf8f3]/92 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--ink-primary)] backdrop-blur-xs">
+              <span className="absolute top-2.5 left-2.5 max-w-[calc(100%-20px)] truncate rounded-full border border-[var(--border-hairline)] bg-[#faf8f3]/92 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--ink-primary)] backdrop-blur-xs lg:hidden">
                 {place.categoryLabel}
               </span>
             </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-2 p-3 sm:p-4">
+            <div className="flex min-w-0 flex-1 flex-col gap-2 p-3 sm:p-4 lg:gap-2.5 lg:p-5">
+              <span className="hidden truncate text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#8c3a1e] lg:block">
+                {place.categoryLabel}
+              </span>
               <h3 className="line-clamp-2 min-w-0">{place.name}</h3>
-              <div className="mt-auto flex min-w-0 items-center justify-between gap-1.5 border-t border-[var(--border-hairline)] pt-2.5 text-[11px] text-[var(--ink-secondary)] sm:text-xs">
+              {place.description && (
+                <p className="hidden text-[13px] leading-[1.55] text-[var(--ink-secondary)] lg:line-clamp-2">
+                  {place.description}
+                </p>
+              )}
+              <div className="mt-auto flex min-w-0 items-center justify-between gap-1.5 border-t border-[var(--border-hairline)] pt-2.5 text-[11px] text-[var(--ink-secondary)] sm:text-xs lg:pt-3">
                 <p className="flex min-w-0 items-center gap-1">
                   <MapPin
                     size={12}
@@ -213,7 +214,7 @@ function Exploration({
                 </p>
                 <ArrowUpRight
                   size={14}
-                  className="shrink-0 text-[var(--accent-forest)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:size-4"
+                  className="shrink-0 text-[var(--accent-forest)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:size-4 lg:hidden"
                   aria-hidden="true"
                 />
               </div>

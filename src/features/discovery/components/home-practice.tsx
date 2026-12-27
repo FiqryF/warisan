@@ -1,225 +1,167 @@
-"use client";
-
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { BookOpen, Flame, Play, Sparkles } from "lucide-react";
-import { LanguageQuiz } from "@/features/learning/components/language-preview";
-import {
-  MascotCompanionBanner,
-  NusantaraMascot,
-  NUSANTARA_MASCOTS,
-  resolveMascotId,
-} from "@/features/learning/components/nusantara-mascot";
-import type { PublicLandingLanguageItem } from "@/features/learning/schemas";
+import { ArrowRight, Flame, Sparkles } from "lucide-react";
 
-type Course = {
+export type HomeLanguageCourse = {
   slug: string;
+  name: string;
   region: string;
   nextLesson: string | null;
   progress: number;
   completed: number;
   total: number;
+  enrolled: boolean;
   href: string;
 };
 
-const featuredLanguages = ["sunda", "jawa", "minang"];
+function courseStatusLabel(course: HomeLanguageCourse): string {
+  if (course.progress === 100 && course.total > 0) return "Selesai";
+  if (course.completed > 0 || course.enrolled) return "Sedang dipelajari";
+  return "Baru";
+}
+
+function courseTopicLabel(course: HomeLanguageCourse): string {
+  if (course.progress === 100 && course.total > 0) {
+    return "Semua topik telah dituntaskan";
+  }
+  if (course.completed > 0 && course.nextLesson) {
+    return `Topik berikutnya: ${course.nextLesson}`;
+  }
+  if (course.nextLesson) {
+    return `Topik awal: ${course.nextLesson}`;
+  }
+  return "Mulai dari pelajaran dasar";
+}
 
 export function HomePractice({
-  items,
   courses,
   streak,
   xp,
+  unavailable = false,
 }: Readonly<{
-  items: readonly PublicLandingLanguageItem[];
-  courses: readonly Course[];
+  courses: readonly HomeLanguageCourse[];
   streak: number;
   xp: number;
+  unavailable?: boolean;
 }>) {
-  const options = featuredLanguages.flatMap((slug) => {
-    const item = items.find((entry) => entry.slug === slug);
-    const course = courses.find((entry) => entry.slug === slug);
-    return item && course ? [{ item, course }] : [];
-  });
-  const [selected, setSelected] = useState<string>();
-  const [playing, setPlaying] = useState(false);
-  const quizPanel = useRef<HTMLDivElement>(null);
-  const active =
-    options.find(({ item }) => item.slug === selected) ?? options[0];
-  if (!active) return null;
-  const { item, course } = active;
-  const activeMascotId = resolveMascotId(item.slug);
-  const activeMascot = NUSANTARA_MASCOTS[activeMascotId];
-
-  function startQuiz() {
-    setPlaying(true);
-    quizPanel.current?.focus({ preventScroll: true });
-  }
+  const totalCompleted = courses.reduce((sum, c) => sum + c.completed, 0);
+  const totalLessons = courses.reduce((sum, c) => sum + c.total, 0);
 
   return (
     <div className="home-practice">
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-4 lg:mb-7 lg:gap-6">
-        <div className="grid gap-2">
-          <p className="hidden font-mono text-xs font-semibold tracking-widest uppercase text-[#f5d08a] lg:block">
-            Studio Bahasa WARISAN
-          </p>
-          <p className="home-title">
-            Dari sapaan ke <em>percakapan</em>
-          </p>
-          <p className="max-w-lg text-sm leading-6 text-[#e4dfd4]">
-            Pilih bahasa, lanjutkan pelajaran bersama teman Nusantara, atau coba
-            latihan kosakata singkat.
-          </p>
-        </div>
-
-        <MascotCompanionBanner
-          id={activeMascotId}
-          mood={playing ? "cheer" : "happy"}
-          dark
-          className="w-full lg:w-auto"
-        />
-      </header>
-
-      <div className="mb-5 flex flex-col items-stretch gap-3 border-b border-white/20 pb-4 lg:flex-row lg:items-center lg:justify-between">
-        <div
-          className="flex flex-nowrap gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:gap-2.5 lg:overflow-visible lg:pb-0"
-          aria-label="Pilihan bahasa"
-        >
-          {options.map(({ item: optItem, course: optCourse }) => (
-            <button
-              key={optItem.slug}
-              type="button"
-              className="practice-tab ui-focus shrink-0 whitespace-nowrap"
-              aria-pressed={active.item.slug === optItem.slug}
-              onClick={() => {
-                setSelected(optItem.slug);
-                setPlaying(false);
-              }}
-            >
-              Bahasa {optItem.label} <span>{optCourse.progress}%</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 lg:gap-2.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f5b841] px-3 py-1 font-mono text-xs font-bold tabular-nums text-[#1c1b18]">
-            <Sparkles size={13} aria-hidden="true" />
+      <div className="home-practice-welcome">
+        <p className="home-practice-eyebrow">
+          Perkenalan Harian · Selamat Datang
+        </p>
+        <h3 className="home-practice-heading">
+          Hai! Hari ini mau <em>belajar apa?</em>
+        </h3>
+        <p className="mt-3 max-w-[58ch] text-[15px] leading-[1.6] text-[#5e5a52]">
+          Pilih bahasa daerah di bawah untuk melihat progres belajarmu, lalu
+          klik tombol Lanjut Belajar kapan saja kamu siap masuk ke sesi latihan.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <span className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#eeb843] px-4 text-[13px] font-bold tabular-nums text-[#14261c]">
+            <Sparkles size={14} aria-hidden="true" />
             {xp} XP
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 font-mono text-xs font-semibold tabular-nums text-[#faf8f3]">
-            <Flame size={13} aria-hidden="true" className="text-[#f5b841]" />
+          <span className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#142d22] px-4 text-[13px] font-semibold tabular-nums text-[#faf8f3]">
+            <Flame size={14} className="text-[#eeb843]" aria-hidden="true" />
             {streak} hari beruntun
           </span>
         </div>
       </div>
 
-      <div className="studio-home-spread grid grid-cols-1 lg:grid-cols-2">
-        <div className="studio-home-index">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="font-mono text-xs font-semibold tracking-wider uppercase text-[#9a3918]">
-                {course.region}
-              </p>
-              <h3>Bahasa {item.label}</h3>
-            </div>
-            <NusantaraMascot
-              id={activeMascotId}
-              mood={course.progress > 0 ? "cheer" : "happy"}
-              size="md"
-              showName
-            />
+      <div className="mt-9 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 sm:mt-11">
+        <div className="grid gap-1">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#eeb843]">
+            Progres Belajarmu
+          </p>
+          <p className="home-practice-subheading">
+            Pilih bahasa dan pantau progresnya
+          </p>
+        </div>
+        {!unavailable && courses.length > 0 && (
+          <p className="text-[12.5px] font-medium tabular-nums text-[#c4d2c9]">
+            Total: {totalCompleted} / {totalLessons} pelajaran selesai
+          </p>
+        )}
+      </div>
+
+      {unavailable || courses.length === 0 ? (
+        <div className="mt-5 flex flex-col gap-4 rounded-2xl border border-white/15 bg-[#172f24] p-6 sm:flex-row sm:items-center sm:justify-between">
+          <output className="text-sm text-[#e4dfd4]">
+            {unavailable
+              ? "Ringkasan pembelajaran bahasa daerah sementara tidak tersedia."
+              : "Katalog pembelajaran bahasa daerah belum tersedia saat ini."}
+          </output>
+          <Link
+            href="/belajar-bahasa"
+            className="ui-focus inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#eeb843] px-5 text-sm font-bold text-[#14261c] transition-colors hover:bg-[#f4c65d]"
+          >
+            Lanjut Belajar
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+      ) : (
+        <>
+          <div
+            className={
+              courses.length <= 3
+                ? "mt-5 grid grid-cols-1 gap-4 md:grid-cols-3"
+                : "mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+            }
+          >
+            {courses.map((course) => (
+              <Link
+                key={course.slug}
+                href={course.href}
+                className="home-lang-card ui-focus"
+              >
+                <div className="min-h-[60px]">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#b4c6bc]">
+                      {course.region}
+                    </span>
+                    <span className="text-[12px] font-semibold tabular-nums text-[#d8e3dc]">
+                      {course.progress}%
+                    </span>
+                  </div>
+                  <span className="mt-1.5 block text-left text-[16px] font-bold leading-snug text-[#faf8f3]">
+                    {course.name}
+                  </span>
+                </div>
+                <div className="mt-auto flex items-center justify-between gap-2 pt-4 text-[12px]">
+                  <span className="tabular-nums text-[#b4c6bc]">
+                    {course.completed} dari {course.total} pelajaran
+                  </span>
+                  <span className="shrink-0 font-semibold text-[#faf8f3]">
+                    {courseStatusLabel(course)}
+                  </span>
+                </div>
+                <progress
+                  className="home-lang-meter mt-2"
+                  max={100}
+                  value={course.progress}
+                  aria-label={`Progres ${course.name}`}
+                />
+                <span className="mt-3 block min-h-[2.8em] text-left text-[12px] leading-[1.45] text-[#b4c6bc]">
+                  {courseTopicLabel(course)}
+                </span>
+              </Link>
+            ))}
           </div>
 
-          <div className="mt-5 flex justify-between gap-3 text-sm tabular-nums text-[var(--ink-primary)]">
-            <span>
-              {course.completed} dari {course.total} pelajaran selesai
-            </span>
-            <strong className="font-mono text-[#2e7d52]">
-              {course.progress}%
-            </strong>
-          </div>
-          <progress
-            className="practice-meter mt-2"
-            max={100}
-            value={course.progress}
-            aria-label="Kemajuan pelajaran"
-          />
-          <div className="mt-6 grid gap-2 border-t border-[var(--border-hairline)] pt-4">
-            <p className="font-mono text-xs font-semibold tracking-wider uppercase text-[var(--ink-secondary)]">
-              Jalur belajar berikutnya
-            </p>
+          <div className="mt-7 flex flex-wrap items-center gap-4">
             <Link
-              className="ui-focus inline-flex min-h-11 w-fit items-center rounded-full border border-[var(--border-hairline)] bg-white px-4 text-sm font-semibold text-[#1a3a2e] transition-colors hover:border-[#1a3a2e] hover:bg-[#f2efe7]"
-              href={course.href}
+              href="/belajar-bahasa"
+              className="ui-focus inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#eeb843] px-6 text-[14px] font-bold text-[#14261c] transition-colors duration-150 hover:bg-[#f4c65d]"
             >
-              {course.nextLesson ?? "Buka Kursus"}
+              Lanjut Belajar
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
-        </div>
-
-        <div
-          className="practice-quiz"
-          ref={quizPanel}
-          tabIndex={-1}
-          aria-label="Latihan kosakata singkat"
-        >
-          {playing ? (
-            <LanguageQuiz key={item.slug} item={item}>
-              <strong className="text-[#1a3a2e]">Bahasa {item.label}</strong>
-            </LanguageQuiz>
-          ) : (
-            <div className="grid content-start gap-3">
-              <p className="flex items-center gap-2 font-mono text-xs font-semibold tracking-wider uppercase text-[#9a3918]">
-                <BookOpen size={15} aria-hidden="true" /> Latihan kosakata cepat
-              </p>
-              <h4 className="font-[family-name:var(--user-serif)] text-3xl text-[#1c1b18]">
-                Apa artinya?
-              </h4>
-              <p className="text-sm leading-6 text-[#645e55]">
-                Tebak arti kosakata Bahasa {item.label} dalam{" "}
-                {item.exercises.length} soal seru bersama {activeMascot.name}!
-              </p>
-              <button
-                className="practice-start ui-focus mt-2 justify-self-start"
-                type="button"
-                onClick={startQuiz}
-              >
-                <Play size={16} aria-hidden="true" /> Mulai Kuis
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="home-courses mt-5 gap-3 sm:mt-6 sm:grid sm:grid-cols-3 sm:gap-4">
-        {options.map(({ item: cItem, course: cCourse }) => {
-          const mId = resolveMascotId(cItem.slug);
-          return (
-            <article key={cItem.slug} className="grid gap-3">
-              <div className="flex items-center gap-3">
-                <NusantaraMascot id={mId} size="sm" />
-                <div className="min-w-0">
-                  <Link
-                    href={cCourse.href}
-                    className="ui-focus block font-semibold text-[#faf8f3] hover:underline"
-                  >
-                    Bahasa {cItem.label}
-                  </Link>
-                  <p className="stitch-mono text-xs text-[#e4dfd4]">
-                    {cCourse.completed}/{cCourse.total} pelajaran ·{" "}
-                    {cCourse.progress}%
-                  </p>
-                </div>
-              </div>
-              <progress
-                className="practice-meter"
-                max={100}
-                value={cCourse.progress}
-                aria-label={"Progres Bahasa " + cItem.label}
-              />
-            </article>
-          );
-        })}
-      </div>
+        </>
+      )}
     </div>
   );
 }
