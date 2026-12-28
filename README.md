@@ -1,114 +1,202 @@
 # WARISAN
 
-WARISAN adalah aplikasi dari proyek WARIS, Living Cultural Heritage Ecosystem. Proyek ini bertujuan memperluas akses terhadap budaya Nusantara, mendukung pembelajaran dan regenerasi, mempertemukan masyarakat dengan pengalaman budaya, serta mendokumentasikan keterampilan budaya yang tervalidasi.
+WARISAN adalah platform pelestarian budaya Nusantara dari proyek WARIS, Living Cultural Heritage Ecosystem. Platform ini membantu masyarakat mengenal budaya, mempelajari bahasa dan keterampilan daerah, bertemu pelaku budaya, serta mengikuti kegiatan pelestarian. Mitra Budaya dapat mengelola kegiatan dan peserta. Admin mengelola mutu konten, akses, dan operasional platform.
 
-## Fitur inti dalam roadmap
+## Tujuan
 
-1. Eksplorasi Budaya
-2. Belajar Budaya
-3. Program Regenerasi
-4. Wisata & Workshop
-5. Portofolio Keterampilan
+Budaya hidup melalui pengetahuan yang dibagikan, keterampilan yang dipraktikkan, dan kesempatan bagi generasi penerus untuk belajar langsung dari pelaku budaya. WARISAN menghubungkan langkah-langkah tersebut di satu tempat: dari eksplorasi budaya sampai pengalaman belajar, kegiatan bersama mitra, dan dokumentasi keterampilan.
 
-Fitur pendukung direncanakan untuk pencarian, bookmark, notifikasi, transaksi, ulasan, profil, privasi, pengelolaan mitra, administrasi, dan asisten AI budaya. Peran pengguna terautentikasi adalah User, Partner, dan Admin. Pengunjung dapat mengakses konten publik yang memenuhi syarat.
+Platform memiliki tiga peran terautentikasi:
 
-## Teknologi dan arsitektur
+- **User** menjelajahi budaya, belajar, mendaftar kegiatan, dan menyimpan portofolio.
+- **Mitra Budaya** menerbitkan materi dan kegiatan serta mengelola peserta.
+- **Admin** memverifikasi mitra, memoderasi konten, dan mengelola operasional.
 
-Aplikasi memakai Modular Monolith dalam satu proyek Next.js App Router dengan React, TypeScript strict, Tailwind CSS, dan Zod. shadcn/ui disiapkan melalui konfigurasi CLI dan utilitas kelas. ESLint, Prettier, Vitest, React Testing Library, Playwright, dan GitHub Actions mendukung pemeriksaan kode.
+Konten publik yang memenuhi syarat dapat dijelajahi tanpa masuk. Akses fitur privat mengikuti sesi, status akun, kepemilikan data, dan peran.
 
-Lucide React, Motion, TanStack Query, dan React Hook Form termasuk stack frontend yang disetujui dan dipasang ketika digunakan. Supabase PostgreSQL, Auth, Storage, RLS, pgvector, dan Supabase SSR dijadwalkan pada fase database dan autentikasi. GIS, AI, email, dan pemantauan mengikuti fase masing-masing. Target deployment adalah Vercel.
+## Fitur WARISAN
+
+### Jelajahi budaya
+
+Arsip Budaya memuat informasi budaya Nusantara dengan kategori dan asal daerah. Peta Budaya menampilkan lokasi budaya publik dan menyediakan pencarian serta filter. Direktori Pelaku Budaya membantu pengunjung menemukan mitra terverifikasi dan profilnya. Pencarian Global menghubungkan hasil budaya, kegiatan, bahasa, dan pelaku budaya.
+
+- Arsip dan detail budaya: `/arsip-budaya`
+- Peta budaya: `/arsip-budaya/peta`
+- Direktori pelaku budaya: `/pelaku-budaya`
+- Pencarian: `/pencarian`
+
+### Belajar bahasa daerah
+
+Pengguna dapat memilih kursus bahasa, membuka materi secara bertahap, dan mengerjakan latihan interaktif. Sistem menyimpan progres pembelajaran serta pencapaian. Audio pelafalan memakai ElevenLabs dan disimpan agar audio yang sama dapat digunakan ulang.
+
+- Katalog bahasa: `/belajar-bahasa`
+- Materi dan pelajaran: `/belajar-bahasa/[slug]`
+- Latihan: `/belajar-bahasa/[slug]/pelajaran/[lessonId]`
+
+### Regenerasi budaya
+
+Program Regenerasi menghubungkan peserta dengan mentor dan pelaku budaya. Program menyediakan informasi kegiatan, pendaftaran, kurikulum atau milestone, serta evaluasi kompetensi. Peserta dapat melihat status aplikasi dan perkembangan programnya.
+
+- Katalog: `/regenerasi`
+- Program: `/regenerasi/[slug]`
+- Portofolio keterampilan: `/profil/portofolio`
+
+### Workshop dan e-tiket
+
+Katalog Workshop berisi sesi budaya beserta jadwal, kapasitas, lokasi, fasilitas, dan biaya. User dapat membuat reservasi dan mengakses e-tiket QR setelah pembayaran terkonfirmasi. Mitra memvalidasi tiket melalui pemindai QR atau kode tiket dan mencatat check-in.
+
+Pembayaran menggunakan **Midtrans Snap Sandbox**. Tidak ada transfer uang nyata pada konfigurasi lomba. Pendapatan dan pencairan saldo Mitra merupakan simulasi.
+
+- Katalog: `/workshop`
+- Reservasi: `/workshop/reservasi/[bookingId]`
+- E-tiket: `/workshop/tiket/[ticketId]`
+- Aktivitas dan riwayat: `/aktivitas` dan `/transaksi`
+
+### Portofolio keterampilan
+
+User dapat mengelola karya mandiri dan melihat pencapaian dari pembelajaran, kegiatan, serta evaluasi yang tercatat. Portofolio dimulai privat dan dapat dibagikan sesuai pengaturan visibilitas pengguna. Keterampilan tervalidasi menampilkan hasil penilaian mentor.
+
+### Asisten Budaya AI
+
+Asisten Budaya membantu menjawab pertanyaan seputar budaya Indonesia, pariwisata, dan penggunaan WARISAN. Jawaban menggabungkan basis pengetahuan internal dengan pencarian web terkurasi dan menampilkan rujukan yang digunakan.
+
+- Asisten: `/asisten-budaya`
+
+### Fitur akun dan pendukung
+
+Profil, pengajuan Mitra, notifikasi, koleksi tersimpan, ulasan, aktivitas, dan transaksi menyatukan aktivitas User di berbagai fitur. Autentikasi tersedia melalui email dan kata sandi serta Google OAuth. Verifikasi email dan pemulihan kata sandi mengikuti alur Supabase Auth.
+
+### Dashboard Mitra
+
+Mitra terverifikasi mengelola profil, konten budaya, materi bahasa, program Regenerasi, Workshop, peserta, evaluasi, statistik, notifikasi, dan transaksi simulasi.
+
+Dashboard Mitra: `/mitra`
+
+### Dashboard Admin
+
+Admin mengelola pengguna dan verifikasi Mitra, budaya, pembelajaran, program, Workshop, kompetensi, ulasan, transaksi, basis pengetahuan AI, pemantauan AI, statistik, audit, dan pengaturan platform.
+
+Dashboard Admin: `/admin`
+
+## Akun untuk penilaian juri
+
+Gunakan akun Admin khusus demo dengan akses minimum yang diperlukan. Jangan mencantumkan password atau kredensial aktif pada README, repository, maupun commit. Bagikan melalui kanal privat kepada juri.
+
+| Informasi        | Nilai                            |
+| ---------------- | -------------------------------- |
+| URL aplikasi     | https://warisan-seven.vercel.app |
+| Email Admin demo | `warisanusantaralch@gmail.com`   |
+| Password         | `AdminWarisan1234` |
+
+## Teknologi
+
+WARISAN menggunakan arsitektur Modular Monolith dengan Next.js App Router, React, TypeScript strict, dan Tailwind CSS.
+
+- **Data dan akun:** Supabase PostgreSQL, Auth, Storage, Supabase SSR, dan Row-Level Security.
+- **Peta:** Leaflet, React Leaflet, GeoJSON, dan OpenStreetMap.
+- **Asisten Budaya:** Vercel AI SDK, Gemini, retrieval dari basis pengetahuan PostgreSQL, dan pencarian web terkurasi.
+- **Pembayaran:** Midtrans Snap Sandbox.
+- **Audio pelafalan:** ElevenLabs dengan cache audio di Supabase Storage.
+- **Mutu kode:** ESLint, Prettier, TypeScript, Vitest, React Testing Library, Playwright, dan GitHub Actions.
+- **Hosting:** Vercel.
 
 ## Menjalankan secara lokal
 
-Siapkan Git, Node.js LTS 24 sesuai [`.nvmrc`](.nvmrc), dan npm 11.13 atau lebih baru dalam seri 11. Gunakan Visual Studio Code untuk pengembangan.
+Persyaratan: Git, Node.js LTS 24 sesuai [`.nvmrc`](.nvmrc), dan npm versi 11.13 atau lebih baru dalam seri 11.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Buka [http://localhost:3000](http://localhost:3000) untuk landing page publik. User yang sudah masuk dapat membuka `/beranda` dan `/profil`.
+Buka [http://localhost:3000](http://localhost:3000). Untuk konfigurasi lokal, salin [`.env.example`](.env.example) menjadi `.env.local`, kemudian isi variabel yang diperlukan. File environment lokal diabaikan Git. Jangan salin secret ke variabel dengan awalan `NEXT_PUBLIC_`, karena variabel tersebut dapat dikirim ke browser.
 
-Untuk mengubah konfigurasi lokal, salin `.env.example` ke `.env.local` lalu sesuaikan `NEXT_PUBLIC_APP_NAME` dan `NEXT_PUBLIC_APP_URL`. Keduanya memiliki default lokal dan divalidasi saat konfigurasi Next.js dimuat. Variabel dengan awalan `NEXT_PUBLIC_` boleh terlihat di browser. Simpan kredensial privat di penyimpanan rahasia lingkungan atau di `.env.local` selama pengembangan. Kredensial fase mendatang boleh kosong.
+Build aplikasi memerlukan konfigurasi publik Supabase yang valid saat konfigurasi Next.js dimuat. Sebagian fitur server memerlukan secret atau provider terkait saat digunakan.
 
-## Perintah
+## Environment utama
 
-| Perintah               | Kegunaan                                                         |
-| ---------------------- | ---------------------------------------------------------------- |
-| `npm run dev`          | Menjalankan server pengembangan.                                 |
-| `npm run build`        | Membuat build produksi.                                          |
-| `npm run start`        | Menjalankan build produksi.                                      |
-| `npm run lint`         | Memeriksa kode dengan ESLint.                                    |
-| `npm run typecheck`    | Membuat tipe rute dan memeriksa TypeScript.                      |
-| `npm run format`       | Menerapkan format Prettier.                                      |
-| `npm run format:check` | Memeriksa format Prettier.                                       |
-| `npm test`             | Menjalankan unit test dan tes komponen satu kali.                |
-| `npm run test:watch`   | Menjalankan Vitest dalam mode watch.                             |
-| `npm run test:e2e`     | Menguji build produksi dengan Chromium pada port 3100.           |
-| `npm run check`        | Menjalankan lint, format, typecheck, tes, build, dan smoke test. |
+| Variabel                                               | Fungsi                                                                             |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_APP_NAME`                                 | Nama aplikasi yang tampil kepada pengguna.                                         |
+| `NEXT_PUBLIC_APP_URL`                                  | Origin aplikasi yang dipakai untuk pemeriksaan Origin, callback, dan cookie HTTPS. |
+| `NEXT_PUBLIC_SUPABASE_URL`                             | URL project Supabase.                                                              |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`                 | Kunci publik Supabase yang boleh digunakan browser.                                |
+| `SUPABASE_SECRET_KEY`                                  | Akses istimewa server. Jangan pernah publikasikan.                                 |
+| `AUTH_FLOW_SECRET`                                     | Rahasia server untuk alur autentikasi.                                             |
+| `GEMINI_API_KEY`                                       | Kunci server untuk Asisten Budaya AI.                                              |
+| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`            | Konfigurasi suara pelafalan server.                                                |
+| `MIDTRANS_IS_PRODUCTION`                               | Tetap `false` untuk pembayaran Sandbox.                                            |
+| `MIDTRANS_SERVER_KEY`, `MIDTRANS_SIGNATURE_SECRET_KEY` | Kredensial server untuk Midtrans Sandbox.                                          |
+| `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY`                      | Kunci klien Midtrans Sandbox untuk checkout.                                       |
+| `MIDTRANS_NOTIFICATION_URL`                            | URL HTTPS publik endpoint webhook Midtrans.                                        |
 
-Siapkan Chromium sebelum menjalankan quality gate. Pada Ubuntu yang belum memiliki pustaka sistem browser, gunakan `npx playwright install --with-deps chromium`.
+Daftar provider dan variabel opsional tersedia di [`.env.example`](.env.example). `SUPABASE_PROJECT_REF` dan `SUPABASE_DB_PASSWORD` digunakan untuk pekerjaan Supabase CLI development, bukan runtime aplikasi.
+
+## Konfigurasi autentikasi deployment
+
+Untuk domain production `https://warisan-seven.vercel.app`, setel `NEXT_PUBLIC_APP_URL` ke origin tersebut persis, tanpa path atau garis miring penutup. API autentikasi dan Server Actions membandingkan header `Origin` dengan nilai ini. Ketidakcocokan seperti localhost, Dev Tunnel, atau domain preview Vercel dapat menyebabkan request autentikasi ditolak.
+
+Pada Supabase Auth, gunakan Site URL deployment dan tambahkan `https://warisan-seven.vercel.app/auth/callback` ke Redirect URLs. Google mengarahkan pengguna ke callback Supabase, kemudian Supabase mengarahkan kembali ke callback aplikasi yang telah diizinkan. Setelah mengubah environment variable Vercel, deploy ulang supaya konfigurasi baru dipakai runtime. Lihat [konfigurasi provider autentikasi](docs/architecture/AUTH_PROVIDER_CONFIGURATION.md).
+
+## Pengembangan Supabase
+
+Project Cloud Development dan kebijakan migrasinya dijelaskan di [panduan implementasi database](docs/architecture/DATABASE_IMPLEMENTATION.md). Perintah pemeriksaan:
+
+```bash
+npm run db:inspect
+npm run db:dry-run
+npm run db:verify
+npm run db:types
+```
+
+Uji SQL cloud memakai `npm run db:test -- --approved-rollback-tests` dan memerlukan persetujuan khusus. Uji Auth live menggunakan akun sementara dan memerlukan persetujuan terpisah sebelum menjalankan `npm run auth:test:live -- --approved-temporary-development-fixtures`.
+
+## Perintah proyek
+
+| Perintah               | Fungsi                                                               |
+| ---------------------- | -------------------------------------------------------------------- |
+| `npm run dev`          | Menjalankan Next.js untuk pengembangan.                              |
+| `npm run build`        | Membuat build produksi.                                              |
+| `npm run start`        | Menjalankan build produksi secara lokal.                             |
+| `npm run lint`         | Memeriksa kode dengan ESLint.                                        |
+| `npm run format:check` | Memeriksa format Prettier.                                           |
+| `npm run typecheck`    | Membuat tipe rute dan memeriksa TypeScript.                          |
+| `npm test`             | Menjalankan unit test dan tes komponen.                              |
+| `npm run test:e2e`     | Menjalankan tes browser Playwright pada build produksi di port 3100. |
+| `npm run check`        | Menjalankan lint, format, typecheck, unit test, build, dan E2E.      |
+| `npm run auth:openapi` | Memvalidasi kontrak OpenAPI autentikasi dan API terkait.             |
+
+Siapkan Chromium sebelum menjalankan tes E2E:
 
 ```bash
 npx playwright install chromium
 npm run check
 ```
 
-Untuk menjalankan E2E sendiri, jalankan `npm run build` terlebih dahulu. Playwright akan memulai server produksinya.
-
-## Database development
-
-WARISAN memakai Supabase Cloud Development. Gunakan URL HTTPS dan project reference yang tercantum dalam [panduan database](docs/architecture/DATABASE_IMPLEMENTATION.md). Salin variabel dari `.env.example` sesuai kebutuhan. Konfigurasi Supabase divalidasi ketika factory klien dipanggil. Build dan CI aplikasi dapat berjalan tanpa kredensial Supabase.
-
-Gunakan `npm run db:inspect` untuk inventaris read-only, `npm run db:dry-run` untuk pratinjau migrasi, dan `npm run db:verify` untuk pemeriksaan skema setelah penerapan. `npm run db:types` menghasilkan tipe dari skema development yang sudah diterapkan. Tes SQL cloud membutuhkan persetujuan eksplisit dan dijalankan melalui `npm run db:test -- --approved-rollback-tests`. Tes dengan akun Auth dan objek sementara membutuhkan persetujuan terpisah melalui `npm run db:test:live -- --approved-temporary-development-fixtures`.
-
-## Autentikasi development
-
-Buka `/masuk` untuk ketiga peran. Server mengarahkan User ke `/beranda`, Partner terverifikasi ke `/mitra`, dan Admin ke `/admin`. Siapkan konfigurasi Supabase development dan `AUTH_FLOW_SECRET` privat untuk uji autentikasi. [Implementasi autentikasi](docs/architecture/AUTHENTICATION_IMPLEMENTATION.md) · [Konfigurasi penyedia](docs/architecture/AUTH_PROVIDER_CONFIGURATION.md) · [Kontrak REST](docs/api/authentication.openapi.yaml)
-
-Jalankan `npm run auth:openapi` untuk validasi kontrak. Setelah menyelesaikan build produksi lokal dan menyiapkan Chromium, jalankan `npm run auth:test:live -- --approved-temporary-development-fixtures` hanya setelah ada persetujuan khusus untuk akun sementara pada proyek development.
-
-## Asisten Budaya AI (Web-Augmented RAG — Phase 7.11 & 7.11.1)
-
-Halaman terautentikasi `/asisten-budaya` menyediakan tanya jawab khusus **Budaya & Pariwisata Indonesia serta fitur WARISAN** berbasis Web-Augmented Retrieval-Augmented Generation (RAG) dengan Google Gemini (`gemini-3.5-flash-lite` + `gemini-embedding-001` 768 dimensi), PostgreSQL `pgvector`, Full-Text Search, Reciprocal Rank Fusion berdiversitas sumber, intelligent retrieval routing, pembatasan domain ketat, dan pencarian sumber web terkurasi (`AI_WEB_SEARCH_ENABLED`, `AI_WEB_SEARCH_PROVIDER=open_web`, `AI_WEB_SEARCH_MAX_PER_DAY=15`). Atur `GEMINI_API_KEY` pada `.env.local` (server-only, tanpa `NEXT_PUBLIC_`); build aplikasi tetap berjalan tanpa kunci AI maupun saat pencarian web dinonaktifkan. Jalankan `node scripts/ingest-knowledge-base.mjs --dry-run` untuk pratinjau basis pengetahuan sebelum ingestion. [Implementasi AI](docs/architecture/AI_ASSISTANT_IMPLEMENTATION.md) · [Web-Augmented RAG](docs/architecture/WEB_AUGMENTED_RAG.md) · [Pembatasan Domain](docs/architecture/AI_DOMAIN_RESTRICTION.md) · [Konfigurasi Provider](docs/architecture/AI_PROVIDER_CONFIGURATION.md) · [Kontrak OpenAPI](docs/api/ai-assistant.openapi.yaml)
-
-## Fitur Pendukung (Phase 7.12)
-
-WARISAN menyediakan ekosistem pendukung lintas fitur meliputi Profil Saya & Pengajuan Mitra (`/profil`), Direktori & Detail Pelaku Budaya terverifikasi (`/pelaku-budaya`, `/pelaku-budaya/[id]`), Pencarian & Filter Global (`/pencarian`), Koleksi Saya (`/tersimpan`), Ulasan & Penilaian terverifikasi pada detail workshop, Pusat Notifikasi & Lonceng Topbar (`/notifikasi`), serta Riwayat Transaksi (`/transaksi`, `/transaksi/[id]`) yang terhubung ke E-Tiket QR. Kontrak API tersedia pada [`docs/api/supporting-features.openapi.yaml`](docs/api/supporting-features.openapi.yaml) dan laporan implementasi pada [`docs/architecture/SUPPORTING_FEATURES_IMPLEMENTATION.md`](docs/architecture/SUPPORTING_FEATURES_IMPLEMENTATION.md).
-
-## Dasbor Mitra (Phase 7.13)
-
-Mitra Budaya terverifikasi mengakses pusat operasional pada `/mitra` dengan navigasi berbasis rute meliputi Ringkasan (`/mitra`), Profil & Verifikasi (`/mitra/profil`), Konten Budaya (`/mitra/konten-budaya`), Materi Pembelajaran (`/mitra/pembelajaran`), Program Regenerasi (`/mitra/regenerasi`), Workshop & QR Check-in (`/mitra/workshop`), Peserta (`/mitra/peserta`), Evaluasi Kompetensi (`/mitra/evaluasi`), Transaksi Sandbox (`/mitra/transaksi`), Statistik & Dampak (`/mitra/statistik`), dan Notifikasi (`/mitra/notifikasi`). Kontrak API tersedia pada [`docs/api/partner.openapi.yaml`](docs/api/partner.openapi.yaml) dan panduan teknis pada [`docs/architecture/PARTNER_DASHBOARD_IMPLEMENTATION.md`](docs/architecture/PARTNER_DASHBOARD_IMPLEMENTATION.md).
-
-## Dasbor Admin (Phase 7.14)
-
-Administrator terotorisasi (login berbasis email/kata sandi) mengakses pusat tata kelola platform pada `/admin` dengan 14 rute meliputi Ringkasan (`/admin`), Pengguna (`/admin/pengguna`), Verifikasi Mitra (`/admin/mitra`), Arsip Budaya (`/admin/budaya`), Materi Pembelajaran (`/admin/pembelajaran`), Program & Workshop (`/admin/kegiatan`), Evaluasi & Kompetensi (`/admin/kompetensi`), Moderasi Ulasan (`/admin/ulasan`), Transaksi Sandbox (`/admin/transaksi`), AI Knowledge Base (`/admin/knowledge-base`), AI Monitoring (`/admin/ai-monitoring`), Statistik Platform (`/admin/statistik`), Audit Logs (`/admin/audit-logs`), dan Pengaturan Platform (`/admin/pengaturan`). Kontrak API tersedia pada [`docs/api/admin.openapi.yaml`](docs/api/admin.openapi.yaml) (total **116 operasi OpenAPI 3.1 tervalidasi**) dan dokumentasi teknis pada [`docs/architecture/ADMIN_DASHBOARD_IMPLEMENTATION.md`](docs/architecture/ADMIN_DASHBOARD_IMPLEMENTATION.md).
+Untuk Ubuntu yang belum memiliki dependensi browser, gunakan `npx playwright install --with-deps chromium`.
 
 ## Struktur proyek
 
-| Direktori               | Isi                                           |
-| ----------------------- | --------------------------------------------- |
-| `src/app`               | Rute, layout, dan CSS global.                 |
-| `src/features`          | Modul bisnis berdasarkan fitur.               |
-| `src/components`        | Komponen bersama dan ruang untuk shadcn/ui.   |
-| `src/config`, `src/lib` | Konfigurasi dan utilitas teknis lintas fitur. |
-| `tests`                 | Unit test, tes integrasi komponen, dan E2E.   |
-| `supabase`              | Ruang untuk migrasi dan tes database.         |
-| `.github/workflows`     | CI untuk `main` dan eksekusi manual.          |
-| `docs`                  | Referensi proyek dan status pengembangan.     |
+| Lokasi                  | Isi                                                      |
+| ----------------------- | -------------------------------------------------------- |
+| `src/app`               | Rute App Router, halaman, layout, dan Route Handler API. |
+| `src/features`          | Modul fitur dan logika domain WARISAN.                   |
+| `src/components`        | Komponen antarmuka bersama.                              |
+| `src/lib`, `src/config` | Integrasi teknis dan konfigurasi lintas fitur.           |
+| `tests`                 | Unit, integration, dan end-to-end.                       |
+| `supabase`              | Migrasi, seed, dan tes database.                         |
+| `docs`                  | Perencanaan, arsitektur, kontrak API, dan laporan.       |
 
-## Alur kerja dan referensi
+## Dokumentasi
 
-Gunakan branch `main` dan Conventional Commits. Jalankan `npm run check` dan periksa staged diff sebelum commit. Push memerlukan otorisasi eksplisit.
+- [Status pengembangan](docs/DEVELOPMENT_STATUS.md)
+- [PRD](docs/planning/PRD.md)
+- [System Design Document](docs/architecture/SDD.md)
+- [Keputusan desain](docs/architecture/DESIGN_DECISIONS.md)
+- [Implementasi autentikasi](docs/architecture/AUTHENTICATION_IMPLEMENTATION.md)
+- [Matriks otorisasi](docs/architecture/AUTHORIZATION_MATRIX.md)
+- [Implementasi Workshop](docs/architecture/TOURISM_WORKSHOP_IMPLEMENTATION.md)
+- [Implementasi dashboard Mitra](docs/architecture/PARTNER_DASHBOARD_IMPLEMENTATION.md)
+- [Kontrak API](docs/api)
 
-Phase 7.1, Project Initialization, telah selesai. Lihat [status dan roadmap](docs/DEVELOPMENT_STATUS.md) serta [panduan pengembangan](AGENTS.md). Referensi proyek mencakup [PRD v1.1](docs/planning/PRD.md), [BMC](docs/planning/BMC.md), [SDD Final v1.2](docs/architecture/SDD.md), [DBML](docs/architecture/database.dbml), [ERD ringkas](docs/architecture/ERD.png), dan [prototipe landing page](docs/design/landing-page.html). [Keputusan desain](docs/architecture/DESIGN_DECISIONS.md) mencatat baseline yang disetujui. [Arsip sumber](docs/references/README.md) mencatat versi, asal berkas, dan konteks historis.
-
-## Sesi pengguna (Phase 7.14.1)
-
-Development memerlukan migrasi `20261222010100_session_idle.sql`. Masuk kembali setelah pembaruan. Peringatan muncul setelah 115 menit tanpa interaksi dan akses berakhir setelah 120 menit. Lihat [mekanisme sesi](docs/architecture/SESSION_MANAGEMENT.md) dan [laporan uji](docs/architecture/SESSION_SECURITY_TEST_REPORT.md).
-
-## Integrasi Development
-
-Untuk pembayaran uji, isi variabel Midtrans Sandbox dari `.env.example` dan jalankan [relay webhook](docs/architecture/MIDTRANS_PAYMENT_INTEGRATION.md). Laporan saldo memakai migrasi `20261222010200_workshop_revenue_sharing.sql`. Untuk audio pelafalan, isi `ELEVENLABS_API_KEY` dan `ELEVENLABS_VOICE_ID` pada server. Lihat [panduan pembelajaran](docs/architecture/CULTURAL_LEARNING_IMPLEMENTATION.md).
-
-Jalankan `npm run check` dan `npm run auth:openapi` untuk regresi lokal. Verifikasi Cloud dengan akun sementara memerlukan persetujuan terpisah. [Laporan integrasi Phase 7.16](docs/architecture/SYSTEM_INTEGRATION_FINAL_REPORT.md)
+Gunakan branch `main`, tinjau perubahan dan secret sebelum commit, dan minta persetujuan eksplisit sebelum push atau deployment.
