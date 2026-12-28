@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { allowedOrigin } from "@/features/auth/policy";
 import { appOrigin } from "@/features/auth/server/origin";
@@ -101,6 +102,7 @@ export async function PATCH(request: Request) {
       { status: res.status, headers },
     );
   }
+  revalidateTag("public-regeneration", { expire: 0 });
   return NextResponse.json(
     { success: true, data: res, request_id: requestId },
     { status: 200, headers },

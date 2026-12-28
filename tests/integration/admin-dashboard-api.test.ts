@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
+
+vi.mock("next/cache", () => ({
+  revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
+}));
 
 const guardMocks = vi.hoisted(() => ({
   requireAdminApi: vi.fn(),
@@ -124,7 +130,6 @@ describe("Phase 7.14 — Admin Dashboard REST API integration", () => {
         )
       ).status,
     ).toBe(200);
-
     overviewMocks.listAdminAuditLogs.mockResolvedValue({ items: [], total: 0 });
     expect(
       (
@@ -147,7 +152,6 @@ describe("Phase 7.14 — Admin Dashboard REST API integration", () => {
         )
       ).status,
     ).toBe(200);
-
     usersPartnersMocks.updateAdminUserStatus.mockResolvedValue({
       ok: true,
       id: ID,
@@ -309,6 +313,15 @@ describe("Phase 7.14 — Admin Dashboard REST API integration", () => {
         )
       ).status,
     ).toBe(200);
+    expect(revalidateTag).toHaveBeenNthCalledWith(1, "public-culture-map", {
+      expire: 0,
+    });
+    expect(revalidateTag).toHaveBeenNthCalledWith(2, "public-learning", {
+      expire: 0,
+    });
+    expect(revalidateTag).toHaveBeenNthCalledWith(3, "public-regeneration", {
+      expire: 0,
+    });
 
     opsMocks.moderateAdminReview.mockResolvedValue({
       ok: true,

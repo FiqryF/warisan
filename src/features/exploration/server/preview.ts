@@ -1,9 +1,17 @@
 import "server-only";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { cultureFeatures } from "./catalogue";
 import { mapLocations } from "../presentation";
 
-const readPublicMap = cache(() => cultureFeatures({ layer: "culture" }));
+const readPublicMap = unstable_cache(
+  () => cultureFeatures({ layer: "culture" }),
+  [
+    "public-culture-map-v1",
+    process.env.NEXT_PUBLIC_SUPABASE_URL ?? "supabase-unconfigured",
+  ],
+  { revalidate: 300, tags: ["public-culture-map"] },
+);
 
 export const readCulturePreview = cache(async (base: string) => {
   try {

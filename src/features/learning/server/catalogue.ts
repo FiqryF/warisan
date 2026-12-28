@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { parseSupabasePublicEnv } from "@/config/public-env";
 import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
@@ -236,8 +237,8 @@ function buildSampleOptions(
   return { options: [meaning, d1, d2], correct: 0 };
 }
 
-export const readPublicLandingLanguages = cache(async () => {
-  try {
+const readCachedPublicLandingLanguages = unstable_cache(
+  async () => {
     const courses = await listPublishedCourses();
     const items: PublicLandingLanguageItem[] = [];
     for (const course of courses) {
@@ -310,8 +311,19 @@ export const readPublicLandingLanguages = cache(async () => {
       });
     }
     return { items, unavailable: false };
+  },
+  [
+    "public-landing-languages-v1",
+    process.env.NEXT_PUBLIC_SUPABASE_URL ?? "supabase-unconfigured",
+  ],
+  { revalidate: 300, tags: ["public-learning"] },
+);
+
+export const readPublicLandingLanguages = cache(async () => {
+  try {
+    return await readCachedPublicLandingLanguages();
   } catch {
-    return { items: [], unavailable: true };
+    return { items: [] as PublicLandingLanguageItem[], unavailable: true };
   }
 });
 

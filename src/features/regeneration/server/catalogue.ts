@@ -6,6 +6,7 @@ import {
 } from "@/features/discovery/catalogue-copy";
 import { privateUrlLifetime } from "@/features/auth/server/session";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { parseSupabasePublicEnv } from "@/config/public-env";
 import { createPrivilegedSupabaseClient } from "@/lib/supabase/admin";
@@ -430,10 +431,21 @@ export const listPublishedProgramsForCulture = cache(
   },
 );
 
-export const readPublicLandingRegenerationPrograms = cache(async () => {
-  try {
+const readCachedPublicLandingRegenerationPrograms = unstable_cache(
+  async () => {
     const all = await loadAllPublishedRegenerationPrograms();
     return { items: all.slice(0, 2).map(toProgramSummary), unavailable: false };
+  },
+  [
+    "public-landing-regeneration-v1",
+    process.env.NEXT_PUBLIC_SUPABASE_URL ?? "supabase-unconfigured",
+  ],
+  { revalidate: 300, tags: ["public-regeneration"] },
+);
+
+export const readPublicLandingRegenerationPrograms = cache(async () => {
+  try {
+    return await readCachedPublicLandingRegenerationPrograms();
   } catch {
     return { items: [] as PublicProgramSummary[], unavailable: true };
   }
