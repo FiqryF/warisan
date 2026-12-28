@@ -11,10 +11,6 @@ type CulturalShowcaseItem = {
   description: string;
   image: string;
   alt: string;
-  author: string;
-  source: string;
-  license: string;
-  licenseUrl: string;
 };
 
 const items: readonly CulturalShowcaseItem[] = [
@@ -25,11 +21,6 @@ const items: readonly CulturalShowcaseItem[] = [
     description: "Barisan tanaman teh mengikuti lereng perbukitan Rancabali.",
     image: "/images/auth/rancabali.webp",
     alt: "Hamparan kebun teh di lereng Rancabali, Jawa Barat",
-    author: "Kerildoank",
-    source:
-      "https://commons.wikimedia.org/wiki/File:Perkebunan_Teh_Rancabali.jpg",
-    license: "CC BY-SA 4.0",
-    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
   },
   {
     id: "borobudur",
@@ -38,11 +29,6 @@ const items: readonly CulturalShowcaseItem[] = [
     description: "Cahaya pagi menyinari stupa di pelataran candi.",
     image: "/images/auth/borobudur.webp",
     alt: "Siluet stupa Borobudur saat matahari terbit di Jawa Tengah",
-    author: "Justine Hong",
-    source:
-      "https://commons.wikimedia.org/wiki/File:Borobudur_Sunrise_2012-01-05.jpg",
-    license: "CC BY 2.0",
-    licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
   },
 ];
 
@@ -55,21 +41,7 @@ export function CulturalShowcase() {
     >
       <ShowcaseCarousel
         slides={items.map(
-          (
-            {
-              id,
-              title,
-              location,
-              description,
-              image,
-              alt,
-              author,
-              source,
-              license,
-              licenseUrl,
-            },
-            index,
-          ) => ({
+          ({ id, title, location, description, image, alt }, index) => ({
             id,
             photo: (
               <Image
@@ -92,23 +64,6 @@ export function CulturalShowcase() {
                 <p className="hidden max-w-sm text-sm leading-6 text-white/90 lg:block">
                   {description}
                 </p>
-              </>
-            ),
-            credit: (
-              <>
-                <a
-                  href={source}
-                  className="inline-flex min-h-11 items-center rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  {author}
-                </a>
-                {" · "}
-                <a
-                  href={licenseUrl}
-                  className="inline-flex min-h-11 items-center rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  {license}
-                </a>
               </>
             ),
           }),

@@ -78,7 +78,7 @@ test.describe.serial("Phase 7.7 — Pembelajaran Bahasa Daerah E2E", () => {
 
     // Beranda initially shows available languages & catalog link
     await expect(
-      page.getByRole("heading", { name: "Pembelajaran Bahasa Daerah" }),
+      page.getByRole("heading", { name: "Bahasa Daerah", exact: true }),
     ).toBeVisible();
     await expect(
       page
@@ -87,7 +87,7 @@ test.describe.serial("Phase 7.7 — Pembelajaran Bahasa Daerah E2E", () => {
     ).toBeVisible();
     await page
       .locator(".user-learning-preview")
-      .getByRole("link", { name: "Lanjut Belajar" })
+      .getByRole("link", { name: "Lihat Pilihan Bahasa" })
       .click();
     await expect(page).toHaveURL(/\/belajar-bahasa$/);
 
@@ -444,7 +444,7 @@ test.describe.serial("Phase 7.7 — Pembelajaran Bahasa Daerah E2E", () => {
       }),
     ).toHaveJSProperty("value", 8);
     await expect(
-      learningCard.getByRole("link", { name: "Lanjut Belajar" }),
+      learningCard.getByRole("link", { name: "Lihat Pilihan Bahasa" }),
     ).toHaveAttribute("href", "/belajar-bahasa");
     await expect(
       learningCard.getByRole("link", { name: /Bahasa Sunda/ }),

@@ -6,7 +6,7 @@
 .admin-console {
   --admin-ink: #1c1b18;
   --admin-ink-soft: #433f39;
-  --admin-canvas: #f7f6f2;
+  --admin-canvas: var(--bg-surface);
   --admin-sidebar: #0f261d;
   --admin-sidebar-surface: rgb(250 248 243 / 0.08);
   --admin-sidebar-hover: rgb(250 248 243 / 0.08);

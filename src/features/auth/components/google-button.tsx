@@ -1,8 +1,34 @@
+import { headers } from "next/headers";
 import type { GoogleFlowMode } from "../policy";
 import { beginGoogleSignIn } from "../server/google-actions";
+import { appOrigin } from "../server/origin";
 import { ServerSubmit } from "./server-submit";
 
-export function GoogleButton({ mode }: Readonly<{ mode: GoogleFlowMode }>) {
+export async function GoogleButton({
+  mode,
+}: Readonly<{ mode: GoogleFlowMode }>) {
+  if (process.env.NODE_ENV === "development") {
+    const requestHeaders = await headers();
+    const host = (
+      requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host")
+    )
+      ?.split(",")[0]
+      ?.trim();
+    if (
+      host?.endsWith(".devtunnels.ms") &&
+      host !== new URL(appOrigin()).host
+    ) {
+      return (
+        <p
+          role="status"
+          className="rounded-lg border border-border p-3 text-sm text-muted-foreground"
+        >
+          Akses Google belum dikonfigurasi untuk alamat pratinjau ini.
+        </p>
+      );
+    }
+  }
+
   return (
     <form action={beginGoogleSignIn} className="grid">
       <input type="hidden" name="mode" value={mode} />

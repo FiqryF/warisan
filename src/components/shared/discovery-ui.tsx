@@ -177,6 +177,9 @@ export function DiscoveryPhoto({
   );
 }
 
+export const discoveryIntroduction =
+  "Jelajahi budaya Nusantara, pelajari bahasa daerah, dan praktikkan keterampilan bersama pelaku budaya.";
+
 export function DiscoveryHero({ user = false }: Readonly<{ user?: boolean }>) {
   return (
     <section
@@ -199,15 +202,11 @@ export function DiscoveryHero({ user = false }: Readonly<{ user?: boolean }>) {
             Hidupkan Budaya,
             <br className="hidden lg:block" /> <em>Sambungkan Generasi.</em>
           </h1>
-          <p>
-            Jelajahi kekayaan budaya Nusantara, pelajari langsung dari pelaku
-            budaya, dan ikut meneruskan warisan budaya kepada generasi
-            berikutnya.
-          </p>
+          <p>{discoveryIntroduction}</p>
         </div>
         <div className="stitch-hero-actions">
           <DiscoveryLink href="#arsip" variant="light" icon={false}>
-            <DiscoveryIcon name="explore" /> Jelajahi Budaya
+            <DiscoveryIcon name="explore" /> Jelajahi Peta Budaya
           </DiscoveryLink>
           <DiscoveryLink
             href={user ? "#aktivitas" : "#kenali"}

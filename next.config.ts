@@ -12,9 +12,11 @@ try {
 } catch {
   supabaseOrigin = "";
 }
-const isHttpsApp = publicEnv.NEXT_PUBLIC_APP_URL.startsWith("https:");
+const appUrl = new URL(publicEnv.NEXT_PUBLIC_APP_URL);
+const isHttpsApp = appUrl.protocol === "https:";
 
 const isDev = process.env.NODE_ENV !== "production";
+const usesDevHttpsOrigin = isDev && isHttpsApp;
 
 const cspDirectives = [
   "default-src 'self'",
@@ -53,7 +55,13 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  ...(usesDevHttpsOrigin && { allowedDevOrigins: [appUrl.hostname] }),
+  experimental: {
+    agentUpgrade: false,
+    ...(usesDevHttpsOrigin && {
+      serverActions: { allowedOrigins: [appUrl.host] },
+    }),
+  },
   async headers() {
     return [
       {

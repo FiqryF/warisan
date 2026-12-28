@@ -296,6 +296,11 @@ export const readPublicLandingLanguages = cache(async () => {
         slug: course.language.slug,
         label: course.language.name.replace(/^Bahasa\s+/u, ""),
         lang: course.language.code,
+        region: course.language.region,
+        description:
+          course.description?.trim() ||
+          `Pelajari kosakata sehari-hari, sapaan santun, dan percakapan dasar ${course.language.name}.`,
+        lessonCount: course.lessons.length,
         syllables: v1.syllables,
         example: v1.example,
         translation: v1.example_translation,

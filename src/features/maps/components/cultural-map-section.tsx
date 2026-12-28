@@ -18,9 +18,7 @@ export function CulturalMapSection({
   return (
     <section
       id="arsip"
-      aria-label={
-        user ? "Peta Budaya Nusantara" : "Arsip Budaya dan Peta Interaktif"
-      }
+      aria-label="Peta Budaya Nusantara"
       className={`stitch-map-section stitch-map-landing${user ? " user-culture-map" : ""}`}
     >
       <div className="stitch-map-shell">
@@ -38,17 +36,21 @@ export function CulturalMapSection({
                 </>
               }
             >
-              <p>Pilih penanda untuk mengenal lokasi budaya di Nusantara.</p>
+              <p>
+                Pilih penanda untuk melihat nama budaya dan membuka detailnya.
+              </p>
             </DiscoveryHeading>
           }
         />
         {unavailable && (
-          <p role="status">Peta budaya sementara tidak tersedia.</p>
+          <p role="status">
+            Peta budaya belum bisa dimuat. Coba lagi dalam beberapa saat.
+          </p>
         )}
         {user && (
           <div className="mt-5 flex justify-end px-4 lg:px-[var(--user-gutter,40px)]">
             <DiscoveryLink href="/arsip-budaya/peta" variant="text">
-              Jelajahi Peta Budaya
+              Buka Peta Lengkap
             </DiscoveryLink>
           </div>
         )}

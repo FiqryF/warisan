@@ -525,22 +525,6 @@
     }
   }
 
-  .stitch-credits {
-    margin-top: 8px;
-    font-size: 0.875rem;
-    color: var(--muted-foreground);
-    overflow-wrap: anywhere;
-  }
-  .stitch-credits summary {
-    min-height: 44px;
-    padding-block: 10px;
-    cursor: pointer;
-  }
-  .stitch-credits a {
-    color: var(--primary);
-    text-decoration: underline;
-  }
-
   @media (min-width: 48rem) {
     .stitch-display {
       font-size: 3rem;

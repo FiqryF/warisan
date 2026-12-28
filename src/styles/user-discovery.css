@@ -18,7 +18,7 @@
   .user-discovery .user-bottom-nav {
     height: auto;
     min-height: calc(64px + env(safe-area-inset-bottom, 0px));
-    background: rgb(250 248 243 / 0.96);
+    background: var(--bg-canvas);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--border-hairline, #e4dfd4);
   }

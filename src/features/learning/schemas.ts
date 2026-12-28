@@ -283,6 +283,9 @@ export type PublicLandingLanguageItem = {
   slug: string;
   label: string;
   lang: string;
+  region: string;
+  description: string;
+  lessonCount: number;
   syllables: string;
   example: string;
   translation: string;

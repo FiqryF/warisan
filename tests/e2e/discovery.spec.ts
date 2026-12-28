@@ -126,9 +126,20 @@ for (const user of [false, true]) {
         const landing = page.locator(".stitch-landing");
         await expect(landing).toHaveCSS(
           "background-color",
-          "rgb(250, 248, 243)",
+          "rgb(255, 255, 255)",
         );
         await expect(landing).toHaveCSS("background-image", "none");
+        for (const section of [
+          "#kenali",
+          "#regenerasi",
+          "#workshop",
+          "#mitra-budaya",
+        ]) {
+          await expect(landing.locator(section)).toHaveCSS(
+            "background-color",
+            "rgb(255, 255, 255)",
+          );
+        }
         await expect(page.locator(".stitch-hero")).toHaveCSS(
           "mask-image",
           "none",
@@ -221,7 +232,7 @@ for (const user of [false, true]) {
                 ".discovery-public .stitch-heading",
                 ".stitch-hero-message p",
                 ".stitch-hero-actions .stitch-button",
-                ".stitch-language-example .stitch-mono",
+                ".landing-lang-eyebrow",
                 desktop
                   ? ".stitch-public-desktop-menu > a"
                   : "#mobile-nav-drawer > a",
@@ -305,7 +316,7 @@ for (const user of [false, true]) {
             await expect(hero).toHaveCSS("mask-image", "none");
             const headings = await page
               .locator(
-                ".discovery-public > :not(.stitch-map-landing) :is(.stitch-heading, .stitch-journey-heading)",
+                ".discovery-public > :not(.stitch-map-landing) :is(.stitch-heading:not(.landing-lang-heading), .stitch-journey-heading)",
               )
               .evaluateAll((elements) =>
                 elements.map((element) => {
@@ -319,7 +330,15 @@ for (const user of [false, true]) {
                   ];
                 }),
               );
-            expect(headings).toHaveLength(6);
+            expect(headings).toHaveLength(5);
+            const learningHeading = page.locator(
+              "#belajar .landing-lang-heading",
+            );
+            await expect(learningHeading).toHaveCSS(
+              "font-family",
+              /Newsreader/,
+            );
+            await expect(learningHeading).toHaveCSS("font-weight", "400");
             expect(headings[0][0]).toContain("Newsreader");
             expect(
               new Set(headings.map((style) => JSON.stringify(style))).size,
@@ -347,15 +366,25 @@ for (const user of [false, true]) {
               targets: nodes.map(({ target }) => target),
             })),
           ).toEqual([]);
-          await page.locator("main img").evaluateAll((images) =>
-            Promise.all(
-              images.map(async (node) => {
-                const image = node as HTMLImageElement;
-                image.loading = "eager";
-                await image.decode();
-              }),
-            ),
-          );
+          // The map uses a fallback when external map tiles cannot load.
+          await page
+            .locator("main img:not(.leaflet-tile)")
+            .evaluateAll((images) =>
+              Promise.all(
+                images.map(async (node) => {
+                  const image = node as HTMLImageElement;
+                  image.loading = "eager";
+                  try {
+                    await image.decode();
+                  } catch (error) {
+                    throw new Error(
+                      "Could not decode " + (image.currentSrc || image.src),
+                      { cause: error },
+                    );
+                  }
+                }),
+              ),
+            );
           await page.screenshot({
             path: info.outputPath(
               (user ? "beranda" : "landing") + "-" + viewport.width + ".png",
@@ -370,9 +399,9 @@ for (const user of [false, true]) {
   );
 }
 
-test("public sections, legal links, mobile menu and local language quiz work", async ({
+test("public sections, legal links, mobile menu and language preview work", async ({
   page,
-}) => {
+}, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const menu = page.getByRole("button", { name: "Menu", exact: true });
@@ -405,39 +434,48 @@ test("public sections, legal links, mobile menu and local language quiz work", a
     navigation.getByRole("link", { name: "Bahasa Daerah" }),
   ).toHaveAttribute("aria-current", "location");
   await menu.press("Escape");
-  const quiz = page.locator("#belajar");
+  const section = page.locator("#belajar");
   await expect(
-    quiz.locator(".stitch-heading-group .stitch-eyebrow"),
-  ).toHaveCount(0);
-  await quiz.getByRole("button", { name: "Mulai Belajar Bahasa" }).click();
-  await quiz.getByRole("button", { name: "Selamat pagi", exact: true }).click();
-  await expect(quiz.getByText(/Belum tepat/)).toBeVisible();
-  await quiz.getByRole("button", { name: "Terima kasih", exact: true }).click();
-  await expect(quiz.getByText(/Tepat!/)).toBeVisible();
-  await quiz.getByRole("button", { name: "Soal berikutnya" }).click();
-  await expect(quiz.getByText("Punten", { exact: true })).toBeVisible();
-  await quiz.getByRole("combobox", { name: "Bahasa" }).selectOption("jawa");
-  await expect(
-    quiz
-      .locator(".stitch-landing-quiz")
-      .getByText("Matur nuwun", { exact: true }),
+    section.getByRole("heading", {
+      name: /Kenali budaya lewat bahasa daerah/i,
+    }),
   ).toBeVisible();
-  await quiz.getByRole("button", { name: "Kartu Kosakata" }).click();
-  await quiz.getByRole("button", { name: "Minang", exact: true }).click();
-  await expect(quiz.getByRole("combobox", { name: "Bahasa" })).toHaveValue(
-    "minang",
-  );
   await expect(
-    quiz.getByRole("heading", { name: "Tarimo kasih" }),
-  ).toBeVisible();
-  await quiz.getByRole("combobox", { name: "Bahasa" }).selectOption("bali");
+    section.getByRole("link", { name: "Mulai Belajar Gratis" }),
+  ).toHaveAttribute("href", "/daftar");
   await expect(
-    quiz.getByRole("button", { name: "Bali", exact: true, pressed: true }),
+    section.getByRole("link", { name: "Buka kelas" }),
+  ).toHaveAttribute("href", "/daftar");
+  await expect(
+    section.getByRole("link", { name: "Lihat materi" }).first(),
+  ).toHaveAttribute("href", "/daftar");
+  await section.screenshot({
+    path: info.outputPath("landing-learning-390.png"),
+  });
+  const preview = section.locator("#latihan-bahasa");
+  await preview.getByRole("button", { name: "Jawa", exact: true }).click();
+  await expect(
+    preview.getByRole("button", { name: "Jawa", exact: true, pressed: true }),
   ).toBeVisible();
-  await expect(quiz.getByRole("heading", { name: "Suksma" })).toBeVisible();
-  await quiz.getByRole("button", { name: "Uji Pemahaman" }).click();
-  await quiz.getByRole("button", { name: "Terima kasih", exact: true }).click();
-  await expect(quiz.getByText("Skor: 1")).toBeVisible();
+  await expect(
+    preview.getByRole("heading", { name: "Matur nuwun" }),
+  ).toBeVisible();
+  await preview.getByRole("button", { name: "Minang", exact: true }).click();
+  await expect(
+    preview.getByRole("heading", { name: "Tarimo kasih" }),
+  ).toBeVisible();
+  await preview.getByRole("button", { name: "Bali", exact: true }).click();
+  await expect(preview.getByRole("heading", { name: "Suksma" })).toBeVisible();
+  await expect(
+    preview.getByRole("button", { name: /Dengarkan pengucapan/ }),
+  ).toBeVisible();
+  await preview.getByRole("button", { name: "Sunda", exact: true }).click();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await section.scrollIntoViewIfNeeded();
+  await section.screenshot({
+    path: info.outputPath("landing-learning-1440.png"),
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
   const regeneration = page.locator("#regenerasi");
   await expect(
     regeneration.getByRole("heading", { level: 2 }).locator("em"),
@@ -484,16 +522,20 @@ test("public sections, legal links, mobile menu and local language quiz work", a
     }),
   ).toHaveCount(0);
   const footer = page.getByRole("contentinfo");
+  await expect(footer.getByText(/kredit foto/i)).toHaveCount(0);
   await expect(
-    footer.getByRole("link", { name: "Kredit foto", exact: true }),
-  ).toHaveAttribute("href", "/#kredit-foto");
-  const credits = footer.locator("#kredit-foto");
-  await credits.locator("summary").click();
+    footer.getByRole("link", { name: "Kebijakan Privasi" }),
+  ).toHaveAttribute("href", "/kebijakan-privasi");
+  await footer.getByRole("link", { name: "Syarat & Ketentuan" }).click();
+  await expect(page).toHaveURL(/\/syarat-dan-ketentuan$/);
+  const credits = page.getByRole("region", { name: "Kredit foto budaya" });
   await expect(credits.getByRole("link", { name: "Kerildoank" })).toBeVisible();
   await expect(
-    footer.getByRole("link", { name: "Syarat & Ketentuan" }),
-  ).toHaveAttribute("href", "/syarat-dan-ketentuan");
-  await footer.getByRole("link", { name: "Kebijakan Privasi" }).click();
+    credits.getByRole("link", { name: "Justine Hong" }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "Kebijakan Privasi WARISAN", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/kebijakan-privasi$/);
 });
 
@@ -527,6 +569,10 @@ test("regeneration uses staggered cards and step controls only on mobile", async
   await page.setViewportSize(viewports[4]);
   await expect(steps).toBeHidden();
   await expect(regeneration.getByRole("listitem")).toHaveCount(5);
+  await expect(regeneration.getByRole("listitem").first()).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)",
+  );
   await expect(
     regeneration.locator(".stitch-regeneration-card-copy h3").first(),
   ).toHaveCSS("font-size", "28.8px");
@@ -1139,6 +1185,12 @@ test("password role destinations and restricted users preserve authorization", a
         expect(result.status()).toBe(200);
       }
       await expect(page).toHaveURL(new URL(expected, baseURL).href);
+      if (role === "partner" || role === "admin") {
+        const shell = page.locator(
+          role === "partner" ? ".partner-console" : ".admin-console",
+        );
+        await expect(shell).toHaveCSS("background-color", "rgb(255, 255, 255)");
+      }
       await expect(page.locator(".user-bottom-nav")).toHaveCount(0);
       for (const path of ["/beranda", "/arsip-budaya", "/profil/portofolio"]) {
         await page.goto(path);
@@ -1192,7 +1244,9 @@ for (const [kind, code] of [
       }
       await expect(page).toHaveURL(/\/beranda$/);
       await expect(
-        page.getByRole("heading", { name: /Merawat cerita/ }),
+        page.getByRole("heading", {
+          name: "Hidupkan Budaya, Sambungkan Generasi.",
+        }),
       ).toBeVisible();
     },
   );
@@ -1245,7 +1299,11 @@ test("desktop home connects navigation, nearby culture, courses and search", asy
   );
   await expect(page.locator(".user-stage")).toHaveCSS(
     "background-color",
-    "rgb(250, 248, 243)",
+    "rgb(255, 255, 255)",
+  );
+  await expect(page.locator(".user-regeneration-preview")).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
   );
   await expect(header).toHaveAttribute("data-solid", "false");
   await page.waitForLoadState("networkidle");
@@ -1301,7 +1359,7 @@ test("desktop home connects navigation, nearby culture, courses and search", asy
         section.getByRole("link", { name: /Bahasa Jawa/ }),
       ).toHaveAttribute("href", /^\/belajar-bahasa\/jawa/);
       await expect(
-        section.getByRole("link", { name: "Lanjut Belajar" }),
+        section.getByRole("link", { name: "Lihat Pilihan Bahasa" }),
       ).toHaveAttribute("href", "/belajar-bahasa");
     }
     if (id === "katalog-workshop") {

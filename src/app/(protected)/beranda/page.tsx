@@ -28,6 +28,7 @@ import {
 } from "@/features/experiences/engine";
 import { readUserWorkshopSummary } from "@/features/experiences/server/catalogue";
 import {
+  discoveryIntroduction,
   DiscoveryLink,
   DiscoveryPhoto,
 } from "@/components/shared/discovery-ui";
@@ -59,7 +60,7 @@ function WorkshopPreviewBody({
   if (summary === null) {
     return (
       <output className="stitch-intro block">
-        Ringkasan katalog workshop sementara tidak tersedia.
+        Workshop belum bisa dimuat. Coba lagi dalam beberapa saat.
       </output>
     );
   }
@@ -108,9 +109,7 @@ function WorkshopPreviewBody({
       )}
 
       {featuredWorkshops.length === 0 ? (
-        <p className="stitch-intro">
-          Belum ada workshop yang dipublikasikan saat ini.
-        </p>
+        <p className="stitch-intro">Belum ada workshop yang bisa diikuti.</p>
       ) : (
         <div className="user-workshop-list home-workshop-grid">
           {featuredWorkshops.map((item) => (
@@ -200,7 +199,7 @@ function RegenerationStatusBanner({
   const activeRegeneration = summary.active_participant;
   if (activeRegeneration) {
     const nextLabel = activeRegeneration.progress.next_milestone_title
-      ? ` Tahap aktif: ${activeRegeneration.progress.next_milestone_title}.`
+      ? ` Tahap berikutnya: ${activeRegeneration.progress.next_milestone_title}.`
       : "";
     return (
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--border-hairline)] border-l-2 border-l-[var(--accent-forest)] bg-[var(--bg-surface)] px-5 py-4">
@@ -217,12 +216,12 @@ function RegenerationStatusBanner({
             {activeRegeneration.program?.title ?? "Program Regenerasi"}
           </p>
           <p className="text-xs text-[var(--ink-secondary)]">
-            Progres milestone: {activeRegeneration.progress.approved_count} dari{" "}
-            {activeRegeneration.progress.total_count} disetujui (
+            {activeRegeneration.progress.approved_count} dari{" "}
+            {activeRegeneration.progress.total_count} tahap disetujui (
             {activeRegeneration.progress.progress_percent}%).{nextLabel}
           </p>
           <progress
-            aria-label="Progres milestone Program Regenerasi"
+            aria-label="Progres Program Regenerasi"
             value={activeRegeneration.progress.progress_percent}
             max={100}
             className="h-2 w-full max-w-md overflow-hidden rounded-full accent-primary"
@@ -254,8 +253,8 @@ function RegenerationStatusBanner({
             {pendingRegeneration.program?.title ?? "Program Regenerasi"}
           </p>
           <p className="text-xs text-[var(--ink-secondary)]">
-            Pendaftaranmu telah tercatat dan menunggu tinjauan mentor sebelum
-            akses milestone dibuka.
+            Mentor akan meninjau pendaftaranmu sebelum kamu bisa memulai
+            program.
           </p>
         </div>
         <DiscoveryLink
@@ -281,7 +280,7 @@ function RegenerationStatusBanner({
             {completedRegeneration.program?.title ?? "Program Regenerasi"}
           </p>
           <p className="text-xs text-[var(--ink-secondary)]">
-            Seluruh milestone dan evaluasi kompetensi mentor telah dituntaskan.
+            Kamu sudah menyelesaikan semua tahap dan penilaian mentor.
           </p>
         </div>
         <DiscoveryLink
@@ -379,21 +378,17 @@ export default async function UserHomepage() {
           <header className="user-welcome grid gap-1.5">
             <h1 className="stitch-display">
               <span>
-                Merawat cerita
-                <br />
-                <em>budaya Nusantara</em>
+                Hidupkan Budaya,
+                <br /> <em>Sambungkan Generasi.</em>
               </span>
             </h1>
-            <p className="home-intro">
-              Temukan destinasi adat, pelajari bahasa daerah dari penuturnya,
-              dan ikuti workshop langsung bersama pelaku budaya lokal.
-            </p>
+            <p className="home-intro">{discoveryIntroduction}</p>
             <div className="home-actions flex flex-wrap items-center gap-3 lg:gap-4">
               <Link className="home-pill" href="#arsip">
                 <Compass size={16} /> Jelajahi Peta Budaya
               </Link>
               <Link className="home-pill" href="#bahasa-daerah">
-                Lanjutkan Belajar
+                {course ? "Lanjutkan Belajar" : "Mulai Belajar"}
               </Link>
               {featured?.photo && (
                 <span className="flex items-center gap-2 text-sm font-medium lg:ml-auto">
@@ -450,11 +445,11 @@ export default async function UserHomepage() {
             <div>
               <h2 id="user-programs-title">Program Regenerasi</h2>
               <p className="home-title">
-                Belajar langsung bersama <em>mentor</em> budaya
+                Belajar langsung bersama <em>mentor budaya</em>
               </p>
               <p className="mt-3 text-sm text-[var(--ink-secondary)]">
-                Bangun portofolio keterampilan seni tradisi bersama mentor
-                terverifikasi.
+                Latih keterampilan budaya secara bertahap dan catat hasilnya
+                dalam portofoliomu.
               </p>
             </div>
             <DiscoveryLink href={userRoutes.regenerasi.href} variant="text">
@@ -463,14 +458,15 @@ export default async function UserHomepage() {
           </div>
           {regenerationSummary === null ? (
             <output className="stitch-intro block">
-              Ringkasan Program Regenerasi sementara tidak tersedia.
+              Program Regenerasi belum bisa dimuat. Coba lagi dalam beberapa
+              saat.
             </output>
           ) : (
             <>
               <RegenerationStatusBanner summary={regenerationSummary} />
               {featuredPrograms.length === 0 ? (
                 <p className="stitch-intro">
-                  Belum ada program regenerasi yang dipublikasikan saat ini.
+                  Belum ada program yang bisa diikuti.
                 </p>
               ) : (
                 <ProgramSwipeRail itemCount={featuredPrograms.length}>
@@ -516,7 +512,7 @@ export default async function UserHomepage() {
                             meta={program.region}
                             href={"/regenerasi/" + program.slug}
                             className="home-card-title-link ui-focus"
-                            action="Buka program"
+                            action="Lihat program"
                           >
                             {program.title}
                           </HomeDetail>
@@ -534,7 +530,7 @@ export default async function UserHomepage() {
                             meta={program.region}
                             href={"/regenerasi/" + program.slug}
                             className="home-pill ui-focus"
-                            action="Buka program"
+                            action="Lihat program"
                           >
                             Lihat Program
                           </HomeDetail>
@@ -556,7 +552,7 @@ export default async function UserHomepage() {
             <div>
               <h2 id="user-workshops-title">Katalog Workshop</h2>
               <p className="home-title">
-                Sesi praktik bersama <em>pelaku seni</em>
+                Praktik langsung bersama <em>pelaku budaya</em>
               </p>
             </div>
             <DiscoveryLink href={userRoutes.workshop.href} variant="text">
@@ -576,7 +572,7 @@ export default async function UserHomepage() {
           aria-labelledby="user-learning-title"
         >
           <h2 id="user-learning-title" className="sr-only">
-            Pembelajaran Bahasa Daerah
+            Bahasa Daerah
           </h2>
           <HomePractice
             streak={streakDays}

@@ -260,6 +260,16 @@ for (const [route, title] of [
       await page.keyboard.press("Tab");
       await expect(brand).toBeFocused();
       await expect(brand).toHaveCSS("outline-style", "solid");
+      if (route === "syarat-dan-ketentuan") {
+        const creditLinks = await page
+          .getByRole("region", { name: "Kredit foto budaya" })
+          .getByRole("link")
+          .all();
+        for (const link of creditLinks) {
+          await page.keyboard.press("Tab");
+          await expect(link).toBeFocused();
+        }
+      }
       await page.keyboard.press("Tab");
       await expect(
         page.getByRole("link", { name: "Ke halaman daftar", exact: true }),

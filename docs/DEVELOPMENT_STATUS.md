@@ -1,5 +1,13 @@
 # Status pengembangan WARISAN
 
+Halaman Masuk dan Daftar menampilkan status yang jelas saat origin Dev Tunnel berbeda dari origin OAuth yang dikonfigurasi. Pengujian Google melalui tunnel memakai origin HTTPS dan callback Supabase Development yang terdaftar.
+
+Latar utama Landing Page serta halaman User, Mitra, dan Admin menggunakan putih. Kartu tahapan Regenerasi memakai latar putih dan garis tepi untuk menandai setiap langkah. Navigasi, konten budaya, dan indikator status memakai warna sesuai konteks.
+
+Kredit foto budaya tersedia di halaman Syarat & Ketentuan. Footer publik mengarah ke halaman tersebut melalui tautan Syarat & Ketentuan.
+
+Landing page dan Beranda User memakai pesan pembuka yang sama. Program Regenerasi, Workshop, Bahasa Daerah, dan Peta Budaya memakai istilah yang selaras. Beranda menyesuaikan ajakan belajar dengan progres dan menjelaskan status pendaftaran dalam bahasa sehari-hari.
+
 Peta Landing, Beranda, dan Arsip memakai penanda bulat dan pengelompokan berdasarkan jarak di layar. Grup bisa dibuka menjadi penanda terpisah pada zoom maksimum. Audit lanjutan di Supabase Development memindahkan empat titik representatif dan mengurangi kelompok berkoordinat identik dari 10 menjadi 6. Katalog memuat 439 budaya terbit dan 440 penanda publik di 38 provinsi. [Audit dan pengayaan data budaya](CULTURAL_DATA_EXPANSION.md)
 
 Penyempurnaan antarmuka memakai istilah yang sama pada katalog, profil pelaku budaya, reservasi, dan laporan. Keterangan pembayaran uji muncul pada checkout, rincian transaksi, dan ringkasan saldo. Penanda data uji tetap tersimpan. Rilis publik menggunakan proyek Supabase terpisah dan tidak membawa seed Development. Pengaturan Production tetap memblokir pembayaran langsung. Verifikasi lokal mencakup build, 30 tes Vitest terarah, dan 9 skenario browser untuk Arsip Budaya, Workshop, Regenerasi, Mitra, dan Admin. Tes responsif peta memeriksa garis batas cadangan ketika permintaan ubin gagal.

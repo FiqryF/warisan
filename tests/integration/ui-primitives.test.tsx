@@ -16,7 +16,9 @@ it("uses the outline variant and disables a busy submit button", () => {
   const button = screen.getByRole<HTMLButtonElement>("button", {
     name: "Sedang mengirim",
   });
-  expect(button.classList.contains("border-input")).toBe(true);
+  expect([...button.classList]).toEqual(
+    expect.arrayContaining(["border", "border-border"]),
+  );
   expect(button.disabled).toBe(true);
   expect(button.getAttribute("aria-busy")).toBe("true");
 });

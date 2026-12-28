@@ -691,9 +691,6 @@
   font: 400 clamp(0.98rem, 3.6vw, 1.35rem)/1.25 var(--serif);
   color: var(--ink);
 }
-.home-shell .user-regeneration-preview {
-  background: #f2efe7;
-}
 .home-shell .user-regeneration-preview .user-section-heading,
 .home-shell .user-workshops-panel .user-section-heading {
   margin-bottom: clamp(24px, 4vw, 40px);
@@ -797,20 +794,6 @@
   background: #0d2017;
   padding: 0 var(--gutter) 40px;
   width: 100%;
-}
-.home-shell .stitch-credits,
-.home-shell .stitch-credits a {
-  margin: 0;
-  color: #c4d2c7;
-  font-size: 12px;
-}
-.home-shell .stitch-credits {
-  border-top: 1px solid #ffffff30;
-  padding-top: 16px;
-}
-.home-shell .stitch-credits summary:after {
-  content: "© 2026 WARISAN.ID · Nusantara";
-  float: right;
 }
 .home-shell .user-personal-preview {
   order: 5;

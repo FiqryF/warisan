@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PolicyPage } from "@/components/shared/policy-page";
+import { PhotoCredits } from "@/components/shared/cultural-previews";
 
 export const metadata: Metadata = {
   title: "Syarat & Ketentuan | WARISAN",
@@ -58,6 +59,7 @@ export default function TermsPage() {
           eksplisit.
         </p>
       </section>
+      <PhotoCredits />
     </PolicyPage>
   );
 }

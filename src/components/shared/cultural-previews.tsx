@@ -49,7 +49,7 @@ const journey = [
   ],
   [
     "Praktik",
-    "Mencoba langsung lewat lokakarya dan kunjungan budaya.",
+    "Mencoba langsung lewat workshop dan kunjungan budaya.",
     "handyman",
   ],
   [
@@ -70,12 +70,12 @@ function RegenerationJourney() {
       <div className="stitch-section-top">
         <div>
           <h3 className="stitch-journey-heading">
-            Bukan Sekadar Melestarikan, Tetapi <em>Menghidupkan Kembali.</em>
+            Dari mengenal budaya hingga <em>meneruskan keterampilan</em>
           </h3>
         </div>
         <p className="stitch-intro">
-          <strong>WARISAN</strong> merangkai tahap-tahap yang membantu budaya
-          terus hidup dan memberi ruang belajar bagi generasi berikutnya.
+          Mulai dari mengenal asal tradisi, berlatih bersama mentor, hingga
+          mendokumentasikan hasil belajarmu.
         </p>
       </div>
       <ol className="hidden md:grid">
@@ -161,15 +161,13 @@ function LandingRegeneration({
             <DiscoveryHeading
               title={
                 <>
-                  Belajar dari Mereka, <br className="md:hidden" />
-                  Teruskan untuk <em>Generasi Berikutnya.</em>
+                  Belajar langsung bersama <em>mentor budaya</em>
                 </>
               }
             >
               <p>
-                Bukan sekadar kelas daring. Melalui Program Regenerasi, Anda
-                belajar langsung dari mentor budaya dalam pendampingan bertahap
-                hingga benar-benar menguasai keahliannya.
+                Latih keterampilan budaya secara bertahap lewat Program
+                Regenerasi dan catat hasilnya dalam portofoliomu.
               </p>
             </DiscoveryHeading>
             <div className="stitch-regeneration-approach">
@@ -190,7 +188,7 @@ function LandingRegeneration({
               ))}
             </div>
             <DiscoveryLink href="#pilihan-regenerasi">
-              Temukan Program Regenerasi
+              Lihat Pilihan Program
             </DiscoveryLink>
           </div>
           <RegenerationPrograms programs={cards} />
@@ -266,7 +264,7 @@ export function WorkshopSection({
           "Pengalaman Budaya Menantimu"
         ) : (
           <>
-            Rasakan Budaya, <em>Bukan Hanya Melihatnya.</em>
+            Praktik langsung bersama <em>pelaku budaya</em>
           </>
         )
       }
@@ -313,24 +311,7 @@ export function LearningSection({
         aria-label="Pembelajaran Bahasa Daerah"
         className="stitch-learning"
       >
-        <LandingLanguagePreview
-          items={items}
-          unavailable={unavailable}
-          heading={
-            <DiscoveryHeading
-              title={
-                <>
-                  Bahasa Daerah, Tetap Hidup di <em>Setiap Generasi.</em>
-                </>
-              }
-            >
-              <p>
-                Kenali kosakata sehari-hari dari berbagai daerah, pahami konteks
-                tuturnya, dan uji pemahamanmu lewat kuis singkat.
-              </p>
-            </DiscoveryHeading>
-          }
-        />
+        <LandingLanguagePreview items={items} unavailable={unavailable} />
       </section>
     );
   }
@@ -583,23 +564,29 @@ const photos = [
 
 export function PhotoCredits() {
   return (
-    <details id="kredit-foto" className="stitch-credits">
-      <summary className="ui-focus">Kredit foto budaya</summary>
+    <section id="kredit-foto" aria-labelledby="photo-credits-heading">
+      <h2 id="photo-credits-heading">Kredit foto budaya</h2>
       <ul>
         {photos.map(({ name, author, file, license, label }) => (
           <li key={file}>
             {name} ·{" "}
-            <a href={"https://commons.wikimedia.org/wiki/File:" + file}>
+            <a
+              className="ui-focus underline underline-offset-4"
+              href={"https://commons.wikimedia.org/wiki/File:" + file}
+            >
               {author}
             </a>{" "}
-            · <a href={license}>{label}</a>.
+            ·{" "}
+            <a className="ui-focus underline underline-offset-4" href={license}>
+              {label}
+            </a>
+            .
           </li>
         ))}
       </ul>
-      <p>
-        Foto diubah ukuran dan formatnya untuk web, dan tampil dengan crop
-        responsif.
+      <p className="mt-3">
+        Foto disesuaikan ukuran, format, dan tampilannya untuk web.
       </p>
-    </details>
+    </section>
   );
 }

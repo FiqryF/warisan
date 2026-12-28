@@ -5,7 +5,7 @@
  */
 
 .user-discovery.language-studio-shell {
-  --background: #faf8f3;
+  --background: var(--bg-canvas);
   --card: #ffffff;
   --primary: #1a3a2e;
   --primary-hover: #122b22;
@@ -20,7 +20,7 @@
   --border: #e4dfd4;
   --border-strong: #cfc8ba;
   --ring: #1a3a2e;
-  --ue-ground: #faf8f3;
+  --ue-ground: var(--bg-canvas);
   --ue-card: #ffffff;
   --ue-border: #e4dfd4;
 }

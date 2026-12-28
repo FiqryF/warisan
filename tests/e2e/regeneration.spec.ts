@@ -267,7 +267,7 @@ test.describe.serial("Phase 7.8 — Program Regenerasi & Mentorship E2E", () => 
     await batikSession.page.goto("/mitra/regenerasi");
     await expect(
       batikSession.page
-        .getByRole("region", { name: /Program Regenerasi Anda/ })
+        .getByRole("region", { name: /Ringkasan Program Aktif/ })
         .getByRole("heading", { name: "Jejak Canting Nusantara" }),
     ).toBeVisible();
     await expect(batikSession.page.getByText("Siti Calon Pewaris")).toHaveCount(
@@ -291,7 +291,7 @@ test.describe.serial("Phase 7.8 — Program Regenerasi & Mentorship E2E", () => 
     await expect(
       mentorPage.getByRole("heading", {
         level: 1,
-        name: "Tinjauan Program Regenerasi",
+        name: "Program Regenerasi",
       }),
     ).toBeVisible();
     await expect(mentorPage.getByText("Siti Calon Pewaris")).toBeVisible();
@@ -496,7 +496,7 @@ test.describe.serial("Phase 7.8 — Program Regenerasi & Mentorship E2E", () => 
     // 10. Mentor submits Final Competent Evaluation + Skill Validation + Program Completion via UI!
     await mentorPage.goto("/mitra/regenerasi");
     await expect(
-      mentorPage.getByText("Progres Milestone: 6 / 6 disetujui"),
+      mentorPage.getByText("6 / 6 disetujui (100%)", { exact: true }),
     ).toBeVisible();
     await mentorPage
       .getByLabel(/Umpan balik evaluasi akhir/u)

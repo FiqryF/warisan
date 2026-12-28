@@ -8,7 +8,6 @@ type ShowcaseSlide = {
   id: string;
   photo: ReactNode;
   caption: ReactNode;
-  credit: ReactNode;
 };
 
 export function ShowcaseCarousel({
@@ -40,10 +39,7 @@ export function ShowcaseCarousel({
         >
           {slide.caption}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-x-3 border-t border-white/35 pt-1.5 lg:pt-2.5">
-          <p className="text-xs text-white/95 [text-shadow:0_2px_8px_#071e14]">
-            {slide.credit}
-          </p>
+        <div className="flex justify-end pt-1.5 lg:pt-2.5">
           <fieldset
             aria-label="Kontrol sorotan budaya"
             className="m-0 flex min-w-0 items-center gap-1.5 border-0 p-0"

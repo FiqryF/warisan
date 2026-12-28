@@ -398,7 +398,7 @@ test.describe
     await expect(
       partnerPage.getByRole("heading", {
         level: 1,
-        name: "Check-in Kehadiran Workshop Budaya",
+        name: "Workshop & Check-in Kehadiran",
       }),
     ).toBeVisible();
     await assertNoHorizontalOverflow(partnerPage);

@@ -37,6 +37,11 @@ it("renders the public editorial heading and required feature previews", async (
   });
   expect(screen.getByRole("main").contains(heading)).toBe(true);
   expect(
+    screen
+      .getByRole("link", { name: "Jelajahi Peta Budaya" })
+      .getAttribute("href"),
+  ).toBe("#arsip");
+  expect(
     screen.getByRole("heading", {
       level: 2,
       name: "Jelajahi Budaya dari Berbagai Penjuru Nusantara.",

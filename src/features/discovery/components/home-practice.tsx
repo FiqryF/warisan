@@ -49,15 +49,12 @@ export function HomePractice({
   return (
     <div className="home-practice">
       <div className="home-practice-welcome">
-        <p className="home-practice-eyebrow">
-          Perkenalan Harian · Selamat Datang
-        </p>
+        <p className="home-practice-eyebrow">Bahasa Daerah</p>
         <h3 className="home-practice-heading">
-          Hai! Hari ini mau <em>belajar apa?</em>
+          Belajar <em>bahasa daerah</em>
         </h3>
         <p className="mt-3 max-w-[58ch] text-[15px] leading-[1.6] text-[#5e5a52]">
-          Pilih bahasa daerah di bawah untuk melihat progres belajarmu, lalu
-          klik tombol Lanjut Belajar kapan saja kamu siap masuk ke sesi latihan.
+          Pilih bahasa untuk memulai pelajaran atau melanjutkan latihanmu.
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <span className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#eeb843] px-4 text-[13px] font-bold tabular-nums text-[#14261c]">
@@ -74,10 +71,10 @@ export function HomePractice({
       <div className="mt-9 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 sm:mt-11">
         <div className="grid gap-1">
           <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#eeb843]">
-            Progres Belajarmu
+            Progres Belajar
           </p>
           <p className="home-practice-subheading">
-            Pilih bahasa dan pantau progresnya
+            Pelajaran yang sudah kamu selesaikan
           </p>
         </div>
         {!unavailable && courses.length > 0 && (
@@ -91,14 +88,14 @@ export function HomePractice({
         <div className="mt-5 flex flex-col gap-4 rounded-2xl border border-white/15 bg-[#172f24] p-6 sm:flex-row sm:items-center sm:justify-between">
           <output className="text-sm text-[#e4dfd4]">
             {unavailable
-              ? "Ringkasan pembelajaran bahasa daerah sementara tidak tersedia."
-              : "Katalog pembelajaran bahasa daerah belum tersedia saat ini."}
+              ? "Pelajaran belum bisa dimuat. Coba lagi dalam beberapa saat."
+              : "Belum ada pelajaran yang tersedia."}
           </output>
           <Link
             href="/belajar-bahasa"
             className="ui-focus inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#eeb843] px-5 text-sm font-bold text-[#14261c] transition-colors hover:bg-[#f4c65d]"
           >
-            Lanjut Belajar
+            Lihat Pilihan Bahasa
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>
@@ -156,7 +153,7 @@ export function HomePractice({
               href="/belajar-bahasa"
               className="ui-focus inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#eeb843] px-6 text-[14px] font-bold text-[#14261c] transition-colors duration-150 hover:bg-[#f4c65d]"
             >
-              Lanjut Belajar
+              Lihat Pilihan Bahasa
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>

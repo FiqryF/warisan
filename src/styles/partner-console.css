@@ -1,10 +1,10 @@
-/* WARISAN Partner Studio — Deep Forest & Warm Alabaster SaaS System
+/* WARISAN Partner Studio — Deep Forest & White SaaS System
  * Isolated strictly to .partner-console, .partner-navigation-sheet, and .partner-dialog
  * so Admin, User, Auth, and Landing Page remain untouched.
  */
 
 .partner-console {
-  --partner-canvas: #f3f1eb;
+  --partner-canvas: var(--bg-surface);
   --partner-surface: #ffffff;
   --partner-subtle: #eae6dc;
   --partner-border: #e2ddd2;

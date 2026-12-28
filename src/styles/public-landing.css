@@ -1,5 +1,6 @@
 .stitch-landing {
   --landing-serif: "Newsreader", Georgia, serif;
+  --landing-canvas: var(--bg-surface);
   --landing-ivory: var(--bg-canvas, #faf8f3);
   --landing-sand: var(--bg-subtle, #f2efe7);
   --landing-forest: var(--accent-forest, #1a3a2e);
@@ -9,7 +10,7 @@
   --landing-muted: var(--ink-secondary, #645e55);
   --landing-gutter: max(clamp(20px, 3.125vw, 40px), 50% - 600px);
   --landing-spacing: clamp(48px, 6.67vw, 96px);
-  background: var(--landing-ivory);
+  background: var(--landing-canvas);
   color: var(--landing-ink);
 }
 
@@ -40,7 +41,7 @@
 }
 
 .stitch-landing .stitch-public-header[data-solid="true"] {
-  background: rgb(250 248 243 / 0.95);
+  background: var(--landing-canvas);
   color: var(--landing-forest);
   border-bottom: 1px solid var(--border-hairline, #e4dfd4);
   box-shadow: none;
@@ -77,7 +78,7 @@
   .stitch-public-header[data-solid="true"]
   .stitch-public-account {
   border-color: #13312430;
-  background: var(--landing-ivory);
+  background: var(--landing-canvas);
 }
 
 .stitch-landing :is(.stitch-public-header, .stitch-footer) .stitch-brand {
@@ -139,14 +140,20 @@
 }
 
 .discovery-public
-  > :is(.stitch-urgency, .stitch-workshops-landing, .stitch-partner) {
-  background: var(--landing-ivory);
+  > :is(
+    .stitch-urgency,
+    .stitch-regeneration-landing,
+    .stitch-workshops-landing,
+    .stitch-partner
+  ) {
+  background: var(--landing-canvas);
   color: var(--landing-ink);
 }
 
-.discovery-public > .stitch-regeneration-landing {
-  background: var(--landing-sand);
-  color: var(--landing-ink);
+.discovery-public
+  .stitch-journey
+  :is(li, .stitch-journey-icon, .stitch-mobile-journey-detail) {
+  background: var(--landing-canvas);
 }
 
 .discovery-public :is(.stitch-heading, .stitch-journey-heading) {
@@ -187,58 +194,50 @@
 .discovery-public > .stitch-learning-landing {
   max-width: none;
   padding-inline: var(--landing-gutter);
-  background: var(--landing-forest);
+  padding-block: clamp(56px, 7vw, 88px);
+  background: #11241b;
   border-top: 0;
   border-bottom: 0;
-  color: var(--landing-ivory);
+  color: #faf8f3;
 }
 
 .discovery-public .stitch-learning {
   display: block;
 }
 
-.discovery-public .stitch-learning .stitch-heading,
-.discovery-public .stitch-learning .stitch-language-intro .stitch-intro {
-  color: var(--landing-ivory);
+.discovery-public .stitch-learning .landing-lang-heading {
+  font: 400 clamp(2.15rem, 4vw, 3.25rem)/1.08 var(--landing-serif);
+  letter-spacing: -0.02em;
+  color: #faf8f3;
 }
 
-.discovery-public
-  .stitch-learning
-  :is(.stitch-heading em, .stitch-language-intro .stitch-eyebrow) {
-  color: #f5d08a;
+.discovery-public .stitch-learning .landing-lang-heading em {
+  font-style: italic;
+  font-weight: 400;
+  color: #f0dec2;
 }
 
-.discovery-public .stitch-language-choices {
-  gap: 6px;
-  border: none;
+.discovery-public .stitch-learning .landing-lang-word {
+  font: 500 clamp(1.9rem, 3vw, 2.35rem)/1.12 var(--landing-serif);
+  letter-spacing: -0.02em;
+  color: #14261c;
 }
 
-.discovery-public .stitch-language-choices button {
-  justify-items: center;
-  padding-inline: 3px;
-  overflow-wrap: anywhere;
-  border: 1px solid rgb(250 248 243 / 0.28);
-  border-radius: 8px;
-  background: rgb(250 248 243 / 0.08);
-  color: var(--landing-ivory);
-  transition:
-    background-color 150ms ease-out,
-    border-color 150ms ease-out;
+.discovery-public .stitch-learning .landing-lang-subheading {
+  margin-top: 4px;
+  font: 500 clamp(1.45rem, 2.6vw, 1.9rem)/1.2 var(--landing-serif);
+  letter-spacing: -0.015em;
+  color: #faf8f3;
 }
 
-.discovery-public .stitch-language-choices button[aria-pressed="true"],
-.discovery-public .stitch-language-start {
-  background: #f0dec2;
-  border-color: #f0dec2;
-  color: var(--landing-deep);
+.discovery-public .stitch-learning .landing-lang-card-title {
+  font: 500 1.25rem/1.25 var(--landing-serif);
+  letter-spacing: -0.01em;
+  color: #faf8f3;
 }
 
-.discovery-public .stitch-language-panel {
-  background: var(--landing-ivory);
-  border: 1px solid var(--border-hairline, #e4dfd4);
-  border-radius: 8px;
-  color: var(--landing-ink);
-  box-shadow: none;
+.discovery-public .stitch-learning .ui-focus:focus-visible {
+  outline-color: #eeb843;
 }
 
 .discovery-public .stitch-partner .stitch-intro {
@@ -246,7 +245,7 @@
 }
 
 .discovery-public .stitch-partner-benefits {
-  background: var(--landing-sand);
+  background: var(--landing-canvas);
   border-color: var(--border-hairline, #e4dfd4);
   border-radius: 8px;
 }
@@ -270,13 +269,13 @@
   color: var(--landing-ivory);
 }
 
-.stitch-landing .stitch-footer :is(.stitch-brand, .stitch-credits a) {
+.stitch-landing .stitch-footer .stitch-brand {
   color: var(--landing-ivory);
 }
 
 .stitch-landing
   .stitch-footer
-  :is(.stitch-footer-identity p, .stitch-footer-foot, .stitch-credits) {
+  :is(.stitch-footer-identity p, .stitch-footer-foot) {
   color: #d6e4d9;
 }
 

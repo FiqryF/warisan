@@ -96,17 +96,22 @@ test.describe.serial("Phase 7.10 — Portofolio Keterampilan Budaya E2E", () => 
       const userPage = await ctx.newPage();
       await loginAs(userPage, "applicant");
 
-      // Beranda portfolio preview integration
-      await expect(
-        userPage.getByRole("heading", { level: 2, name: "Portofolio" }),
-      ).toBeVisible();
+      // Open the portfolio from the Beranda navigation.
+      await userPage
+        .getByRole("button", { name: "Buka menu pengguna" })
+        .click();
+      const portfolioLink = userPage
+        .getByRole("navigation", { name: "Navigasi pengguna desktop" })
+        .getByRole("link", { name: "Portofolio", exact: true });
+      await expect(portfolioLink).toHaveAttribute("href", "/profil/portofolio");
       await userPage.screenshot({
         path: path.join(SCREENSHOT_DIR, "16-beranda-portfolio-integration.png"),
         fullPage: true,
       });
 
       // Open Personal Portfolio desktop
-      await userPage.goto("/profil/portofolio");
+      await portfolioLink.click();
+      await expect(userPage).toHaveURL(/\/profil\/portofolio$/);
       await expect(
         userPage.getByRole("heading", {
           level: 1,

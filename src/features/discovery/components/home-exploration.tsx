@@ -86,7 +86,7 @@ export function QuickStrip({
         <div>
           <div className="grid gap-1">
             <div className="flex flex-wrap items-center justify-between gap-1.5 lg:justify-start lg:gap-2">
-              <strong>Belajar Budaya</strong>
+              <strong>Bahasa Daerah</strong>
               <b className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-[#f6e2da] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#9a3918]">
                 {xp} XP
               </b>
@@ -94,7 +94,7 @@ export function QuickStrip({
             <p>{progress}</p>
           </div>
           <Link href={href} className="home-pill">
-            {active ? "Lanjutkan" : "Belajar"}
+            {active ? "Lanjutkan Belajar" : "Mulai Belajar"}
           </Link>
         </div>
       </section>

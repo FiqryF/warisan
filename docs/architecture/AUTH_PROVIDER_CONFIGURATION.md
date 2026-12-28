@@ -26,6 +26,10 @@ Simpan publishable key sebagaimana di [.env.example](../../.env.example). Simpan
 
 ## Google OAuth development
 
+Untuk menguji OAuth lewat Dev Tunnel, atur `NEXT_PUBLIC_APP_URL` pada instans development ke URL HTTPS tunnel yang persis. Konfigurasi Next.js memakai hostname tersebut untuk aset development dan host untuk Server Actions. Pastikan tunnel meneruskan `Origin` browser tanpa penulisan ulang. Dev Tunnels CLI menyediakan opsi `--origin-header unchanged`.
+
+Tambahkan URL `/auth/callback` pada origin tunnel ke daftar Redirect URLs di Supabase Development. Pertahankan callback localhost untuk pengujian lokal. Redirect Google Cloud tetap mengarah ke callback Supabase. Gunakan satu origin aplikasi per instans dan mulai ulang Next.js setelah mengganti `NEXT_PUBLIC_APP_URL`.
+
 | Pengaturan                    | Nilai                                                       |
 | ----------------------------- | ----------------------------------------------------------- |
 | Proyek Google Cloud           | `warisan-517213`                                            |

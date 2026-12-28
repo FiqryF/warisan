@@ -323,7 +323,7 @@ test("Landing and User maps share selectable marker styling", async ({
   await selectBorobudur();
   await page
     .getByRole("region", { name: "Peta Budaya Nusantara", exact: true })
-    .getByRole("link", { name: "Jelajahi Peta Budaya", exact: true })
+    .getByRole("link", { name: "Buka Peta Lengkap", exact: true })
     .click();
   await expect(page).toHaveURL(/\/arsip-budaya\/peta$/);
   await expect(
@@ -466,7 +466,7 @@ test("archive fits five viewports and keeps the User shell", async ({
   await expect(province).toBeHidden();
   await expect(category).toHaveValue("");
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(card).toHaveCSS("border-radius", "16px");
+  await expect(card).toHaveCSS("border-radius", "14px");
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBe(390);
