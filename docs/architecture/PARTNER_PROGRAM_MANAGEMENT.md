@@ -5,6 +5,7 @@
 - Menggunakan `public.programs` dengan `type = 'regeneration'`.
 - Mitra dapat membuat draf program (`status = 'draft'`), menambahkan milestone berurutan pada `program_milestones` (terikat ketat pada `program_id` yang sama), mengajukan moderasi (`pending_review`), dan mengarsipkan program.
 - Pendaftaran peserta, kuota atomik (`guard_application`), tinjauan bukti milestone, dan keputusan terima/tolak terintegrasi dengan `<PartnerReviewBoard />` dan memicu notifikasi peserta.
+- Mitra dapat memilih satu atau beberapa pendaftar yang masih menunggu seleksi, atau mencentang semua pendaftar yang tampil setelah filter. Terima pilihan dan Tolak pilihan memanggil keputusan yang sama untuk tiap pendaftar secara berurutan. Jika kuota penuh atau sebagian permintaan gagal, hasil sukses dan gagal ditampilkan, dan pendaftar yang masih memenuhi syarat tetap terpilih untuk dicoba lagi. Penolakan memerlukan konfirmasi.
 
 ## 2. Workshop Budaya (`/mitra/workshop`)
 

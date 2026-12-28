@@ -7,6 +7,7 @@ import {
   computeSessionAvailability,
   extractWorkshopMeta,
   formatRupiah,
+  hasExpiredWorkshopHold,
   isWarisanOrderId,
   isWithinAttendanceWindow,
   mapMidtransProviderStatus,
@@ -26,6 +27,23 @@ import {
   redactMidtransPayload,
   verifyMidtransWebhookSignature,
 } from "@/features/experiences/server/midtrans";
+
+describe("Workshop payment hold", () => {
+  it("expires unpaid holds at their deadline and preserves confirmed reservations", () => {
+    const deadline = "2026-12-28T11:50:00Z";
+    const now = Date.parse(deadline);
+    const pending = { status: "awaiting_payment", expires_at: deadline };
+
+    expect(hasExpiredWorkshopHold(pending, now - 1)).toBe(false);
+    expect(hasExpiredWorkshopHold(pending, now)).toBe(true);
+    expect(hasExpiredWorkshopHold({ ...pending, expires_at: null }, now)).toBe(
+      false,
+    );
+    expect(
+      hasExpiredWorkshopHold({ ...pending, status: "confirmed" }, now),
+    ).toBe(false);
+  });
+});
 
 describe("Workshop preview dataset integrity (Phase 7.9)", () => {
   it("validates 8 workshops (6 paid, 2 free), 16 sessions, and 125/250 capacities", () => {

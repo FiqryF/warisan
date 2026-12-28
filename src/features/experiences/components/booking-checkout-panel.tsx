@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { DiscoveryLink } from "@/components/shared/discovery-ui";
 import { PaymentModeNotice } from "./payment-mode-notice";
 import { Badge, Card } from "@/components/ui/surfaces";
 import {
@@ -334,6 +335,23 @@ export function BookingCheckoutPanel({
           </p>
         )}
 
+        {needsMidtransPayment && sandboxOnly && canStartPayment && (
+          <p className="text-sm text-muted-foreground">
+            Untuk menguji QRIS, buka checkout Midtrans di desktop, pilih QRIS
+            atau GoPay, lalu masukkan URL gambar QR ke{" "}
+            <a
+              href="https://simulator.sandbox.midtrans.com/v2/qris/index"
+              target="_blank"
+              rel="noreferrer"
+              className="ui-focus font-semibold text-primary underline"
+            >
+              Simulator QRIS Midtrans (tab baru)
+            </a>
+            . Setelah simulasi berhasil, kembali dan pilih Periksa Status
+            Pembayaran.
+          </p>
+        )}
+
         {statusMessage && (
           <output className="block rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-primary">
             {statusMessage}
@@ -423,24 +441,18 @@ export function BookingCheckoutPanel({
       </Card>
 
       <div className="flex flex-wrap gap-3 text-sm">
-        <Link
+        <DiscoveryLink
           href={`/workshop/${booking.workshop_slug}`}
-          className="ui-focus font-semibold text-primary underline"
+          variant="outline"
         >
           Kembali ke Detail Workshop
-        </Link>
-        <Link
-          href="/workshop"
-          className="ui-focus font-semibold text-primary underline"
-        >
+        </DiscoveryLink>
+        <DiscoveryLink href="/workshop" variant="outline">
           Katalog Workshop
-        </Link>
-        <Link
-          href="/aktivitas"
-          className="ui-focus font-semibold text-primary underline"
-        >
+        </DiscoveryLink>
+        <DiscoveryLink href="/aktivitas" variant="outline">
           Riwayat di Aktivitas Saya
-        </Link>
+        </DiscoveryLink>
       </div>
     </div>
   );

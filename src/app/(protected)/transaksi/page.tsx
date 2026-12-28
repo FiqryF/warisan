@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DiscoveryLink } from "@/components/shared/discovery-ui";
 import { CreditCard, Ticket } from "lucide-react";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
@@ -142,20 +143,14 @@ export default async function TransaksiPage({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-                <Link
-                  href={`/transaksi/${item.id}`}
-                  className="ui-focus inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline"
-                >
+                <DiscoveryLink href={`/transaksi/${item.id}`} variant="outline">
                   <span>Detail Transaksi</span>
-                </Link>
+                </DiscoveryLink>
                 {item.ticket && (
-                  <Link
-                    href={`/workshop/tiket/${item.ticket.id}`}
-                    className="ui-focus inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
-                  >
+                  <DiscoveryLink href={`/workshop/tiket/${item.ticket.id}`}>
                     <Ticket size={14} aria-hidden="true" />
                     <span>E-Tiket ({item.ticket.ticket_code})</span>
-                  </Link>
+                  </DiscoveryLink>
                 )}
               </div>
             </Card>

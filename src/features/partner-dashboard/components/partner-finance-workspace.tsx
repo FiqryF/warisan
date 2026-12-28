@@ -74,7 +74,9 @@ export function PartnerFinanceWorkspace({
       <dl aria-label="Ringkasan keuangan mitra" className="partner-kpi-grid">
         <div className="partner-kpi-card partner-kpi-card-hero">
           <dt className="partner-kpi-top">
-            <span className="partner-kpi-label">Saldo Mitra Tersedia</span>
+            <span className="partner-kpi-label">
+              Pendapatan Mitra Terkumpul
+            </span>
             <span className="partner-kpi-icon" aria-hidden="true">
               <Wallet size={17} />
             </span>
@@ -82,7 +84,9 @@ export function PartnerFinanceWorkspace({
           <dd className="partner-kpi-value">
             {formatRupiah(report.partner_balance)}
           </dd>
-          <dd className="partner-kpi-hint">Dana simulasi · Seluruh periode</dd>
+          <dd className="partner-kpi-hint">
+            Sebelum pencairan · Seluruh periode
+          </dd>
         </div>
         <div className="partner-kpi-card">
           <dt className="partner-kpi-top">
@@ -155,27 +159,13 @@ export function PartnerFinanceWorkspace({
             <span className="partner-kpi-icon" aria-hidden="true">
               <Info size={16} />
             </span>
-            <h2>Pencairan &amp; Pembagian Hasil</h2>
+            <h2>Pembagian Hasil</h2>
           </div>
           <p className="text-sm leading-relaxed text-muted-foreground">
             Setiap transaksi workshop yang terkonfirmasi dibagi otomatis antara
             bagian Mitra dan komisi platform sesuai tarif yang tercatat pada
             saat pembayaran.
           </p>
-          <div className="grid gap-2 rounded-lg border border-border bg-surface-warm/70 p-3.5 text-xs">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">
-                Status pencairan dana
-              </span>
-              <span className="partner-badge partner-badge-warning">
-                Belum aktif
-              </span>
-            </div>
-            <p className="leading-relaxed text-muted-foreground">
-              Pencairan otomatis ke rekening bank belum tersedia untuk saldo
-              simulasi saat ini.
-            </p>
-          </div>
           <div className="mt-auto flex items-center gap-2 text-xs text-muted-foreground">
             <ArrowDownRight
               size={14}

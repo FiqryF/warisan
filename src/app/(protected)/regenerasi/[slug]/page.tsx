@@ -1,6 +1,6 @@
 import { userCataloguePhoto } from "@/features/discovery/user-catalogue-photos";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { DiscoveryLink } from "@/components/shared/discovery-ui";
 import { DiscoveryPhoto } from "@/components/shared/discovery-ui";
 import { notFound } from "next/navigation";
 import {
@@ -317,12 +317,12 @@ export default async function RegenerationDetailPage({
                 </p>
               )}
               <div className="flex flex-wrap items-center gap-3">
-                <Link
+                <DiscoveryLink
                   href={`/pelaku-budaya/${program.mentor.partner_id}`}
-                  className="ui-focus inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary underline underline-offset-4"
+                  variant="outline"
                 >
                   Lihat Profil Pelaku Budaya
-                </Link>
+                </DiscoveryLink>
               </div>
             </Card>
 
@@ -338,12 +338,12 @@ export default async function RegenerationDetailPage({
                 <strong className="text-foreground">{priorityText}</strong>
               </p>
               <div>
-                <Link
+                <DiscoveryLink
                   href={`/arsip-budaya/${program.culture.slug}`}
-                  className="ui-focus inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary underline underline-offset-4"
+                  variant="outline"
                 >
                   Buka Catatan Arsip Budaya
-                </Link>
+                </DiscoveryLink>
               </div>
             </Card>
           </aside>

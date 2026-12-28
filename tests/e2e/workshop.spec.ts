@@ -164,6 +164,32 @@ test.describe
     await expect(
       page.getByRole("img", { name: /^QR Code e-tiket / }),
     ).toBeVisible();
+    const printableTicket = page.getByRole("article", {
+      name: "E-Tiket Workshop Budaya",
+    });
+    await expect(
+      printableTicket.getByRole("img", { name: "WARISAN" }),
+    ).toBeVisible();
+    await page.evaluate(() => {
+      window.print = () => {
+        document.body.dataset.ticketPrintRequested = "true";
+      };
+    });
+    const printButton = page.getByRole("button", { name: "Cetak tiket" });
+    await printButton.click();
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-ticket-print-requested",
+      "true",
+    );
+    await page.emulateMedia({ media: "print" });
+    await expect(printButton).toBeHidden();
+    await expect(
+      page.getByRole("navigation", { name: "Navigasi e-tiket" }),
+    ).toBeHidden();
+    await expect(
+      printableTicket.getByRole("img", { name: /^QR Code e-tiket / }),
+    ).toBeVisible();
+    await page.emulateMedia({ media: "screen" });
     await assertNoHorizontalOverflow(page);
     await assertAccessible(page);
     await page.screenshot({
@@ -251,6 +277,9 @@ test.describe
     // Reload checkout page so Order ID & Periksa Status button are visible
     await page.reload();
     await expect(page.getByText(orderId)).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Simulator QRIS Midtrans/ }),
+    ).toBeVisible();
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "09-checkout-midtrans-initialized.png"),
       fullPage: true,
@@ -289,14 +318,45 @@ test.describe
     };
 
     await reconcile("pending");
+    await page
+      .getByRole("button", { name: "Periksa Status Pembayaran" })
+      .click();
+    await expect(
+      page.getByRole("link", { name: /Buka E-Tiket & QR Code/ }),
+    ).toBeVisible();
     await reconcile("confirmed");
-    await reconcile("confirmed");
+    const notificationResponse = await page.request.get(
+      "/api/v1/notifications",
+    );
+    expect(notificationResponse.status()).toBe(200);
+    const { data: paymentNotifications } = await notificationResponse.json();
+    expect(
+      paymentNotifications.items.filter(
+        (item: { type: string; href: string }) =>
+          item.type === "payment_paid" &&
+          item.href === `/workshop/reservasi/${paidBookingId}`,
+      ),
+    ).toHaveLength(1);
     const paidBooking = await page.request.get(
       `/api/v1/bookings/${paidBookingId}`,
     );
     expect(paidBooking.status()).toBe(200);
     const paid = (await paidBooking.json()).data.booking;
+    expect(paid.transaction.payment_type).toBe("qris");
     expect(paid.ticket.ticket_code).toMatch(/^WRS-/);
+    const paidTicket = await page.request.get(
+      `/api/v1/tickets/${paid.ticket.id}`,
+    );
+    expect(paidTicket.status()).toBe(200);
+    expect((await paidTicket.json()).data.ticket.ticket_code).toBe(
+      paid.ticket.ticket_code,
+    );
+    await page.goto(`/workshop/tiket/${paid.ticket.id}`);
+    await expect(
+      page.getByRole("img", {
+        name: `QR Code e-tiket ${paid.ticket.ticket_code}`,
+      }),
+    ).toBeVisible();
 
     // 6. Aktivitas Saya & Cultural Archive integration checks
     await page.goto("/aktivitas");
@@ -357,6 +417,80 @@ test.describe
     await assertNoHorizontalOverflow(partnerPage);
     await assertAccessible(partnerPage);
 
+    await partnerPage.goto("/mitra/workshop");
+    const otherSession = angklungWorkshop.sessions.find(
+      (session: { id: string }) => session.id !== paid.session_id,
+    )!;
+    const calendar = partnerPage.getByRole("region", {
+      name: "Kalender sesi workshop",
+    });
+    await calendar.getByRole("button", { name: "Bulan berikutnya" }).click();
+    await expect(calendar.getByText("Maret 2027")).toBeVisible();
+    await calendar.getByRole("button", { name: "Bulan sebelumnya" }).click();
+    const dateLabel = new Intl.DateTimeFormat("id-ID", {
+      dateStyle: "full",
+      timeZone: "Asia/Jakarta",
+    });
+    const otherDay = calendar.getByRole("button", {
+      name: new RegExp(dateLabel.format(new Date(otherSession.starts_at))),
+    });
+    await otherDay.click();
+    await expect(
+      partnerPage.getByRole("button", { name: "Peserta bertiket (0)" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      partnerPage.getByText("Kedaluwarsa", { exact: true }),
+    ).toHaveCount(0);
+    await partnerPage
+      .getByRole("button", { name: "Reservasi lain (1)" })
+      .click();
+    await expect(
+      partnerPage.getByRole("row", { name: /Kedaluwarsa/ }),
+    ).toBeVisible();
+    const foreignTicket = await partnerPage.request.post(
+      "/api/v1/partner/workshops/checkin",
+      {
+        headers: { "Content-Type": "application/json", origin },
+        data: { session_id: otherSession.id, ticket_code: freeTicketCode },
+      },
+    );
+    expect(foreignTicket.status()).toBe(404);
+    expect((await foreignTicket.json()).error).not.toHaveProperty(
+      "suggested_session_id",
+    );
+
+    await partnerPage
+      .getByLabel("Kode tiket atau hasil pindai QR")
+      .fill(paid.ticket.ticket_code);
+    await partnerPage
+      .getByRole("button", { name: "Validasi & Catat Check-in" })
+      .click();
+    await expect(
+      partnerPage
+        .getByRole("status")
+        .filter({ hasText: /Tiket ini berlaku untuk/ }),
+    ).toContainText(angklungWorkshop.title);
+    await expect(otherDay).toHaveAttribute("aria-pressed", "true");
+    await partnerPage
+      .getByRole("button", { name: "Pindah ke sesi tiket" })
+      .click();
+    await expect(
+      calendar.getByRole("button", {
+        name: new RegExp(
+          dateLabel.format(new Date(angklungWorkshop.sessions[0].starts_at)),
+        ),
+      }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      partnerPage.getByRole("button", { name: "Peserta bertiket (1)" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      partnerPage.getByRole("row", {
+        name: new RegExp(paid.ticket.ticket_code),
+      }),
+    ).toContainText("Terkonfirmasi");
+
+    await partnerPage.goto("/mitra/transaksi");
     await reconcile("refunded");
     await reconcile("refunded");
     await partnerPage.reload();
@@ -416,6 +550,7 @@ test.describe
       },
     );
     expect(wrongPartnerCheckin.status()).toBe(403);
+
     await partnerCtx.close();
 
     // 8. Responsive mobile checks (390px & 320px)

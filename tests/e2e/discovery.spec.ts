@@ -470,6 +470,48 @@ test("public sections, legal links, mobile menu and language preview work", asyn
     preview.getByRole("button", { name: /Dengarkan pengucapan/ }),
   ).toBeVisible();
   await preview.getByRole("button", { name: "Sunda", exact: true }).click();
+
+  // A silent five-second WAV tests real browser playback without requiring local model weights.
+  const sampleRate = 8000;
+  const pcmBytes = sampleRate * 2 * 5;
+  const wave = Buffer.alloc(44 + pcmBytes);
+  wave.write("RIFF", 0);
+  wave.writeUInt32LE(wave.length - 8, 4);
+  wave.write("WAVEfmt ", 8);
+  wave.writeUInt32LE(16, 16);
+  wave.writeUInt16LE(1, 20);
+  wave.writeUInt16LE(1, 22);
+  wave.writeUInt32LE(sampleRate, 24);
+  wave.writeUInt32LE(sampleRate * 2, 28);
+  wave.writeUInt16LE(2, 32);
+  wave.writeUInt16LE(16, 34);
+  wave.write("data", 36);
+  wave.writeUInt32LE(pcmBytes, 40);
+
+  const pronunciationRoute =
+    /\/api\/v1\/lessons\/[^/]+\/pronunciation\?index=0&preview=1$/;
+  await page.route(pronunciationRoute, (route) =>
+    route.fulfill({ contentType: "audio/wav", body: wave }),
+  );
+  await preview.getByRole("button", { name: "Minang", exact: true }).click();
+  await preview
+    .getByRole("button", { name: "Dengarkan pengucapan Tarimo kasih" })
+    .click();
+  await expect
+    .poll(() =>
+      preview
+        .locator("audio")
+        .evaluate((element) =>
+          element instanceof HTMLAudioElement ? element.currentTime : 0,
+        ),
+    )
+    .toBeGreaterThan(0);
+  await preview
+    .getByRole("button", { name: "Hentikan pengucapan Tarimo kasih" })
+    .click();
+  await expect(preview.locator("audio")).toHaveJSProperty("paused", true);
+  await page.unroute(pronunciationRoute);
+  await preview.getByRole("button", { name: "Sunda", exact: true }).click();
   await page.setViewportSize({ width: 1440, height: 900 });
   await section.scrollIntoViewIfNeeded();
   await section.screenshot({

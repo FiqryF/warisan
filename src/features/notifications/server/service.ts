@@ -12,7 +12,7 @@ import {
 
 /**
  * Server-only idempotent notification creator.
- * Prevents duplicates by checking for an identical (user_id, type, title) created within the last 10 minutes.
+ * Reuses an identical notification created within the last 10 minutes.
  */
 export async function createSystemNotification(params: {
   userId: string;
@@ -33,6 +33,7 @@ export async function createSystemNotification(params: {
       .eq("user_id", params.userId)
       .eq("type", params.type)
       .eq("title", cleanTitle)
+      .eq("message", storedMessage)
       .gte("created_at", tenMinAgo)
       .limit(1)
       .maybeSingle();

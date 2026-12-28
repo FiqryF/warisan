@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DiscoveryLink } from "@/components/shared/discovery-ui";
 import { notFound } from "next/navigation";
 import { CheckCircle2, MapPin, Star } from "lucide-react";
 import { BackButton } from "@/components/ui/back-button";
@@ -122,12 +123,14 @@ export default async function PelakuBudayaDetailPage({
                       {prog.summary}
                     </p>
                   </div>
-                  <Link
-                    href={`/regenerasi/${prog.slug}`}
-                    className="ui-focus inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline"
-                  >
-                    <span>Buka Program Regenerasi</span>
-                  </Link>
+                  <div>
+                    <DiscoveryLink
+                      href={`/regenerasi/${prog.slug}`}
+                      variant="outline"
+                    >
+                      Buka Program Regenerasi
+                    </DiscoveryLink>
+                  </div>
                 </Card>
               ))}
             </div>
@@ -166,12 +169,14 @@ export default async function PelakuBudayaDetailPage({
                       {ws.summary}
                     </p>
                   </div>
-                  <Link
-                    href={`/workshop/${ws.slug}`}
-                    className="ui-focus inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline"
-                  >
-                    <span>Buka Katalog Workshop</span>
-                  </Link>
+                  <div>
+                    <DiscoveryLink
+                      href={`/workshop/${ws.slug}`}
+                      variant="outline"
+                    >
+                      Lihat Detail Workshop
+                    </DiscoveryLink>
+                  </div>
                 </Card>
               ))}
             </div>

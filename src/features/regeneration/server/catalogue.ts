@@ -843,7 +843,7 @@ export async function submitProgramApplicationForUser(
     .single();
   if (fetchErr) throw fetchErr;
 
-  void createSystemNotification({
+  await createSystemNotification({
     userId,
     type: "regeneration_applied",
     title: "Pendaftaran Program Regenerasi Diterima",
@@ -1245,10 +1245,10 @@ async function fetchPartnerWorkspaceDetails(
         : Promise.resolve({ data: [], error: null }),
     ]);
 
-  if (milestonesRes.error) throw milestonesRes.error;
-  if (progressRes.error) throw progressRes.error;
-  if (evalRes.error) throw evalRes.error;
-  if (skillsRes.error) throw skillsRes.error;
+  throwPartnerQueryError("program_milestones", milestonesRes.error);
+  throwPartnerQueryError("milestone_progress", progressRes.error);
+  throwPartnerQueryError("skill_evaluations", evalRes.error);
+  throwPartnerQueryError("skills", skillsRes.error);
 
   return {
     milestones: milestonesRes.data ?? [],
@@ -1259,13 +1259,24 @@ async function fetchPartnerWorkspaceDetails(
   };
 }
 
+function throwPartnerQueryError(
+  query: string,
+  error: { code: string; message: string } | null,
+) {
+  if (error) throw new Error(`${query} ${error.code}: ${error.message}`);
+}
+
 export async function listPartnerApplications(
   partnerClient: SupabaseClient<Database>,
   partnerProfileId: string,
 ) {
+  // The browser role intentionally cannot read partners.owner_id. Resolve the
+  // current partner with the server client, constrained to the authenticated
+  // profile ID, while keeping program/application reads under RLS.
+  const admin = createPrivilegedSupabaseClient();
   const [partnerRowRes, mentorAssignRes, programsRes, appsRes] =
     await Promise.all([
-      partnerClient
+      admin
         .from("partners")
         .select("id")
         .eq("owner_id", partnerProfileId)
@@ -1288,23 +1299,23 @@ export async function listPartnerApplications(
         .order("created_at", { ascending: false })
         .limit(200),
     ]);
-  if (partnerRowRes.error) throw partnerRowRes.error;
-  if (mentorAssignRes.error) throw mentorAssignRes.error;
-  if (programsRes.error) throw programsRes.error;
-  if (appsRes.error) throw appsRes.error;
+  throwPartnerQueryError("partners", partnerRowRes.error);
+  throwPartnerQueryError("program_mentors", mentorAssignRes.error);
+  throwPartnerQueryError("programs", programsRes.error);
+  throwPartnerQueryError("program_applications", appsRes.error);
 
   const ownedPartnerId = partnerRowRes.data?.id ?? null;
   const assignedPrograms = new Set(
     (mentorAssignRes.data ?? []).map((row) => row.program_id),
   );
-  const ownedPrograms = programsRes.data.filter(
+  const ownedPrograms = (programsRes.data ?? []).filter(
     (p) =>
       (ownedPartnerId !== null && p.partner_id === ownedPartnerId) ||
       assignedPrograms.has(p.id),
   );
 
   const ownedProgramIds = new Set(ownedPrograms.map((p) => p.id));
-  const relevantApps = appsRes.data.filter((a) =>
+  const relevantApps = (appsRes.data ?? []).filter((a) =>
     ownedProgramIds.has(a.program_id),
   );
 
@@ -1509,7 +1520,7 @@ export async function decideApplicationForPartner(
   if (input.decision === "accepted") decisionLabel = "diterima";
   else if (input.decision === "rejected")
     decisionLabel = "belum dapat diterima";
-  void createSystemNotification({
+  await createSystemNotification({
     userId: existing.user_id,
     type: "regeneration_decision",
     title: `Pembaruan Pendaftaran Program Regenerasi`,
@@ -1664,12 +1675,12 @@ async function maybeMarkApplicationCompleted(
     : currentStatus;
 }
 
-function notifyEvaluationOutcome(
+async function notifyEvaluationOutcome(
   userId: string,
   applicationId: string,
   completed: boolean,
 ) {
-  void createSystemNotification({
+  await createSystemNotification({
     userId,
     type: completed ? "regeneration_completed" : "regeneration_evaluated",
     title: completed
@@ -1786,7 +1797,7 @@ export async function recordEvaluationForMentor(
     Boolean(input.mark_completed && canComplete),
   );
 
-  notifyEvaluationOutcome(
+  await notifyEvaluationOutcome(
     app.user_id,
     app.id,
     finalApplicationStatus === "completed",

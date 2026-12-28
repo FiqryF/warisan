@@ -13,6 +13,10 @@ import {
 import { requirePageAccount } from "@/features/auth/server/account";
 import { readPartnerOverviewData } from "@/features/partner-dashboard/server/overview";
 import { readWorkshopRevenue } from "@/features/transactions/report";
+import {
+  readWithdrawalReport,
+  simulatedWithdrawalsEnabled,
+} from "@/features/transactions/withdrawal-report";
 import { APPLICATION_STATUS_LABELS } from "@/features/regeneration/engine";
 import { partnerRoutes } from "@/config/partner-navigation";
 import {
@@ -45,14 +49,18 @@ const applicationLabels = new Map<string, string>(
 
 export default async function PartnerDashboardHomePage() {
   const { profile } = await requirePageAccount("partner");
-  const [overview, revenueData] = await Promise.all([
+  const [overview, revenueData, withdrawals] = await Promise.all([
     readPartnerOverviewData(profile.id).catch(() => null),
     readWorkshopRevenue({ role: "partner", ownerId: profile.id }, {}).catch(
       () => null,
     ),
+    readWithdrawalReport(profile.id).catch(() => null),
   ]);
 
   const report = revenueData?.report ?? null;
+  const available = simulatedWithdrawalsEnabled()
+    ? withdrawals?.totals?.available
+    : report?.partner_balance;
 
   return (
     <main
@@ -96,7 +104,7 @@ export default async function PartnerDashboardHomePage() {
                 Saldo Tersedia (Dana simulasi)
               </span>
               <strong className="font-display text-2xl font-bold tracking-tight text-[#faf8f3] tabular-nums">
-                {formatRupiah(report?.partner_balance ?? "0")}
+                {available === undefined ? "—" : formatRupiah(available)}
               </strong>
             </div>
             <div className="grid gap-1">

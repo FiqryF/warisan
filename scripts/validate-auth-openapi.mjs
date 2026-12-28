@@ -31,9 +31,14 @@ const learning = await SwaggerParser.validate("docs/api/learning.openapi.yaml");
 const learningOps = Object.values(learning.paths).flatMap((path) =>
   Object.keys(path),
 );
-assert.equal(learningOps.length, 8);
+assert.equal(learningOps.length, 9);
+assert.ok(
+  learning.paths["/lessons/{id}/pronunciation"].get.responses["200"].content[
+    "audio/mpeg"
+  ],
+);
 process.stdout.write(
-  "OpenAPI 3.1: 8 validated Cultural Learning operations.\n",
+  "OpenAPI 3.1: 9 validated Cultural Learning operations.\n",
 );
 
 const regeneration = await SwaggerParser.validate(

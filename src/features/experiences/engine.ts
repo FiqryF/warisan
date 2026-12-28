@@ -360,6 +360,17 @@ export function isWithinAttendanceWindow(
   };
 }
 
+export function hasExpiredWorkshopHold(
+  booking: { status: string; expires_at: string | null },
+  nowMs: number,
+): boolean {
+  return (
+    (booking.status === "pending" || booking.status === "awaiting_payment") &&
+    booking.expires_at !== null &&
+    Date.parse(booking.expires_at) <= nowMs
+  );
+}
+
 export function formatBookingStatusLabel(status: BookingStatus): string {
   switch (status) {
     case "pending":

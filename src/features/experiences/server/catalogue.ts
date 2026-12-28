@@ -16,6 +16,8 @@ import {
   buildMidtransOrderId,
   computeSessionAvailability,
   extractWorkshopMeta,
+  formatWorkshopDateTime,
+  hasExpiredWorkshopHold,
   isWarisanOrderId,
   mapMidtransProviderStatus,
   verifyGrossAmountMatches,
@@ -196,6 +198,7 @@ export interface WorkshopServiceError {
     | "SERVICE_UNAVAILABLE";
   message: string;
   status: number;
+  suggested_session_id?: string;
 }
 
 export type WorkshopServiceResult<T> =
@@ -239,11 +242,7 @@ async function computeOccupiedSeatsBySession(
 
   const nowMs = Date.now();
   for (const row of data ?? []) {
-    const isUnpaidExpired =
-      (row.status === "pending" || row.status === "awaiting_payment") &&
-      row.expires_at !== null &&
-      Date.parse(row.expires_at) <= nowMs;
-    if (isUnpaidExpired) continue;
+    if (hasExpiredWorkshopHold(row, nowMs)) continue;
     occupied.set(
       row.session_id,
       (occupied.get(row.session_id) ?? 0) + Math.max(1, Number(row.quantity)),
@@ -969,12 +968,15 @@ export async function createWorkshopBookingForUser(
       bookingId,
     );
     if (refreshed) {
-      void createSystemNotification({
+      await createSystemNotification({
         userId,
         type: refreshed.ticket ? "ticket_issued" : "booking_created",
-        title: `Reservasi & E-Tiket "${refreshed.workshop_title}" Terbit`,
-        message:
-          "Reservasi workshop gratis Anda telah dikonfirmasi dan E-Tiket QR siap digunakan.",
+        title: refreshed.ticket
+          ? `Reservasi & E-Tiket "${refreshed.workshop_title}" Terbit`
+          : `Reservasi "${refreshed.workshop_title}" Terkonfirmasi`,
+        message: refreshed.ticket
+          ? "Reservasi workshop gratis Anda telah dikonfirmasi dan E-Tiket QR siap digunakan."
+          : "Reservasi workshop gratis Anda telah dikonfirmasi. E-Tiket belum tersedia.",
         href: refreshed.ticket
           ? `/workshop/tiket/${refreshed.ticket.id}`
           : `/workshop/reservasi/${refreshed.id}`,
@@ -983,7 +985,7 @@ export async function createWorkshopBookingForUser(
     }
   }
 
-  void createSystemNotification({
+  await createSystemNotification({
     userId,
     type: bookingView.is_free ? "booking_created" : "payment_pending",
     title: bookingView.is_free
@@ -1211,14 +1213,14 @@ export async function initializeWorkshopPaymentForUser(params: {
   }
 }
 
-function notifyPaymentReconciliation(
+async function notifyPaymentReconciliation(
   userId: string,
   bookingId: string,
   orderId: string,
   internalTxStatus: string,
 ) {
   if (internalTxStatus === "confirmed") {
-    void createSystemNotification({
+    await createSystemNotification({
       userId,
       type: "payment_paid",
       title: "Pembayaran Workshop Berhasil & E-Tiket Terbit",
@@ -1228,7 +1230,7 @@ function notifyPaymentReconciliation(
     return;
   }
   if (internalTxStatus === "expired") {
-    void createSystemNotification({
+    await createSystemNotification({
       userId,
       type: "payment_expired",
       title: "Batas Waktu Pembayaran Workshop Berakhir",
@@ -1238,7 +1240,7 @@ function notifyPaymentReconciliation(
     return;
   }
   if (internalTxStatus === "failed" || internalTxStatus === "cancelled") {
-    void createSystemNotification({
+    await createSystemNotification({
       userId,
       type: "payment_failed",
       title: "Pembayaran Workshop Tidak Berhasil",
@@ -1360,7 +1362,7 @@ async function reconcileOrderWithMidtransStatus(
   const result = rpcResult?.[0];
   if (rpcError || !result) return null;
 
-  notifyPaymentReconciliation(
+  await notifyPaymentReconciliation(
     bookingRow.user_id,
     bookingRow.id,
     orderId,
@@ -1662,14 +1664,22 @@ export async function readWorkshopTicketForUser(
   participantName: string,
   ticketId: string,
 ): Promise<WorkshopServiceResult<TicketDetailView>> {
-  const { data: ticketRow } = await userClient
+  const { data: ticketRow, error } = await userClient
     .from("workshop_tickets")
-    .select(
-      "id, booking_id, user_id, ticket_code, qr_token_hash, status, issued_at, checked_in_at",
-    )
+    .select("id, booking_id, ticket_code, status, issued_at, checked_in_at")
     .eq("id", ticketId)
     .eq("user_id", userId)
     .maybeSingle();
+
+  if (error) {
+    return {
+      ok: false,
+      code: "SERVICE_UNAVAILABLE",
+      message:
+        "E-tiket belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.",
+      status: 503,
+    };
+  }
 
   if (!ticketRow) {
     return {
@@ -1758,7 +1768,7 @@ export async function listPartnerWorkshopSessions(
 
   const { data: bookings } = await admin
     .from("bookings")
-    .select("id, session_id, user_id, status")
+    .select("id, session_id, user_id, status, expires_at")
     .in("session_id", sessionIds)
     .order("created_at", { ascending: false });
 
@@ -1776,13 +1786,13 @@ export async function listPartnerWorkshopSessions(
           .select("booking_id, status, created_at")
           .in("booking_id", bookingIds)
           .order("created_at", { ascending: false })
-      : Promise.resolve({ data: [] }),
+      : Promise.resolve({ data: [], error: null }),
     bookingIds.length > 0
       ? admin
           .from("workshop_tickets")
           .select("id, booking_id, ticket_code, status, checked_in_at")
           .in("booking_id", bookingIds)
-      : Promise.resolve({ data: [] }),
+      : Promise.resolve({ data: [], error: null }),
   ]);
 
   const profileNames = new Map(
@@ -1801,17 +1811,28 @@ export async function listPartnerWorkshopSessions(
     (ticketsRes.data ?? []).map((t) => [t.booking_id, t]),
   );
 
+  const nowMs = Date.now();
   const views: PartnerWorkshopSessionView[] = [];
   for (const w of owned) {
     for (const s of w.sessions) {
       const sessionBookings = bookingRows.filter((b) => b.session_id === s.id);
       const participants = sessionBookings.map((b) => {
         const ticket = ticketMap.get(b.id) ?? null;
+        const paymentStatus = txStatusMap.get(b.id) ?? null;
+        const holdExpired =
+          !txRes.error &&
+          !ticketsRes.error &&
+          !ticket &&
+          (paymentStatus === null || paymentStatus === "pending") &&
+          hasExpiredWorkshopHold(b, nowMs);
+        const bookingStatus: BookingStatus = holdExpired
+          ? "expired"
+          : (b.status as BookingStatus);
         return {
           booking_id: b.id,
           participant_name: profileNames.get(b.user_id) ?? "Peserta WARISAN",
-          booking_status: b.status as BookingStatus,
-          payment_status: txStatusMap.get(b.id) ?? null,
+          booking_status: bookingStatus,
+          payment_status: paymentStatus,
           ticket_id: ticket?.id ?? null,
           ticket_code: ticket?.ticket_code ?? null,
           ticket_status: (ticket?.status as TicketStatus | undefined) ?? null,
@@ -1851,14 +1872,6 @@ export async function listPartnerWorkshopSessions(
 }
 
 function mapCheckinOutcomeToError(outcome: string): WorkshopServiceError {
-  if (outcome === "wrong_session") {
-    return {
-      ok: false,
-      code: "TICKET_WRONG_SESSION",
-      message: "Tiket ini tidak terdaftar untuk sesi workshop yang dipilih.",
-      status: 409,
-    };
-  }
   if (outcome === "already_used") {
     return {
       ok: false,
@@ -1961,6 +1974,28 @@ export async function checkinPartnerWorkshopTicket(
   }
 
   const row = Array.isArray(data) ? data[0] : data;
+  if (row?.outcome === "wrong_session" && row.ticket_id) {
+    const { data: ticket } = await admin
+      .from("workshop_tickets")
+      .select(
+        "session:program_sessions!inner(id, starts_at, program:programs!inner(title, type, partner:partners!inner(owner_id, status)))",
+      )
+      .eq("id", row.ticket_id)
+      .eq("session.program.type", "experience")
+      .eq("session.program.partner.owner_id", partnerUserId)
+      .eq("session.program.partner.status", "verified")
+      .maybeSingle();
+
+    if (ticket) {
+      return {
+        ok: false,
+        code: "TICKET_WRONG_SESSION",
+        message: `Tiket ini berlaku untuk ${ticket.session.program.title}, ${formatWorkshopDateTime(ticket.session.starts_at)}.`,
+        status: 409,
+        suggested_session_id: ticket.session.id,
+      };
+    }
+  }
   if (row?.outcome !== "checked_in") {
     return mapCheckinOutcomeToError(row?.outcome ?? "invalid_ticket");
   }

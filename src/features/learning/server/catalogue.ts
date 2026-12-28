@@ -293,6 +293,7 @@ export const readPublicLandingLanguages = cache(async () => {
               ...buildSampleOptions(v2.meaning.replace(/\?$/u, ""), 1),
             };
       items.push({
+        lessonId: firstLesson.id,
         slug: course.language.slug,
         label: course.language.name.replace(/^Bahasa\s+/u, ""),
         lang: course.language.code,

@@ -280,6 +280,7 @@ export type ExerciseGradeResult = {
 };
 
 export type PublicLandingLanguageItem = {
+  lessonId: string;
   slug: string;
   label: string;
   lang: string;

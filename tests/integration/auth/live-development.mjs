@@ -496,6 +496,10 @@ try {
           res.request().method() === "POST",
       );
       await page.getByRole("button", { name: "Keluar", exact: true }).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Ya, Keluar" })
+        .click();
       assert.equal((await logoutResponse).status(), 204);
       await expect(page).toHaveURL(origin + "/");
       await page.goto(origin + destination);

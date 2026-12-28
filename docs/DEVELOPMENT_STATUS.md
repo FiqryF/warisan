@@ -1,5 +1,21 @@
 # Status pengembangan WARISAN
 
+Pencairan saldo simulasi tersedia di transaksi Mitra dan Admin untuk Supabase Development. Saldo tersedia menahan nominal pengajuan, persetujuan mencatat pencairan, dan penolakan melepas saldo. Keputusan Admin memerlukan kata sandi dan tercatat di riwayat.
+
+Antrean pencairan Admin menampilkan nama Mitra, nominal, tanggal, dan status dalam baris ringkas. Keputusan ditinjau dalam dialog dengan ringkasan pengajuan.
+
+Halaman Mitra menjelaskan saat saldo pencairan Rp0 dan menampilkan formulir setelah saldo tersedia. Dua pembayaran lama milik Pengrajin Batik dicatat satu kali setelah verifikasi status Midtrans Sandbox dan persetujuan pemilik. Pencatatan menambah Rp270.000 ke saldo Mitra dan Rp30.000 ke komisi WARISAN. [Pembagian pendapatan](REVENUE_SHARING.md)
+
+Daftar Seleksi, Milestone & Evaluasi Mitra memakai baris ringkas dengan motivasi yang dapat dibuka. Pendaftar yang masih menunggu bisa dipilih satu per satu atau sekaligus dari hasil filter untuk diterima atau ditolak. Kuota dan wewenang diperiksa untuk setiap keputusan.
+
+E-tiket Workshop memakai logo dan warna WARISAN, detail peserta serta sesi, dan bagian QR berperforasi. Tombol Cetak tiket membuka dialog cetak browser dengan tata letak A4, termasuk opsi simpan PDF. Aksi navigasi di alur reservasi, aktivitas, transaksi, serta kartu terkait memakai komponen tautan yang sama.
+
+Verifikasi langsung di Supabase Development berhasil membuka tiket Workshop yang sudah terbit dari Aktivitas Saya dan menampilkan QR. Checkout Sandbox menautkan Simulator QRIS Midtrans. Alamat webhook yang gagal diresolusi diganti melalui relay khusus webhook. Uji langsung QRIS Sandbox menerima dua webhook HTTP 200 dan mengonfirmasi transaksi serta menerbitkan tiket QR secara otomatis. Akun dan reservasi sintetis dibersihkan. [Integrasi dan hasil uji](architecture/MIDTRANS_PAYMENT_INTEGRATION.md)
+
+Halaman e-tiket Workshop dan API tiket memakai proyeksi kolom yang diizinkan untuk peserta. Sebelumnya, permintaan kolom privat `qr_token_hash` ditolak Supabase dan ditampilkan sebagai 404 meskipun tiket sudah terbit. Kepemilikan tiket tetap diperiksa menggunakan sesi peserta dan RLS.
+
+Integrasi speaker Landing Page dan pelajaran memakai ElevenLabs `eleven_v4` dengan Voice Design, teks Supabase, dan cache MP3 di bucket privat. Uji langsung Development berhasil untuk Sunda, Jawa, Bali, dan Minang; route MP3 memberi HTTP 200 dan replay mengembalikan audio cache yang sama. Minang memakai petunjuk bahasa Indonesia karena belum tercantum sebagai bahasa tersendiri; aksen Minang belum terverifikasi.
+
 Halaman Masuk dan Daftar menampilkan status yang jelas saat origin Dev Tunnel berbeda dari origin OAuth yang dikonfigurasi. Pengujian Google melalui tunnel memakai origin HTTPS dan callback Supabase Development yang terdaftar.
 
 Latar utama Landing Page serta halaman User, Mitra, dan Admin menggunakan putih. Kartu tahapan Regenerasi memakai latar putih dan garis tepi untuk menandai setiap langkah. Navigasi, konten budaya, dan indikator status memakai warna sesuai konteks.
@@ -34,39 +50,43 @@ Peta di Beranda User dan `/arsip-budaya/peta` memakai kanvas, penanda, dan kartu
 
 Halaman autentikasi memakai identitas visual landing page dan beranda melalui judul Fraunces, teks Plus Jakarta Sans, kanvas gading, serta panel foto bernuansa hijau hutan. Gaya bersama mencakup masuk, pendaftaran, verifikasi email, pemulihan kata sandi, pelengkapan pendaftaran dan akses ditolak.
 
-Phase 7.15 sedang berjalan pada beranda desktop User mulai 1024 px. Rute /beranda memakai foto utama selebar layar, navigasi transparan yang berubah menjadi gading saat digulir, serta Fraunces dan Plus Jakarta Sans lokal. Tombol W membuka menu samping. Pencarian menyaring rekomendasi dari katalog terbit dan Enter membuka pencarian lengkap. Lokasi dihitung di browser setelah persetujuan pengguna.
+Penyempurnaan beranda desktop User pada Phase 7.15 berlaku mulai 1024 px. Rute /beranda memakai foto utama selebar layar, navigasi transparan yang berubah menjadi gading saat digulir, serta Fraunces dan Plus Jakarta Sans lokal. Tombol W membuka menu samping. Pencarian menyaring rekomendasi dari katalog terbit dan Enter membuka pencarian lengkap. Lokasi dihitung di browser setelah persetujuan pengguna.
+
+Audit halaman `/mitra/regenerasi` menemukan SQLSTATE `42501` pada lookup `partners`: query memakai `owner_id` sebagai filter, sedangkan role sesi hanya mendapat izin baca kolom publik dan tidak boleh membaca `owner_id`. Lookup partner kini dilakukan oleh klien server berhak minimum dengan filter wajib `owner_id = profile.id`; query program dan data peserta tetap berjalan melalui klien sesi dan RLS. Uji langsung endpoint dan halaman Mitra Development berhasil memuat empat program dan satu pendaftaran.
 
 Halaman User memakai judul Fraunces, teks Plus Jakarta Sans, serta palet gading dan hijau hutan dalam navigasi, katalog, halaman detail dan ruang pribadi. Studio Bahasa WARISAN memakai palet nila, gading dan terakota untuk katalog, jalur kursus, ruang pelajaran, latihan dan pratinjau beranda. Jalur kursus mengelompokkan pelajaran menurut unit dan menandai status tiap pelajaran. Pratinjau beranda menghubungkan pengguna ke pelajaran berikutnya dan menyediakan latihan singkat tanpa mengubah XP akun.
 
 Phase 7.14.1 **COMPLETED — PASS** pada 22 Desember 2026 dengan 163 tes Vitest, 60 tes Playwright, 115 operasi OpenAPI dan verifikasi sesi live. Fase ini menambahkan [batas idle](architecture/SESSION_MANAGEMENT.md) untuk ketiga peran. Migrasi Development diterapkan setelah persetujuan pemilik. [Hasil dan batas verifikasi](architecture/SESSION_SECURITY_TEST_REPORT.md).
 
-| Subfase | Lingkup                                | Status      |
-| ------- | -------------------------------------- | ----------- |
-| 7.1     | Project Initialization                 | COMPLETED   |
-| 7.2     | Database & Infrastructure              | COMPLETED   |
-| 7.3     | Authentication & Authorization         | COMPLETED   |
-| 7.3.11  | Google OAuth Integration               | COMPLETED   |
-| 7.4     | Frontend Foundation                    | COMPLETED   |
-| 7.5     | Landing Page & User Homepage           | COMPLETED   |
-| 7.6     | Cultural Exploration & GIS             | COMPLETED   |
-| 7.7     | Cultural Learning                      | COMPLETED   |
-| 7.8     | Cultural Regeneration                  | COMPLETED   |
-| 7.9     | Tourism & Workshop                     | COMPLETED   |
-| 7.10    | Skill Portfolio                        | COMPLETED   |
-| 7.11    | Cultural AI Assistant                  | COMPLETED   |
-| 7.11.1  | AI Enhancement & Web-Augmented RAG     | COMPLETED   |
-| 7.12    | Supporting Features                    | COMPLETED   |
-| 7.13    | Partner Dashboard                      | COMPLETED   |
-| 7.14    | Admin Dashboard                        | COMPLETED   |
-| 7.14.1  | Session Security & Automatic Logout    | COMPLETED   |
-| 7.15    | UI/UX Refinement & Visual Finalization | IN PROGRESS |
-| 7.16    | System Integration & Finalization      | NOT STARTED |
+| Subfase | Lingkup                                | Status    |
+| ------- | -------------------------------------- | --------- |
+| 7.1     | Project Initialization                 | COMPLETED |
+| 7.2     | Database & Infrastructure              | COMPLETED |
+| 7.3     | Authentication & Authorization         | COMPLETED |
+| 7.3.11  | Google OAuth Integration               | COMPLETED |
+| 7.4     | Frontend Foundation                    | COMPLETED |
+| 7.5     | Landing Page & User Homepage           | COMPLETED |
+| 7.6     | Cultural Exploration & GIS             | COMPLETED |
+| 7.7     | Cultural Learning                      | COMPLETED |
+| 7.8     | Cultural Regeneration                  | COMPLETED |
+| 7.9     | Tourism & Workshop                     | COMPLETED |
+| 7.10    | Skill Portfolio                        | COMPLETED |
+| 7.11    | Cultural AI Assistant                  | COMPLETED |
+| 7.11.1  | AI Enhancement & Web-Augmented RAG     | COMPLETED |
+| 7.12    | Supporting Features                    | COMPLETED |
+| 7.13    | Partner Dashboard                      | COMPLETED |
+| 7.14    | Admin Dashboard                        | COMPLETED |
+| 7.14.1  | Session Security & Automatic Logout    | COMPLETED |
+| 7.15    | UI/UX Refinement & Visual Finalization | COMPLETED |
+| 7.16    | System Integration & Finalization      | BLOCKED   |
+
+Pemilik menyetujui penutupan Phase 7.15 serta Phase 7.16.5 (Data Budaya & Peta) dan Phase 7.16.6 (Asisten Budaya AI). Audit Phase 7.16 menemukan bahwa CAPTCHA berbasis risiko masih memerlukan konfigurasi provider dan verifikasi. Lihat [laporan integrasi](architecture/SYSTEM_INTEGRATION_FINAL_REPORT.md).
 
 Status yang digunakan ialah NOT STARTED, IN PROGRESS, COMPLETED, dan BLOCKED. Status COMPLETED diberikan setelah kriteria penerimaan dan quality gate fase lulus.
 
 Mulai Phase 7.6, pemilik menyetujui pengembangan dengan prioritas fungsi, ketepatan data, keamanan, dan pengujian. Implementasi memakai sistem desain WARISAN serta tetap menyediakan keadaan memuat, kosong, gagal, dan berhasil. Sesuai revisi resmi roadmap [DD-019](architecture/DESIGN_DECISIONS.md#dd-019), penyempurnaan UI/UX & finalisasi visual dijadwalkan pada **Phase 7.15**, diikuti integrasi sistem akhir & finalisasi teknis pada **Phase 7.16**.
 
-Phase 7.14 (**Admin Dashboard — Tata Kelola, Verifikasi Mitra, Moderasi Konten, Pengawasan Transaksi Sandbox & Manajemen AI Knowledge Base**) ditutup dengan quality gate development **COMPLETED — PASS** pada **19 Desember 2026 WIB**. Seluruh 12 kelompok pekerjaan administratif (`7.14.1`–`7.14.12`) memakai 100% skema, constraint, trigger, kebijakan RLS, dan bucket Storage existing tanpa migrasi database baru (tetap **37 tabel**, **59 FK internal**, **69 kebijakan RLS**, **12 bucket Storage**, **14 migrasi**). Implementasi mencakup shell & navigasi berbasis rute khusus Administrator (`/admin`, `/admin/pengguna`, `/admin/mitra`, `/admin/budaya`, `/admin/pembelajaran`, `/admin/kegiatan`, `/admin/kompetensi`, `/admin/ulasan`, `/admin/transaksi`, `/admin/knowledge-base`, `/admin/ai-monitoring`, `/admin/statistik`, `/admin/audit-logs`, `/admin/pengaturan`) dengan sidebar desktop serta bottom navigation mobile terisolasi (`Navigasi admin mobile`), proteksi penuh `requirePageAccount("admin")` + `requireAdminApi()`, reautentikasi kata sandi Admin (tanpa 2FA/MFA) untuk tindakan sensitif, perlindungan anti-self-lockout, last-active-Admin, dan akun Admin resmi `warisanusantaralch@gmail.com`, Signed URL privat 60 detik dari `partner-documents` dengan keputusan verifikasi mitra atomik (`reviewer_id` & `reviewed_at` sesuai `partner_verifications_check`), moderasi Arsip Budaya, Materi Pembelajaran, Program Regenerasi, dan Workshop melalui sesi Admin terautentikasi (`ctx.client` -> RLS `admin_moderation` / `program_owner_edit` + trigger `guard_publication`), pengawasan evaluasi & validasi kompetensi, moderasi status ulasan tanpa mengubah teks pengguna, pengawasan transaksi baca-saja dengan banner transparansi Midtrans Snap Sandbox (`Rp0` komisi development, tanpa bypass pembayaran/payout/refund), pengelolaan AI Knowledge Base (validasi URL HTTPS anti-SSRF, kontrol `rights_metadata.ai_allowed`, re-ingestion embedding Gemini 768 dimensi via `warisan_replace_knowledge_chunks`) serta AI Monitoring berbasis metadata tanpa riwayat chat permanen, statistik platform lintas periode, audit logs append-only, dan pengaturan platform baca-saja tanpa kebocoran rahasia. Kontrak OpenAPI 3.1 bertambah 22 operasi pada `docs/api/admin.openapi.yaml` (total **113 operasi tervalidasi**). Seluruh quality gate lokal dan verifikasi live Supabase Cloud Development lulus penuh: Prettier, ESLint (`0` error/peringatan), TypeScript strict, **162/162** Vitest (`24/24` file), `next build`, **55/55** Playwright Chromium (termasuk `admin-dashboard.spec.ts` dengan guard 401/403, 14 rute Admin, Axe WCAG 2.2 AA `0` pelanggaran, responsif `390px` & `1440px`, 7 tangkapan layar bukti, serta 54/54 regresi eksisting), dan `scripts/verify-admin-dashboard-live.mjs` (**4/4 PASS**, 0 sisa fixture). Phase 7.15 (**UI/UX Refinement & Visual Finalization**) berstatus **READY** dan tetap **NOT STARTED**. [Implementasi](architecture/ADMIN_DASHBOARD_IMPLEMENTATION.md) · [Otorisasi Admin](architecture/ADMIN_AUTHORIZATION_MATRIX.md) · [Verifikasi Mitra](architecture/PARTNER_VERIFICATION_WORKFLOW.md) · [Kebijakan Moderasi](architecture/CONTENT_MODERATION_POLICY.md) · [Pengawasan Transaksi](architecture/ADMIN_TRANSACTION_MONITORING.md) · [AI Knowledge Management](architecture/AI_KNOWLEDGE_MANAGEMENT.md) · [Kebijakan Audit](architecture/ADMIN_AUDIT_POLICY.md) · [Laporan Pengujian](architecture/ADMIN_DASHBOARD_TEST_REPORT.md)
+Phase 7.14 (**Admin Dashboard — Tata Kelola, Verifikasi Mitra, Moderasi Konten, Pengawasan Transaksi Sandbox & Manajemen AI Knowledge Base**) ditutup dengan quality gate development **COMPLETED — PASS** pada **19 Desember 2026 WIB**. Seluruh 12 kelompok pekerjaan administratif (`7.14.1`–`7.14.12`) memakai 100% skema, constraint, trigger, kebijakan RLS, dan bucket Storage existing tanpa migrasi database baru (tetap **37 tabel**, **59 FK internal**, **69 kebijakan RLS**, **12 bucket Storage**, **14 migrasi**). Implementasi mencakup shell & navigasi berbasis rute khusus Administrator (`/admin`, `/admin/pengguna`, `/admin/mitra`, `/admin/budaya`, `/admin/pembelajaran`, `/admin/kegiatan`, `/admin/kompetensi`, `/admin/ulasan`, `/admin/transaksi`, `/admin/knowledge-base`, `/admin/ai-monitoring`, `/admin/statistik`, `/admin/audit-logs`, `/admin/pengaturan`) dengan sidebar desktop serta bottom navigation mobile terisolasi (`Navigasi admin mobile`), proteksi penuh `requirePageAccount("admin")` + `requireAdminApi()`, reautentikasi kata sandi Admin (tanpa 2FA/MFA) untuk tindakan sensitif, perlindungan anti-self-lockout, last-active-Admin, dan akun Admin resmi `warisanusantaralch@gmail.com`, Signed URL privat 60 detik dari `partner-documents` dengan keputusan verifikasi mitra atomik (`reviewer_id` & `reviewed_at` sesuai `partner_verifications_check`), moderasi Arsip Budaya, Materi Pembelajaran, Program Regenerasi, dan Workshop melalui sesi Admin terautentikasi (`ctx.client` -> RLS `admin_moderation` / `program_owner_edit` + trigger `guard_publication`), pengawasan evaluasi & validasi kompetensi, moderasi status ulasan tanpa mengubah teks pengguna, pengawasan transaksi baca-saja dengan banner transparansi Midtrans Snap Sandbox (`Rp0` komisi development, tanpa bypass pembayaran/payout/refund), pengelolaan AI Knowledge Base (validasi URL HTTPS anti-SSRF, kontrol `rights_metadata.ai_allowed`, re-ingestion embedding Gemini 768 dimensi via `warisan_replace_knowledge_chunks`) serta AI Monitoring berbasis metadata tanpa riwayat chat permanen, statistik platform lintas periode, audit logs append-only, dan pengaturan platform baca-saja tanpa kebocoran rahasia. Kontrak OpenAPI 3.1 bertambah 22 operasi pada `docs/api/admin.openapi.yaml` (total **113 operasi tervalidasi**). Seluruh quality gate lokal dan verifikasi live Supabase Cloud Development lulus penuh: Prettier, ESLint (`0` error/peringatan), TypeScript strict, **162/162** Vitest (`24/24` file), `next build`, **55/55** Playwright Chromium (termasuk `admin-dashboard.spec.ts` dengan guard 401/403, 14 rute Admin, Axe WCAG 2.2 AA `0` pelanggaran, responsif `390px` & `1440px`, 7 tangkapan layar bukti, serta 54/54 regresi eksisting), dan `scripts/verify-admin-dashboard-live.mjs` (**4/4 PASS**, 0 sisa fixture). Pada penutupan Phase 7.14, Phase 7.15 berstatus **READY**. [Implementasi](architecture/ADMIN_DASHBOARD_IMPLEMENTATION.md) · [Otorisasi Admin](architecture/ADMIN_AUTHORIZATION_MATRIX.md) · [Verifikasi Mitra](architecture/PARTNER_VERIFICATION_WORKFLOW.md) · [Kebijakan Moderasi](architecture/CONTENT_MODERATION_POLICY.md) · [Pengawasan Transaksi](architecture/ADMIN_TRANSACTION_MONITORING.md) · [AI Knowledge Management](architecture/AI_KNOWLEDGE_MANAGEMENT.md) · [Kebijakan Audit](architecture/ADMIN_AUDIT_POLICY.md) · [Laporan Pengujian](architecture/ADMIN_DASHBOARD_TEST_REPORT.md)
 
 Phase 7.12 (**Supporting Features — Profil Saya, Profil Pelaku Budaya, Pencarian Global, Koleksi Saya, Ulasan & Penilaian, Sistem Notifikasi, Riwayat Transaksi**) ditutup dengan quality gate development **COMPLETED — PASS** pada **19 Desember 2026 WIB**. Seluruh tujuh kelompok fitur memanfaatkan 100% skema, constraint, indeks unik parsial, kebijakan RLS, dan bucket Storage existing tanpa migrasi database baru (tetap **37 tabel**, **59 FK internal**, **69 kebijakan RLS**, **12 bucket Storage**, **14 migrasi**). Implementasi mencakup pembaruan profil + unggah/hapus avatar tervalidasi magic bytes (`avatars-public` ≤ 2 MB) + pengajuan Mitra Budaya berstatus `pending` tanpa promosi mandiri (`partner-documents` ≤ 5 MB) pada `/profil`, direktori dan detail publik pelaku budaya `verified` tanpa kebocoran data privat pada `/pelaku-budaya` dan `/pelaku-budaya/[id]`, pencarian global lintas fitur pada `/pencarian`, koleksi tersimpan idempoten pada `/tersimpan` dan tombol `<BookmarkButton />` di halaman detail Budaya/Regenerasi/Workshop, ulasan & penilaian terverifikasi `completed`-only dengan moderasi `pending` dan agregasi khusus `published` pada `/workshop/[slug]`, notifikasi in-app server-only idempoten pada `/notifikasi` dan `<NotificationBellMenu />` topbar yang terhubung pada peristiwa nyata Regenerasi, Workshop/Midtrans, Pengajuan Mitra, dan Ulasan (pengingat terjadwal cron & email transaksional non-auth didokumentasikan secara transparan), serta riwayat transaksi terisolasi pemilik pada `/transaksi` dan `/transaksi/[id]` yang terhubung ke E-Tiket QR. Kontrak OpenAPI 3.1 bertambah 18 operasi pada `docs/api/supporting-features.openapi.yaml` (total **74 operasi tervalidasi**). Seluruh quality gate lokal dan verifikasi live Supabase Cloud Development lulus penuh: Prettier, ESLint (`0` peringatan), TypeScript strict, **143/143** Vitest (`20/20` file), `next build`, **53/53** Playwright Chromium (termasuk `supporting-features.spec.ts` dengan Axe WCAG 2.2 AA `0` pelanggaran, responsif `390px` & `1440px`, dan 9 tangkapan layar bukti), serta `scripts/verify-supporting-live.mjs` (**6/6 PASS**, 0 sisa fixture). Phase 7.13 (**Partner Dashboard**) berstatus **READY** dan tetap **NOT STARTED**. [Implementasi](architecture/SUPPORTING_FEATURES_IMPLEMENTATION.md) · [Kebijakan Profil & Mitra](architecture/PROFILE_POLICY.md) · [Pencarian Global](architecture/SEARCH_IMPLEMENTATION.md) · [Kebijakan Ulasan](architecture/REVIEW_POLICY.md) · [Notifikasi](architecture/NOTIFICATION_IMPLEMENTATION.md) · [Riwayat Transaksi](architecture/TRANSACTION_HISTORY_IMPLEMENTATION.md) · [Laporan Pengujian](architecture/SUPPORTING_FEATURES_TEST_REPORT.md)
 
@@ -173,6 +193,14 @@ Bagian Mitra Budaya memakai latar hijau dengan gradasi ke latar putih di atas da
 Tipografi landing memakai skala yang sama untuk judul bagian dan skala tersendiri untuk judul kartu. Plus Jakarta Sans digunakan pada judul dan tombol, Inter pada teks pengantar, serta Sometype Mono pada nomor dan informasi ringkas.
 
 Bagian Bahasa Daerah dan Mitra Budaya langsung dimulai dengan judul utama.
+
+### Check-in workshop Mitra
+
+Audit Development mengonfirmasi bahwa dua reservasi pada jadwal berbeda dapat memiliki status pembayaran berbeda. Saat tiket dimasukkan pada sesi yang salah, panel check-in menunjukkan jadwal yang sesuai dan menawarkan perpindahan sesi jika tiket berasal dari workshop milik Mitra tersebut. Check-in tetap memerlukan validasi untuk sesi yang dipilih.
+
+Daftar peserta Mitra membuka kelompok Peserta bertiket secara default. Kelompok Reservasi lain menampilkan reservasi tanpa tiket sebagai Kedaluwarsa saat batas pembayaran sudah lewat dan transaksi masih menunggu atau belum dibuat. Status ini dihitung saat membaca daftar peserta. Rekonsiliasi pembayaran tetap mengikuti alur Midtrans.
+
+Pemilihan sesi check-in memakai kalender bulanan dalam WIB. Tanggal dengan jadwal dapat dipilih, dan seluruh sesi pada tanggal terpilih ditampilkan beserta jam dan jumlah kehadiran.
 
 ## Pekerjaan terjadwal
 

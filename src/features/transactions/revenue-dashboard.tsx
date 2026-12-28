@@ -1,6 +1,7 @@
 import { PaymentModeNotice } from "@/features/experiences/components/payment-mode-notice";
 import { getPublicMidtransClientConfig } from "@/features/experiences/server/midtrans";
 import { paymentStatuses, type RevenueReport } from "./report";
+import type { ReactNode } from "react";
 
 const integer = new Intl.NumberFormat("id-ID");
 const percentage = new Intl.NumberFormat("id-ID", {
@@ -111,11 +112,13 @@ export function WorkshopRevenueDashboard({
   report,
   period,
   status,
+  withdrawals,
 }: {
   admin?: boolean;
   report: RevenueReport | null;
   period: string;
   status: string;
+  withdrawals?: ReactNode;
 }) {
   const metrics = report
     ? [
@@ -164,6 +167,8 @@ export function WorkshopRevenueDashboard({
         context="summary"
         sandbox={getPublicMidtransClientConfig().sandbox_only}
       />
+
+      {withdrawals}
 
       <form
         action={admin ? "/admin/transaksi" : "/mitra/transaksi"}

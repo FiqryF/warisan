@@ -1,0 +1,109 @@
+.workshop-ticket {
+  --ticket-forest: #143c31;
+  --ticket-paper: #fcf8ee;
+  --ticket-gold: #c5a566;
+  --ticket-rule: #d8c9ae;
+  background: var(--ticket-paper);
+  border: 1px solid var(--ticket-rule);
+  border-radius: 1rem;
+  color: var(--ticket-forest);
+  overflow: clip;
+}
+
+.workshop-ticket-header {
+  background: var(--ticket-forest);
+  color: var(--ticket-paper);
+  border-bottom: 3px solid var(--ticket-gold);
+}
+
+.workshop-ticket-stub {
+  position: relative;
+  border-top: 1px dashed var(--ticket-rule);
+}
+
+.workshop-ticket-stub::before,
+.workshop-ticket-stub::after {
+  position: absolute;
+  content: "";
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--ticket-rule);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.workshop-ticket-stub::before {
+  left: -9px;
+}
+
+.workshop-ticket-stub::after {
+  right: -9px;
+}
+
+@media (min-width: 768px) {
+  .workshop-ticket-stub {
+    border-top: 0;
+    border-left: 1px dashed var(--ticket-rule);
+  }
+
+  .workshop-ticket-stub::before,
+  .workshop-ticket-stub::after {
+    left: -9px;
+  }
+
+  .workshop-ticket-stub::after {
+    top: auto;
+    bottom: -9px;
+  }
+}
+
+@page warisan-ticket {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@media print {
+  body:has(.workshop-ticket-page) {
+    page: warisan-ticket;
+    background: #fff !important;
+  }
+
+  .user-discovery:has(.workshop-ticket-page) > :not(.user-stage),
+  .user-stage:has(> .workshop-ticket-page) > :not(.workshop-ticket-page),
+  .workshop-ticket-page > .workshop-ticket-actions,
+  body:has(.workshop-ticket-page) nextjs-portal {
+    display: none !important;
+  }
+
+  .user-discovery:has(.workshop-ticket-page),
+  .user-stage:has(> .workshop-ticket-page),
+  .workshop-ticket-page {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .workshop-ticket {
+    break-inside: avoid;
+    print-color-adjust: exact;
+  }
+
+  .workshop-ticket .workshop-ticket-body {
+    grid-template-columns: minmax(0, 1fr) 13rem;
+  }
+
+  .workshop-ticket-stub {
+    border-top: 0;
+    border-left: 1px dashed var(--ticket-rule);
+  }
+
+  .workshop-ticket-stub::before,
+  .workshop-ticket-stub::after {
+    display: none;
+  }
+}

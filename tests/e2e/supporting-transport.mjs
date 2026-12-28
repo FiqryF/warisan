@@ -154,10 +154,15 @@ function handleNotifications(url, method, input, init) {
   if (method === "GET") {
     const uid = parseEq(url, "user_id") ?? actorId;
     const unreadOnly = url.searchParams.get("read_at") === "is.null";
+    const matchesNotification = (row) =>
+      ["type", "title", "message"].every((column) => {
+        const expected = parseEq(url, column);
+        return expected === null || row[column] === expected;
+      });
     const rows = notificationsStore.filter((n) => {
       if (n.user_id !== uid) return false;
       if (unreadOnly && n.read_at !== null) return false;
-      return true;
+      return matchesNotification(n);
     });
     return json(rows, 200, {
       "content-range": `0-${Math.max(rows.length - 1, 0)}/${rows.length}`,

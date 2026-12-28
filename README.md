@@ -82,7 +82,7 @@ Mitra Budaya terverifikasi mengakses pusat operasional pada `/mitra` dengan navi
 
 ## Dasbor Admin (Phase 7.14)
 
-Administrator terotorisasi (login berbasis email/kata sandi) mengakses pusat tata kelola platform pada `/admin` dengan 14 rute meliputi Ringkasan (`/admin`), Pengguna (`/admin/pengguna`), Verifikasi Mitra (`/admin/mitra`), Arsip Budaya (`/admin/budaya`), Materi Pembelajaran (`/admin/pembelajaran`), Program & Workshop (`/admin/kegiatan`), Evaluasi & Kompetensi (`/admin/kompetensi`), Moderasi Ulasan (`/admin/ulasan`), Transaksi Sandbox (`/admin/transaksi`), AI Knowledge Base (`/admin/knowledge-base`), AI Monitoring (`/admin/ai-monitoring`), Statistik Platform (`/admin/statistik`), Audit Logs (`/admin/audit-logs`), dan Pengaturan Platform (`/admin/pengaturan`). Kontrak API tersedia pada [`docs/api/admin.openapi.yaml`](docs/api/admin.openapi.yaml) (total **113 operasi OpenAPI 3.1 tervalidasi**) dan dokumentasi teknis pada [`docs/architecture/ADMIN_DASHBOARD_IMPLEMENTATION.md`](docs/architecture/ADMIN_DASHBOARD_IMPLEMENTATION.md).
+Administrator terotorisasi (login berbasis email/kata sandi) mengakses pusat tata kelola platform pada `/admin` dengan 14 rute meliputi Ringkasan (`/admin`), Pengguna (`/admin/pengguna`), Verifikasi Mitra (`/admin/mitra`), Arsip Budaya (`/admin/budaya`), Materi Pembelajaran (`/admin/pembelajaran`), Program & Workshop (`/admin/kegiatan`), Evaluasi & Kompetensi (`/admin/kompetensi`), Moderasi Ulasan (`/admin/ulasan`), Transaksi Sandbox (`/admin/transaksi`), AI Knowledge Base (`/admin/knowledge-base`), AI Monitoring (`/admin/ai-monitoring`), Statistik Platform (`/admin/statistik`), Audit Logs (`/admin/audit-logs`), dan Pengaturan Platform (`/admin/pengaturan`). Kontrak API tersedia pada [`docs/api/admin.openapi.yaml`](docs/api/admin.openapi.yaml) (total **116 operasi OpenAPI 3.1 tervalidasi**) dan dokumentasi teknis pada [`docs/architecture/ADMIN_DASHBOARD_IMPLEMENTATION.md`](docs/architecture/ADMIN_DASHBOARD_IMPLEMENTATION.md).
 
 ## Struktur proyek
 
@@ -105,4 +105,10 @@ Phase 7.1, Project Initialization, telah selesai. Lihat [status dan roadmap](doc
 
 ## Sesi pengguna (Phase 7.14.1)
 
-Development memerlukan migrasi 20261222010100_session_idle.sql. Masuk kembali setelah pembaruan. Peringatan muncul setelah 115 menit tanpa interaksi dan akses berakhir setelah 120 menit. Lihat [mekanisme sesi](docs/architecture/SESSION_MANAGEMENT.md) dan [laporan uji](docs/architecture/SESSION_SECURITY_TEST_REPORT.md). Gunakan npm run check untuk regresi lokal. Verifikasi Cloud dengan akun sementara memerlukan persetujuan terpisah.
+Development memerlukan migrasi `20261222010100_session_idle.sql`. Masuk kembali setelah pembaruan. Peringatan muncul setelah 115 menit tanpa interaksi dan akses berakhir setelah 120 menit. Lihat [mekanisme sesi](docs/architecture/SESSION_MANAGEMENT.md) dan [laporan uji](docs/architecture/SESSION_SECURITY_TEST_REPORT.md).
+
+## Integrasi Development
+
+Untuk pembayaran uji, isi variabel Midtrans Sandbox dari `.env.example` dan jalankan [relay webhook](docs/architecture/MIDTRANS_PAYMENT_INTEGRATION.md). Laporan saldo memakai migrasi `20261222010200_workshop_revenue_sharing.sql`. Untuk audio pelafalan, isi `ELEVENLABS_API_KEY` dan `ELEVENLABS_VOICE_ID` pada server. Lihat [panduan pembelajaran](docs/architecture/CULTURAL_LEARNING_IMPLEMENTATION.md).
+
+Jalankan `npm run check` dan `npm run auth:openapi` untuk regresi lokal. Verifikasi Cloud dengan akun sementara memerlukan persetujuan terpisah. [Laporan integrasi Phase 7.16](docs/architecture/SYSTEM_INTEGRATION_FINAL_REPORT.md)

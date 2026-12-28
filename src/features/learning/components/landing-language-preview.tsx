@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Volume2 } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight } from "lucide-react";
 import type { PublicLandingLanguageItem } from "../schemas";
-import { playSelectSound, playSyllableCadence } from "../audio";
+import { playSelectSound } from "../audio";
+import { PronunciationButton } from "./pronunciation-button";
 
 function formatLanguageList(labels: readonly string[]): string {
   if (labels.length === 0) return "Bahasa Daerah Nusantara";
@@ -29,41 +30,13 @@ export function LandingLanguagePreview({
   const [selectedSlug, setSelectedSlug] = useState<string>(
     items[0]?.slug ?? "",
   );
-  const [playingAudio, setPlayingAudio] = useState(false);
-  const audioTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (audioTimerRef.current !== null) {
-        window.clearTimeout(audioTimerRef.current);
-      }
-    };
-  }, []);
-
   const lesson =
     items.find((item) => item.slug === selectedSlug) ?? items[0] ?? null;
   const word = lesson?.exercises[0] ?? null;
 
   function selectLanguage(slug: string) {
     setSelectedSlug(slug);
-    setPlayingAudio(false);
-    if (audioTimerRef.current !== null) {
-      window.clearTimeout(audioTimerRef.current);
-      audioTimerRef.current = null;
-    }
     playSelectSound();
-  }
-
-  function handlePlayAudio(syllables: string) {
-    playSyllableCadence(syllables);
-    setPlayingAudio(true);
-    if (audioTimerRef.current !== null) {
-      window.clearTimeout(audioTimerRef.current);
-    }
-    audioTimerRef.current = window.setTimeout(() => {
-      setPlayingAudio(false);
-      audioTimerRef.current = null;
-    }, 900);
   }
 
   const languageSummary = formatLanguageList(items.map((item) => item.label));
@@ -155,18 +128,14 @@ export function LandingLanguagePreview({
                       {word.word}
                     </h3>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handlePlayAudio(lesson.syllables)}
-                    aria-label={`Dengarkan pengucapan ${word.word}`}
-                    className={
-                      playingAudio
-                        ? "ui-focus inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#142d22] bg-[#142d22] text-[#faf8f3] transition-colors"
-                        : "ui-focus inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#dcd4c3] bg-[#ffffff] text-[#14261c] transition-colors hover:border-[#142d22] hover:bg-[#142d22] hover:text-[#faf8f3]"
-                    }
-                  >
-                    <Volume2 size={17} aria-hidden="true" />
-                  </button>
+                  <PronunciationButton
+                    key={lesson.lessonId}
+                    lessonId={lesson.lessonId}
+                    index={0}
+                    term={word.word}
+                    preview
+                    className="ui-focus inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#dcd4c3] bg-white text-[#14261c] transition-colors hover:border-[#142d22] hover:bg-[#142d22] hover:text-white"
+                  />
                 </div>
 
                 <p className="mt-2 flex flex-wrap items-center gap-2">

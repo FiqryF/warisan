@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
 import { requirePageAccount } from "@/features/auth/server/account";
 import { UserFeaturePage } from "@/features/discovery/components/user-feature-page";
@@ -65,19 +64,19 @@ export default async function Page() {
                   </p>
                 )}
                 <div className="flex flex-wrap gap-3 pt-1">
-                  <Link
+                  <DiscoveryLink
                     href={`/workshop/reservasi/${booking.id}`}
-                    className="ui-focus text-sm font-semibold text-primary underline"
+                    variant="outline"
                   >
                     Detail Reservasi
-                  </Link>
+                  </DiscoveryLink>
                   {booking.ticket && (
-                    <Link
+                    <DiscoveryLink
                       href={`/workshop/tiket/${booking.ticket.id}`}
-                      className="ui-focus text-sm font-semibold text-primary underline"
+                      variant="solid"
                     >
                       Buka E-Tiket QR
-                    </Link>
+                    </DiscoveryLink>
                   )}
                 </div>
               </Card>
@@ -113,12 +112,12 @@ export default async function Page() {
                   {app.progress.total_count} ({app.progress.progress_percent}%)
                 </p>
                 <div>
-                  <Link
+                  <DiscoveryLink
                     href={`/regenerasi/aplikasi/${app.id}`}
-                    className="ui-focus text-sm font-semibold text-primary underline"
+                    variant="outline"
                   >
                     Buka Ruang Belajar / Status
-                  </Link>
+                  </DiscoveryLink>
                 </div>
               </Card>
             ))}

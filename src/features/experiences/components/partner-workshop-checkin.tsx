@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { WorkshopSessionCalendar } from "./workshop-session-calendar";
 import jsQR from "jsqr";
 import {
   Camera,
@@ -38,14 +39,19 @@ export function PartnerWorkshopCheckinBoard({
   );
   const [manualCode, setManualCode] = useState("");
   const [participantQuery, setParticipantQuery] = useState("");
+  const [participantGroup, setParticipantGroup] = useState<"tickets" | "other">(
+    "tickets",
+  );
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{
-    kind: "success" | "error";
+    kind: "success" | "error" | "info";
     message: string;
+    suggestedSessionId?: string;
   } | null>(null);
 
+  const manualInputRef = useRef<HTMLInputElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -53,6 +59,16 @@ export function PartnerWorkshopCheckinBoard({
 
   const selectedSession =
     sessions.find((s) => s.session_id === selectedSessionId) ?? null;
+  const suggestedSession = sessions.find(
+    (session) => session.session_id === feedback?.suggestedSessionId,
+  );
+
+  function selectSession(sessionId: string) {
+    setSelectedSessionId(sessionId);
+    setParticipantQuery("");
+    setParticipantGroup("tickets");
+    setFeedback(null);
+  }
 
   function stopCamera() {
     if (rafRef.current !== null) {
@@ -112,15 +128,16 @@ export function PartnerWorkshopCheckinBoard({
             checked_in_at: string;
           };
         };
-        error?: { message?: string };
+        error?: { message?: string; suggested_session_id?: string };
       } | null;
 
       if (!response.ok || !json?.success || !json.data?.checkin) {
         setFeedback({
-          kind: "error",
+          kind: json?.error?.suggested_session_id ? "info" : "error",
           message:
             json?.error?.message ??
             "Validasi tiket gagal. Periksa kembali kode atau sesi workshop.",
+          suggestedSessionId: json?.error?.suggested_session_id,
         });
         return;
       }
@@ -231,15 +248,29 @@ export function PartnerWorkshopCheckinBoard({
     );
   }
 
-  const filteredParticipants =
-    selectedSession?.participants.filter((p) => {
-      const q = participantQuery.trim().toLowerCase();
-      if (!q) return true;
-      return (
-        p.participant_name.toLowerCase().includes(q) ||
-        (p.ticket_code ?? "").toLowerCase().includes(q)
-      );
-    }) ?? [];
+  const participants = selectedSession?.participants ?? [];
+  const ticketedParticipants = participants.filter(
+    (participant) =>
+      participant.ticket_status === "valid" ||
+      participant.ticket_status === "used",
+  );
+  const otherReservations = participants.filter(
+    (participant) =>
+      participant.ticket_status !== "valid" &&
+      participant.ticket_status !== "used",
+  );
+  const participantGroups = [
+    { id: "tickets", label: "Peserta bertiket", items: ticketedParticipants },
+    { id: "other", label: "Reservasi lain", items: otherReservations },
+  ] as const;
+  const visibleParticipants =
+    participantGroup === "tickets" ? ticketedParticipants : otherReservations;
+  const query = participantQuery.trim().toLowerCase();
+  const filteredParticipants = visibleParticipants.filter(
+    (participant) =>
+      participant.participant_name.toLowerCase().includes(query) ||
+      (participant.ticket_code ?? "").toLowerCase().includes(query),
+  );
 
   const attendancePct =
     selectedSession && selectedSession.confirmed_count > 0
@@ -256,31 +287,14 @@ export function PartnerWorkshopCheckinBoard({
   return (
     <div className="grid min-w-0 gap-4">
       <div className="partner-panel partner-panel-body">
-        <div className="partner-field">
-          <label
-            htmlFor="partner-workshop-session"
-            className="partner-field-label"
-          >
-            Pilih Sesi Workshop untuk Check-in
-          </label>
-          <select
-            id="partner-workshop-session"
-            value={selectedSessionId}
-            onChange={(event) => {
-              setSelectedSessionId(event.target.value);
-              setFeedback(null);
-            }}
-            className="partner-select"
-          >
-            {sessions.map((session) => (
-              <option key={session.session_id} value={session.session_id}>
-                {session.workshop_title} —{" "}
-                {formatWorkshopDateTime(session.starts_at)} (
-                {session.checked_in_count}/{session.confirmed_count} hadir)
-              </option>
-            ))}
-          </select>
-        </div>
+        {selectedSession && (
+          <WorkshopSessionCalendar
+            sessions={sessions}
+            selected={selectedSession}
+            disabled={submitting || cameraActive}
+            onSelect={selectSession}
+          />
+        )}
 
         {selectedSession && (
           <div className="grid gap-3">
@@ -424,6 +438,7 @@ export function PartnerWorkshopCheckinBoard({
                 value={manualCode}
                 onChange={(event) => setManualCode(event.target.value)}
                 placeholder="WRS-ABCD-1234"
+                ref={manualInputRef}
                 required
                 className="partner-input partner-mono"
               />
@@ -440,11 +455,27 @@ export function PartnerWorkshopCheckinBoard({
           </form>
 
           {feedback && (
-            <PartnerFeedbackBanner
-              tone={feedback.kind}
-              message={feedback.message}
-              onDismiss={() => setFeedback(null)}
-            />
+            <div className="grid justify-items-start gap-2">
+              <div className="w-full">
+                <PartnerFeedbackBanner
+                  tone={feedback.kind}
+                  message={feedback.message}
+                  onDismiss={() => setFeedback(null)}
+                />
+              </div>
+              {suggestedSession && (
+                <button
+                  type="button"
+                  className="ui-focus partner-btn-secondary partner-btn-sm"
+                  onClick={() => {
+                    selectSession(suggestedSession.session_id);
+                    manualInputRef.current?.focus();
+                  }}
+                >
+                  Pindah ke sesi tiket
+                </button>
+              )}
+            </div>
           )}
         </section>
       </div>
@@ -452,7 +483,10 @@ export function PartnerWorkshopCheckinBoard({
       {selectedSession && (
         <section className="partner-panel partner-panel-body">
           <header className="partner-section-header">
-            <h2>Daftar Peserta Sesi ({selectedSession.participants.length})</h2>
+            <div>
+              <h2>Daftar Peserta Sesi</h2>
+              <p>{formatWorkshopDateTime(selectedSession.starts_at)}</p>
+            </div>
             {selectedSession.participants.length > 0 && (
               <div className="relative w-full sm:w-64">
                 <Search
@@ -472,11 +506,31 @@ export function PartnerWorkshopCheckinBoard({
             )}
           </header>
 
+          <div
+            className="partner-filter-pills"
+            role="group"
+            aria-label="Kategori peserta workshop"
+          >
+            {participantGroups.map((group) => (
+              <button
+                key={group.id}
+                type="button"
+                className="ui-focus partner-pill-tab"
+                aria-pressed={participantGroup === group.id}
+                onClick={() => setParticipantGroup(group.id)}
+              >
+                {group.label} ({group.items.length})
+              </button>
+            ))}
+          </div>
+
           {filteredParticipants.length === 0 ? (
             <p className="rounded-lg border border-dashed border-border bg-surface-warm/60 px-4 py-6 text-center text-sm text-muted-foreground">
-              {selectedSession.participants.length === 0
-                ? "Belum ada peserta yang melakukan reservasi pada sesi ini."
-                : "Tidak ada peserta yang cocok dengan pencarian Anda."}
+              {visibleParticipants.length > 0
+                ? "Tidak ada peserta yang cocok dengan pencarian Anda."
+                : participantGroup === "tickets"
+                  ? "Belum ada peserta dengan tiket berlaku atau sudah digunakan pada sesi ini."
+                  : "Belum ada reservasi lain untuk sesi ini."}
             </p>
           ) : (
             <>
@@ -487,7 +541,7 @@ export function PartnerWorkshopCheckinBoard({
                       <th scope="col">Peserta</th>
                       <th scope="col">Status Reservasi</th>
                       <th scope="col">Kode Tiket</th>
-                      <th scope="col">Kehadiran</th>
+                      <th scope="col">Status Tiket</th>
                     </tr>
                   </thead>
                   <tbody>

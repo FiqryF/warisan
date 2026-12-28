@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   Award,
+  ChevronDown,
   CheckCircle2,
   ExternalLink,
   RotateCcw,
@@ -82,14 +83,15 @@ export function PartnerReviewBoard({
   applications: PartnerApplicationRow[];
 }>) {
   const router = useRouter();
+  const [refreshing, startRefresh] = useTransition();
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [programFilter, setProgramFilter] = useState("all");
-  const [confirmReject, setConfirmReject] = useState<{
-    id: string;
-    name: string;
-  } | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [confirmReject, setConfirmReject] = useState<
+    PartnerApplicationRow[] | null
+  >(null);
   const [feedbackByProgress, setFeedbackByProgress] = useState<
     Record<string, string>
   >({});
@@ -130,53 +132,63 @@ export function PartnerReviewBoard({
     );
   });
 
+  const eligibleApps = filteredApps.filter(
+    (app) => app.status === "submitted" || app.status === "under_review",
+  );
+  const selectedApps = eligibleApps.filter((app) =>
+    selectedIds.includes(app.id),
+  );
+  const allSelected =
+    eligibleApps.length > 0 && selectedApps.length === eligibleApps.length;
+  const selectionBusy = busyKey !== null || refreshing;
+
   async function decideApplication(
-    appId: string,
-    decision: "under_review" | "accepted" | "rejected",
+    apps: PartnerApplicationRow[],
+    decision: "accepted" | "rejected",
   ) {
-    setBusyKey(`decide:${appId}:${decision}`);
+    if (selectionBusy || apps.length === 0) return;
+    setBusyKey(`decide:${decision}`);
     setBanner(null);
-    try {
-      const res = await fetch(
-        `/api/v1/partner/applications/${appId}/decision`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ decision }),
-        },
-      );
-      const body = (await res.json()) as {
-        success: boolean;
-        error?: { message: string };
-      };
-      if (!res.ok || !body.success) {
-        throw new Error(
-          body.error?.message ?? "Gagal menyimpan keputusan seleksi.",
+    const successful: string[] = [];
+    const failures: Array<{ name: string; reason: string }> = [];
+    for (const app of apps) {
+      try {
+        const res = await fetch(
+          `/api/v1/partner/applications/${app.id}/decision`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ decision }),
+          },
         );
+        const body = await res.json();
+        if (!res.ok || !body.success)
+          throw new Error(
+            body.error?.message ?? "Keputusan seleksi belum tersimpan.",
+          );
+        successful.push(app.id);
+      } catch (error) {
+        failures.push({
+          name: app.applicant_name,
+          reason: error instanceof Error ? error.message : "Coba lagi.",
+        });
       }
-      const decisionMessages: Record<
-        "under_review" | "accepted" | "rejected",
-        string
-      > = {
-        accepted: "Peserta diterima dan kuota program diperbarui.",
-        rejected: "Pendaftaran ditandai belum diterima.",
-        under_review: "Pendaftaran ditandai sedang ditinjau.",
-      };
-      setBanner({
-        tone: "success",
-        message: decisionMessages[decision],
-      });
-      router.refresh();
-    } catch (err) {
-      setBanner({
-        tone: "error",
-        message:
-          err instanceof Error ? err.message : "Gagal memproses seleksi.",
-      });
-    } finally {
-      setBusyKey(null);
-      setConfirmReject(null);
     }
+    setSelectedIds((ids) => ids.filter((id) => !successful.includes(id)));
+    const outcome =
+      decision === "accepted"
+        ? `${successful.length} peserta diterima dan kuota program diperbarui.`
+        : `${successful.length} pendaftaran ditolak.`;
+    const firstFailure = failures[0];
+    setBanner({
+      tone: firstFailure ? "error" : "success",
+      message: firstFailure
+        ? `${successful.length} berhasil, ${failures.length} belum diproses. ${firstFailure.name}: ${firstFailure.reason}`
+        : outcome,
+    });
+    setConfirmReject(null);
+    setBusyKey(null);
+    startRefresh(() => router.refresh());
   }
 
   async function reviewMilestone(
@@ -421,7 +433,10 @@ export function PartnerReviewBoard({
                   type="search"
                   aria-label="Cari peserta atau program"
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setSelectedIds([]);
+                  }}
                   placeholder="Cari nama peserta..."
                   className="partner-input pl-9"
                 />
@@ -430,7 +445,10 @@ export function PartnerReviewBoard({
                 <select
                   aria-label="Filter program"
                   value={programFilter}
-                  onChange={(e) => setProgramFilter(e.target.value)}
+                  onChange={(e) => {
+                    setProgramFilter(e.target.value);
+                    setSelectedIds([]);
+                  }}
                   className="partner-select w-auto min-w-[160px]"
                 >
                   <option value="all">Semua Program</option>
@@ -457,7 +475,10 @@ export function PartnerReviewBoard({
                   key={val}
                   type="button"
                   aria-pressed={statusFilter === val}
-                  onClick={() => setStatusFilter(val)}
+                  onClick={() => {
+                    setStatusFilter(val);
+                    setSelectedIds([]);
+                  }}
                   className="ui-focus partner-pill-tab"
                 >
                   {label}
@@ -480,7 +501,68 @@ export function PartnerReviewBoard({
             description="Coba ganti status atau kata kunci pencarian untuk melihat peserta lain."
           />
         ) : (
-          <div className="grid gap-4">
+          <div className="overflow-hidden rounded-xl border border-border bg-background">
+            {eligibleApps.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/60 px-4 py-3">
+                <label className="flex min-h-9 cursor-pointer items-center gap-2.5 text-sm font-semibold">
+                  <input
+                    type="checkbox"
+                    checked={allSelected}
+                    disabled={selectionBusy}
+                    ref={(input) => {
+                      if (input)
+                        input.indeterminate =
+                          !allSelected && selectedApps.length > 0;
+                    }}
+                    onChange={() =>
+                      setSelectedIds(
+                        allSelected ? [] : eligibleApps.map((app) => app.id),
+                      )
+                    }
+                    className="ui-focus size-4 accent-primary"
+                  />
+                  Pilih semua pendaftar ({eligibleApps.length})
+                </label>
+                {selectedApps.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className="text-xs text-muted-foreground"
+                      role="status"
+                    >
+                      {selectedApps.length} dipilih
+                    </span>
+                    <button
+                      type="button"
+                      disabled={selectionBusy}
+                      onClick={() => setSelectedIds([])}
+                      className="ui-focus partner-btn-secondary partner-btn-sm"
+                    >
+                      Batal pilih
+                    </button>
+                    <button
+                      type="button"
+                      disabled={selectionBusy}
+                      onClick={() => setConfirmReject(selectedApps)}
+                      className="ui-focus partner-btn-secondary partner-btn-sm"
+                    >
+                      Tolak pilihan
+                    </button>
+                    <button
+                      type="button"
+                      disabled={selectionBusy}
+                      onClick={() =>
+                        void decideApplication(selectedApps, "accepted")
+                      }
+                      className="ui-focus partner-btn-primary partner-btn-sm"
+                    >
+                      {busyKey === "decide:accepted"
+                        ? "Memproses…"
+                        : "Terima pilihan"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
             {filteredApps.map((app) => {
               const canDecide = ["submitted", "under_review"].includes(
                 app.status,
@@ -501,24 +583,33 @@ export function PartnerReviewBoard({
               return (
                 <article
                   key={app.id}
-                  className="partner-panel partner-panel-body"
+                  className="grid gap-3 border-b border-border px-4 py-4 last:border-b-0 sm:px-5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <span
-                        className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-sage text-sm font-bold text-primary"
-                        aria-hidden="true"
-                      >
-                        {app.applicant_name.trim().charAt(0).toUpperCase() ||
-                          "P"}
-                      </span>
+                      {canDecide && (
+                        <input
+                          type="checkbox"
+                          aria-label={`Pilih ${app.applicant_name} untuk ${app.program_title}`}
+                          disabled={selectionBusy}
+                          checked={selectedIds.includes(app.id)}
+                          onChange={() =>
+                            setSelectedIds((ids) =>
+                              ids.includes(app.id)
+                                ? ids.filter((id) => id !== app.id)
+                                : [...ids, app.id],
+                            )
+                          }
+                          className="ui-focus size-4 shrink-0 accent-primary"
+                        />
+                      )}
                       <div className="grid min-w-0 gap-0.5">
-                        <span className="partner-mono truncate text-[11px] text-muted-foreground">
-                          {app.program_title}
-                        </span>
-                        <h3 className="font-display text-lg font-semibold text-foreground">
+                        <h3 className="text-base font-semibold break-words text-foreground">
                           {app.applicant_name}
                         </h3>
+                        <span className="text-xs break-words text-muted-foreground">
+                          {app.program_title}
+                        </span>
                       </div>
                     </div>
                     <PartnerStatusBadge
@@ -528,36 +619,39 @@ export function PartnerReviewBoard({
                   </div>
 
                   {app.motivation && (
-                    <div className="rounded-lg border border-border bg-surface-warm/70 p-3.5 text-sm leading-relaxed whitespace-pre-line text-foreground">
-                      {app.motivation}
-                    </div>
+                    <details className="group text-sm sm:ml-7">
+                      <summary className="ui-focus inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-sm font-medium text-primary [&::-webkit-details-marker]:hidden">
+                        <ChevronDown
+                          size={15}
+                          className="group-open:rotate-180"
+                          aria-hidden="true"
+                        />
+                        Lihat motivasi pendaftar
+                      </summary>
+                      <p className="mt-1 border-l border-border pl-3 leading-relaxed wrap-anywhere whitespace-pre-line">
+                        {app.motivation}
+                      </p>
+                    </details>
                   )}
 
                   {canDecide && (
-                    <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+                    <div className="flex flex-wrap gap-2 sm:ml-7">
                       <button
                         type="button"
-                        disabled={busyKey === `decide:${app.id}:accepted`}
+                        disabled={selectionBusy}
                         onClick={() =>
-                          void decideApplication(app.id, "accepted")
+                          void decideApplication([app], "accepted")
                         }
                         className="ui-focus partner-btn-primary partner-btn-sm"
                       >
                         <CheckCircle2 size={14} aria-hidden="true" />
-                        {busyKey === `decide:${app.id}:accepted`
-                          ? "Memproses..."
-                          : "Terima Peserta"}
+                        Terima Peserta
                       </button>
                       <button
                         type="button"
-                        disabled={busyKey === `decide:${app.id}:rejected`}
-                        onClick={() =>
-                          setConfirmReject({
-                            id: app.id,
-                            name: app.applicant_name,
-                          })
-                        }
-                        className="ui-focus partner-btn-danger partner-btn-sm"
+                        disabled={selectionBusy}
+                        onClick={() => setConfirmReject([app])}
+                        className="ui-focus partner-btn-secondary partner-btn-sm"
                       >
                         <XCircle size={14} aria-hidden="true" />
                         Tolak Pendaftaran
@@ -824,16 +918,18 @@ export function PartnerReviewBoard({
       <PartnerConfirmDialog
         open={Boolean(confirmReject)}
         title="Tolak pendaftaran peserta?"
-        description={`Pendaftaran atas nama ${confirmReject?.name ?? ""} akan ditandai belum diterima.`}
+        description={
+          confirmReject?.length === 1
+            ? `Pendaftaran ${confirmReject[0].applicant_name} akan ditolak.`
+            : `${confirmReject?.length ?? 0} pendaftaran terpilih akan ditolak.`
+        }
         confirmLabel="Ya, Tolak Pendaftaran"
         tone="danger"
-        busy={Boolean(
-          confirmReject && busyKey === `decide:${confirmReject.id}:rejected`,
-        )}
+        busy={busyKey === "decide:rejected"}
         onCancel={() => setConfirmReject(null)}
         onConfirm={() => {
           if (confirmReject) {
-            void decideApplication(confirmReject.id, "rejected");
+            void decideApplication(confirmReject, "rejected");
           }
         }}
       />

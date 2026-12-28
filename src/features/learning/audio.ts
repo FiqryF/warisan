@@ -126,20 +126,3 @@ export function playCelebrationFanfare(): void {
     );
   });
 }
-
-/** Gentle rhythmic syllable cadence chime to help practice reading rhythm. */
-export function playSyllableCadence(syllables: string): void {
-  if (!isLearningSoundEnabled()) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-  const parts = syllables
-    .split(/[-–\s]+/u)
-    .map((p) => p.trim())
-    .filter(Boolean)
-    .slice(0, 8);
-  const scale = [440, 523.25, 587.33, 659.25];
-  parts.forEach((_, idx) => {
-    const freq = scale[idx % scale.length];
-    scheduleTone(ctx, freq, idx * 0.16, 0.13, 0.09, "sine");
-  });
-}

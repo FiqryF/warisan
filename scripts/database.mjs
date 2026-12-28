@@ -126,9 +126,14 @@ function verifySchema() {
     const actualDefault =
       column.default_value?.replace(/::(?:character varying|text)$/, "") ??
       null;
+    // format_type omits the extension schema when it is on the search path.
+    const actualType = column.type.replace(
+      /^vector(?=\()/u,
+      "extensions.vector",
+    );
     return (
       !expected ||
-      expected[0] !== column.type ||
+      expected[0] !== actualType ||
       expected[1] !== column.required ||
       expected[2] !== actualDefault ||
       expected[3] !== column.generated

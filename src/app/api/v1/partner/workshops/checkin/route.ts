@@ -42,6 +42,9 @@ export async function POST(request: Request) {
       result.status,
       true,
       requestId,
+      result.suggested_session_id
+        ? { suggested_session_id: result.suggested_session_id }
+        : undefined,
     );
   }
 

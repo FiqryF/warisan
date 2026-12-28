@@ -284,6 +284,20 @@ test.describe.serial("Phase 7.8 — Program Regenerasi & Mentorship E2E", () => 
     expect([403, 404]).toContain(crossPartnerDecision.status());
     await batikSession.ctx.close();
 
+    const applicant2Session = await openSessionAs("applicant2");
+    const secondApplication = await applicant2Session.page.request.post(
+      `/api/v1/regeneration/programs/${angklungProgram.id}/applications`,
+      {
+        headers: { "Content-Type": "application/json", origin },
+        data: {
+          motivation: "Ingin belajar memainkan angklung bersama komunitas.",
+          availability_confirmed: true,
+          demo_acknowledged: true,
+        },
+      },
+    );
+    expect(secondApplication.status()).toBe(201);
+
     // 6. Authorized Partner Review: isolated session for mentor-angklung
     const mentorSession = await openSessionAs("mentor-angklung");
     const mentorPage = mentorSession.page;
@@ -302,14 +316,38 @@ test.describe.serial("Phase 7.8 — Program Regenerasi & Mentorship E2E", () => 
       fullPage: true,
     });
 
-    // Accept applicant
-    await mentorPage.getByRole("button", { name: /Terima Peserta/u }).click();
+    // Select individual applicants or everyone in the current list.
+    const firstApplicant = mentorPage.getByRole("checkbox", {
+      name: /Pilih Siti Calon Pewaris untuk/u,
+    });
+    const selectAll = mentorPage.getByRole("checkbox", {
+      name: /Pilih semua pendaftar/u,
+    });
+    await firstApplicant.check();
     await expect(
-      mentorPage.getByText(/Peserta diterima dan kuota program diperbarui/u),
+      mentorPage.getByText("1 dipilih", { exact: true }),
     ).toBeVisible();
+    await mentorPage.getByRole("button", { name: "Batal pilih" }).click();
+    await expect(firstApplicant).not.toBeChecked();
+    await selectAll.check();
     await expect(
-      mentorPage.getByText("Diterima", { exact: true }),
+      mentorPage.getByText("2 dipilih", { exact: true }),
     ).toBeVisible();
+    await mentorPage.getByRole("button", { name: "Tolak pilihan" }).click();
+    await mentorPage
+      .getByRole("dialog")
+      .getByRole("button", { name: "Batal", exact: true })
+      .click();
+    await expect(
+      mentorPage.getByText("2 dipilih", { exact: true }),
+    ).toBeVisible();
+    await mentorPage.getByRole("button", { name: "Terima pilihan" }).click();
+    await expect(
+      mentorPage.getByText("2 peserta diterima dan kuota program diperbarui."),
+    ).toBeVisible();
+    await expect(mentorPage.getByText("Diterima", { exact: true })).toHaveCount(
+      2,
+    );
     // Screenshot 10 — Accepted Participant (Partner View)
     await mentorPage.screenshot({
       path: path.join(SCREENSHOT_DIR, "10-accepted-participant.png"),
@@ -498,13 +536,16 @@ test.describe.serial("Phase 7.8 — Program Regenerasi & Mentorship E2E", () => 
     await expect(
       mentorPage.getByText("6 / 6 disetujui (100%)", { exact: true }),
     ).toBeVisible();
-    await mentorPage
+    const evaluatedApplicant = mentorPage.getByRole("article").filter({
+      has: mentorPage.getByRole("heading", { name: "Siti Calon Pewaris" }),
+    });
+    await evaluatedApplicant
       .getByLabel(/Umpan balik evaluasi akhir/u)
       .fill(
         "Peserta menuntaskan seluruh 6 tahap pendampingan angklung dengan baik dan kompeten pada teknik dasar ansambel.",
       );
-    await mentorPage.getByLabel(/Tandai program selesai/u).check();
-    await mentorPage
+    await evaluatedApplicant.getByLabel(/Tandai program selesai/u).check();
+    await evaluatedApplicant
       .getByRole("button", { name: /Simpan Evaluasi Mentor/u })
       .click();
     await expect(
@@ -552,7 +593,6 @@ test.describe.serial("Phase 7.8 — Program Regenerasi & Mentorship E2E", () => 
     });
 
     // 13. Cross-User Isolation Check: isolated session for applicant2
-    const applicant2Session = await openSessionAs("applicant2");
     const foreignAppRes = await applicant2Session.page.request.get(
       `/api/v1/regeneration/applications/${applicationId}`,
     );
@@ -562,7 +602,8 @@ test.describe.serial("Phase 7.8 — Program Regenerasi & Mentorship E2E", () => 
     );
     expect(foreignListRes.status()).toBe(200);
     const foreignListBody = await foreignListRes.json();
-    expect(foreignListBody.data.items).toHaveLength(0);
+    expect(foreignListBody.data.items).toHaveLength(1);
+    expect(foreignListBody.data.items[0].id).not.toBe(applicationId);
     await applicant2Session.ctx.close();
     await logout(page, origin);
   });

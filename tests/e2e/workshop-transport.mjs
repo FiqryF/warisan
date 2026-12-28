@@ -68,6 +68,19 @@ const sessionRows = workshopPreviewsSeed.flatMap((w) =>
 
 // Mutable in-memory store for Playwright E2E server session
 const bookings = new Map();
+const expiredBookingId = "ba960b46-4a25-4ede-a447-12531e97bf66";
+const expiredBookingSession = workshopPreviewsSeed[0].sessions[1];
+bookings.set(expiredBookingId, {
+  id: expiredBookingId,
+  session_id: expiredBookingSession.id,
+  user_id: "51fbbe43-e86c-4327-952b-ac9da82081d4",
+  quantity: 1,
+  unit_price: expiredBookingSession.price,
+  total_price: expiredBookingSession.price,
+  status: "awaiting_payment",
+  created_at: "2026-01-01T00:00:00Z",
+  expires_at: "2026-01-01T00:15:00Z",
+});
 const transactions = new Map();
 const midtransPayments = new Map();
 const workshopTickets = new Map();
@@ -720,11 +733,52 @@ const workshopRestHandlers = new Map([
   ["/rest/v1/midtrans_payments", handleMidtransPaymentsRest],
   [
     "/rest/v1/workshop_tickets",
-    (url, _method, _init, single) =>
-      formatResult(
+    (url, _method, _init, single) => {
+      if (url.searchParams.get("select")?.startsWith("session:")) {
+        const ticket = workshopTickets.get(
+          parseEqParam(url.searchParams.get("id")),
+        );
+        const session = ticket && sessionById.get(ticket.session_id);
+        const workshop = session && workshopById.get(session.program_id);
+        const owner =
+          workshop && partnerOwnerByPartnerId.get(workshop.partner_id);
+        const matchesPartner =
+          owner ===
+            parseEqParam(
+              url.searchParams.get("session.program.partner.owner_id"),
+            ) &&
+          url.searchParams.get("session.program.partner.status") ===
+            "eq.verified" &&
+          url.searchParams.get("session.program.type") === "eq.experience";
+        return formatResult(
+          matchesPartner && session && workshop
+            ? [{ session: { ...session, program: { title: workshop.title } } }]
+            : [],
+          single,
+        );
+      }
+      const columns = url.searchParams
+        .get("select")
+        ?.split(",")
+        .map((column) => column.trim());
+      if (
+        !columns ||
+        columns.includes("*") ||
+        columns.includes("qr_token_hash")
+      ) {
+        return json(
+          {
+            code: "42501",
+            message: "permission denied for table workshop_tickets",
+          },
+          403,
+        );
+      }
+      return formatResult(
         filterList(Array.from(workshopTickets.values()), url),
         single,
-      ),
+      );
+    },
   ],
 ]);
 

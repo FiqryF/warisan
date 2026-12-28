@@ -26,6 +26,14 @@ Phase 7.7 memanfaatkan sepenuhnya 5 tabel Group 03 pada skema 35 tabel Supabase 
 - **`public.learning_progress`**: Menyimpan status unik `(user_id, lesson_id)` (`not_started`, `in_progress`, `completed`) dengan `CHECK ((status = 'completed') = (completed_at IS NOT NULL))` dan RLS kepemilikan per pengguna.
 - **`public.quiz_attempts`**: Menyimpan riwayat percobaan latihan secara append-only (trigger `guard_quiz_attempt` mengisi `quiz_snapshot` otomatis dan menolak `UPDATE`). Penulisan hanya dilakukan oleh server setelah verifikasi sesi, penguncian pelajaran, dan validasi jawaban.
 
+## Audio pelafalan
+
+API pelafalan menerima ID pelajaran dan indeks kosakata. Pratinjau hanya membuka entri pertama dari pelajaran yang ditampilkan di landing page. Permintaan dari halaman pelajaran mengikuti akses dan progres pengguna.
+
+Audio pelafalan dibuat melalui API ElevenLabs `eleven_v4` hanya dari server. Atur `ELEVENLABS_API_KEY` dan `ELEVENLABS_VOICE_ID` pada `.env.local`; jangan gunakan awalan `NEXT_PUBLIC_`. Teks tetap dibaca dari Supabase, hasil MP3 disimpan di bucket privat `learning-media-private`, dan kunci cache mencakup model, voice, bahasa, format, serta teks. Audio cache yang cocok digunakan ulang tanpa memanggil provider.
+
+ElevenLabs v4 mencantumkan bahasa Sunda, Jawa, dan Bali. Minangkabau belum tercantum sebagai bahasa yang didukung; implementasi mengirim petunjuk bahasa Indonesia untuk teks Minang dan tidak menjanjikan aksen Minang yang akurat. Uji live Development dengan Voice Design berhasil untuk empat bahasa: API menghasilkan MP3, endpoint aplikasi merespons HTTP 200, dan pemutaran ulang memakai audio cache Supabase yang sama. [Bahasa yang didukung](https://elevenlabs.io/docs/help-center/other/what-languages-do-you-support/) · [API Text to Speech](https://elevenlabs.io/docs/api-reference/text-to-speech/convert)
+
 ## 3. Mesin Latihan dan Validasi Jawaban
 
 Modul domain berada di:

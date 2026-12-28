@@ -57,9 +57,14 @@ export function workshopError(
   status: number,
   isPrivate = true,
   requestId: string = randomUUID(),
+  details?: { suggested_session_id: string },
 ) {
   return Response.json(
-    { success: false, error: { code, message }, request_id: requestId },
+    {
+      success: false,
+      error: { code, message, ...details },
+      request_id: requestId,
+    },
     { status, headers: workshopHeaders(requestId, isPrivate) },
   );
 }

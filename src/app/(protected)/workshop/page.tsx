@@ -1,6 +1,7 @@
 import { assignUniqueCataloguePhotos } from "@/features/discovery/user-catalogue-photos";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DiscoveryLink } from "@/components/shared/discovery-ui";
 import Image from "next/image";
 import { UserCatalogCover } from "@/features/discovery/components/user-catalog-cover";
 import { createRequestSupabaseClient } from "@/lib/supabase/server";
@@ -116,19 +117,18 @@ export default async function WorkshopCatalogPage({
                   {formatRupiah(booking.total_price)} · {booking.organizer_name}
                 </p>
                 <div className="flex flex-wrap gap-3 pt-1 text-xs font-semibold">
-                  <Link
+                  <DiscoveryLink
                     href={`/workshop/reservasi/${booking.id}`}
-                    className="ui-focus text-primary underline"
+                    variant="outline"
                   >
                     Detail Reservasi
-                  </Link>
+                  </DiscoveryLink>
                   {booking.ticket && (
-                    <Link
+                    <DiscoveryLink
                       href={`/workshop/tiket/${booking.ticket.id}`}
-                      className="ui-focus text-primary underline"
                     >
                       Buka E-Tiket ({booking.ticket.ticket_code})
-                    </Link>
+                    </DiscoveryLink>
                   )}
                 </div>
               </Card>

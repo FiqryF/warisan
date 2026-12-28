@@ -77,6 +77,43 @@ paths:
           $ref: "#/components/responses/Error404"
         "503":
           $ref: "#/components/responses/Error503"
+  /lessons/{id}/pronunciation:
+    get:
+      operationId: getLessonPronunciation
+      summary: Ambil audio pelafalan kosakata dalam format MP3
+      description: >-
+        Pelajaran lengkap memerlukan sesi User aktif dan akses ke pelajaran.
+        Preview publik terbatas pada entri pertama dari pelajaran contoh di landing page.
+      security:
+        - session: []
+        - {}
+      parameters:
+        - $ref: "#/components/parameters/UuidId"
+        - name: index
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 99
+        - name: preview
+          in: query
+          schema:
+            type: string
+            const: "1"
+      responses:
+        "200":
+          description: Audio MP3 dengan Cache-Control private, no-store
+          content:
+            audio/mpeg: {}
+        "400":
+          description: ID pelajaran atau parameter query tidak valid
+        "403":
+          description: Sesi User diperlukan atau pelajaran terkunci
+        "404":
+          description: Pelajaran, kosakata, atau audio tidak tersedia
+        "503":
+          description: Layanan pelafalan sementara tidak tersedia
   /lessons/{id}/progress:
     patch:
       operationId: updateLessonProgress

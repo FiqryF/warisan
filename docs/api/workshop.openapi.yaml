@@ -358,6 +358,10 @@ components:
           properties:
             code: { type: string }
             message: { type: string }
+            suggested_session_id:
+              type: string
+              format: uuid
+              description: Sesi asal tiket untuk TICKET_WRONG_SESSION, hanya jika dikelola Mitra yang sedang masuk.
         request_id:
           type: string
           format: uuid

@@ -20,7 +20,7 @@ import type { LanguageMeta, LessonContent } from "../schemas";
 import type { LessonLockState } from "../engine";
 import { ExerciseSession } from "./exercise-session";
 import { MascotCompanionBanner, resolveMascotId } from "./nusantara-mascot";
-import { playSyllableCadence } from "../audio";
+import { PronunciationButton } from "./pronunciation-button";
 
 export function LessonWorkspace({
   course,
@@ -250,14 +250,13 @@ export function LessonWorkspace({
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => playSyllableCadence(item.syllables)}
-                        aria-label={`Dengarkan irama suku kata ${item.term}`}
-                        className="ui-focus inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e4dfd4] bg-[#faf8f3] text-[#1a3a2e] transition-colors hover:border-[#2e7d52] hover:bg-[#eaf5ee]"
-                      >
-                        <Volume2 size={14} aria-hidden="true" />
-                      </button>
+                      <PronunciationButton
+                        key={lesson.id + ":" + idx}
+                        lessonId={lesson.id}
+                        index={idx}
+                        term={item.term}
+                        className="ui-focus inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-[#e4dfd4] bg-[#faf8f3] text-[#1a3a2e] transition-colors hover:border-[#2e7d52] hover:bg-[#eaf5ee]"
+                      />
                       <Badge className="rounded-full bg-[#fef3dc] text-[#8c3a1e]">
                         {item.register}
                       </Badge>

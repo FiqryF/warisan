@@ -7,7 +7,7 @@
   - Peran `authenticated` hanya dapat `SELECT` dan `UPDATE (read_at)` pada baris miliknya sendiri (`user_id = auth.uid()`).
   - Peran `authenticated` **dilarang** melakukan `INSERT` langsung ke `public.notifications`.
   - Seluruh notifikasi sistem dibuat secara server-only melalui `createSystemNotification(...)` menggunakan privileged client (`service_role`).
-- **Idempotensi**: `createSystemNotification` memeriksa duplikasi `(user_id, type, title)` dalam jendela 10 menit terakhir sebelum menyisipkan baris baru, sehingga webhook atau panggilan berulang tidak menghasilkan notifikasi ganda.
+- **Deduplikasi**: `createSystemNotification` memeriksa kecocokan penerima, tipe, judul, dan pesan termasuk tautannya dalam jendela 10 menit. Panggilan berulang berurutan memakai baris yang sama. Dua pesanan berbeda dapat menghasilkan notifikasi dengan judul sama. Pemeriksaan sebelum insert tidak memberi jaminan atomik untuk panggilan serentak.
 - **Keamanan Tautan Aksi**: Tautan internal disematkan dengan validator `embedNotificationLink` yang hanya menerima path relatif internal (`/transaksi`, `/aktivitas`, `/workshop/...`, dll.) dan menolak URL eksternal (`https://...`) atau protocol-relative (`//...`).
 
 ## 2. Peristiwa Bisnis yang Memicu Notifikasi Nyata

@@ -1978,6 +1978,23 @@ export type Database = {
           ticket_id: string;
         }[];
       };
+      warisan_request_simulated_withdrawal: {
+        Args: { p_actor: string; p_amount: number; p_id: string };
+        Returns: string;
+      };
+      warisan_review_simulated_withdrawal: {
+        Args: {
+          p_actor: string;
+          p_decision: string;
+          p_id: string;
+          p_note: string;
+        };
+        Returns: string;
+      };
+      warisan_simulated_withdrawal_report: {
+        Args: { p_actor: string };
+        Returns: Json;
+      };
       warisan_workshop_revenue_report: {
         Args: { p_owner_id?: string; p_since?: string; p_status?: string };
         Returns: Json;

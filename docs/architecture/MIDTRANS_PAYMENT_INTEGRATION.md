@@ -42,12 +42,19 @@ Untuk menjalankan verifikasi live Midtrans Sandbox + webhook nyata tanpa menguba
 
 1. Pastikan `cloudflared` terpasang (`winget install --id Cloudflare.cloudflared`).
 2. Jalankan Next.js lokal (`npm run dev` pada port `3000`).
-3. Jalankan tunnel di PowerShell terpisah:
+3. Jalankan relay webhook dan tunnel di dua terminal PowerShell. Relay hanya meneruskan POST ke rute webhook Midtrans pada aplikasi lokal.
    ```powershell
-   cloudflared tunnel --url http://localhost:3000
+   node scripts/midtrans-webhook-relay.mjs
+   ```
+   ```powershell
+   cloudflared tunnel --url http://127.0.0.1:3097 --protocol http2
    ```
 4. Atur variabel berikut pada `.env.local` lalu restart server Next.js:
    ```env
    MIDTRANS_NOTIFICATION_URL=https://<subdomain-tunnel>.trycloudflare.com/api/v1/payments/midtrans/webhook
    ```
 5. Lakukan simulasi pembayaran di halaman `/workshop/reservasi/[bookingId]` menggunakan metode Midtrans Sandbox Simulator, lalu verifikasi webhook masuk ke endpoint lokal, status berubah `confirmed`, e-tiket terbit, dan Mitra dapat melakukan check-in di `/mitra/workshop`.
+
+Alamat Quick Tunnel berlaku selama proses tunnel berjalan. Jika alamat lama gagal diresolusi, mulai tunnel baru, perbarui `MIDTRANS_NOTIFICATION_URL`, dan buat checkout Sandbox baru agar Snap memakai alamat webhook terbaru.
+
+Uji langsung QRIS pada 28 Desember 2026 menggunakan satu reservasi sintetis di Supabase Development. Simulator menampilkan `PAID`, dua notifikasi Midtrans diterima dengan HTTP 200, dan status provider tercatat `settlement` dengan metode `qris`. Webhook mengonfirmasi booking dan transaksi secara otomatis. API pemilik mengembalikan satu tiket berstatus `valid` dengan QR SVG. Akun dan reservasi sintetis dihapus setelah pengujian, sedangkan audit log tetap tersimpan.

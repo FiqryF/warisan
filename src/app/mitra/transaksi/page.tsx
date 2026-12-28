@@ -9,6 +9,11 @@ import {
 } from "@/features/transactions/report";
 import { PartnerPageHeader } from "@/features/partner-dashboard/components/partner-ui";
 import { PartnerFinanceWorkspace } from "@/features/partner-dashboard/components/partner-finance-workspace";
+import { WithdrawalPanel } from "@/features/transactions/withdrawal-panel";
+import {
+  readWithdrawalReport,
+  simulatedWithdrawalsEnabled,
+} from "@/features/transactions/withdrawal-report";
 
 export const metadata: Metadata = {
   title: "Transaksi dan Pendapatan Mitra | WARISAN",
@@ -20,10 +25,12 @@ export default async function PartnerTransactionsPage({
   searchParams: Promise<RevenueSearchParams>;
 }) {
   const { profile } = await requirePageAccount("partner");
-  const { period, status, report } = await readWorkshopRevenue(
-    { role: "partner", ownerId: profile.id },
-    await searchParams,
-  );
+  const params = await searchParams;
+  const [data, withdrawals] = await Promise.all([
+    readWorkshopRevenue({ role: "partner", ownerId: profile.id }, params),
+    readWithdrawalReport(profile.id),
+  ]);
+  const { period, status, report } = data;
 
   return (
     <main
@@ -41,6 +48,10 @@ export default async function PartnerTransactionsPage({
         context="summary"
         sandbox={getPublicMidtransClientConfig().sandbox_only}
       />
+
+      {simulatedWithdrawalsEnabled() && (
+        <WithdrawalPanel report={withdrawals} />
+      )}
 
       <form
         action="/mitra/transaksi"
