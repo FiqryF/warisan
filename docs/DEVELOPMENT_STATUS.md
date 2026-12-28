@@ -1,6 +1,6 @@
 # Status pengembangan WARISAN
 
-Katalog publik Landing Page memakai cache server lima menit untuk peta budaya, bahasa, dan Program Regenerasi agar request tidak mengulang query Supabase yang sama. Moderasi Admin membatalkan cache terkait langsung setelah berhasil. Peta tetap memuat seluruh lokasi terbit. Cache hanya mencakup data publik; data akun dan transaksi tetap dimuat sesuai sesi masing-masing.
+Katalog publik Landing Page memakai cache server lima menit untuk peta budaya, bahasa, dan Program Regenerasi agar request tidak mengulang query Supabase yang sama. API peta penuh serta pembukaan peta Arsip tanpa filter memakai cache peta yang sama. Moderasi Admin membatalkan cache terkait langsung setelah berhasil. Peta tetap memuat seluruh lokasi terbit. Cache hanya mencakup data publik; data akun dan transaksi tetap dimuat sesuai sesi masing-masing.
 
 Pencairan saldo simulasi tersedia di transaksi Mitra dan Admin untuk Supabase Development. Saldo tersedia menahan nominal pengajuan, persetujuan mencatat pencairan, dan penolakan melepas saldo. Keputusan Admin memerlukan kata sandi dan tercatat di riwayat.
 

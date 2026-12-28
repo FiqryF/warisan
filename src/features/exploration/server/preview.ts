@@ -4,7 +4,7 @@ import { unstable_cache } from "next/cache";
 import { cultureFeatures } from "./catalogue";
 import { mapLocations } from "../presentation";
 
-const readPublicMap = unstable_cache(
+export const readPublicCultureFeatures = unstable_cache(
   () => cultureFeatures({ layer: "culture" }),
   [
     "public-culture-map-v1",
@@ -15,7 +15,7 @@ const readPublicMap = unstable_cache(
 
 export const readCulturePreview = cache(async (base: string) => {
   try {
-    const data = await readPublicMap();
+    const data = await readPublicCultureFeatures();
     return {
       locations: mapLocations(data, base).sort(
         (a, b) =>

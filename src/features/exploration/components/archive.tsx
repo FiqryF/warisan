@@ -32,6 +32,7 @@ import {
   type CultureSummary,
 } from "../server/catalogue";
 import { ArchiveMap } from "./archive-map";
+import { readPublicCultureFeatures } from "../server/preview";
 
 type Parameters = Record<string, string | string[] | undefined>;
 const atlasControl =
@@ -622,7 +623,19 @@ async function ArchiveMapSection({
   failure: React.ReactNode;
   atlas: boolean;
 }>) {
-  const data = await cultureFeatures(mapParams).catch(() => null);
+  const isUnfilteredCultureMap =
+    mapParams.layer === "culture" &&
+    !mapParams.bbox &&
+    !mapParams.search &&
+    !mapParams.category &&
+    !mapParams.province &&
+    !mapParams.city &&
+    !mapParams.priority;
+  const data = await (
+    isUnfilteredCultureMap
+      ? readPublicCultureFeatures()
+      : cultureFeatures(mapParams)
+  ).catch(() => null);
   if (!data) return failure;
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(mapParams))
